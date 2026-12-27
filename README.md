@@ -10,7 +10,7 @@ Use Blood 0.0.25, wasm-ld-19, Node 22, pnpm and hardware-accelerated Chrome. Set
 pnpm pns
 ```
 
-On the configured host, run `pns` from this directory in Fish or Bash. The executable forwards arguments to `serve-web`, which starts the project’s dev script. Typed Fish input can also expand the abbreviation directly. The portable equivalents are `pnpm pns` and `pnpm start`. Open the printed URL. The server exposes only web/ and scans for an available port. A phone on the same tailnet can open the Phone URL. The wildcard listener is also accessible to networks allowed by the host firewall. Use `pnpm pns --host 127.0.0.1` for loopback only. Rebuild after changing Blood sources and reload. The generated module stays local.
+On the configured host, run `pns` from this directory in Fish or Bash. The executable forwards arguments to `serve-web`, which starts the project’s dev script. Typed Fish input can also expand the abbreviation directly. The portable equivalents are `pnpm pns` and `pnpm start`. Open the printed URL. The server exposes only web/ and scans for an available port. On the same Wi-Fi network, open the printed Wi-Fi URL without Tailscale. The launcher detects Wi-Fi adapters named wl* or Wi-Fi* at startup. Restart after changing networks. On mobile data, use the Phone URL with Tailscale connected. The wildcard listener is also accessible to networks allowed by the host firewall. Use `pnpm pns --host 127.0.0.1` for loopback only. Rebuild after changing Blood sources and reload. The generated module stays local.
 
 | Action | Keyboard or mouse | Touch |
 |---|---|---|

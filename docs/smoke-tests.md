@@ -27,6 +27,6 @@ Use the hardware matrix and thresholds in the plan. Keep benchmark quality at ze
 
 **Expected** — Both plans select this directory in dev mode. The pasted command starts the game and prints working loopback and tailnet URLs. Stop with Ctrl+C.
 
-**Action** — Run `pnpm pns` on a new checkout. Open both printed addresses. Stop the preview and run `pnpm start` without edits.
+**Action** — Run `pnpm pns` on a new checkout. Open the Wi-Fi URL from another device on the same non-guest wireless network, then try the tailnet URL over mobile data. Stop the preview and run `pnpm start` without edits.
 
-**Expected** — The first start builds Wasm, skips busy ports and verifies the phone URL. Both addresses return the same game. The second start reuses the module. No repository metadata is served.
+**Expected** — The first start builds Wasm, skips busy ports and verifies the phone URL. All addresses return the same game. A loopback-only launch omits the Wi-Fi URL. The second start reuses the module. No repository metadata is served.

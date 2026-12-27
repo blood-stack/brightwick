@@ -31,6 +31,7 @@ import { execFileSync, spawn } from 'node:child_process';
 import { access, chmod, copyFile, mkdir, readFile, stat, writeFile } from 'node:fs/promises';
 import http from 'node:http';
 import net from 'node:net';
+import { networkInterfaces } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -329,6 +330,16 @@ function localHost(host) {
   return host === '0.0.0.0' || host === '::' ? '127.0.0.1' : host;
 }
 
+export function wifiUrl(host, port, interfaces = networkInterfaces()) {
+  if (host !== '0.0.0.0' && host !== '::') return null;
+  for (const [name, addresses] of Object.entries(interfaces)) {
+    if (!/^(wl|wi-fi)/i.test(name)) continue;
+    const ip = addresses.find(a => a.family === 'IPv4' && !a.internal);
+    if (ip) return `http://${ip.address}:${port}`;
+  }
+  return null;
+}
+
 function urlLinks(options, port) {
   const links = { local: `http://${localHost(options.host)}:${port}` };
 
@@ -370,6 +381,7 @@ function announce(options, port, extra = {}) {
     host: options.host,
     port,
     url: links.local,
+    wifiUrl: wifiUrl(options.host, port),
     tailnetUrl: links.tailnet ?? null,
     serveUrl: links.https ?? null,
     ...extra,
@@ -382,6 +394,7 @@ function announce(options, port, extra = {}) {
 
   say(options, '🌐', `Open ${links.local}`);
 
+  if (payload.wifiUrl) say(options, '📶', `Wi-Fi: ${payload.wifiUrl}`);
   if (links.tailnet) {
     say(options, '📱', `Phone (tailnet): ${links.tailnet}`);
   } else if (options.tailscale) {
@@ -679,6 +692,7 @@ function reportPlan(options, plan) {
   say(options, '🔎', `Mode: ${plan.mode}`);
   say(options, '🌐', `URL: ${plan.url}`);
 
+  if (plan.wifiUrl) say(options, '📶', `Wi-Fi: ${plan.wifiUrl}`);
   if (plan.tailnetUrl) {
     say(options, '📱', `Tailnet URL: ${plan.tailnetUrl}`);
   } else if (options.tailscale) {
@@ -870,6 +884,7 @@ async function planAndServe(options) {
     host: options.host,
     port,
     url: `http://${localHost(options.host)}:${port}`,
+    wifiUrl: wifiUrl(options.host, port),
     tailnetUrl: tailnetIp ? `http://${tailnetIp}:${port}` : null,
     serveUrl: options.tailscaleServe ? tailnetHttpsUrl() : null,
     staticDir: staticDir ? path.relative(options.dir, staticDir) || '.' : null,
