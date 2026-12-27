@@ -23,6 +23,10 @@ Use the hardware matrix and thresholds in the plan. Keep benchmark quality at ze
 
 ## Reusable preview
 
+**Action** — From the repository root on the configured host, run `fish --no-config -c 'pns --dry-run'` and `bash -lc 'pns --dry-run'`. Then paste `pns` into a terminal.
+
+**Expected** — Both plans select this directory in dev mode. The pasted command starts the game and prints working loopback and tailnet URLs. Stop with Ctrl+C.
+
 **Action** — Run `pnpm pns` on a new checkout. Open both printed addresses. Stop the preview and run `pnpm start` without edits.
 
 **Expected** — The first start builds Wasm, skips busy ports and verifies the phone URL. Both addresses return the same game. The second start reuses the module. No repository metadata is served.

@@ -341,3 +341,7 @@ The original checkout contained only the image. Landmark coordinates and camera 
 - [x] Custom illustrated Brightwick sign, circular safe-area thumbstick, two-finger camera control and tighter framing. Chrome checks covered 390 × 844, 844 × 390, a 320 × 568 visual check, four village views, turnaround and adaptive pair. The four view angles were chosen from the available scene because the earlier shot list was absent.
 - [x] pnpm pns builds on first start and reuses current Wasm. Verified the fish pns expansion through serve-web in tmux, automatic free port selection, identical HTML and Wasm via loopback and tailnet, and a clean temporary project start with --dry-run. See README.md and docs/smoke-tests.md.
 - [ ] Physical mobile, Iris Xe, 4K, input-to-photon and stable 60 FPS acceptance remain open. Followers may reposition when cut off by scenery. Review close-up lettering on hardware.
+
+### Direct preview command
+
+- [x] Reproduced command lookup failure in Fish and Bash. Installed the managed pns forwarder, verified argument forwarding, and compared both live endpoints with the game files from a fresh Fish launch. The original server stayed online. Use pnpm pns on machines without the shortcut.
