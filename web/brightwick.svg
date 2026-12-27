@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 330 96" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <title>Brightwick</title>
+  <defs>
+    <linearGradient id="oak" x2="0" y2="1">
+      <stop stop-color="#b86536"/><stop offset=".48" stop-color="#94432a"/><stop offset="1" stop-color="#713121"/>
+    </linearGradient>
+    <linearGradient id="icing" x2="0" y2="1">
+      <stop stop-color="#fff"/><stop offset="1" stop-color="#ffd98b"/>
+    </linearGradient>
+    <path id="sign" d="M36 28Q37 19 52 19Q171 6 308 17Q319 18 320 27L323 64Q323 75 311 76Q176 68 49 82Q38 82 37 72Z"/>
+    <path id="snow" d="M39 24Q46 12 64 13Q75 6 92 11Q109 4 122 9Q164 3 203 9Q213 4 231 10Q243 7 252 11Q287 8 298 13Q317 10 321 22Q318 30 311 24Q304 19 281 21Q268 19 264 25Q259 30 254 23Q250 18 237 20Q175 13 126 20Q116 19 110 24Q102 30 99 23Q94 18 77 22L47 30Z"/>
+    <g id="letters">
+      <!-- B r i g h t -->
+      <path d="M77 35L75 67M73 36C94 25 102 42 83 49C105 46 98 69 73 66"/>
+      <path d="M104 45L105 64M105 54Q109 42 117 44M125 44L125 63M125 34L125 34.5"/>
+      <path d="M151 44C143 37 132 46 135 55Q141 68 151 51M152 43L153 64Q152 78 137 71"/>
+      <path d="M162 28L163 61M163 53C169 37 180 39 179 53L179 60"/>
+      <path d="M193 33L193 55Q193 64 201 58M187 42L201 41"/>
+      <!-- w i c k -->
+      <path d="M209 42Q210 52 215 61Q221 57 223 46Q224 56 231 61Q237 55 238 42"/>
+      <path d="M247 43L246.5 61M247 33L247 33.5"/>
+      <path d="M271 46C260 36 249 60 263 62Q268 63 272 59"/>
+      <path d="M282 31L280 63M281 54L296 44M286 52L296 64"/>
+    </g>
+    <path id="spark" d="M0-8Q1-1 6 0Q1 1 0 8Q-1 1-6 0Q-1-1 0-8Z" fill="#ffe79a"/>
+  </defs>
+  <use xlink:href="#sign" transform="translate(0 5)" fill="#552d26" stroke="#522720" stroke-width="5"/>
+  <use xlink:href="#sign" fill="url(#oak)" stroke="#62311e" stroke-width="5"/>
+  <use xlink:href="#sign" stroke="#de9250" stroke-width="2.5"/>
+  <path stroke="#ed9b53" stroke-opacity=".37" stroke-width="1.8" d="M80 28Q161 15 240 25M102 72L129 70M170 67Q240 64 265 68M304 31L316 32M304 68L317 67"/>
+  <use xlink:href="#snow" transform="translate(0 4)" fill="#b8d5e3" stroke="#693220" stroke-width="2"/>
+  <use xlink:href="#snow" fill="#fffefa"/>
+  <use xlink:href="#letters" transform="translate(0 3)" stroke="#542219" stroke-width="12"/>
+  <use xlink:href="#letters" stroke="#6a2819" stroke-width="11"/>
+  <use xlink:href="#letters" stroke="url(#icing)" stroke-width="7.8"/>
+  <use xlink:href="#spark" x="308" y="43"/>
+  <use xlink:href="#spark" transform="translate(232 30) scale(.65)"/>
+  <g stroke="#583127" stroke-width="3.5">
+    <path fill="#b9643a" d="M12 45L35 15L61 44L61 78L14 80Z"/>
+    <path fill="#ffcf86" d="M18 47L36 25L55 47L55 73L18 74Z"/>
+    <path fill="#a85431" d="M48 13H58V37H48Z"/>
+    <path fill="#fff" d="M46 16Q45 9 52 9Q63 7 61 16Z"/>
+    <path fill="#994033" d="M4 45L33 9Q36 6 40 10L68 43Q70 51 61 49L36 23L12 51Q5 54 4 45Z"/>
+    <path fill="#fff" stroke-width="2" d="M3 43Q3 37 11 31Q13 21 20 20Q24 12 29 10Q36 0 44 11L65 35Q73 44 65 45L40 20Q36 15 32 21L19 36Q15 46 11 43Q5 51 3 43Z"/>
+    <path fill="#ffad35" d="M25 72V53A11 11 0 0 1 47 53V72Z"/>
+    <path fill="#fff795" stroke="none" d="M28 69V54A8 8 0 0 1 44 54V69Z"/>
+    <path d="M36 43V71M26 56H46"/>
+    <path fill="#fff" stroke-width="2.5" d="M8 82Q4 74 16 71Q27 67 36 73Q52 66 61 75Q73 72 72 81Q42 87 8 82Z"/>
+  </g>
+  <g fill="#266453" stroke="#154539" stroke-width="2">
+    <path d="M47 78L42 69L49 70L52 61L57 69L61 66L60 78Z"/>
+    <path d="M56 80L68 67L69 72L81 72L76 78L82 82L65 85Z"/>
+  </g>
+  <g fill="#df4336" stroke="#752324" stroke-width="2">
+    <circle cx="53" cy="77" r="5"/><circle cx="63" cy="78" r="5"/><circle cx="57" cy="85" r="5"/>
+  </g>
+  <path stroke="#ffb69a" stroke-width="2.4" d="M51 75h1M61 76h1M55 83h1"/>
+</svg>

@@ -241,6 +241,7 @@ export function renderer(gl, data) {
     gl.bindVertexArray(vao)
     gl.bindBuffer(gl.ARRAY_BUFFER, instances)
     gl.enable(gl.DEPTH_TEST)
+    gl.enable(gl.CULL_FACE)
     const size = level >= 3 ? 1024 : 2048
     if (shadowSize !== size) bake(size)
     const {scene, camera: m} = data

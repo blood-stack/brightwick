@@ -1,0 +1,29 @@
+# Brightwick performance evidence
+
+The release gate is open. These runs measure Chrome on the available GTX 1070. They do not qualify the integrated GPU, mobile or high-refresh targets.
+
+## Environment and method
+
+Ryzen 5 5500, GeForce GTX 1070, Linux, hardware-accelerated Google Chrome via ANGLE OpenGL. Three 120-second samples after five seconds of warm-up each. The test held the drawing buffer at 2560 × 1440 with maximum quality. It exercised overview, orbit while jogging, close movement, pond navigation and reversals in 24-second segments. The steering script is open loop for most of the route. Contact with a collider can change the exact path. It does not guarantee a complete tour alongside Helen.
+
+The samples used the 3967237 browser code, before back-face culling and the smaller instance uploads. See scripts/chrome.cjs for reproduction. The native linker fix left browser memory exports unchanged.
+
+| Run | RAF/s | Estimated misses | p99 interval | Worst | p95 simulation + input | p95 submission | p95 GPU | Peak draws | Peak triangles |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 31.21 | 47.88% | 116.7 ms | 1000.1 ms | 0.2 ms | 0.3 ms | 7.74 ms | 33 | 94,252 |
+| 2 | 39.69 | 34.38% | 83.3 ms | 1000.1 ms | 0.2 ms | 0.4 ms | 6.62 ms | 33 | 94,012 |
+| 3 | 4.33 | 92.79% | 1000.1 ms | 1000.1 ms | 0.2 ms | 0.3 ms | 4.81 ms | 33 | 94,012 |
+
+Chrome trace events included duplicate timestamps. Run 1 recorded 3,736 presentation events over only 92.74 seconds and 3,560 dropped events. Run 2 recorded 4,774 presentation events over 118.85 seconds and 2,504 dropped events. Run 3 recorded 422 presentation events and 6,905 dropped events. The estimated miss rate rounds each callback interval to 60 Hz slots. Neither callback rate nor the raw event count establishes presented FPS. No samples were removed to improve the result.
+
+GPU timing uses asynchronous disjoint timer queries. CPU simulation time includes frame setup, the fixed steps, interpolation, culling and instance preparation. Submission includes particle drawing and query maintenance. CPU and GPU execute asynchronously. Low CPU time alone does not establish smooth playback.
+
+## Recheck
+
+Use a visible, unoccluded Chrome window. Record compositor traces with the target display selected. Check for throttling or visibility changes during long gaps. Compare the same camera path with and without tracing before attributing stalls to the renderer. Qualify only when presented rate, missed frames, stalls and physical input-to-visible latency satisfy the plan on each required machine.
+
+## Mobile layout follow-up
+
+On the updated renderer, Chrome emulated 390 × 844 and 844 × 390 at DPR 3. The WebGL buffers were 780 × 1688 and 1688 × 780. Simultaneous steering and orbit, release, reset and both orientations passed. Four-second samples recorded 235 and 237 callbacks in headless Chrome at quality zero. Windowed Chrome recorded 156 and 181 callbacks with adaptive quality. These samples used the desktop GTX 1070.
+
+An updated ten-second orbit check recorded 578 callbacks in headless Chrome with 33.4 ms p99 and 1.08 ms p95 GPU time. Windowed Chrome recorded only 11 callbacks, consistent with severe throttling. The keyboard-to-following-animation-callback p95 was 50 ms headless and 1,998 ms windowed. Neither measures physical input-to-display latency. Recheck on a physical phone and an unthrottled desktop before release.

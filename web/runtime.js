@@ -34,9 +34,11 @@ export async function owner(bytes) {
   if (version !== 1 || groups !== 32 || !nv || !ni || ni%3) throw Error('Invalid courtyard layout')
   function views() {
     const b = e.memory.buffer
+    const used = new Uint32Array(b,base+56,1)[0]
+    if (used > capacity) throw Error('Instance count exceeds allocation')
     return {actors:new Float32Array(b,actor,16), camera:new Float32Array(b,camera,16),
       vertices:new Uint8Array(b,vertex,nv*36), indices:new Uint32Array(b,index,ni),
-      scene:new Uint32Array(b,scene,groups*4), instances:new Float32Array(b,instances,capacity*16)}
+      scene:new Uint32Array(b,scene,groups*4), instances:new Float32Array(b,instances,used*16)}
   }
   return {
     reset() { e.reset(base) },
@@ -44,8 +46,22 @@ export async function owner(bytes) {
       new Float32Array(e.memory.buffer,input,6).set(values.slice(0,6))
       new Int32Array(e.memory.buffer,input+24,1)[0] = values[6]
       new Int32Array(e.memory.buffer,input+28,1)[0] = values[7] ?? 0
+      new Int32Array(e.memory.buffer,base+60,1)[0] = values[8] ?? 0
       e.frame(base,ticks,alpha)
       return views()
     }
   }
+}
+
+export function stickVector(x,z,radius) {
+  const distance=Math.hypot(x,z)
+  if(distance<=radius*.1) return [0,0]
+  const gain=Math.min(1,(distance/radius-.1)/.9)/distance
+  return [x*gain,z*gain]
+}
+
+export function renderRatio(width,height,dpr,touch,level) {
+  // Keep the HUD native. Cap fill cost on dense phone and tablet displays.
+  const scale=touch ? Math.min(dpr,2,Math.sqrt(1400000/(width*height))) : dpr
+  return scale*(level>=5 ? .8 : 1)
 }

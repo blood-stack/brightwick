@@ -55,3 +55,8 @@ for(const group of [1,4]){
   for(let i=offset;i<offset+count;i++)
     assert.ok(spawn.instances[i*16+14]<10,'foreground pine blocks the plaza')
 }
+
+// A rejected tick count must trap. Recovery creates a fresh owner.
+assert.throws(()=>game.frame(input,7,1),WebAssembly.RuntimeError)
+const restored=await owner(readFileSync('web/brightwick.wasm'))
+assert.deepEqual([...restored.frame(input,0,1).actors.slice(0,2)],[0,3])

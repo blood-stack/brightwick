@@ -1,0 +1,28 @@
+# Courtyard smoke tests
+
+Build the module, open the preview in Chrome and check the game before collecting performance traces. Use the printed phone URL on a separate device for touch checks.
+
+| Action | Expected |
+|---|---|
+| Open the page and zoom out | Three cottages, stars and lights, bench, tree, pond, perimeter and snow appear. No pine obscures the spawn. |
+| Jog toward the tree, reverse quickly and circle the pond | Kevin stops at solid landmarks. Both companions move around him. Helen pauses and yields. |
+| Hold Q or E, then move forward | Camera rotates continuously. Up remains relative to the screen. |
+| Press L twice then R | Four names appear, disappear and the party returns to spawn. |
+| Switch tabs while moving and release the keys elsewhere | No catch-up burst or stale input on return. |
+| Drag the stick and rotate with another finger | The party moves while the view rotates. Releasing the stick stops Kevin. |
+| Run the browser check | Context loss restores the scene. Compare the four turnaround views, the front and adaptive pair and the four village captures against models-init.webp. Check lettering, accessories, shadows and overlap. |
+| Run the measurement command | Three JSON traces record callback intervals, simulation and submission time, GPU time when available, draws, triangles, drawing-buffer dimensions and quality. Inspect Chrome presentation diagnostics separately when event counts are missing. |
+
+Use the hardware matrix and thresholds in the plan. Keep benchmark quality at zero and verify the recorded dimensions. A callback interval is only a pacing estimate. Input-to-visible latency requires event and presentation timestamps for a frame with changed pixels.
+
+## Touch and branding
+
+**Action** — Run the browser script with --mobile. Inspect the 390 × 844 portrait and 844 × 390 landscape captures. Check the narrow layout at 320 × 568. Use --headless for automated layout checks when desktop windows are throttled.
+
+**Expected** — The snow-covered sign spells Brightwick. The cottage, warm window and holly remain distinct. The sign clears the controls. A translucent ring and four direction marks surround the thumbstick below the party. Movement and orbit work simultaneously. Releasing the pad recenters it. The scene buffer stays within about 1.4 million pixels. Headless and desktop-emulated results cannot qualify physical display performance.
+
+## Reusable preview
+
+**Action** — Run `pnpm pns` on a new checkout. Open both printed addresses. Stop the preview and run `pnpm start` without edits.
+
+**Expected** — The first start builds Wasm, skips busy ports and verifies the phone URL. Both addresses return the same game. The second start reuses the module. No repository metadata is served.

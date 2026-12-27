@@ -1,9 +1,10 @@
-import {owner,clock,qualityControl} from './runtime.js'
+import {owner,clock,qualityControl,stickVector,renderRatio} from './runtime.js'
 import {renderer} from './renderer.js'
 
 const $ = selector => document.querySelector(selector)
 const canvas = $('canvas'), message = $('output'), labels = $('#labels')
 const gl = canvas.getContext('webgl2',{alpha:false,antialias:true})
+const touch = matchMedia('(any-pointer: coarse)')
 const keys = new Set()
 const input = [0,0,0,0,1,1,0]
 let game, gpu, step, adapt, previous, raf, generation=0, retries=0
@@ -41,6 +42,7 @@ addEventListener('blur',clear)
 document.addEventListener('visibilitychange',clear)
 canvas.onwheel=e=>magnify(Math.exp(e.deltaY*.001))
 canvas.onpointerdown=e=>{
+  if(orbitId!==undefined) return
   orbitId=e.pointerId
   canvas.setPointerCapture(orbitId)
   lastX=e.clientX
@@ -52,6 +54,7 @@ canvas.onpointermove=e=>{
 }
 const stick=$('#stick')
 stick.onpointerdown=e=>{
+  if(stickId!==undefined) return
   stickId=e.pointerId
   stick.setPointerCapture(stickId)
   stick.onpointermove(e)
@@ -59,14 +62,19 @@ stick.onpointerdown=e=>{
 stick.onpointermove=e=>{
   if(stickId!==e.pointerId) return
   const rect=stick.getBoundingClientRect()
-  dx=(e.clientX-rect.left-rect.width/2)/38
-  dz=(e.clientY-rect.top-rect.height/2)/38
-  const d=Math.max(1,Math.hypot(dx,dz))
-  dx/=d; dz/=d
-  $('#stick i').style.transform=`translate(${dx*38}px,${dz*38}px)`
+  const radius=rect.width*.29
+  const vector=stickVector(e.clientX-rect.left-rect.width/2,e.clientY-rect.top-rect.height/2,radius)
+  dx=vector[0]
+  dz=vector[1]
+  $('#stick i').style.transform=`translate3d(${dx*radius}px,${dz*radius}px,0)`
 }
-stick.onlostpointercapture=()=>{ dx=dz=0; stickId=undefined; $('#stick i').style.transform='' }
-canvas.onlostpointercapture=()=>{ orbitId=undefined }
+stick.onlostpointercapture=e=>{
+  if(e.pointerId!==stickId) return
+  dx=dz=0
+  stickId=undefined
+  $('#stick i').style.transform=''
+}
+canvas.onlostpointercapture=e=>{ if(e.pointerId===orbitId) orbitId=undefined }
 function place({camera:m,actors:a}) {
   for(let i=0;i<4;i++){
     const x=a[i*4],z=a[i*4+1],y=[1.86,1.76,.98,.98][i]
@@ -85,7 +93,7 @@ function loop(now) {
     const ms=now-(previous??now)
     previous=now
     const level=bench && metrics.quality!=null ? metrics.quality : adapt(ms)
-    const ratio=devicePixelRatio*(level>=5?.8:1)
+    const ratio=renderRatio(innerWidth,innerHeight,devicePixelRatio,touch.matches,level)
     const width=Math.round(innerWidth*ratio),height=Math.round(innerHeight*ratio)
     if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height}
     input[0]=dx+held('KeyD','ArrowRight')-held('KeyA','ArrowLeft')
@@ -95,7 +103,8 @@ function loop(now) {
     input[3]=held('KeyE')-held('KeyQ')+turn
     if(ticks) drag-=turn
     input[4]=width/height
-    input[5]=zoom
+    input[5]=touch.matches ? Math.max(.42,zoom*(width < height ? .68 : .74)) : zoom
+    input[8]=Number(touch.matches && width > height)
     input[6]=level
     if(bench && metrics.control) metrics.control(input,now)
     const data=game.frame(input,ticks,alpha)

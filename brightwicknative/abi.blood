@@ -82,6 +82,7 @@ priv fn visible(v: [f32; 16], t: [f32; 16]) -> bool {
         }
         state.write(g)
         let camera = brightwickcore.camera(g, alpha, input.read_at(4), input.read_at(5))
+        if ptr<i32>(base, 60).read() == 1 { camera[13] += 0.26 }
         ptr<[f32; 16]>(base, 160).write(camera)
         let portrait = ptr<i32>(base, 92).read()
         let actors = ptr<[f32; 4]>(base, 96)

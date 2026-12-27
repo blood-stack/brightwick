@@ -333,3 +333,11 @@ The original checkout contained only the image. Landmark coordinates and camera 
 
 - [x] Remote checkpoint 3967237 verified. Removed the redundant common linker flag. blood check, BLOOD_NO_VERDICT_CACHE=1 blood test --release (57/57), pnpm build and pnpm test passed. The exported memory and 36-byte layout remain intact.
 - [ ] Complete Chrome profiling, final captures and operating instructions.
+
+### Mobile and preview delivery
+
+- [x] a2463bc verified on private origin/main. All 57 Blood tests, ABI probe, trap reconstruction, active-instance bounds, 30,000-tick parity and mobile input checks passed.
+- [x] Three 120-second samples recorded on the GTX 1070 at 2560 × 1440. See docs/performance.md. Pacing failed the release thresholds. Back-face culling and active-only instance uploads followed the long runs.
+- [x] Custom illustrated Brightwick sign, circular safe-area thumbstick, two-finger camera control and tighter framing. Chrome checks covered 390 × 844, 844 × 390, a 320 × 568 visual check, four village views, turnaround and adaptive pair. The four view angles were chosen from the available scene because the earlier shot list was absent.
+- [x] pnpm pns builds on first start and reuses current Wasm. Verified the fish pns expansion through serve-web in tmux, automatic free port selection, identical HTML and Wasm via loopback and tailnet, and a clean temporary project start with --dry-run. See README.md and docs/smoke-tests.md.
+- [ ] Physical mobile, Iris Xe, 4K, input-to-photon and stable 60 FPS acceptance remain open. Followers may reposition when cut off by scenery. Review close-up lettering on hardware.

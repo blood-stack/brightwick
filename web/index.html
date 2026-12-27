@@ -7,16 +7,21 @@
 <link rel="stylesheet" href="style.css">
 <canvas aria-label="Brightwick winter village" tabindex="0"></canvas>
 <header>
-  <h1><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="23" fill="#246654"/><path fill="#ffd983" d="M24 4l1.4 4 4 .3-3 2.6 1 4-3.4-2.2-3.4 2.2 1-4-3-2.6 4-.3Z"/><path fill="#fff6de" d="M24 14l8 10-4-1 8 9-5-1 6 6H11l6-6-5 1 8-9-4 1Z"/></svg>Brightwick</h1>
+  <h1><img src="brightwick.svg" alt="Brightwick" width="330" height="96"></h1>
   <nav>
     <button id="names" title="Names (L)" aria-label="Toggle names" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 5h18v12h-8l-5 4v-4H3zM7 10h10M7 13h6"/></svg></button>
     <button id="reset" title="Reset (R)" aria-label="Reset village"><svg viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 7M4 5v6h6"/></svg></button>
     <button id="help" title="Controls" aria-label="Controls" aria-expanded="false">?</button>
   </nav>
 </header>
-<section hidden><b>Walk</b> WASD or arrows<br><b>Jog</b> Shift<br><b>Orbit</b> Q / E or drag<br><b>Zoom</b> Wheel or + / −<br><b>Names</b> L<br><b>Reset</b> R</section>
+<section hidden><div class="touch"><b>Walk</b> Drag the pad<br><b>Jog</b> Push to the rim<br><b>Orbit</b> Swipe the scene<br><b>Zoom</b> Tap + / −</div><div class="keyboard"><b>Walk</b> WASD or arrows<br><b>Jog</b> Shift<br><b>Orbit</b> Q / E or drag<br><b>Zoom</b> Wheel or + / −<br><b>Names</b> L<br><b>Reset</b> R</div></section>
 <div id="labels" hidden><span>Kevin</span><span>Helen</span><span>Filippe</span><span>Harry Pawter</span></div>
-<div id="stick"><i></i></div>
+<div id="stick" role="group" aria-label="Move Kevin. Push to the rim to jog.">
+  <svg viewBox="0 0 100 100" aria-hidden="true">
+    <path d="M40 12 50 6 60 12 50 10Z M40 88 50 94 60 88 50 90Z M12 40 6 50 12 60 10 50Z M88 40 94 50 88 60 90 50Z"/>
+  </svg>
+  <i></i>
+</div>
 <footer><button id="out" aria-label="Zoom out">−</button><button id="in" aria-label="Zoom in">+</button></footer>
 <output>Lighting the village…</output>
 <script type="module" src="main.js"></script>

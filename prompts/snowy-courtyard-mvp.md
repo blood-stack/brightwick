@@ -55,3 +55,7 @@ RED/GREEN evidence, performance measurements and risks.
 
 **Residual risks.** Actual integrated-GPU throughput, Wasm mathematics compatibility and procedural character fidelity.
 
+
+## Follow-up for Cursor
+
+Read the implementation record, docs/performance.md and docs/contract.md. Reproduce the 1440p pacing issue in an unoccluded Chrome window. Compare callback and compositor timestamps with and without tracing. Identify the first missed presentation and test one change against the same route. Preserve the native-resolution gate, costume detail and fixed-step behavior. Run the release, Wasm parity and browser checks in the README. Report the hardware, measured intervals and remaining gaps.

@@ -1,0 +1,5 @@
+# Brightwick engineering notes
+
+- Exercise native tests as well as the freestanding build. Common Blood linker flags reach Clang too. Verify the exported memory from Node before adding any target flags.
+- Check each positioned name in Chrome. Fixed children give the labels wrapper no layout height.
+- Preserve timestamps and drawing-buffer dimensions with every hardware run. Chrome trace events can repeat a timestamp or stop before the callback sample ends.

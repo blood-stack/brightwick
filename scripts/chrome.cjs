@@ -8,6 +8,7 @@ url.searchParams.set('bench','')
 fs.mkdirSync('captures',{recursive:true})
 
 async function measure(page,run) {
+  await page.bringToFront()
   const cdp = await page.context().newCDPSession(page)
   const presented=[], dropped=[]
   cdp.on('Tracing.dataCollected',({value})=>{
@@ -59,6 +60,43 @@ async function measure(page,run) {
 }
 
 async function verify(page) {
+  await page.evaluate(()=>{
+    brightwick.quality=0
+    brightwick.record=true
+    brightwick.control=(a,now)=>{a[3]=1; a[5]=1.5}
+  })
+  await page.waitForTimeout(10000)
+  console.log(JSON.stringify(await page.evaluate(()=>{
+    const m=brightwick
+    m.record=false
+    m.control=null
+    const intervals=m.frames.map(f=>f[0]).sort((a,b)=>a-b)
+    const gpu=m.frames.map(f=>f[3]).filter(Number.isFinite).sort((a,b)=>a-b)
+    return {orbitCallbacks:m.frames.length,p99:intervals[Math.ceil(intervals.length*.99)-1],gpu95:gpu[Math.ceil(gpu.length*.95)-1]}
+  })))
+  await page.keyboard.press('r')
+  // Dispatch-to-next-paint estimate. OS input delivery and scanout are outside this clock.
+  await page.evaluate(()=>{
+    window.responseTimes=[]
+    document.addEventListener('keydown',e=>{
+      if(e.code!=='KeyS' && e.code!=='KeyW') return
+      const z=brightwick.actors[1]
+      function changed(){
+        if(brightwick.actors[1]===z) requestAnimationFrame(changed)
+        else requestAnimationFrame(()=>responseTimes.push(performance.now()-e.timeStamp))
+      }
+      requestAnimationFrame(changed)
+    })
+  })
+  for(let i=0;i<24;i++){
+    const key=i%2?'w':'s'
+    await page.keyboard.down(key)
+    await page.waitForFunction(i=>responseTimes.length>i,i,{timeout:5000})
+    await page.keyboard.up(key)
+    await page.keyboard.press('r')
+    await page.waitForFunction(()=>brightwick.actors[1]===3)
+  }
+  console.log(JSON.stringify({p95KeyToFollowingRaf:await page.evaluate(()=>responseTimes.sort((a,b)=>a-b)[22])}))
   await page.keyboard.down('s')
   await page.waitForFunction(()=>brightwick.actors[1]>3.1)
   await page.keyboard.up('s')
@@ -91,7 +129,7 @@ async function verify(page) {
 }
 
 ;(async()=>{
-  const browser=await chromium.launch({channel:'chrome',headless:false,args:['--enable-gpu','--disable-dev-shm-usage']})
+  const browser=await chromium.launch({channel:'chrome',headless:process.argv.includes('--headless'),args:['--enable-gpu','--disable-dev-shm-usage']})
   try {
     const page=await browser.newPage({viewport:{width:2560,height:1440}})
     page.on('pageerror',console.error)
@@ -108,6 +146,40 @@ async function verify(page) {
         console.error('⏱ 120 s run',i)
         await measure(page,i)
       }
-    } else await verify(page)
+    } else {
+      if(!process.argv.includes('--mobile')) await verify(page)
+      await page.close()
+      const phone=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:3,hasTouch:true,isMobile:true})
+      await phone.goto(url.href)
+      await phone.waitForFunction(()=>window.brightwick?.ready)
+      const touch=await phone.context().newCDPSession(phone)
+      const dispatch=(type,...touchPoints)=>touch.send('Input.dispatchTouchEvent',{type,touchPoints})
+      for(const [width,height,name] of [[390,844,'mobile'],[844,390,'landscape']]){
+        await phone.setViewportSize({width,height})
+        await phone.locator('#reset').tap()
+        await phone.waitForTimeout(400)
+        const stick=await phone.locator('#stick').boundingBox()
+        assert.ok(stick && stick.x+stick.width<width/2 && stick.y>height*.54)
+        const finger={id:1,x:stick.x+stick.width/2,y:stick.y+stick.height*.79}
+        await dispatch('touchStart',finger)
+        await phone.waitForFunction(()=>brightwick.actors[1]>3.1)
+        await dispatch('touchStart',finger,{id:2,x:width*.7,y:height*.4})
+        await dispatch('touchMove',finger,{id:2,x:width*.55,y:height*.4})
+        await phone.waitForFunction(()=>Math.abs(brightwick.actors[0])>.002)
+        await dispatch('touchEnd')
+        await phone.waitForFunction(()=>!document.querySelector('#stick i').style.transform)
+        await phone.locator('#reset').tap()
+        await phone.evaluate(()=>{brightwick.frames=[]; brightwick.record=true})
+        await phone.waitForTimeout(4000)
+        const result=await phone.evaluate(()=>{
+          const f=brightwick.frames
+          brightwick.record=false
+          return {callbacks:f.length,buffer:f.at(-1).slice(6,8),level:f.at(-1)[8],triangles:f.at(-1)[5]}
+        })
+        assert.ok(result.buffer[0]*result.buffer[1]<1410000)
+        console.log(JSON.stringify({name,...result}))
+        await phone.screenshot({path:'captures/'+name+'.png',scale:'css'})
+      }
+    }
   } finally { await browser.close() }
 })()
