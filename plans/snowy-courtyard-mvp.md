@@ -328,3 +328,8 @@ The original checkout contained only the image. Landmark coordinates and camera 
 - [x] User requested a current-state commit before continuing. Commit subject feat: build playable Brightwick winter courtyard.
 - [ ] Resolve native Clang rejection of --export-memory on eight ABI checks. 49 other release checks passed. Repeat blood check, blood test --release, pnpm build and pnpm test.
 - [ ] Finish three Chrome runs at 2560×1440, review captures and document acceptance gaps. Iris Xe and mobile hardware unavailable here. No release claim.
+
+### Native linker correction
+
+- [x] Remote checkpoint 3967237 verified. Removed the redundant common linker flag. blood check, BLOOD_NO_VERDICT_CACHE=1 blood test --release (57/57), pnpm build and pnpm test passed. The exported memory and 36-byte layout remain intact.
+- [ ] Complete Chrome profiling, final captures and operating instructions.

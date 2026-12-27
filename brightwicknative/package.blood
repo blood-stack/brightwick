@@ -1,5 +1,5 @@
 Package {
     name: "brightwicknative"
     deps: [Dep { name: "brightwickcore" }, Dep { name: "math", source: .Blood }]
-    ffi: Ffi { symbols: ["*"], common: Link { ld_flags: ["--export-memory"] } }
+    ffi: Ffi { symbols: ["*"] }
 }
