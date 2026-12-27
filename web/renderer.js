@@ -1,0 +1,294 @@
+import { atlas } from './atlas.js'
+
+const attributes = `#version 300 es
+layout(location=0) in vec3 position;
+layout(location=1) in vec3 normal;
+layout(location=2) in vec2 uv;
+layout(location=3) in vec4 tint;
+layout(location=4) in mat4 model;
+uniform mat4 camera;
+vec3 lightSpace(vec3 p) {
+  return vec3((p.xz + vec2(.56,-.38)*p.y)/18., .8-.18*p.y);
+}
+`
+
+const vertex = attributes + `
+out vec3 world, surface, shade, lightUV;
+out vec2 cloth, localXZ;
+flat out int tile;
+out float ao;
+void main() {
+  world = (model*vec4(position,1.)).xyz;
+  surface = normalize(mat3(model)*normal);
+  tile = int(tint.a * 255. + .5);
+  shade = tint.rgb;
+  localXZ = position.xz;
+  cloth = (vec2(tile%4,tile/4) + mix(vec2(.008),vec2(.992),uv)) * vec2(.25,.5);
+  lightUV = lightSpace(world + surface*.014)*.5+.5;
+  ao = mix(.76,1.,smoothstep(-.9,.48,surface.y)) *
+       mix(.84,1.,smoothstep(.0,.38,world.y)+max(0.,surface.y)*(1.-smoothstep(.0,.38,world.y)));
+  gl_Position = camera * vec4(world,1.);
+}
+`
+
+const fragment = `#version 300 es
+precision highp float;
+precision highp sampler2DShadow;
+in vec3 world, surface, shade, lightUV;
+in vec2 cloth, localXZ;
+flat in int tile;
+in float ao;
+uniform sampler2D fabric;
+uniform sampler2DShadow depthMap;
+uniform float time;
+uniform int quality;
+uniform vec3 eyeDir;
+out vec4 color;
+void main() {
+  vec3 n = normalize(surface);
+  vec3 albedo = shade;
+  if(tile>=1 && tile<=4) albedo *= texture(fabric,cloth).rgb;
+  if(tile==5) {
+    vec2 ripple = sin(world.xz*13. + world.zx*4. + time*1.5);
+    if(quality<4) ripple += .65*cos(world.zx*23.-world.xz*9.-time*2.);
+    n = normalize(n + vec3(ripple.x,0.,ripple.y)*.18);
+    albedo += .07*(ripple.x+ripple.y) + vec3(.04,.09,.1);
+  }
+  vec3 sun = normalize(vec3(-.56,1.,.38));
+  float lit = 1.;
+  if(max(abs(lightUV.x-.5),abs(lightUV.y-.5)) < .499) {
+    vec3 s = lightUV - vec3(0.,0.,.0018);
+    vec2 d = .68 / vec2(textureSize(depthMap,0));
+    lit = .25*(texture(depthMap,s+vec3(d,0.)) + texture(depthMap,s-vec3(d,0.)) +
+               texture(depthMap,s+vec3(d.x,-d.y,0.)) + texture(depthMap,s+vec3(-d.x,d.y,0.)));
+  }
+  float diffuse = max(0.,dot(n,sun)*.75+.25);
+  vec3 ambient = mix(vec3(.68,.52,.49), vec3(.69,.76,.87),n.y*.5+.5);
+  vec3 rgb = albedo * (ambient*ao + vec3(.42,.355,.255)*lit*diffuse);
+  float rim = 1.-max(dot(n,eyeDir),0.);
+  rgb += vec3(.115,.15,.19)*rim*rim*max(0.,n.y+.28);
+  float spec = max(0.,dot(n,normalize(eyeDir+sun)));
+  rgb += lit * (tile==5 ? .75*pow(spec,40.) : .045*pow(spec,24.));
+  if(tile==6) rgb = albedo*1.17 + vec3(.19,.125,.05);
+  // Compress bright snow without losing the warm window colors.
+  if(tile!=6) rgb = min(rgb,vec3(.82)) + .18*(1.-exp(-max(vec3(0.),rgb-.82)*5.));
+  float mist = smoothstep(10.,28.,length(world.xz))*.8;
+  color = vec4(mix(rgb,vec3(.79,.875,.95),mist),1.);
+  if(tile==7) color = vec4(.055,.09,.21,.52*(1.-smoothstep(.025,.25,dot(localXZ,localXZ))));
+}
+`
+
+const particleVertex = attributes + `
+uniform float time, pixels;
+uniform bool smoke;
+out vec4 fog;
+float hash(float n) { return fract(sin(n*73.69+4.8)*4123.57); }
+void main() {
+  float id = float(gl_VertexID);
+  float size;
+  vec3 p;
+  if(smoke){
+    float age = fract(hash(id+42.) + time*.24 + float(gl_InstanceID)*.35);
+    p = model[3].xyz + vec3(age*.95+.13*sin(age*8.),age*2.4,.09*cos(id));
+    size = .25+age*.95;
+    fog = vec4(.99,.96,.94,.21*(1.-age));
+  } else {
+    p = vec3(hash(id),fract(hash(id+117.)-time*(.085+.05*hash(id+82.))),hash(id+61.));
+    p *= vec3(26.,9.,26.);
+    p.xz += vec2(-13.) + .48*sin(time*.7+id+p.y*.62);
+    size = .018+.046*hash(id+95.);
+    fog = vec4(1.,1.,1.,.48+.4*hash(id+12.));
+  }
+  gl_Position = camera*vec4(p,1.);
+  gl_PointSize = clamp(pixels*size/max(.1,gl_Position.w),1.3,180.);
+}
+`
+
+const particleFragment = `#version 300 es
+precision mediump float;
+in vec4 fog;
+out vec4 color;
+void main(){
+  vec2 d = gl_PointCoord*2.-1.;
+  color = vec4(fog.rgb,fog.a*(1.-smoothstep(.04,1.,dot(d,d))));
+}
+`
+
+function program(gl, vs, fs) {
+  const p = gl.createProgram()
+  for (const [type, source] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) {
+    const shader = gl.createShader(type)
+    gl.shaderSource(shader, source)
+    gl.compileShader(shader)
+    gl.attachShader(p, shader)
+    gl.deleteShader(shader)
+  }
+  gl.linkProgram(p)
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
+    const logs = gl.getAttachedShaders(p).map(s => gl.getShaderInfoLog(s))
+    throw new Error([gl.getProgramInfoLog(p), ...logs].join('\n'))
+  }
+  return p
+}
+
+export function renderer(gl, data) {
+  const main = program(gl, vertex, fragment)
+  const shadow = program(gl, attributes + `
+    void main(){gl_Position=vec4(lightSpace((model*vec4(position,1.)).xyz),1.);}
+  `, '#version 300 es\nvoid main(){}')
+  const particles = program(gl, particleVertex, particleFragment)
+  const camera = gl.getUniformLocation(main, 'camera')
+  const eye = gl.getUniformLocation(main, 'eyeDir')
+  const time = gl.getUniformLocation(main, 'time')
+  const quality = gl.getUniformLocation(main, 'quality')
+  const particleCamera = gl.getUniformLocation(particles, 'camera')
+  const particleTime = gl.getUniformLocation(particles, 'time')
+  const pixels = gl.getUniformLocation(particles, 'pixels')
+  const smoke = gl.getUniformLocation(particles, 'smoke')
+
+  const vao = gl.createVertexArray()
+  gl.bindVertexArray(vao)
+  function upload(target, bytes, usage) {
+    const buffer = gl.createBuffer()
+    gl.bindBuffer(target, buffer)
+    gl.bufferData(target, bytes, usage)
+    return buffer
+  }
+  const vertices = upload(gl.ARRAY_BUFFER, data.vertices, gl.STATIC_DRAW)
+  const indices = upload(gl.ELEMENT_ARRAY_BUFFER, data.indices, gl.STATIC_DRAW)
+  for (let i = 0; i < 8; i++) gl.enableVertexAttribArray(i)
+  gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 36, 0)
+  gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 36, 12)
+  gl.vertexAttribPointer(2, 2, gl.FLOAT, false, 36, 24)
+  gl.vertexAttribPointer(3, 4, gl.UNSIGNED_BYTE, true, 36, 32)
+  const instances = upload(gl.ARRAY_BUFFER, data.instances, gl.DYNAMIC_DRAW)
+  for (let i = 4; i < 8; i++) gl.vertexAttribDivisor(i, 1)
+  function offset(first) {
+    for (let i = 0; i < 4; i++)
+      gl.vertexAttribPointer(i + 4, 4, gl.FLOAT, false, 64, first * 64 + i * 16)
+  }
+
+  const tex = gl.TEXTURE_2D
+  const fabric = gl.createTexture()
+  gl.activeTexture(gl.TEXTURE0)
+  gl.bindTexture(tex, fabric)
+  gl.texImage2D(tex, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, atlas())
+  gl.texParameteri(tex, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR)
+  gl.generateMipmap(tex)
+  gl.useProgram(main)
+  gl.uniform1i(gl.getUniformLocation(main, 'fabric'), 0)
+  gl.uniform1i(gl.getUniformLocation(main, 'depthMap'), 1)
+  const framebuffer = gl.createFramebuffer()
+  const depth = gl.createTexture()
+  gl.activeTexture(gl.TEXTURE1)
+  gl.bindTexture(tex, depth)
+  gl.texParameteri(tex, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
+  gl.texParameteri(tex, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
+  gl.texParameteri(tex, gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE)
+  gl.texParameteri(tex, gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL)
+  const scenery = { scene: data.scene.slice(0, 24), instances: data.instances.slice() }
+  let shadowSize = 0
+  const stats = { calls: 0, triangles: 0, gpuMs: null }
+  function batch(scene, group) {
+    const row = group * 4
+    const count = scene[row + 1], amount = scene[row + 3]
+    if (!count || !amount) return
+    offset(scene[row + 2])
+    gl.drawElementsInstanced(gl.TRIANGLES, count, gl.UNSIGNED_INT, scene[row] * 4, amount)
+    stats.calls++
+    stats.triangles += count / 3 * amount
+  }
+
+  function bake(size) {
+    gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer)
+    gl.texImage2D(tex, 0, gl.DEPTH_COMPONENT24, size, size, 0, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, null)
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, tex, depth, 0)
+    gl.drawBuffers([gl.NONE])
+    gl.readBuffer(gl.NONE)
+    if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE)
+      throw new Error('Could not allocate courtyard shadow map')
+    gl.viewport(0, 0, size, size)
+    gl.clear(gl.DEPTH_BUFFER_BIT)
+    gl.useProgram(shadow)
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, scenery.instances)
+    for (let i = 0; i < 6; i++) batch(scenery.scene, i)
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null)
+    shadowSize = size
+  }
+
+  const ext = gl.getExtension('EXT_disjoint_timer_query_webgl2')
+  const queries = ext ? Array.from({length: 4}, () => gl.createQuery()) : []
+  let read = 0, pending = 0
+  function startTimer() {
+    if (!ext) return false
+    if (gl.getParameter(ext.GPU_DISJOINT_EXT)) {
+      pending = 0
+      stats.gpuMs = null
+    }
+    if (pending && gl.getQueryParameter(queries[read], gl.QUERY_RESULT_AVAILABLE)) {
+      stats.gpuMs = gl.getQueryParameter(queries[read], gl.QUERY_RESULT) / 1e6
+      read = (read + 1) % queries.length
+      pending--
+    }
+    if (pending === queries.length) return false
+    gl.beginQuery(ext.TIME_ELAPSED_EXT, queries[(read + pending++) % queries.length])
+    return true
+  }
+
+  function draw(data, seconds, level) {
+    const timing = startTimer()
+    stats.calls = stats.triangles = 0
+    gl.bindVertexArray(vao)
+    gl.bindBuffer(gl.ARRAY_BUFFER, instances)
+    gl.enable(gl.DEPTH_TEST)
+    const size = level >= 3 ? 1024 : 2048
+    if (shadowSize !== size) bake(size)
+    const {scene, camera: m} = data
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, data.instances)
+    gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight)
+    gl.clearColor(.69, .83, .95, 1)
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
+    gl.useProgram(main)
+    gl.uniformMatrix4fv(camera, false, m)
+    // Cross the camera's right and up vectors, also valid for orthographic projection.
+    const x = m[4]*m[9]-m[8]*m[5], y = m[8]*m[1]-m[0]*m[9], z = m[0]*m[5]-m[4]*m[1]
+    const length = Math.hypot(x,y,z) || 1
+    gl.uniform3f(eye, x/length, y/length, z/length)
+    gl.uniform1f(time, seconds)
+    gl.uniform1i(quality, level)
+    for (let i = 0; i < scene.length / 4; i++) if (i !== 6 && i !== 7) batch(scene, i)
+    gl.depthMask(false)
+    gl.enable(gl.BLEND)
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA)
+    batch(scene, 6)
+    gl.useProgram(particles)
+    gl.uniformMatrix4fv(particleCamera, false, m)
+    gl.uniform1f(particleTime, seconds)
+    gl.uniform1f(pixels, gl.drawingBufferHeight * .5 * Math.hypot(m[1],m[5],m[9]))
+    gl.uniform1i(smoke, 0)
+    offset(0)
+    gl.drawArrays(gl.POINTS, 0, level >= 1 ? 470 : 1250)
+    stats.calls++
+    if (scene[31]) {
+      gl.uniform1i(smoke, 1)
+      offset(scene[30])
+      gl.drawArraysInstanced(gl.POINTS, 0, level >= 1 ? 9 : 18, scene[31])
+      stats.calls++
+    }
+    gl.disable(gl.BLEND)
+    gl.depthMask(true)
+    if (timing) gl.endQuery(ext.TIME_ELAPSED_EXT)
+    return stats
+  }
+
+  function dispose() {
+    for (const q of queries) gl.deleteQuery(q)
+    for (const p of [main, shadow, particles]) gl.deleteProgram(p)
+    for (const buffer of [vertices, indices, instances]) gl.deleteBuffer(buffer)
+    gl.deleteVertexArray(vao)
+    gl.deleteFramebuffer(framebuffer)
+    gl.deleteTexture(depth)
+    gl.deleteTexture(fabric)
+  }
+  return {draw, dispose}
+}

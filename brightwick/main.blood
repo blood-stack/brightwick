@@ -1,0 +1,20 @@
+namespace brightwick
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let g = brightwickcore.start()
+    let begin = std.perf.now_ns()
+    for i in 0i32..30000i32 {
+        let x: f32 = if i%541 < 260 { 1.0 } else { -1.0 }
+        let z: f32 = if i%787 < 250 { -1.0 } else { 0.25 }
+        brightwickcore.tick(mut g,x,z,true,if i%430 < 110 { 1.0 } else { 0.0 })
+    }
+    let ns = std.perf.now_ns() - begin
+    std.sys.Stdio.write_out("{\"ticks\":30000,\"ns\":$ns,\"actors\":[")?
+    for id in 0i32..4i32 {
+        let p = brightwickcore.pose(g,id,1.0)
+        assert p.x.abs() < 12.0 && p.z.abs() < 12.0
+        if id > 0 { std.sys.Stdio.write_out(",")? }
+        std.sys.Stdio.write_out("${p.x},${p.z},${p.yaw},${p.swing}")?
+    }
+    std.sys.Stdio.write_out("]}\n")?
+}

@@ -1,0 +1,136 @@
+namespace brightwicknative
+
+// The host owns one aligned allocation for the lifetime of this instance.
+priv const MATERIAL: u32 = 256
+priv const SCENE: u32 = 320
+priv const STATE: u32 = 1024
+priv const INSTANCES: u32 = 4096
+priv const LIMIT: u32 = 2048
+priv const VERTICES: u32 = INSTANCES + LIMIT * 64
+priv const INDICES: u32 = VERTICES + 250000 * 36
+
+@export("version") pub fn version() -> i32 { 1 }
+@export("stride") pub fn stride() -> i32 { std.mem.size_of<brightwickcore.Vertex>().to_i32() }
+@export("capacity") pub fn capacity() -> u32 { INDICES + 600000 * 4 }
+
+priv fn ptr<T>(base: u32, offset: u32) -> std.ffi.MutPtr<T> needs { std.Unsafe } {
+    std.ffi.MutPtr.from_raw<T>((base + offset).to_u64())
+}
+
+@export("reset") pub fn reset(base: u32) {
+    provide { std.Unsafe } {
+        ptr<brightwickcore.Game>(base, STATE).write(brightwickcore.start())
+    }
+}
+
+@export("init") pub fn init(base: u32) -> u32 {
+    provide { std.Unsafe } {
+        let m = brightwickcore.mesh()
+        let scene = ptr<u32>(base, SCENE)
+        for group in 0i32..32i32 {
+            let first = m.indices.len()
+            if group < 8 { brightwickcore.world(mut m, group) }
+            else { brightwickcore.character(mut m, (group-8)/6, (group-8)%6) }
+            scene.write_at(group.to_u64()*4, first.to_u32())
+            scene.write_at(group.to_u64()*4+1, (m.indices.len()-first).to_u32())
+        }
+        assert m.vertices.len() <= 250000 && m.indices.len() <= 600000
+        let vertices = ptr<brightwickcore.Vertex>(base, VERTICES)
+        for i in 0u64..m.vertices.len() { vertices.write_at(i, m.vertices[i]) }
+        let indices = ptr<u32>(base, INDICES)
+        for i in 0u64..m.indices.len() { indices.write_at(i, m.indices[i]) }
+        let header = [1u32,base+64,base+96,base+160,base+VERTICES,m.vertices.len().to_u32(),
+            base+INDICES,m.indices.len().to_u32(),base+SCENE,32u32,base+INSTANCES,LIMIT,base+MATERIAL,8u32,0u32,0u32]
+        for i in 0u64..16u64 { ptr<u32>(base, 0).write_at(i, header[i]) }
+        for i in 0u64..8u64 { ptr<u32>(base, MATERIAL).write_at(i, i.to_u32()) }
+        ptr<brightwickcore.Game>(base, STATE).write(brightwickcore.start())
+        base
+    }
+}
+
+priv fn joint_matrix(p: brightwickcore.Pose, id: i32, joint: i32) -> [f32; 16] {
+    let v = brightwickcore.pivot(id, joint)
+    let angle = match joint { 2 | 5 => p.swing, 3 | 4 => -p.swing, 1 => p.swing * 0.08, _ => 0.0 }
+    let (s,c) = std.f32.sin_cos(p.yaw)
+    let (a,b) = std.f32.sin_cos(angle)
+    let dy = v[1]*(1.0-b) + v[2]*a
+    let dz = v[2]*(1.0-b) - v[1]*a
+    [c,0.0,-s,0.0, s*a,b,c*a,0.0, s*b,-a,c*b,0.0,
+     p.x+s*dz,dy+0.09*p.swing*p.swing,p.z+c*dz,1.0]
+}
+
+priv fn visible(v: [f32; 16], t: [f32; 16]) -> bool {
+    let x = t[12]
+    let z = t[14]
+    let y0 = t[13] + 2.0*t[5]
+    let u = v[0]*x + v[8]*z + v[12]
+    let y = v[1]*x + v[5]*y0 + v[9]*z + v[13]
+    let r = 3.0*t[5]
+    u.abs() <= 1.0+r*(v[0].abs()+v[8].abs()) &&
+    y.abs() <= 1.0+r*(v[1].abs()+v[5].abs()+v[9].abs())
+}
+
+@export("frame") pub fn frame(base: u32, ticks: i32, alpha: f32) {
+    provide { std.Unsafe } {
+        let input = ptr<f32>(base, 64)
+        let quality = ptr<i32>(base, 88).read()
+        let state = ptr<brightwickcore.Game>(base, STATE)
+        let g = state.read()
+        assert ticks >= 0 && ticks <= 6
+        for _ in 0i32..ticks {
+            brightwickcore.tick(mut g, input.read_at(0), input.read_at(1), input.read_at(2)>0.5, input.read_at(3))
+        }
+        state.write(g)
+        let camera = brightwickcore.camera(g, alpha, input.read_at(4), input.read_at(5))
+        ptr<[f32; 16]>(base, 160).write(camera)
+        let portrait = ptr<i32>(base, 92).read()
+        let actors = ptr<[f32; 4]>(base, 96)
+        for id in 0i32..4i32 {
+            let p = brightwickcore.pose(g, id, alpha)
+            if portrait > 0 {
+                p.x = (id.to_f32()-1.5)*0.86
+                p.z = 3.0
+                p.yaw = (portrait-1).to_f32()*1.57079633
+                p.swing = 0.0
+            }
+            actors.write_at(id.to_u64(), [p.x,p.z,p.yaw,p.swing])
+        }
+        let scene = ptr<u32>(base, SCENE)
+        let matrices = ptr<[f32; 16]>(base, INSTANCES)
+        let n = 0u64
+        let first_frame = ptr<u32>(base, 56).read() == 0
+        for group in 0i32..32i32 {
+            let first = n
+            if group < 8 {
+                for i in 0i32..brightwickcore.count(group) {
+                    let t = brightwickcore.placement(group, i)
+                    if !first_frame && group != 0 && !visible(camera, t) { continue }
+                    // Leave a clear sight line through the camera-facing forest edge.
+                    if !first_frame && (group == 1 || group == 4) && camera[2]*t[12]+camera[10]*t[14] < -0.23 { continue }
+                    if quality >= 2 && group == 4 && i%2 == 1 { continue }
+                    assert n < LIMIT.to_u64()
+                    matrices.write_at(n,t)
+                    n += 1
+                }
+                if group == 6 {
+                    for id in 0i32..4i32 {
+                        let p = actors.read_at(id.to_u64())
+                        let r = if id < 2 { 0.92f32 } else { 0.72f32 }
+                        assert n < LIMIT.to_u64()
+                        matrices.write_at(n,[r,0.0,0.0,0.0, 0.0,1.0,0.0,0.0, 0.0,0.0,r,0.0, p[0],0.0,p[1],1.0])
+                        n += 1
+                    }
+                }
+            } else {
+                let id = (group-8)/6
+                let p = actors.read_at(id.to_u64())
+                assert n < LIMIT.to_u64()
+                matrices.write_at(n,joint_matrix(brightwickcore.Pose { x:p[0], z:p[1], yaw:p[2], swing:p[3] },id,(group-8)%6))
+                n += 1
+            }
+            scene.write_at(group.to_u64()*4+2,first.to_u32())
+            scene.write_at(group.to_u64()*4+3,(n-first).to_u32())
+        }
+        ptr<u32>(base, 56).write(n.to_u32())
+    }
+}

@@ -1,0 +1,11 @@
+{
+  "name": "brightwick",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/serve.mjs static --dir web",
+    "start": "node scripts/serve.mjs static --dir web",
+    "build": "BLOOD_WASM_LD=${BLOOD_WASM_LD:-wasm-ld-19} blood build brightwicknative --release --target wasm32-unknown-unknown --emit cdylib -o web/brightwick.wasm",
+    "test": "node tests/probe.mjs && node tests/runtime.mjs"
+  }
+}

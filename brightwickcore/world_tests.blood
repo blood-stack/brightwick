@@ -1,0 +1,60 @@
+namespace brightwickcore
+
+test "world respects mesh and instance budgets" {
+    let tris: u64 = 0
+    let instances: i32 = 0
+    for group in 0..8 {
+        let g = group.to_i32()
+        let m = mesh()
+        world(mut m, g)
+        if g == 7 { assert m.indices.len() == 0 }
+        else { assert m.indices.len() > 0 }
+        tris += m.indices.len() / 3 * count(g).to_u64()
+        instances += count(g)
+        let i: i32 = 0
+        while i < count(g) {
+            let t = placement(g, i)
+            assert t[15] == 1.0 && t[5] > 0.0
+            i += 1
+        }
+    }
+    assert tris <= 100000 && instances <= 2000
+}
+
+test "world closes the perimeter and places smoke above three roofs" {
+    assert count(2) == 48
+    assert count(7) == 3
+    for i in 0..3 {
+        let t = placement(7, i.to_i32())
+        assert t[13] > 4.0 && t[14] <= -7.0
+        assert (t[12] - (i.to_f32() - 1.0) * 7.0).abs() < 2.25
+    }
+}
+
+test "world water and lights retain their materials" {
+    let m = mesh()
+    world(mut m, 0)
+    let water = false
+    let lit = false
+    for v in m.vertices {
+        if v.rgba >> 24 == 5 {
+            assert (v.x - 6.0).abs() <= 2.5 && (v.z - 3.0).abs() <= 2.5
+            water = true
+        }
+        if v.rgba >> 24 == 6 { lit = true }
+    }
+    assert water && lit
+}
+
+test "cottage doorways have a walking path and snowy shrubs" {
+    let m = mesh()
+    world(mut m,0)
+    for door in [-7.0f32,0.0,7.0] {
+        let path = false
+        for v in m.vertices {
+            if (v.x-door).abs()<0.65 && v.z > -4.8 && v.z < -4.0 && v.y>0.0 && v.y<0.02 { path=true }
+        }
+        assert path
+    }
+    assert count(3) >= 30
+}

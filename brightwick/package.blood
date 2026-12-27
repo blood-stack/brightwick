@@ -1,0 +1,5 @@
+Package {
+    name: "brightwick"
+    entry: "brightwick.main"
+    deps: [Dep { name: "brightwickcore" }]
+}

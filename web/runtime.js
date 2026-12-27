@@ -1,0 +1,51 @@
+// Round absolute timestamps once. A tick costs exactly one million scaled units.
+export function clock() {
+  let last, rest = 0
+  return now => {
+    const us = Math.round(now * 1000)
+    rest += Math.max(0, Math.min(100000, us - (last ?? us))) * 60
+    last = us
+    const ticks = Math.floor(rest / 1000000)
+    rest %= 1000000
+    return {ticks, alpha: rest / 1000000}
+  }
+}
+
+export function qualityControl() {
+  let level = 0, good = 0, bad = 0, mean = 16.67
+  return ms => {
+    mean += (ms - mean) * .1
+    good = ms < 17.2 || (mean < 17.2 && ms < 19) ? good + ms : 0
+    bad = mean > 18.5 ? bad + ms : 0
+    if (bad >= 2000) { level = Math.min(5, level+1); bad = 0 }
+    if (good >= 10000) { level = Math.max(0, level-1); good = 0 }
+    return level
+  }
+}
+
+export async function owner(bytes) {
+  const {instance:{exports:e}} = await WebAssembly.instantiate(bytes)
+  e.__wasm_call_ctors?.()
+  if (e.version() !== 1 || e.stride() !== 36) throw Error('Unsupported Brightwick ABI')
+  const base = e.blood_alloc(e.capacity(),16) >>> 0
+  if (!base || e.init(base) !== base) throw Error('Courtyard allocation failed')
+  const header = new Uint32Array(e.memory.buffer,base,16).slice()
+  const [version,input,actor,camera,vertex,nv,index,ni,scene,groups,instances,capacity] = header
+  if (version !== 1 || groups !== 32 || !nv || !ni || ni%3) throw Error('Invalid courtyard layout')
+  function views() {
+    const b = e.memory.buffer
+    return {actors:new Float32Array(b,actor,16), camera:new Float32Array(b,camera,16),
+      vertices:new Uint8Array(b,vertex,nv*36), indices:new Uint32Array(b,index,ni),
+      scene:new Uint32Array(b,scene,groups*4), instances:new Float32Array(b,instances,capacity*16)}
+  }
+  return {
+    reset() { e.reset(base) },
+    frame(values,ticks,alpha) {
+      new Float32Array(e.memory.buffer,input,6).set(values.slice(0,6))
+      new Int32Array(e.memory.buffer,input+24,1)[0] = values[6]
+      new Int32Array(e.memory.buffer,input+28,1)[0] = values[7] ?? 0
+      e.frame(base,ticks,alpha)
+      return views()
+    }
+  }
+}

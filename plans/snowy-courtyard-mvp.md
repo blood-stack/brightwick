@@ -320,3 +320,11 @@ Keep farming, quests, sewing, save files, audio and multiplayer outside this MVP
 - [ ] Integrate world and character art, then check controls, recovery and benchmarks.
 
 The original checkout contained only the image. Landmark coordinates and camera views are reconstructed. The user selected five Astra medium workers, staggered by available slots. Run blood test, pnpm build and pnpm test, then follow docs/smoke-tests.md. Hardware results require direct measurement.
+
+### Playable checkpoint
+
+- [x] Blood 0.0.25 math and exported-memory probe, 110,892-triangle Chrome prototype, 16 mesh tests and 24 initial scene/simulation checks.
+- [x] Integrated all five workers, four characters, village, controls, orbit, labels and context recovery. Initial Chrome captures in ignored captures/. Native/Wasm final poses matched after 30,000 ticks. Memory stayed at 19,529,728 bytes in the latest Wasm soak.
+- [x] User requested a current-state commit before continuing. Commit subject feat: build playable Brightwick winter courtyard.
+- [ ] Resolve native Clang rejection of --export-memory on eight ABI checks. 49 other release checks passed. Repeat blood check, blood test --release, pnpm build and pnpm test.
+- [ ] Finish three Chrome runs at 2560×1440, review captures and document acceptance gaps. Iris Xe and mobile hardware unavailable here. No release claim.

@@ -1,0 +1,32 @@
+namespace brightwickcore
+
+priv fn verify_character(id: i32, height: f32) {
+    let m = mesh()
+    let top: f32 = 0.0
+    let bottom: f32 = 2.0
+    let garment = false
+    for joint in 0..6 {
+        let before = m.indices.len()
+        character(mut m, id, joint.to_i32())
+        assert m.indices.len() > before
+        let anchor = pivot(id, joint.to_i32())
+        assert anchor[1] >= 0.0 && anchor[1] < height
+    }
+    assert m.indices.len() <= 45000
+    for v in m.vertices {
+        if v.y > top { top = v.y }
+        if v.y < bottom { bottom = v.y }
+        if v.rgba >> 24 == (id + 1).to_u32() {
+            assert v.rgba & 0xffffff == 0xffffff
+            if v.u == 0.5 && v.nz > 0.9 { garment = true }
+        }
+    }
+    assert garment
+    assert std.f32.abs(top - height) < 0.001
+    assert std.f32.abs(bottom) < 0.001
+}
+
+test "Kevin sweater and proportions" { verify_character(0, 1.75) }
+test "Helen knit and proportions" { verify_character(1, 1.645) }
+test "Filippe scarf and proportions" { verify_character(2, 0.875) }
+test "Harry tracksuit and proportions" { verify_character(3, 0.875) }
