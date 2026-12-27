@@ -30,3 +30,9 @@ Use the hardware matrix and thresholds in the plan. Keep benchmark quality at ze
 **Action** — Run `pnpm pns` on a new checkout. Open the Wi-Fi URL from another device on the same non-guest wireless network, then try the tailnet URL over mobile data. Stop the preview and run `pnpm start` without edits.
 
 **Expected** — The first start builds Wasm, skips busy ports and verifies the phone URL. All addresses return the same game. A loopback-only launch omits the Wi-Fi URL. The second start reuses the module. No repository metadata is served.
+
+## Persistent preview
+
+**Action** — Run `tests/service.sh` from the checkout after installing the service. Run `brightwick-url` from another directory. Check the printed addresses. Start a separate development preview with `pns`.
+
+**Expected** — The user service and timer are enabled and active, lingering is enabled, and the served Wasm matches the build. The URL command prints the fixed port 3002. The development preview uses another free port.

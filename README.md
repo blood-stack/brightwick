@@ -2,7 +2,17 @@
 
 Explore a snowy 24 × 24 courtyard as Kevin. Walk alongside Helen, Filippe and Harry Pawter, orbit the Christmas tree, or zoom in to see the hand-built winter outfits.
 
-## Play
+## Persistent server
+
+Run `brightwick-url` from any directory on the configured host. It checks the running game and prints the localhost, Wi-Fi and Tailscale links available now. The service stays on **port 3002**. No terminal needs to stay open.
+
+Install or update from this directory with `scripts/install-service.sh`. It requires the local systemd-service helper in ~/linux-config, the build tools below, /usr/bin/node and curl. Installation prepares the Wasm file, links the URL command into ~/.local/bin and enables a user service and health timer. Reserve port 3002 for Brightwick. If the port is occupied the service retries without switching ports.
+
+The server exposes web/ on all interfaces allowed by your firewall. With user lingering enabled, it starts at boot and survives logout. It restarts after a crash and a timer checks the Wasm file every minute after a two-minute startup grace period. Run `pnpm build` after Blood changes, then reload the page. Keep the checkout in place.
+
+Use `systemctl --user status brightwick.service` for diagnostics. To stop persistent serving, run `systemctl --user disable --now brightwick-healthcheck.timer brightwick.service`. Disable both so the timer cannot start the server again.
+
+## Separate development preview
 
 Use Blood 0.0.25, wasm-ld-19, Node 22, pnpm and hardware-accelerated Chrome. Set BLOOD_WASM_LD to another compatible linker path if necessary. The committed lock pins official pkg/math. Start from the repository root. The launcher builds missing or stale WebAssembly before serving.
 
