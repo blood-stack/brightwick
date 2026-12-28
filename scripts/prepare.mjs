@@ -1,7 +1,7 @@
 // Shared by pnpm build, preview startup and the persistent Wasm endpoint.
 import {execFile} from 'node:child_process'
 import {createHash} from 'node:crypto'
-import {existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync} from 'node:fs'
+import {copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync} from 'node:fs'
 import {homedir} from 'node:os'
 import {pathToFileURL} from 'node:url'
 import {parseArgs, promisify} from 'node:util'
@@ -21,8 +21,17 @@ function fingerprint() {
   return hash.digest('hex')
 }
 
-function signature(inputs) {
-  return inputs + ':' + createHash('sha256').update(readFileSync(output)).digest('hex')
+function signature(inputs, file = output) {
+  return inputs + ':' + createHash('sha256').update(readFileSync(file)).digest('hex')
+}
+
+export function prepareVercel(dryRun = false) {
+  const release = 'deploy/brightwick.wasm'
+  if (readFileSync('deploy/brightwick.inputs','utf8') !== signature(fingerprint(), release))
+    throw new Error('Stale Wasm release. Run pnpm refresh-wasm and commit deploy/.')
+  if (dryRun) return 'verified'
+  copyFileSync(release, output)
+  return 'installed'
 }
 
 async function build(force, dryRun) {
@@ -58,21 +67,22 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   let flags
   try {
     flags = parseArgs({options:{
-      help:{type:'boolean',short:'h'}, force:{type:'boolean'}, 'dry-run':{type:'boolean'},
+      help:{type:'boolean',short:'h'}, force:{type:'boolean'}, vercel:{type:'boolean'}, 'dry-run':{type:'boolean'},
       quiet:{type:'boolean'}, plain:{type:'boolean'}, json:{type:'boolean'}
     }}).values
+    if (flags.force && flags.vercel) throw new Error('Choose --force or --vercel')
   } catch (error) {
     console.error(error.message)
     process.exit(2)
   }
   if (flags.help) {
-    console.log('Usage: node scripts/prepare.mjs [--force] [--dry-run] [--plain | --json | --quiet]\nBuild changed Wasm inputs. Use --force to rebuild or --dry-run to preview.')
+    console.log('Usage: node scripts/prepare.mjs [--force | --vercel] [--dry-run] [--plain | --json | --quiet]\nBuild changed Wasm inputs. Use --vercel to verify and install deploy/, --force to rebuild or --dry-run to preview.')
   } else {
     try {
-      const status = await prepare(flags.force, flags['dry-run'])
+      const status = flags.vercel ? prepareVercel(flags['dry-run']) : await prepare(flags.force, flags['dry-run'])
       if (!flags.quiet) console.log(flags.json ? JSON.stringify({status,output}) : (flags.plain ? '' : '🧱 ') + output + ' ' + status)
     } catch (error) {
-      console.error((flags.plain ? '' : '❌ ') + 'Brightwick build failed. Check blood and wasm-ld-19.', error.stderr || error.message)
+      console.error((flags.plain ? '' : '❌ ') + (flags.vercel ? 'Brightwick release verification failed.' : 'Brightwick build failed. Check blood and wasm-ld-19.'), error.stderr || error.message)
       process.exitCode = 3
     }
   }

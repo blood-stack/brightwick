@@ -57,3 +57,9 @@ Use the hardware matrix and thresholds in the plan. Keep benchmark quality at ze
 **Action** — Save a Blood change and reload the local, Wi-Fi and Tailscale pages together. Run `brightwick-url --json`, then repeat without editing.
 
 **Expected** — The first Wasm requests share a rebuild. Unchanged requests reuse the file. The map lists only verified links. The preview test uses a temporary compiler fixture to check failure, recovery and stale output replacement.
+
+## Git production build
+
+**Action** Run `node scripts/prepare.mjs --vercel --dry-run` and `node tests/preview.mjs`. After pushing, compare the Vercel production SHA with main and request `/brightwick.wasm` from the standalone game.
+
+**Expected** The dry run reports verified. The tests reject changed source and binary inputs. Production is READY for the pushed SHA and the served module matches `deploy/brightwick.wasm`.

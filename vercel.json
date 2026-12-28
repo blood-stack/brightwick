@@ -1,0 +1,6 @@
+{
+  "framework": null,
+  "installCommand": "",
+  "buildCommand": "node scripts/prepare.mjs --vercel",
+  "outputDirectory": "web"
+}

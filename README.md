@@ -62,6 +62,12 @@ Portrait and landscape use a narrower camera view. A translucent thumbstick sits
 
 Append `--mobile` to the Chrome check for the touch layouts. This exercises a desktop GPU under emulation. Repeat on physical phones for release.
 
+## Production
+
+The Vercel project `brightwick-hp` publishes `web/` from `blood-stack/brightwick` on `main`. Run `pnpm refresh-wasm` after changing Blood sources, workspace files or package.json. Commit both files in `deploy/` with the change. The Vercel build verifies the source and module fingerprints before copying the module into the site.
+
+Run `node scripts/prepare.mjs --vercel --dry-run` to verify the release locally and `node tests/preview.mjs` to check stale releases.
+
 ## Version history
 
 Visual versions appear in the browser tab and Git tags. The original is v1.0.0. Increment the patch for each visual trial, the minor for a successful trial that passes visual and performance checks, and the major for a substantial visual upgrade. Reset smaller numbers on promotion.
