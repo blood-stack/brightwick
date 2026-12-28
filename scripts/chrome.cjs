@@ -85,14 +85,22 @@ async function greetings(page, touch) {
       const badge=await box.locator('strong').boundingBox()
       assert.ok(Math.abs(badge.x+badge.width/2-width/2)<2, 'keep the name between the two speakers on short screens')
     }
+    const narrow = touch && width<=480
+    if(narrow) assert.ok(rect.y>=height*.70, 'keep the bubble below the plushes')
     for(const selector of ['#talk','#stick','nav']) {
       const other = await page.locator(selector).boundingBox()
+      if(narrow) assert.equal(other,null,selector+' must hide during narrow chat')
       if(other) assert.ok(rect.y+rect.height<=other.y || other.y+other.height<=rect.y ||
         rect.x+rect.width<=other.x || other.x+other.width<=rect.x, selector+' overlaps '+name)
     }
     await page.screenshot({path:'captures/chat-'+name+'-'+width+'.png',scale:'css'})
-    await talk()
+    if(narrow) await page.touchscreen.tap(12,12)
+    else await talk()
     await box.waitFor({state:'hidden'})
+    if(narrow) {
+      assert.ok(await page.locator('#stick').isVisible())
+      assert.ok(await page.locator('nav').isVisible())
+    }
   }
   await page.locator('#reset').click()
   await check('Filippe')
@@ -230,8 +238,10 @@ async function verify(page) {
       await phone.waitForFunction(()=>window.brightwick?.ready)
       const touch=await phone.context().newCDPSession(phone)
       const dispatch=(type,...touchPoints)=>touch.send('Input.dispatchTouchEvent',{type,touchPoints})
-      await phone.setViewportSize({width:320,height:568})
-      await greetings(phone,true)
+      for(const [width,height] of [[372,454],[320,568]]){
+        await phone.setViewportSize({width,height})
+        await greetings(phone,true)
+      }
       for(const [width,height,name] of [[390,844,'mobile'],[844,390,'landscape']]){
         await phone.setViewportSize({width,height})
         await greetings(phone,true)
@@ -242,6 +252,7 @@ async function verify(page) {
         const finger={id:1,x:stick.x+stick.width/2,y:stick.y+stick.height*.79}
         await phone.locator('#talk').tap()
         assert.ok(await phone.locator('#greeting').isVisible())
+        if(width<=480) await phone.locator('#greeting').tap()
         await dispatch('touchStart',finger)
         await phone.waitForFunction(()=>brightwick.actors[1]>3.1)
         assert.ok(await phone.locator('#greeting').isHidden())

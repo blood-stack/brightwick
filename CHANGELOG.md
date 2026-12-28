@@ -1,5 +1,9 @@
 # Brightwick changelog
 
+## v1.1.2
+
+- On narrow touch screens, greetings sit below the companions. Tap anywhere in the game to close the greeting and bring back the controls.
+
 ## v1.1.1
 
 - Push the snowball from either side of center. It grows on fresh snow and leaves a widening track until full. Reset clears the track.

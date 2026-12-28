@@ -56,9 +56,11 @@ The [performance record](docs/performance.md) covers the GTX 1070 trial, frame p
 
 ## Mobile
 
+On touch screens up to 480 CSS pixels wide, the greeting replaces the controls at the bottom of the scene. Tap anywhere inside the game to close it and restore the controls.
+
 Portrait and landscape use a narrower camera view. A translucent thumbstick sits inside the lower-left safe area. The inner tenth is a dead zone. Drag past the rim for full speed and swipe elsewhere with a second finger to turn. Release to stop. The landscape camera lifts the party above the controls. The 3D buffer is capped at 2× CSS resolution and about 1.4 million pixels. HUD elements and the illustrated cottage sign remain native. Under sustained pressure, optional effects scale back before a further 20% reduction per axis.
 
-Append `--mobile` to the Chrome check for the two touch layouts. This exercises a desktop GPU under emulation. Repeat on physical phones for release.
+Append `--mobile` to the Chrome check for the touch layouts. This exercises a desktop GPU under emulation. Repeat on physical phones for release.
 
 ## Version history
 

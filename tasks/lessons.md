@@ -9,3 +9,4 @@
 - Check the named speaker over time after releasing movement. Static distance checks miss other companions catching up.
 - Verify both the loaded tab version and a rendered greeting. An old tab or a browser without WebGL2 can hide a healthy preview.
 - Measure camera distance after rapid wheel events. Opposite single clicks alone miss excessive travel from accumulated input.
+- When a fixed hit area extends a button, check the pressed state too. A transform on the button changes the containing block and can drop outside taps.

@@ -106,3 +106,12 @@ output{top:50%;left:50%;transform:translate(-50%,-50%);padding:14px 20px}
 @media(any-pointer:coarse) and (max-height:640px){
   #greeting strong{left:50%;translate:-50% 0}
 }
+@media(any-pointer:coarse) and (max-width:480px){
+  body:has(#greeting:not([hidden])) :is(header,section,#labels,#stick,#talk){display:none}
+  #greeting{
+    inset:auto 0 calc(18px + env(safe-area-inset-bottom));margin-inline:auto;translate:none;transform:none;
+    --width:min(320px,calc(100vw - 32px))
+  }
+  /* Extend the existing close button across the scene without passing taps to the camera. */
+  #greeting:before{content:"";position:fixed;inset:0}
+}
