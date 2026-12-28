@@ -72,7 +72,7 @@ async function greetings(page, touch) {
     const rect = await box.boundingBox()
     const {width,height} = page.viewportSize()
     assert.ok(rect.x >= 0 && rect.y >= 0 && rect.x+rect.width <= width && rect.y+rect.height <= height)
-    for(const selector of ['#talk','#stick','footer']) {
+    for(const selector of ['#talk','#stick','nav']) {
       const other = await page.locator(selector).boundingBox()
       if(other) assert.ok(rect.y+rect.height<=other.y || other.y+other.height<=rect.y ||
         rect.x+rect.width<=other.x || other.x+other.width<=rect.x, selector+' overlaps '+name)
@@ -112,7 +112,7 @@ async function verify(page) {
   })
   await page.waitForTimeout(10000)
   const peakDraws = await page.evaluate(()=>Math.max(...brightwick.frames.map(f=>f[4])))
-  assert.ok(peakDraws > 0 && peakDraws <= 33,'orbit exceeded the original 33 draws: '+peakDraws)
+  assert.ok(peakDraws > 0 && peakDraws <= 10,'orbit exceeded 10 draws: '+peakDraws)
   console.log(JSON.stringify(await page.evaluate(()=>{
     const m=brightwick
     m.record=false
@@ -184,8 +184,20 @@ async function verify(page) {
   try {
     const page=await browser.newPage({viewport:{width:2560,height:1440}})
     page.on('pageerror',console.error)
+    await page.addInitScript(()=>{
+      window.timerRequests=0
+      const lookup=WebGL2RenderingContext.prototype.getExtension
+      WebGL2RenderingContext.prototype.getExtension=function(name) {
+        if(name==='EXT_disjoint_timer_query_webgl2') window.timerRequests++
+        return lookup.call(this,name)
+      }
+    })
+    await page.goto(url.origin)
+    await page.locator('#talk').waitFor({state:'visible'})
+    assert.equal(await page.evaluate(()=>timerRequests),0,'skip GPU timers during play')
     await page.goto(url.href)
     await page.waitForFunction(()=>window.brightwick?.ready)
+    assert.equal(await page.evaluate(()=>timerRequests),1,'keep GPU timings in benchmark mode')
     console.log(await page.evaluate(()=>{
       const gl=document.querySelector('canvas').getContext('webgl2')
       return gl.getParameter(gl.getExtension('WEBGL_debug_renderer_info').UNMASKED_RENDERER_WEBGL)

@@ -83,7 +83,7 @@ async function compare([width,height]) {
       console.log(JSON.stringify({size,baseline,current}))
       assert.equal(baseline.name,'original')
       assert.equal(baseline.draws,33)
-      assert.ok(current.draws > 0 && current.draws <= baseline.draws)
+      assert.ok(current.draws > 0 && current.draws <= 10,'batch the 24 character joints')
       await page.close()
     }
   } finally {

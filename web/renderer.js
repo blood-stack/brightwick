@@ -14,6 +14,8 @@ vec3 lightSpace(vec3 p) {
 `
 
 const vertex = attributes + `
+layout(location=8) in uint joint;
+uniform mat4 joints[24];
 out vec3 world, shade, lightUV;
 out vec3 fill, lighting;
 uniform vec3 eyeDir;
@@ -21,8 +23,10 @@ out vec2 cloth, localXZ;
 flat out int tile;
 
 void main() {
-  world = (model*vec4(position,1.)).xyz;
-  vec3 surface = normalize(mat3(model)*normal);
+  mat4 transform = model;
+  if (joint > 0u) transform = joints[joint-1u];
+  world = (transform*vec4(position,1.)).xyz;
+  vec3 surface = normalize(mat3(transform)*normal);
   tile = int(tint.a * 255. + .5);
   shade = tint.rgb;
   localXZ = position.xz;
@@ -225,7 +229,7 @@ function program(gl, vs, fs) {
   return p
 }
 
-export function renderer(gl, data) {
+export function renderer(gl, data, profile = false) {
   const main = program(gl, vertex, fragment)
   const shadow = program(gl, attributes + `
     void main(){gl_Position=vec4(lightSpace((model*vec4(position,1.)).xyz),1.);}
@@ -235,6 +239,7 @@ export function renderer(gl, data) {
   const marks = gl.getUniformLocation(prints, 'marks')
   const particles = program(gl, particleVertex, particleFragment)
   const camera = gl.getUniformLocation(main, 'camera')
+  const joints = gl.getUniformLocation(main, 'joints[0]')
   const eye = gl.getUniformLocation(main, 'eyeDir')
   const time = gl.getUniformLocation(main, 'time')
   const quality = gl.getUniformLocation(main, 'quality')
@@ -258,6 +263,16 @@ export function renderer(gl, data) {
   gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 36, 12)
   gl.vertexAttribPointer(2, 2, gl.FLOAT, false, 36, 24)
   gl.vertexAttribPointer(3, 4, gl.UNSIGNED_BYTE, true, 36, 32)
+  // Zero keeps the instanced world transform. Characters have one rigid joint per vertex.
+  const jointIds = new Uint8Array(data.vertices.byteLength/36)
+  for (let group=8; group<32; group++) {
+    const start = data.scene[group*4], end = start + data.scene[group*4+1]
+    for (let i=start; i<end; i++) jointIds[data.indices[i]] = group-7
+  }
+  const jointBuffer = upload(gl.ARRAY_BUFFER,jointIds,gl.STATIC_DRAW)
+  gl.enableVertexAttribArray(8)
+  gl.vertexAttribIPointer(8,1,gl.UNSIGNED_BYTE,0,0)
+  const actorStart = data.scene[32], actorCount = data.indices.length - actorStart
   const instances = upload(gl.ARRAY_BUFFER, data.instances, gl.DYNAMIC_DRAW)
   for (let i = 4; i < 8; i++) gl.vertexAttribDivisor(i, 1)
   function offset(first) {
@@ -327,7 +342,7 @@ export function renderer(gl, data) {
     shadowSize = size
   }
 
-  const ext = gl.getExtension('EXT_disjoint_timer_query_webgl2')
+  const ext = profile && gl.getExtension('EXT_disjoint_timer_query_webgl2')
   const queries = ext ? Array.from({length: 4}, () => gl.createQuery()) : []
   let read = 0, pending = 0
   function startTimer() {
@@ -356,7 +371,8 @@ export function renderer(gl, data) {
     const size = level >= 3 ? 1024 : 2048
     if (shadowSize !== size) bake(size)
     const {scene, camera: m} = data
-    gl.bufferSubData(gl.ARRAY_BUFFER, 0, data.instances)
+    const jointOffset = scene[34]*16
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, data.instances, 0, jointOffset)
     gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight)
     gl.clearColor(.69, .83, .95, 1)
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
@@ -368,7 +384,11 @@ export function renderer(gl, data) {
     gl.uniform3f(eye, x/length, y/length, z/length)
     gl.uniform1f(time, seconds)
     gl.uniform1i(quality, level)
-    for (let i = 0; i < scene.length / 4; i++) if (i !== 6 && i !== 7) batch(scene, i)
+    for (let i=0; i<6; i++) batch(scene,i)
+    gl.uniformMatrix4fv(joints, false, data.instances, jointOffset, 24*16)
+    gl.drawElements(gl.TRIANGLES,actorCount,gl.UNSIGNED_INT,actorStart*4)
+    stats.calls++
+    stats.triangles += actorCount/3
     gl.depthMask(false)
     gl.enable(gl.BLEND)
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA)
@@ -404,7 +424,7 @@ export function renderer(gl, data) {
   function dispose() {
     for (const q of queries) gl.deleteQuery(q)
     for (const p of [main, shadow, particles, prints]) gl.deleteProgram(p)
-    for (const buffer of [vertices, indices, instances]) gl.deleteBuffer(buffer)
+    for (const buffer of [vertices, indices, jointBuffer, instances]) gl.deleteBuffer(buffer)
     gl.deleteVertexArray(vao)
     gl.deleteFramebuffer(framebuffer)
     gl.deleteTexture(depth)

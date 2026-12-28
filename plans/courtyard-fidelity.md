@@ -68,4 +68,14 @@ Three QA checks reproduced blocked sidesteps, missing snow pile collisions and a
 
 QA caught a stale measurement snapshot after the seal update. Rebuilt the integrated trial with Filippe’s two tail tips and waddle. Blood check, 77 release tests, build, Node suite, Chrome recovery, keyboard, touch, both orientations and three preview links passed. The comparison now excludes the initial shadow bake from timing and draw counts. Three repeats kept 33 peak draws and improved median time at each size. Landscape p95 was 0.094 ms higher. See [the measurements](../docs/performance.md). Repeat with the final pines before deciding on a minor release.
 
-- [ ] Publish only the built game to the existing production project. Verify the live commit and bytes, then post the test links.
+- [x] Publish only the built game to the existing production project. The live alias reported 3efd919 and served all nine matching files. Jarvis confirmed the version post and all links.
+
+## Staggered pines and frame submission
+
+- [x] Record the new branch silhouettes and test the same scene with a single joint draw for all four characters. Compare pixels at identical ticks before accepting the optimization.
+- [x] Skip GPU timer queries outside the benchmark. Check the full-quality scene, recovery, closeups, both touch layouts and paired performance.
+- [ ] Only promote the trial after the median and slower frame checks, live game and test links have been checked.
+
+All 24 actor meshes and transforms are contiguous, with one rigid transform per joint. Keep the Blood ABI and the world instance path unchanged. Budget 10 normal draws when footprints are active. Roll back the renderer change if indexed transforms distort a pose or hurt performance.
+
+- v1.0.11 — The new checks first detected 33 draws and one timing request during ordinary play. After batching, peak steady draws are 10 and ordinary play requests no timer. The staged scene uses 99,576 triangles. At 1280 × 720 with the same atlas the four turnaround images matched exactly. Motion differed by up to one channel level, also observed in an unchanged-renderer control. Chrome passed context restore, three greetings, orbit, keyboard and touch. Both emulated orientations held quality zero and recorded 240 callbacks in four seconds.

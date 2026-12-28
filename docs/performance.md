@@ -2,6 +2,10 @@
 
 The release gate is open. These runs measure Chrome on the available GTX 1070. They do not qualify the integrated GPU, mobile or high-refresh targets.
 
+## Joint batching v1.0.11
+
+The same comparison now checks a maximum of ten draws after the shadow bake. The four walkers use one indexed draw instead of 24. The first paired trial measured median times of 0.606, 0.325 and 0.356 ms at the three sizes below, against 0.700, 0.369 and 0.387 ms originally. The normal game no longer queries a GPU timer. The Chrome benchmark explicitly enables it and verifies both paths. A fresh shadow map at startup or after a quality change can add five draws.
+
 ## Winter courtyard v1.0.10
 
 Run `node tests/compare.cjs` from a checkout with tag v1.0.0, Google Chrome, playwright-core, Git, tar and the Blood build tools. The test builds the original in a temporary directory, prepares the current checkout and alternates both builds at full quality. Each run measures 192 batches of 16 frames after eight warm-up batches. The four views are spawn, orbiting overview, close orbit and the portrait lineup. A one-pixel readback waits for rendering to finish before switching builds.

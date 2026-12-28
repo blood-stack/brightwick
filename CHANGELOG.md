@@ -1,5 +1,11 @@
 # Brightwick changelog
 
+## v1.0.11
+
+- Staggered snowy branches replace the stacked pine cones. Ornaments hang from the branch tips.
+- Zoom buttons sit below the top toolbar, clear of the thumb controls.
+- The four walkers draw together. GPU timing runs only in benchmark mode.
+
 ## v1.0.10
 
 - Filippe waddles on his belly and lifts both tips of his plush tail together.

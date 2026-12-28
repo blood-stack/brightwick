@@ -225,7 +225,7 @@ async function boot(){
     game=next
     clear()
     adapt=qualityControl()
-    gpu=renderer(gl,game.frame(input,0,1))
+    gpu=renderer(gl,game.frame(input,0,1),bench)
     message.hidden=true
     raf=requestAnimationFrame(loop)
   }catch(error){if(id===generation)recover(error)}

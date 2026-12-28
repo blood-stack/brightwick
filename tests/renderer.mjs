@@ -7,6 +7,7 @@ const input=[0,0,0,1,16/9,2.55,0]
 const first=engine.frame(input,0,1)
 const {scene,vertices,indices}=first
 const data=new DataView(vertices.buffer,vertices.byteOffset,vertices.length)
+const ownerByVertex=new Int8Array(vertices.length/36).fill(-1)
 const materials = new Set()
 for(let i=0;i<vertices.length;i+=36) {
   for(let lane=0;lane<32;lane+=4) assert.ok(Number.isFinite(data.getFloat32(i+lane,true)))
@@ -19,9 +20,22 @@ for(let g=0;g<32;g++){
   assert.ok(start+count<=indices.length)
   assert.equal(count%3,0)
   assert.ok((offset+n)*16<=first.instances.length)
+  const joint = g<8 ? 0 : g-7
+  for(let i=start;i<start+count;i++) {
+    const v=indices[i]
+    assert.ok(ownerByVertex[v]===-1 || ownerByVertex[v]===joint,'a vertex cannot use two joint matrices')
+    ownerByVertex[v]=joint
+  }
   triangles+=count*n/3
 }
 assert.ok(triangles<=99796,'exceeds v1.0.0 full-scene triangle count')
+// The last 24 groups share a single indexed draw and a palette of joint transforms.
+for(let g=8;g<32;g++) {
+  const row=g*4
+  assert.equal(scene[row+3],1)
+  assert.equal(scene[row+2],scene[34]+g-8)
+  assert.equal(scene[row]+scene[row+1],g===31 ? indices.length : scene[row+4])
+}
 for(let i=0;i<300;i++){
   const d=engine.frame(input,1,.5)
   const used=(d.scene.at(-2)+d.scene.at(-1))*16
