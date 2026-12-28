@@ -57,7 +57,7 @@ void main() {
   }
   vec3 n = normalize(surface);
   vec3 albedo = shade;
-  if(tile>=1 && tile<=4) albedo *= texture(fabric,cloth,-.35).rgb;
+  if(tile>=1 && tile<=4) albedo *= texture(fabric,cloth).rgb;
   if(tile==5) {
     vec2 ripple = sin(world.xz*vec2(5.,9.) + world.zx*3. + time*vec2(.85,1.2));
     if(quality<4) ripple += .48*cos(world.zx*vec2(14.,21.)-world.xz*5.-time*1.6);
@@ -68,9 +68,8 @@ void main() {
   float lit = 1.;
   if(max(abs(lightUV.x-.5),abs(lightUV.y-.5)) < .499) {
     vec3 s = lightUV - vec3(0.,0.,.0018);
-    vec2 d = .68 / vec2(textureSize(depthMap,0));
-    lit = .25*(texture(depthMap,s+vec3(d,0.)) + texture(depthMap,s-vec3(d,0.)) +
-               texture(depthMap,s+vec3(d.x,-d.y,0.)) + texture(depthMap,s+vec3(-d.x,d.y,0.)));
+    vec3 d = vec3(vec2(.46,.32) / vec2(textureSize(depthMap,0)),0.);
+    lit = .5*(texture(depthMap,s+d) + texture(depthMap,s-d));
   }
   float diffuse = max(0.,dot(n,sun)*.75+.25);
   vec3 ambient = mix(vec3(.68,.52,.49), vec3(.69,.76,.87),n.y*.5+.5);
@@ -184,7 +183,7 @@ export function renderer(gl, data) {
   gl.texParameteri(tex, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR)
   const aniso = gl.getExtension('EXT_texture_filter_anisotropic')
   if (aniso) gl.texParameterf(tex, aniso.TEXTURE_MAX_ANISOTROPY_EXT,
-    Math.min(4, gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT)))
+    Math.min(2, gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT)))
   gl.generateMipmap(tex)
   gl.useProgram(main)
   gl.uniform1i(gl.getUniformLocation(main, 'fabric'), 0)
@@ -270,7 +269,9 @@ export function renderer(gl, data) {
     gl.uniform1i(quality, level)
     // Draw foreground first so depth testing can skip covered snow and scenery.
     for (let i = 8; i < scene.length / 4; i++) batch(scene, i)
-    for (let i = 5; i >= 0; i--) batch(scene, i)
+    batch(scene, 5)
+    for (let i = 3; i >= 0; i--) batch(scene, i)
+    batch(scene, 4)
     gl.depthMask(false)
     gl.enable(gl.BLEND)
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA)

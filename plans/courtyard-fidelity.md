@@ -24,3 +24,5 @@ Performance gate added after the initial inspection. Compare identical 2560 × 1
 
 
 The service passed crash recovery, manual restart, enablement, linger and timer checks. Removing the build stamp and requesting all three addresses produced a new Wasm inode. A second check kept that inode and identical bytes. The health timer now probes HTML so a compiler error cannot cause a restart loop. Existing tabs update on reload.
+
+- v1.0.3 — Two filtered shadow samples, 2× garment filtering and distant trees last. Two isolated 16-frame batch trials averaged 0.81–0.89 ms per frame vs 1.00–1.04 ms original. Asynchronous GPU timing still spiked, so keep testing.
