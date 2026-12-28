@@ -137,12 +137,6 @@ pub fn world(mut m: Mesh, group: i32) {
     } else if group == 5 {
         let d = BALL_RADIUS*2.0
         part(mut m,7,0.0,0.0,0.0,d,d,d,0.0,0.0,0.0,0xf5fcff,0)
-        // Small clumps of packed snow make the spin visible from both sides.
-        for side in [-1.0f32,1.0] {
-            part(mut m,5,0.1,0.11,side*0.273,0.14,0.13,0.044,0.0,side*0.32,0.0,0xbfdcf3,0)
-            part(mut m,5,-0.18,side*0.25,0.046,0.105,0.076,0.107,0.0,0.0,0.5,0xd3e9fb,0)
-            part(mut m,5,side*0.299,-0.094,0.007,0.05,0.09,0.105,0.0,0.0,0.0,0xbad7f0,0)
-        }
     } else if group == 6 {
         part(mut m,2,0.0,0.012,0.0,1.0,0.002,1.0,0.0,0.0,0.0,0x453a51,7)
     }

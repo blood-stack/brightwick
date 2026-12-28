@@ -1,5 +1,9 @@
 # Brightwick changelog
 
+## v1.1.4
+
+- The rolling snowball stays round as it turns. Fine ice crystals catch the light across its surface.
+
 ## v1.1.3
 
 - The snowball cuts a blue groove with snowy edges. Each section keeps the width of the ball when it passed.

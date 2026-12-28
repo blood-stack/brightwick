@@ -179,6 +179,56 @@ void main() {
 }
 `
 
+// The orthographic camera sees a circle at every spin angle. Expand the coarse
+// shell just enough to cover that circle, then resolve the true surface per pixel.
+const ballVertex = attributes + `
+out vec3 offset;
+flat out vec3 center;
+flat out mat3 axes;
+void main() {
+  center = model[3].xyz;
+  axes = mat3(model)*length(position);
+  offset = axes*normal*1.03;
+  gl_Position = camera*vec4(center+offset,1.);
+}
+`
+
+const ballFragment = `#version 300 es
+precision highp float;
+in vec3 offset;
+flat in vec3 center;
+flat in mat3 axes;
+uniform mat4 camera;
+uniform vec3 eyeDir;
+uniform sampler2D grainMap;
+uniform highp sampler2DShadow depthMap;
+uniform float time;
+out vec4 color;
+void main() {
+  float radius = length(axes[0]);
+  vec3 plane = (offset-eyeDir*dot(offset,eyeDir))/radius;
+  float depth = 1.-dot(plane,plane);
+  if (depth < 0.) discard;
+  vec3 n = plane+eyeDir*sqrt(depth);
+  vec3 p = center+n*radius;
+  gl_FragDepth = .5+.5*(camera*vec4(p,1.)).z;
+  vec3 sun = normalize(vec3(-.56,1.,.38));
+  float lit = texture(depthMap,vec3(.5+(p.xz+vec2(.56,-.38)*p.y)/36.,.898-.09*p.y));
+  float light = max(0.,dot(n,sun))*lit;
+  vec3 snow = mix(vec3(.63,.67,.76),vec3(.86,.91,.96),smoothstep(-1.,.58,n.y));
+  snow += vec3(.12,.085,.047)*light;
+
+  // Sample in ball space so the crystals turn with the snow.
+  vec3 local = n*axes/radius;
+  vec2 uv = local.xy+local.z*vec2(.43,-.57);
+  float grain = texture(grainMap,uv*.22).r;
+  float ice = texture(grainMap,(local.yz+.51*local.x)*.088).r;
+  float glint = smoothstep(.82,.99,ice)*(.5+.5*sin(time*1.6+dot(local,vec3(17.,31.,23.))));
+  snow += .038*(grain-.5) + vec3(.11,.12,.14)*glint*(.35+.65*light);
+  color = vec4(snow,1.);
+}
+`
+
 const particleVertex = attributes + `
 uniform float time, pixels;
 uniform int flakes;
@@ -236,6 +286,10 @@ function program(gl, vs, fs) {
 
 export function renderer(gl, data, profile = false) {
   const main = program(gl, vertex, fragment(false))
+  const ball = program(gl, ballVertex, ballFragment)
+  const ballCamera = gl.getUniformLocation(ball, 'camera')
+  const ballEye = gl.getUniformLocation(ball, 'eyeDir')
+  const ballTime = gl.getUniformLocation(ball, 'time')
   const pines = program(gl, vertex, fragment(true))
   const pineCamera = gl.getUniformLocation(pines, 'camera')
   const pineEye = gl.getUniformLocation(pines, 'eyeDir')
@@ -308,7 +362,7 @@ export function renderer(gl, data, profile = false) {
   }
   gl.texImage2D(tex,0,gl.R8,256,256,0,gl.RED,gl.UNSIGNED_BYTE,noise)
   gl.texParameteri(tex,gl.TEXTURE_MIN_FILTER,gl.LINEAR)
-  for (const surface of [main,pines]) {
+  for (const surface of [main,pines,ball]) {
     gl.useProgram(surface)
     gl.uniform1i(gl.getUniformLocation(surface, 'fabric'), 0)
     gl.uniform1i(gl.getUniformLocation(surface, 'depthMap'), 1)
@@ -398,7 +452,14 @@ export function renderer(gl, data, profile = false) {
     batch(scene,0)
     batch(scene,2)
     batch(scene,3)
-    batch(scene,5)
+    if (scene[23]) {
+      gl.useProgram(ball)
+      gl.uniformMatrix4fv(ballCamera, false, m)
+      gl.uniform3f(ballEye, x/length, y/length, z/length)
+      gl.uniform1f(ballTime, seconds)
+      batch(scene,5)
+      gl.useProgram(main)
+    }
     if (scene[7] || scene[19]) {
       gl.useProgram(pines)
       gl.uniformMatrix4fv(pineCamera, false, m)
@@ -453,7 +514,7 @@ export function renderer(gl, data, profile = false) {
 
   function dispose() {
     for (const q of queries) gl.deleteQuery(q)
-    for (const p of [main, pines, shadow, particles, prints]) gl.deleteProgram(p)
+    for (const p of [main, pines, ball, shadow, particles, prints]) gl.deleteProgram(p)
     for (const buffer of [vertices, indices, jointBuffer, instances]) gl.deleteBuffer(buffer)
     gl.deleteVertexArray(vao)
     gl.deleteFramebuffer(framebuffer)

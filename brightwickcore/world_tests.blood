@@ -131,3 +131,12 @@ test "woodland pines expose the trunk below three snowy boughs" {
         if group == 1 { assert crown }
     }
 }
+
+test "the rolling snowball is a single round surface without raised clumps" {
+    let m = mesh()
+    world(mut m,5)
+    for v in m.vertices {
+        let p = math.Vec3.new(v.x,v.y,v.z)
+        assert (p.length()-BALL_RADIUS).abs() < 0.00001
+    }
+}
