@@ -27,7 +27,8 @@ void main() {
   int cell = face ? tile-3 : tile;
   vec2 st = face ? vec2(clamp(uv.x*2.-.5,0.,1.),uv.y) : uv;
   cloth = (vec2(cell%4,cell/4) + mix(vec2(.008),vec2(.992),st)) * vec2(.25,.5);
-  if(tile>=11) {
+  if(tile>=16) cloth = uv;
+  else if(tile>=11) {
     int i = tile-11;
     vec2 origin = vec2(i%2,i/2)*256.;
     vec2 size = vec2(256.);
@@ -57,6 +58,50 @@ uniform float time;
 uniform int quality;
 uniform vec3 eyeDir;
 out vec4 color;
+float hash(vec2 p) {
+  vec3 q = fract(p.xyx * vec3(.1031,.1030,.0973));
+  q += dot(q,q.yzx+33.33);
+  return fract((q.x+q.y)*q.z);
+}
+
+float noiseAt(vec2 p) {
+  vec2 i = floor(p), f = fract(p);
+  f = f*f*(3.-2.*f);
+  return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),
+             mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);
+}
+
+vec3 cottage(vec3 n) {
+  vec2 wall = vec2(abs(n.x) > .5 ? world.z : world.x, world.y);
+  if(tile==16) {
+    // Wrap clapboards continuously across the stepped gable.
+    float row = wall.y*4.;
+    float y = fract(row);
+    float seam = 1.-smoothstep(0.,.09, min(y,1.-y));
+    float fade = 1.-smoothstep(.1,.5,fwidth(row));
+    float grain = noiseAt(wall*vec2(3.,55.));
+    return shade*(.99 + fade*(.09*(.5-y) - .24*seam + .06*(grain-.5)
+                  + .055*(hash(vec2(floor(row),0))-.5)));
+  }
+  if(tile==18) {
+    vec2 p = wall/vec2(.32,.21);
+    p.x += .5*mod(floor(p.y),2.);
+    vec2 edge = abs(fract(p)-.5);
+    float brick = 1.-smoothstep(.43,.5,max(edge.x,edge.y));
+    vec3 clay = shade*vec3(1.16,.89,.82)*(.84+.32*hash(floor(p)));
+    return mix(vec3(.85,.71,.58),clay,brick);
+  }
+  if(tile==19) {
+    vec2 p = world.xz;
+    float powder = .66*noiseAt(p*3.) + .34*noiseAt(p*22.);
+    return shade - vec3(.14,.095,.045)*(1.-powder);
+  }
+  // Follow each timber's long axis, including the sloping rafters.
+  vec2 p = (tile==21 ? cloth.yx : cloth)*vec2(6.,13.);
+  p.y += .65*noiseAt(p*.42);
+  float grain = noiseAt(p) + .45*noiseAt(p*vec2(2.,3.));
+  return shade*(.84+.29*grain);
+}
 void main() {
   if(tile==7) {
     color = vec4(.055,.09,.21,.52*(1.-smoothstep(.025,.25,dot(localXZ,localXZ))));
@@ -64,13 +109,19 @@ void main() {
   }
   float mist = smoothstep(10.,28.,length(world.xz))*.8;
   vec3 haze = vec3(.79,.875,.95);
+  if(tile==20) {
+    vec2 d = cloth-.5;
+    float glow = 1.-smoothstep(.12,.7,length(d));
+    color = vec4(mix(shade*vec3(1.,.76,.55)+glow*vec3(.12,.25,.22),haze,mist),1.);
+    return;
+  }
   if(tile==6) {
     color = vec4(mix(shade*1.08 + vec3(.14,.065,.025),haze,mist),1.);
     return;
   }
   vec3 n = normalize(surface);
-  vec3 albedo = shade;
-  if((tile>=1 && tile<=4) || tile>=8) albedo *= texture(fabric,cloth,-.45).rgb;
+  vec3 albedo = tile>=16 ? cottage(n) : shade;
+  if((tile>=1 && tile<=4) || (tile>=8 && tile<=15)) albedo *= texture(fabric,cloth,-.45).rgb;
   if(tile==5) {
     vec2 ripple = sin(world.xz*vec2(5.,9.) + world.zx*3. + time*vec2(.85,1.2));
     if(quality<4) ripple += .48*cos(world.zx*vec2(14.,21.)-world.xz*5.-time*1.6);
