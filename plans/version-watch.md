@@ -30,3 +30,11 @@ Passed blood check, blood test --release (67), pnpm build, pnpm test including t
 - [x] Verify recovery, URL checks and live service. Keep compiler and game edits out of scope.
 
 The recovery test exited 3 before the fix. All three watcher tests and the Node preview suite passed after it. A failed probe injected in Fish followed by a live probe printed v1.0.8 and Ctrl-C returned 130. All three live URLs passed. Revert the watcher and test together to restore fail-fast behavior.
+
+## Version history
+
+- [x] Check every release against Git and test both history flags without the server.
+- [x] Use CHANGELOG.md for live notes and newest-first history. Preserve pending trial notes and JSON output.
+- [x] Verify terminal preview, plain output and recovery. Avoid changes to concurrent game work.
+
+The history test first failed on an unknown flag. Four watcher tests and the Node preview suite passed. Fish showed ten versions, v1.0.9 through v1.0.0. A terminal rendered Markdown with Rich and redirected output matched the file byte for byte without Git or Node on PATH. Revert the CLI and its tests together if needed. Preserve the release history.

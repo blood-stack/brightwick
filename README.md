@@ -4,9 +4,15 @@ Explore a snowy 24 × 24 courtyard as Kevin. Walk alongside Helen, Filippe and H
 
 Visual versions appear in the browser tab and Git tags. The original is v1.0.0. Increment the patch for each visual trial, the minor for a successful trial that passes visual and performance checks, and the major for a substantial visual upgrade. Reset smaller numbers on promotion.
 
+## Version history
+
+Run `scripts/executable_brightwick-version --changelog` for all versions, newest first. Use `--md` to preview [CHANGELOG.md](CHANGELOG.md) in the terminal. With Python Rich installed, the terminal renders headings and bullets. Piping the output or running without Rich gives Markdown source. Both flags work offline.
+
+For each version bump, prepend a `## vX.Y.Z` heading and a bullet per change in the same commit. Keep previous versions. The watcher falls back to courtyard trial notes or a Git summary while a new entry is pending.
+
 ## Persistent server
 
-Run `scripts/executable_brightwick-version` with Python 3.10+ to watch the verified preview every two seconds. It prints the live version, nearest Git tag, matching courtyard notes and build-specific links when they change. After a failed probe it warns once, retries every two seconds and reprints verified links on recovery. A failed single check exits with code 3. Open the new link to reload. Use `--once` for a single check, `--json` for automation, `--plain` for ASCII or `--quiet` for status only. Test with `python3 tests/test_brightwick_version.py` while the service runs.
+Run `scripts/executable_brightwick-version` with Python 3.10+ to watch the verified preview every two seconds. It prints the live version, nearest Git tag, the matching changelog entry and build-specific links when they change. After a failed probe it warns once, retries every two seconds and reprints verified links on recovery. A failed single check exits with code 3. Open the new link to reload. Use `--once` for a single check, `--json` for automation, `--plain` for ASCII or `--quiet` for status only. Test with `python3 tests/test_brightwick_version.py` while the service runs.
 
 Run `brightwick-url` from any directory on the configured host. It verifies the page and Wasm against this checkout on every detected address. Only matching localhost, Wi-Fi and Tailscale links print. Use `--json` for a URL map, `--plain` for ASCII or `--quiet` for exit status. A detected address that fails verification returns exit 3. The service stays on **port 3002**. No terminal needs to stay open.
 

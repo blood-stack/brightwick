@@ -17,6 +17,15 @@ def command(*args: str) -> str:
     return subprocess.check_output(args, cwd=ROOT, text=True, stderr=subprocess.PIPE, timeout=35).strip()
 
 
+def changelog(document: str) -> dict[str, str]:
+    sections = document.split("\n## ")[1:]
+    entries = {}
+    for section in sections:
+        version, _, notes = section.partition("\n")
+        entries[version] = " ".join(line.removeprefix("- ") for line in notes.splitlines() if line)
+    return entries
+
+
 def snapshot() -> dict:
     urls = json.loads(command("node", "scripts/brightwick-url.mjs", "--json", "--plain"))
     # The probe compares the served index and Wasm byte for byte with this checkout.
@@ -26,9 +35,11 @@ def snapshot() -> dict:
         raise ValueError("Expected a Brightwick version in web/index.html")
     live = "v" + title[1]
     tag = command("git", "describe", "--tags", "--abbrev=0")
-    notes = (ROOT / "plans/courtyard-fidelity.md").read_text().splitlines()
-    prefix = f"- {live} — "
-    changes = next((line[len(prefix):] for line in reversed(notes) if line.startswith(prefix)), "")
+    changes = changelog((ROOT / "CHANGELOG.md").read_text()).get(live)
+    if not changes:
+        notes = (ROOT / "plans/courtyard-fidelity.md").read_text().splitlines()
+        prefix = f"- {live} — "
+        changes = next((line[len(prefix):] for line in reversed(notes) if line.startswith(prefix)), "")
     if not changes:
         changes = command("git", "diff", "--shortstat", tag, "--", "web", "brightwickcore", "brightwicknative")
     digest = hashlib.sha256()
@@ -56,10 +67,36 @@ def main(argv: list[str] | None = None) -> int:
         description="Check port 3002 every two seconds. Print changes until Ctrl-C.",
         epilog="Example: scripts/executable_brightwick-version --once --json")
     parser.add_argument("--once", action="store_true", help="check once and exit")
-    parser.add_argument("--json", action="store_true", help="one JSON object per update")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--changelog", action="store_true", help="list all versions newest first and exit")
+    mode.add_argument("--md", action="store_true", help="preview CHANGELOG.md or pipe the Markdown")
+    mode.add_argument("--json", action="store_true", help="one JSON object per update")
     parser.add_argument("--plain", action="store_true", help="ASCII output")
     parser.add_argument("--quiet", action="store_true", help="suppress normal output")
     args = parser.parse_args(argv)
+    if args.changelog or args.md:
+        try:
+            document = (ROOT / "CHANGELOG.md").read_text()
+        except OSError as error:
+            print(f"Cannot read CHANGELOG.md. {error}", file=sys.stderr)
+            return 3
+        if args.quiet:
+            return 0
+        if args.changelog:
+            header = "Brightwick changelog" if args.plain else "🎄 Brightwick changelog"
+            rows = [f"{version}  {notes}" for version, notes in changelog(document).items()]
+            document = "\n\n".join([header, *rows]) + "\n"
+        elif sys.stdout.isatty() and not args.plain:
+            try:
+                from rich.console import Console
+                from rich.markdown import Markdown
+            except ImportError:
+                pass
+            else:
+                Console().print(Markdown(document))
+                return 0
+        print(document.encode("ascii", "replace").decode() if args.plain else document, end="")
+        return 0
     for tool in ("git", "node"):
         if not shutil.which(tool):
             print(f"Install {tool} and add it to PATH.", file=sys.stderr)

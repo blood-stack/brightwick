@@ -1,0 +1,50 @@
+# Brightwick changelog
+
+## v1.0.9
+
+- All four walkers leave alternating footprints in snow. The prints fade after six seconds.
+- Worn stone textures cover the paths and plaza. Kevin has a closer buzz cut.
+- The version watcher retries failed preview checks and clears leftover status text.
+
+## v1.0.8
+
+- Push the snowball southeast of spawn and watch it coast after release.
+- Two snowmen and six pines line the plaza. Multicolored lights brighten the tree.
+- Cottage walls, roofs, brickwork and windows have new textures.
+
+## v1.0.7
+
+- Harry and Filippe roam separate routes. Approach within three meters and they come closer, pause for a greeting and move on.
+- The version watcher shows verified preview links and the nearest Git tag.
+
+## v1.0.6
+
+- Tap E or the touch button to greet Helen, Harry and Filippe. Hold E to orbit.
+- Kevin wears a pixel-heart sweater and Harry wears cream and trainers. The tree has four ornament finishes.
+
+## v1.0.5
+
+- Updated family portraits with new hair, glasses and clothing. Harry wears tartan and Filippe has a bucket hat and striped scarf.
+- The texture atlas uses half as many texels.
+
+## v1.0.4
+
+- Restored the original drawing order and simplified fabric filtering to reduce GPU time.
+
+## v1.0.3
+
+- Reduced shadow and garment sampling and moved distant trees to the end of the draw order.
+- Preview links now check that the page and game build match the checkout.
+
+## v1.0.2
+
+- Softened smiles, smoothed hair and heads, sharpened garment lettering and calmed the water.
+
+## v1.0.1
+
+- Smoothed faces and rounded edges, beveled the paving and reduced the scene from 99,796 to 96,600 triangles.
+
+## v1.0.0
+
+- Explore the original snowy courtyard as Kevin using keyboard or touch controls. Orbit the Christmas tree and meet Helen, Harry and Filippe.
+- The persistent preview runs on port 3002 with local, Wi-Fi and Tailscale links.

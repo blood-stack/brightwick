@@ -47,6 +47,21 @@ class VersionTest(unittest.TestCase):
             for line, clear in zip(progress[::2], progress[1::2]):
                 self.assertEqual(clear, " " * len(line))
 
+    def test_history(self):
+        history = run("--changelog", "--plain")
+        self.assertEqual(history.returncode, 0, history.stderr)
+        self.assertTrue(history.stdout.isascii())
+        tags = subprocess.check_output(["git", "tag", "--sort=-version:refname", "--list", "v*"], cwd=ROOT, text=True).splitlines()
+        versions = re.findall(r"^v[0-9.]+", history.stdout, re.M)
+        self.assertEqual([v for v in versions if v in tags], tags)
+        preview = run("--md")
+        self.assertEqual(preview.returncode, 0, preview.stderr)
+        self.assertEqual(preview.stdout, (ROOT / "CHANGELOG.md").read_text())
+        self.assertEqual(re.findall(r"^## (v[0-9.]+)$", preview.stdout, re.M), versions)
+        current = re.search(r"Brightwick ([\d.]+)", (ROOT / "web/index.html").read_text())[1]
+        self.assertEqual(versions[0], "v" + current)
+        self.assertIn("footprints", history.stdout)
+
     def test_cli(self):
         self.assertEqual(run("--help").returncode, 0)
         bad = run("--oops")
