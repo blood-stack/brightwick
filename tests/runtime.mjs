@@ -71,3 +71,31 @@ party[0] = 1
 assert.equal(nearbySpeaker(party,0),1)
 party[0] = 5
 assert.equal(nearbySpeaker(party,0),0)
+
+// Walk south off the paved plaza. Kevin's two feet alternate across his path.
+game.reset()
+const south=[0,1,0,0,1.6,1,0]
+assert.equal(game.frame(south,0,1).footprints.length,0)
+let trail
+for(let i=0;i<6;i++) trail=game.frame(south,6,1).footprints
+assert.equal(trail.length,0,'no tracks in plaza paving gaps')
+for(let i=6;i<24;i++) trail=game.frame(south,6,1).footprints
+const boots=[]
+for(let i=0;i<trail.length;i+=6) {
+  if(Math.abs(trail[i])<.2 && trail[i+1]>6) boots.push(trail.slice(i,i+6))
+}
+assert.ok(boots.length>=4)
+for(let i=1;i<boots.length;i++) {
+  assert.ok(boots[i][0]*boots[i-1][0]<0)
+  assert.ok(Math.abs(boots[i][1]-boots[i-1][1]-Math.PI/5)<.001)
+}
+const idle=[0,0,0,0,1.6,1,0]
+for(let i=0;i<61;i++) trail=game.frame(idle,6,1).footprints
+for(let i=0;i<trail.length;i+=6) assert.ok(Math.abs(trail[i])>.2 || trail[i+1]<=6)
+game.reset()
+assert.equal(game.frame(idle,0,1).footprints.length,0)
+
+// Turnaround poses must not stamp a path between the gallery and the real actors.
+for(let i=0;i<24;i++) game.frame(south,6,1)
+assert.equal(game.frame([...idle,1],0,1).footprints,undefined)
+assert.equal(game.frame(idle,0,1).footprints.length,0)

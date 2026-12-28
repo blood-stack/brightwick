@@ -1,3 +1,4 @@
+import {printVertex, printFragment} from './footprints.js'
 import { atlas } from './atlas.js'
 
 const attributes = `#version 300 es
@@ -223,6 +224,9 @@ export function renderer(gl, data) {
   const shadow = program(gl, attributes + `
     void main(){gl_Position=vec4(lightSpace((model*vec4(position,1.)).xyz),1.);}
   `, '#version 300 es\nvoid main(){}')
+  const prints = program(gl, printVertex, printFragment)
+  const printCamera = gl.getUniformLocation(prints, 'camera')
+  const marks = gl.getUniformLocation(prints, 'marks')
   const particles = program(gl, particleVertex, particleFragment)
   const camera = gl.getUniformLocation(main, 'camera')
   const eye = gl.getUniformLocation(main, 'eyeDir')
@@ -349,6 +353,16 @@ export function renderer(gl, data) {
     gl.depthMask(false)
     gl.enable(gl.BLEND)
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA)
+    if (data.footprints?.length) {
+      gl.useProgram(prints)
+      gl.uniformMatrix4fv(printCamera, false, m)
+      gl.uniform3fv(marks, data.footprints)
+      const count = data.footprints.length/6
+      gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, count)
+      stats.calls++
+      stats.triangles += count*2
+      gl.useProgram(main)
+    }
     batch(scene, 6)
     gl.useProgram(particles)
     gl.uniformMatrix4fv(particleCamera, false, m)
@@ -372,7 +386,7 @@ export function renderer(gl, data) {
 
   function dispose() {
     for (const q of queries) gl.deleteQuery(q)
-    for (const p of [main, shadow, particles]) gl.deleteProgram(p)
+    for (const p of [main, shadow, particles, prints]) gl.deleteProgram(p)
     for (const buffer of [vertices, indices, instances]) gl.deleteBuffer(buffer)
     gl.deleteVertexArray(vao)
     gl.deleteFramebuffer(framebuffer)

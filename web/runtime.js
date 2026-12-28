@@ -1,3 +1,5 @@
+import {footprints} from './footprints.js'
+
 // Round absolute timestamps once. A tick costs exactly one million scaled units.
 export function clock() {
   let last, rest = 0
@@ -32,6 +34,7 @@ export async function owner(bytes) {
   const header = new Uint32Array(e.memory.buffer,base,16).slice()
   const [version,input,actor,camera,vertex,nv,index,ni,scene,groups,instances,capacity] = header
   if (version !== 1 || groups !== 32 || !nv || !ni || ni%3) throw Error('Invalid courtyard layout')
+  let tracks
   function views() {
     const b = e.memory.buffer
     const used = new Uint32Array(b,base+56,1)[0]
@@ -41,14 +44,17 @@ export async function owner(bytes) {
       scene:new Uint32Array(b,scene,groups*4), instances:new Float32Array(b,instances,used*16)}
   }
   return {
-    reset() { e.reset(base) },
+    reset() { e.reset(base); tracks = undefined },
     frame(values,ticks,alpha) {
       new Float32Array(e.memory.buffer,input,6).set(values.slice(0,6))
       new Int32Array(e.memory.buffer,input+24,1)[0] = values[6]
       new Int32Array(e.memory.buffer,input+28,1)[0] = values[7] ?? 0
       new Int32Array(e.memory.buffer,base+60,1)[0] = values[8] ?? 0
       e.frame(base,ticks,alpha)
-      return views()
+      const data = views()
+      if (values[7]) tracks = undefined
+      else data.footprints = (tracks ??= footprints())(data.actors,ticks)
+      return data
     }
   }
 }
