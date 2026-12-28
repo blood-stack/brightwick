@@ -21,10 +21,31 @@ priv fn portrait(mut m: Mesh, id: i32) {
             shape(mut m, 1, s * 129.0 + 42.0, 1519.0, 152.0, 76.0, 252.0, 87.0, 0.0, s * 0.89, 0x59372c, 0)
         }
     } else {
-        shape(mut m, 7, 0.0, 1542.0, -62.0, 470.0, 400.0, 379.0, 0.0, 0.0, 0x19171c, 0)
-        shape(mut m, 7, 0.0, 1595.0, 4.0, 469.0, 310.0, 448.0, 0.0, 0.0, 0x211d21, 0)
-        for side in [-1.0f32, 1.0] {
-            shape(mut m, 1, side * 210.0, 1487.0, 36.0, 57.0, 207.0, 138.0, 0.12, side * 0.09, 0x1d191e, 0)
+        buzz_cut(mut m, y)
+    }
+}
+
+priv fn buzz_cut(mut m: Mesh, y: f32) {
+    let base = m.vertices.len().to_u32()
+    let crop = Piece {
+        center: math.Vec3.new(0.0, y * 0.001, 0.0),
+        radius: math.Vec3.new(0.236, 0.261, 0.225),
+        rotation: math.Mat3.from_rotation_x(0.0), rgba: 0x211d21
+    }
+    for j in 0..12 {
+        for i in 0..25 {
+            let dir = radial(i.to_f32() / 24.0)
+            let edge = 1.55 - 0.58 * dir.z
+            let angle = edge * (if j == 11 { 10.0f32 } else { j.to_f32() }) / 10.0
+            let n = dir.scale(std.f32.sin(angle)).add(math.Vec3.Y.scale(std.f32.cos(angle)))
+            // Turn the rim into the scalp so the hairline stays closed in profile.
+            let p = if j == 11 { n.scale(0.94) } else { n }
+            emit_vertex(mut m, crop, p, n, 0.0, 0.0)
+            if j > 0 && i > 0 {
+                let a = base + ((j - 1) * 25 + i - 1).to_u32()
+                if j > 1 { triangle(mut m, a, a + 25, a + 1) }
+                triangle(mut m, a + 1, a + 25, a + 26)
+            }
         }
     }
 }
