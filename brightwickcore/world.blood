@@ -108,21 +108,17 @@ pub fn world(mut m: Mesh, group: i32) {
         plaza(mut m)
         block_world(mut m,0.0,-0.26,0.0,80.0,0.5,80.0,0xdceaf7)
     } else if group == 1 || group == 4 {
-        let kind: i32 = if group == 1 { 3 } else { 6 }
         block_world(mut m,0.0,0.5,0.0,0.36,1.0,0.36,0x6f4d43)
-        for j in 0..3 {
-            let k = j.to_f32()
-            let w = 3.6-k*0.8
-            part(mut m,kind,0.0,1.75+k,0.0,w,2.5,w,0.0,k,0.0,0x396860,15)
-            part(mut m,kind,0.0,2.04+k,0.0,w*0.87,2.22,w*0.87,0.0,k,0.0,0xe0f0ff,0)
-        }
         if group == 1 {
+            for j in 0..5 {
+                let k = j.to_f32()
+                let ornaments: u64 = if j < 2 { 2-j } else { 0 }
+                pine_layer(mut m,[16u64,14,10,8,8][j],0.5+k*0.76,1.8-k*0.29,1.61,k*1.17,ornaments)
+            }
+        } else {
             for j in 0..3 {
-                let a = j.to_f32()*2.094395
-                let r = if j == 0 { 1.31f32 } else { 1.72f32 }
-                let h = if j == 0 { 1.74f32 } else { 0.71f32 }
-                part(mut m,5,r*std.f32.sin(a),h,r*std.f32.cos(a),0.34,0.34,0.34,
-                    0.0,a,0.0,0xffffff,11+j.to_i32())
+                let k = j.to_f32()
+                pine_layer(mut m,6,0.5+k*1.18,1.8-k*0.43,2.29,k*1.17,0)
             }
         }
     } else if group == 2 {

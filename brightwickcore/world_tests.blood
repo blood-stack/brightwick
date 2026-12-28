@@ -106,3 +106,20 @@ test "the holiday tree carries multicolored string lights" {
     }
     assert red && blue
 }
+
+test "pine skirts rise between projecting branch tips" {
+    for group in [1i32,4] {
+        let m = mesh()
+        world(mut m,group)
+        let tips: i32 = 0
+        let gaps: i32 = 0
+        for v in m.vertices {
+            let radius_sq = v.x*v.x + v.z*v.z
+            if v.rgba >> 24 == 15 {
+                if v.y < 0.7 && radius_sq > 2.56 { tips += 1 }
+                if v.y > 0.75 && v.y < 1.1 && radius_sq < 2.0 { gaps += 1 }
+            }
+        }
+        assert tips >= 3 && gaps >= 3
+    }
+}
