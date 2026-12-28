@@ -64,7 +64,7 @@ export function atlas() {
   flakes(222, 32, 28)
   flakes(302, 32, 28)
   flakes(376, 32, 24)
-  label('HOLIDAY PARTY?', '#fff8ed', 154, 62, 175)
+  label('HOLIDAY PARTY?', '#fff8ed', 148, 56, 190)
   c.save()
   c.translate(256, 274)
   c.scale(.44, 1)
@@ -100,8 +100,8 @@ export function atlas() {
 
   c.translate(-1536, 512)
   rect('#f9e6cb', 0, 0, 512, 512)
-  label('HARRY PAWTER', '#825232', 238, 34, 126)
-  label('WINTER CLUB', '#a47950', 270, 18, 76)
+  label('HARRY PAWTER', '#69422c', 238, 45, 164)
+  label('WINTER CLUB', '#825232', 280, 31, 118)
 
   // Subtle vertical ribbing survives close inspection and filters away at distance.
   for (let x = 0; x < 1536; x += 4) {

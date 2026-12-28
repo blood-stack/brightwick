@@ -19,7 +19,7 @@ priv fn seal(mut m: Mesh, joint: i32, s: f32) {
             band(mut m, -83.0 + i.to_f32() * 15.0, 133.0, 234.0, 15.0, 59.0, 17.0, color)
         }
     } else if joint == 1 {
-        oval(mut m, 0.0, 587.0, 0.0, 475.0, 337.0, 422.0, 0xfffaf2)
+        shape(mut m, 7, 0.0, 587.0, 0.0, 475.0, 337.0, 422.0, 0.0, 0.0, 0xfffaf2, 0)
         for side in [1.0f32, -1.0] {
             pet_eye(mut m, side * 91.0, 606.0, 192.0)
             oval(mut m, side * 142.0, 546.0, 151.0, 78.0, 54.0, 51.0, 0xfba69a)
@@ -50,7 +50,7 @@ priv fn bear(mut m: Mesh, joint: i32, s: f32) {
         band(mut m, 0.0, 252.0, 0.0, 402.0, 41.0, 352.0, 0xeacda4)
         oval(mut m, 0.0, 456.0, -42.0, 363.0, 131.0, 312.0, 0xffecd4)
     } else if joint == 1 {
-        oval(mut m, 0.0, 647.0, 0.0, 451.0, 407.0, 398.0, 0xc48652)
+        shape(mut m, 7, 0.0, 647.0, 0.0, 451.0, 407.0, 398.0, 0.0, 0.0, 0xc48652, 0)
         for side in [1.0f32, -1.0] {
             oval(mut m, side * 179.0, 789.0, -47.0, 170.0, 172.0, 117.0, 0xd3955e)
             oval(mut m, side * 181.0, 789.0, -1.0, 107.0, 107.0, 46.0, 0x955337)

@@ -49,3 +49,16 @@ test "portrait smiles lift at both corners" {
         assert left && center && right
     }
 }
+
+test "companion heads keep smooth contours at portrait zoom" {
+    for id in 2..4 {
+        let m = mesh()
+        character(mut m, id.to_i32(), 1)
+        let head = m.vertices[0].rgba
+        let count: u64 = 0
+        for v in m.vertices {
+            if v.rgba == head { count += 1 }
+        }
+        assert count >= 300
+    }
+}

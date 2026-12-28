@@ -15,3 +15,9 @@ Performance gate added after the initial inspection. Compare identical 2560 × 1
 
 - v1.0.0 — Original courtyard at 2b8a084. Saved its renderer and Wasm for matched measurements.
 - v1.0.1 — Geometry trial. All 59 release tests, Blood check, Wasm build and Node suite passed. Full scene decreased from 99,796 to 96,600 triangles. Chrome front and side views show smoother rims and faces. Corners of the smiles still look sharp. Next pass should soften the expressions and restore contrast in the paving.
+- v1.0.2 — Softer smile, smoother companion heads and hair, clearer garment lettering, calmer water, foreground-first drawing. Ground ordering and companion tests failed on v1.0.1 and passed after the changes. Blood check, 61 release tests, Wasm build and Node suite passed. Full scene 98,640 triangles. Two matched 600-frame Chrome runs yielded 58.6–59.0 callbacks/s vs 56.9–58.6 originally, but p95 GPU queries increased from 29–33 to 37–38 ms. Hold promotion until isolated rendering and further optimization checks.
+
+## Persistent testing
+
+- [ ] Keep the existing service on 3002. Verify all advertised endpoints, including the game module.
+- [ ] Build changed Blood sources before serving Wasm. Check concurrent reloads and failed builds without replacing the last good binary. Retain the health timer and avoid per-frame polling.

@@ -58,3 +58,11 @@ test "cottage doorways have a walking path and snowy shrubs" {
     }
     assert count(3) >= 30
 }
+
+test "snow ground draws last so opaque scenery rejects hidden fragments" {
+    let m = mesh()
+    world(mut m, 0)
+    let last = m.indices.len() - 1
+    let v = m.vertices[m.indices[last].to_u64()]
+    assert v.x.abs() == 40.0 && v.z.abs() == 40.0
+}

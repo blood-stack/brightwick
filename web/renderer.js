@@ -45,14 +45,24 @@ uniform int quality;
 uniform vec3 eyeDir;
 out vec4 color;
 void main() {
+  if(tile==7) {
+    color = vec4(.055,.09,.21,.52*(1.-smoothstep(.025,.25,dot(localXZ,localXZ))));
+    return;
+  }
+  float mist = smoothstep(10.,28.,length(world.xz))*.8;
+  vec3 haze = vec3(.79,.875,.95);
+  if(tile==6) {
+    color = vec4(mix(shade*1.08 + vec3(.14,.065,.025),haze,mist),1.);
+    return;
+  }
   vec3 n = normalize(surface);
   vec3 albedo = shade;
-  if(tile>=1 && tile<=4) albedo *= texture(fabric,cloth).rgb;
+  if(tile>=1 && tile<=4) albedo *= texture(fabric,cloth,-.35).rgb;
   if(tile==5) {
-    vec2 ripple = sin(world.xz*13. + world.zx*4. + time*1.5);
-    if(quality<4) ripple += .65*cos(world.zx*23.-world.xz*9.-time*2.);
-    n = normalize(n + vec3(ripple.x,0.,ripple.y)*.18);
-    albedo += .07*(ripple.x+ripple.y) + vec3(.04,.09,.1);
+    vec2 ripple = sin(world.xz*vec2(5.,9.) + world.zx*3. + time*vec2(.85,1.2));
+    if(quality<4) ripple += .48*cos(world.zx*vec2(14.,21.)-world.xz*5.-time*1.6);
+    n = normalize(n + vec3(ripple.x,0.,ripple.y)*.11);
+    albedo += vec3(.055,.09,.12)*smoothstep(-1.2,1.5,ripple.x+ripple.y);
   }
   vec3 sun = normalize(vec3(-.56,1.,.38));
   float lit = 1.;
@@ -69,12 +79,10 @@ void main() {
   rgb += vec3(.115,.15,.19)*rim*rim*max(0.,n.y+.28);
   float spec = max(0.,dot(n,normalize(eyeDir+sun)));
   rgb += lit * (tile==5 ? .75*pow(spec,40.) : .045*pow(spec,24.));
-  if(tile==6) rgb = albedo*1.17 + vec3(.19,.125,.05);
+  if(tile==5) rgb += vec3(.38,.53,.62)*rim*rim;
   // Compress bright snow without losing the warm window colors.
-  if(tile!=6) rgb = min(rgb,vec3(.82)) + .18*(1.-exp(-max(vec3(0.),rgb-.82)*5.));
-  float mist = smoothstep(10.,28.,length(world.xz))*.8;
-  color = vec4(mix(rgb,vec3(.79,.875,.95),mist),1.);
-  if(tile==7) color = vec4(.055,.09,.21,.52*(1.-smoothstep(.025,.25,dot(localXZ,localXZ))));
+  rgb = min(rgb,vec3(.82)) + .18*(1.-exp(-max(vec3(0.),rgb-.82)*5.));
+  color = vec4(mix(rgb,haze,mist),1.);
 }
 `
 
@@ -174,6 +182,9 @@ export function renderer(gl, data) {
   gl.bindTexture(tex, fabric)
   gl.texImage2D(tex, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, atlas())
   gl.texParameteri(tex, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR)
+  const aniso = gl.getExtension('EXT_texture_filter_anisotropic')
+  if (aniso) gl.texParameterf(tex, aniso.TEXTURE_MAX_ANISOTROPY_EXT,
+    Math.min(4, gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT)))
   gl.generateMipmap(tex)
   gl.useProgram(main)
   gl.uniform1i(gl.getUniformLocation(main, 'fabric'), 0)
@@ -257,7 +268,9 @@ export function renderer(gl, data) {
     gl.uniform3f(eye, x/length, y/length, z/length)
     gl.uniform1f(time, seconds)
     gl.uniform1i(quality, level)
-    for (let i = 0; i < scene.length / 4; i++) if (i !== 6 && i !== 7) batch(scene, i)
+    // Draw foreground first so depth testing can skip covered snow and scenery.
+    for (let i = 8; i < scene.length / 4; i++) batch(scene, i)
+    for (let i = 5; i >= 0; i--) batch(scene, i)
     gl.depthMask(false)
     gl.enable(gl.BLEND)
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA)
