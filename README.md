@@ -74,7 +74,7 @@ Run `scripts/executable_brightwick-version` with Python 3.10+ to watch the verif
 
 Run `brightwick-url` from any directory on the configured host. It verifies the page and Wasm against this checkout on every detected address. Only matching localhost, Wi-Fi and Tailscale links print. Use `--json` for a URL map, `--plain` for ASCII or `--quiet` for exit status. A detected address that fails verification returns exit 3. The service stays on **port 3002**. No terminal needs to stay open.
 
-Install or update from this directory with `scripts/install-service.sh`. It requires the build tools above, , curl and a systemd-service helper from the author's dotfiles. The helper is not bundled. Preview installation with `scripts/install-service.sh --dry-run`. Installation prepares the Wasm file, links the URL command into ~/.local/bin and enables a user service and health timer. Reserve port 3002 for Brightwick. If the port is occupied the service retries without switching ports.
+Install or update from this directory with `scripts/install-service.sh`. It requires the build tools above, Python 3, systemd, curl and a systemd-service helper from the author's dotfiles. The helper is not bundled. Preview installation with `scripts/install-service.sh --dry-run`. Installation prepares the Wasm file, links the URL command into ~/.local/bin and enables a user service and health timer. Reserve port 3002 for Brightwick. If the port is occupied the service retries without switching ports.
 
 The server exposes web/ on all interfaces allowed by your firewall. With user lingering enabled, it starts at boot and survives logout. It restarts after a crash and a timer checks the page every minute after a two-minute startup grace period. Keep the checkout in place.
 
