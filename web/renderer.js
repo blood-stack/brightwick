@@ -71,6 +71,21 @@ float noiseAt(vec2 p) {
              mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);
 }
 
+vec3 paving() {
+  vec2 p = world.xz;
+  float fleck = noiseAt(p*64.);
+  float grain = noiseAt(p*vec2(22.,34.));
+  float mineral = noiseAt(p*vec2(6.,10.) + .38*grain);
+  float pixel = length(fwidth(p));
+  float fine = 1.-smoothstep(.008,.022,pixel);
+  float detail = 1.-smoothstep(.018,.045,pixel);
+  float pits = 1.-smoothstep(.10,.25,fleck);
+  float radius = length(cloth-.5) + .05*(grain-.5);
+  float rim = smoothstep(.39,.50,radius);
+  return shade*(1. + .24*(mineral-.5) + .18*detail*(grain-.5) - .24*rim
+                + fine*(.18*(fleck-.5) - .22*pits));
+}
+
 vec3 cottage(vec3 n) {
   vec2 wall = vec2(abs(n.x) > .5 ? world.z : world.x, world.y);
   if(tile==16) {
@@ -120,7 +135,7 @@ void main() {
     return;
   }
   vec3 n = normalize(surface);
-  vec3 albedo = tile>=16 ? cottage(n) : shade;
+  vec3 albedo = tile==22 ? paving() : tile>=16 ? cottage(n) : shade;
   if((tile>=1 && tile<=4) || (tile>=8 && tile<=15)) albedo *= texture(fabric,cloth,-.45).rgb;
   if(tile==5) {
     vec2 ripple = sin(world.xz*vec2(5.,9.) + world.zx*3. + time*vec2(.85,1.2));
