@@ -6,6 +6,8 @@ Visual versions appear in the browser tab and Git tags. The original is v1.0.0. 
 
 ## Persistent server
 
+Run `scripts/executable_brightwick-version` with Python 3.10+ to watch the verified preview every two seconds. It prints the live version, nearest Git tag, matching courtyard notes and build-specific links when they change. Open the new link to reload. Use `--once` for a single check, `--json` for automation, `--plain` for ASCII or `--quiet` for status only. Test with `python3 tests/test_brightwick_version.py` while the service runs.
+
 Run `brightwick-url` from any directory on the configured host. It verifies the page and Wasm against this checkout on every detected address. Only matching localhost, Wi-Fi and Tailscale links print. Use `--json` for a URL map, `--plain` for ASCII or `--quiet` for exit status. A detected address that fails verification returns exit 3. The service stays on **port 3002**. No terminal needs to stay open.
 
 Install or update from this directory with `scripts/install-service.sh`. It requires the local systemd-service helper in ~/linux-config, the build tools below, /usr/bin/node and curl. Preview installation with `scripts/install-service.sh --dry-run`. Installation prepares the Wasm file, links the URL command into ~/.local/bin and enables a user service and health timer. Reserve port 3002 for Brightwick. If the port is occupied the service retries without switching ports.

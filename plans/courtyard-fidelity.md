@@ -47,3 +47,7 @@ Use the two supplied photos privately to guide the couple, teddy and seal. Keep 
 - [ ] Add snowmen and snow-covered pines around the plaza. Keep the walking route and entrances clear. Check the new footprints.
 - [ ] Test rolling against the perimeter, moving shadow, interpolation and reset. Use the old light group for one rollable snowball, and move colored bulbs into the static tree mesh.
 - [ ] Compare the same camera path on the original and winter builds. Keep 32 groups, unchanged pixel budgets and no more full-scene triangles than v1.0.0. Verify all three preview addresses and post the trial before promotion.
+
+## Independent companions
+
+- v1.0.7 — Harry and Filippe wander different routes. Walk toward either within three meters and they come closer, pause for a greeting and resume exploring.

@@ -66,7 +66,7 @@ export function renderRatio(width,height,dpr,touch,level) {
   return scale*(level>=5 ? .8 : 1)
 }
 
-// The two followers stay close. Let everyone in reach speak before repeating.
+// Let everyone in reach speak before repeating.
 export function nearbySpeaker(actors, greeted) {
   let nearest = 0, limit = 2 * 2
   for (let id = 1; id <= 3; id++) {

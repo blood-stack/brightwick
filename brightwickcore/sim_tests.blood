@@ -63,7 +63,7 @@ priv fn check_group(g: Game) {
             assert p.distance(point(g.now[j.to_u64()])) >= radius(i) + radius(j) - 0.00001
             j += 1
         }
-        if i >= 2 { assert p.distance(point(g.now[0])) <= 3.0 }
+        if i >= 2 { assert p.distance(point(g.prev[i.to_u64()])) <= 0.028 }
         i += 1
     }
 }
@@ -146,18 +146,12 @@ test "sim Helen yields to nearby Kevin" {
     assert point(g.now[1]).distance(point(g.now[0])) > 0.9
 }
 
-test "sim follower hysteresis" {
-    assert !following(false, 0.34) && following(false, 0.36)
-    assert following(true, 0.15) && !following(true, 0.13)
-}
-
-test "sim followers settle in formation" {
+test "sim companions stay in courtyard when Kevin runs away" {
     let g = start()
-    advance(mut g, 1.0, false, 90)
-    advance(mut g, 0.0, false, 60)
-    let k = point(g.now[0])
-    assert point(g.now[2]).distance(k.add(math.Vec2.new(-0.55, -1.05))) < 0.15
-    assert point(g.now[3]).distance(k.add(math.Vec2.new(0.60, -1.25))) < 0.15
+    advance(mut g, 1.0, true, 110)
+    for id in 2..4 {
+        assert point(g.now[id]).distance(point(g.now[0])) > 4.0
+    }
 }
 
 test "sim interpolation includes position and joint swing" {
@@ -212,13 +206,14 @@ test "sim Helen waits without jitter when Kevin blocks route" {
     assert point(g.now[1]) == p
 }
 
-test "sim companions settle when ideal formation falls outside fence" {
+test "sim companions settle near fence after approach" {
     let g = start()
     g.now[0].z = -11.5
     g.now[2].z = -11.2
     g.now[2].x = -1.0
     g.now[3].z = -11.2
     g.now[3].x = 1.0
+    tick(mut g, 0.0, 1.0, false, 0.0)
     advance(mut g, 0.0, false, 80)
     let p = point(g.now[2])
     advance(mut g, 0.0, false, 9)
@@ -230,4 +225,29 @@ test "portrait eases camera down to eye level" {
     let g = start()
     let m = camera(g,1.0,1.6,0.3)
     assert m[9].abs() < 0.32 * m[5]
+}
+
+test "sim independent companions wander while Kevin stands still" {
+    let g = start()
+    advance(mut g, 0.0, false, 90)
+    assert point(g.now[2]) == point(start().now[2])
+    assert point(g.now[3]) == point(start().now[3])
+    advance(mut g, 0.0, false, 60)
+    assert g.now[2].x < -1.1 && g.now[3].x > 1.1
+    assert (g.now[2].z-g.now[3].z).abs() > 0.3
+    check_group(g)
+}
+
+test "sim independent companions meet Kevin on approach" {
+    for id in 2..4 {
+        let g = start()
+        let side: f32 = if id == 2 { -1.0 } else { 1.0 }
+        g.now[id].x = side*2.4
+        tick(mut g, side, 0.0, false, 0.0)
+        advance(mut g, 0.0, false, 90)
+        let gap = point(g.now[id]).distance(point(g.now[0]))
+        assert gap > 0.8 && gap < 1.1
+        assert point(g.now[id]) == point(g.prev[id])
+        check_group(g)
+    }
 }
