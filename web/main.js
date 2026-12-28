@@ -99,7 +99,7 @@ addEventListener('keyup',e=>{
 })
 addEventListener('blur',clear)
 document.addEventListener('visibilitychange',clear)
-canvas.onwheel=e=>camera.magnify(Math.exp(e.deltaY*.001))
+canvas.onwheel=e=>camera.wheel(e.deltaY)
 canvas.onpointerdown=e=>{
   if(orbitId!==undefined) return
   orbitId=e.pointerId

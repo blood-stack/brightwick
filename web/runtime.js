@@ -16,8 +16,9 @@ export function clock() {
 export function cameraZoom() {
   let current = 1.27, target = current
   return {
+    wheel(deltaY) { this.magnify(Math.exp(-deltaY*.001)) },
     magnify(factor) {
-      target = Math.max(.28, Math.min(2.6, target * Math.sqrt(factor)))
+      target = Math.max(.28, Math.min(2.6, target * factor ** (factor < 1 ? .5 : .1)))
     },
     frame(ms, reducedMotion) {
       if (reducedMotion || Math.abs(target-current) < .00001) current = target

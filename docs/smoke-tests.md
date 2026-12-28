@@ -10,7 +10,7 @@ Build the module, open the preview in Chrome and check the game before collectin
 | From reset, walk diagonally forward left or right briefly, stop for a second and tap E | Left selects Filippe, right selects Harry. They stay at least 1.6 m apart, approach within 1.25 m and move slower than half Helen’s pace. Running away never teleports them. |
 | Watch Filippe from behind and from the side, then greet him | Two rounded white tips fan out behind the coat. His shoulders rock, front flippers alternate and both tips lift together. The pose settles when he stops. |
 | Open Controls on desktop and phone | − and + sit directly below Reset and Controls. The help panel opens below both rows. |
-| Scroll, press + or −, or tap either zoom button repeatedly. Press R mid-zoom. | Steps blend smoothly. Equal opposite steps return to the starting view away from the limits. Reset restores the starting view immediately. Reduced motion skips easing. |
+| Scroll, press + or −, or tap either zoom button repeatedly. Press R mid-zoom. | Steps blend smoothly. Scroll down to zoom in and up to zoom out. Five − taps undo one + tap away from the limits. Reset restores the starting view immediately. Reduced motion skips easing. |
 | Open the page and zoom out | Three cottages, stars and lights, bench, tree, pond, perimeter and snow appear. No pine obscures the spawn. |
 | Walk south off the plaza, turn left, stop for six seconds and press R | Alternating heel and toe marks follow the turn on snow. Paving stays clear. Old prints fade and reset clears the trail. |
 | Jog toward the tree, reverse quickly and circle the pond | Kevin stops at solid landmarks. Both companions move around him. Helen pauses and yields. |

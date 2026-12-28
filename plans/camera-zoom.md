@@ -1,11 +1,9 @@
 # Smooth camera zoom
 
-Tune wheel, key and button input together. Keep reset, framing and chat independent.
+Keep the smooth easing and inward speed. Reverse wheel direction and reduce outward sensitivity fivefold for all controls.
 
-- [x] Reproduce missing smooth zoom support with the new camera test.
-- [x] Halve logarithmic steps in both directions. Ease over elapsed time and honor reduced motion.
-- [x] Check wheel, key and button factors, elapsed time, repeated input, limits and reduced motion. The build and all six test scripts passed.
+- [x] Reproduce the excessive distance of ten quick wheel steps. The old rates failed the five-to-one round-trip test.
+- [x] Scroll down to move closer and up to pull back. Keep + and − aligned with their labels.
+- [x] Check ten outward steps over 300 ms. Camera scale reaches 1.393 from 1.27, down from 2.026. Verify five outward clicks undo one inward click away from the limits.
 
-Deploy the compiled web directory and compare production files after push. Automatic builds lack the Blood compiler.
-
-The round-trip test failed with unequal rates. Opposite inputs should cancel unless the camera reaches a limit. Revert the rate change to restore slower outward steps.
+Deploy the compiled web directory after push. Verify the wheel direction in Chrome. Revert this change to restore symmetric rates and the previous direction.

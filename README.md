@@ -34,7 +34,7 @@ The server listens on all interfaces by default. Use the Wi-Fi link on the same 
 | Jog | Hold Shift | Push to the outer edge |
 | Talk | Tap E within 2.5 m of Helen, Harry or Filippe | Tap on or just outside the round chat button |
 | Orbit | Hold Q or E, or drag | Drag the scene |
-| Zoom | Wheel or + / − | Tap + / − |
+| Zoom | Scroll down to zoom in, up to zoom out, or use + / − | Tap + / − |
 | Toggle names | L | Speech bubble |
 | Reset | R | Circular arrow |
 

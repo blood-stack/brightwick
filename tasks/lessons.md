@@ -8,3 +8,4 @@
 - Exercise an unchanged preview before and after probe failure. Recovery must print verified links even when the digest stays the same.
 - Check the named speaker over time after releasing movement. Static distance checks miss other companions catching up.
 - Verify both the loaded tab version and a rendered greeting. An old tab or a browser without WebGL2 can hide a healthy preview.
+- Measure camera distance after rapid wheel events. Opposite single clicks alone miss excessive travel from accumulated input.
