@@ -7,4 +7,4 @@ test "instance capacity" { assert INSTANCES + LIMIT * 64 <= VERTICES }
 test "vertex storage" { assert INDICES >= VERTICES + 250000 * 36 }
 test "index storage" { assert capacity() >= INDICES + 600000 * 4 }
 test "scene rows" { assert SCENE + 32 * 16 <= INSTANCES }
-test "material table" { assert MATERIAL + 8 * 4 <= SCENE }
+test "material table" { assert MATERIAL + MATERIAL_COUNT * 4 <= SCENE }

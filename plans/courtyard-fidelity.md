@@ -28,3 +28,9 @@ The service passed crash recovery, manual restart, enablement, linger and timer 
 - v1.0.3 — Two filtered shadow samples, 2× garment filtering and distant trees last. Two isolated 16-frame batch trials averaged 0.81–0.89 ms per frame vs 1.00–1.04 ms original. Asynchronous GPU timing still spiked, so keep testing.
 
 - v1.0.4 — Restored original batch order and used a mip bias without anisotropy. Median GPU query returned to 1.04–1.19 ms. Compare knit detail before promotion.
+
+## Photo reference pass
+
+Use the two supplied photos privately to guide the couple, teddy and seal. Keep faces illustrated. Model the glasses and hair in 3D, paint the eyes onto the curved heads, and check silhouettes from both sides. Use unused fabric atlas cells, with no new per-frame draw or texture allocation. Preserve gameplay, heights, controls and framing.
+
+- v1.0.5 — Photo-guided portrait trial. Kevin has a close crop and rectangular frames. Helen has a side part and chestnut ends. Harry wears red tartan. Filippe has an embroidered expression, bucket hat and striped scarf. The centered-face test went from red to green. All 62 Blood tests, build, Node tests and front/side Chrome captures passed. Full scene decreased to 93,672 triangles and the atlas uses half the texels.

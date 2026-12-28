@@ -23,7 +23,9 @@ void main() {
   tile = int(tint.a * 255. + .5);
   shade = tint.rgb;
   localXZ = position.xz;
-  cloth = (vec2(tile%4,tile/4) + mix(vec2(.008),vec2(.992),uv)) * vec2(.25,.5);
+  int cell = tile>=8 ? tile-3 : tile;
+  vec2 st = tile>=8 ? vec2(clamp(uv.x*2.-.5,0.,1.),uv.y) : uv;
+  cloth = (vec2(cell%4,cell/4) + mix(vec2(.008),vec2(.992),st)) * vec2(.25,.5);
   lightUV = lightSpace(world + surface*.014)*.5+.5;
   ao = mix(.76,1.,smoothstep(-.9,.48,surface.y)) *
        mix(.84,1.,smoothstep(.0,.38,world.y)+max(0.,surface.y)*(1.-smoothstep(.0,.38,world.y)));
@@ -57,7 +59,7 @@ void main() {
   }
   vec3 n = normalize(surface);
   vec3 albedo = shade;
-  if(tile>=1 && tile<=4) albedo *= texture(fabric,cloth,-.85).rgb;
+  if((tile>=1 && tile<=4) || tile>=8) albedo *= texture(fabric,cloth,-.45).rgb;
   if(tile==5) {
     vec2 ripple = sin(world.xz*vec2(5.,9.) + world.zx*3. + time*vec2(.85,1.2));
     if(quality<4) ripple += .48*cos(world.zx*vec2(14.,21.)-world.xz*5.-time*1.6);

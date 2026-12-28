@@ -1,6 +1,7 @@
 namespace brightwicknative
 
 // The host owns one aligned allocation for the lifetime of this instance.
+priv const MATERIAL_COUNT: u32 = 11
 priv const MATERIAL: u32 = 256
 priv const SCENE: u32 = 320
 priv const STATE: u32 = 1024
@@ -40,9 +41,9 @@ priv fn ptr<T>(base: u32, offset: u32) -> std.ffi.MutPtr<T> needs { std.Unsafe }
         let indices = ptr<u32>(base, INDICES)
         for i in 0u64..m.indices.len() { indices.write_at(i, m.indices[i]) }
         let header = [1u32,base+64,base+96,base+160,base+VERTICES,m.vertices.len().to_u32(),
-            base+INDICES,m.indices.len().to_u32(),base+SCENE,32u32,base+INSTANCES,LIMIT,base+MATERIAL,8u32,0u32,0u32]
+            base+INDICES,m.indices.len().to_u32(),base+SCENE,32u32,base+INSTANCES,LIMIT,base+MATERIAL,MATERIAL_COUNT,0u32,0u32]
         for i in 0u64..16u64 { ptr<u32>(base, 0).write_at(i, header[i]) }
-        for i in 0u64..8u64 { ptr<u32>(base, MATERIAL).write_at(i, i.to_u32()) }
+        for i in 0u64..MATERIAL_COUNT.to_u64() { ptr<u32>(base, MATERIAL).write_at(i, i.to_u32()) }
         ptr<brightwickcore.Game>(base, STATE).write(brightwickcore.start())
         base
     }

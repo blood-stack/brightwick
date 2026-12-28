@@ -7,10 +7,12 @@ const input=[0,0,0,1,16/9,2.55,0]
 const first=engine.frame(input,0,1)
 const {scene,vertices,indices}=first
 const data=new DataView(vertices.buffer,vertices.byteOffset,vertices.length)
+const materials = new Set()
 for(let i=0;i<vertices.length;i+=36) {
   for(let lane=0;lane<32;lane+=4) assert.ok(Number.isFinite(data.getFloat32(i+lane,true)))
-  assert.ok(data.getUint8(i+35)<8)
+  materials.add(data.getUint8(i+35))
 }
+assert.deepEqual(materials, new Set(Array.from({length:11}, (_,i)=>i)))
 let triangles=0
 for(let g=0;g<32;g++){
   const [start,count,offset,n]=scene.slice(g*4,g*4+4)

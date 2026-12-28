@@ -29,7 +29,7 @@ priv fn verify_character(id: i32, height: f32) {
 test "Kevin sweater and proportions" { verify_character(0, 1.75) }
 test "Helen knit and proportions" { verify_character(1, 1.645) }
 test "Filippe scarf and proportions" { verify_character(2, 0.875) }
-test "Harry tracksuit and proportions" { verify_character(3, 0.875) }
+test "Harry outfit and proportions" { verify_character(3, 0.875) }
 
 test "portrait smiles lift at both corners" {
     for id in 0..2 {
@@ -60,5 +60,20 @@ test "companion heads keep smooth contours at portrait zoom" {
             if v.rgba == head { count += 1 }
         }
         assert count >= 300
+    }
+}
+
+test "illustrated faces center the eyes on the front of each head" {
+    for id in 0..3 {
+        let m = mesh()
+        character(mut m, id.to_i32(), 1)
+        let front = false
+        for v in m.vertices {
+            if v.rgba >> 24 == id.to_u32() + 8 && v.u == 0.5 && v.v == 0.5 {
+                assert v.nz > 0.99
+                front = true
+            }
+        }
+        assert front
     }
 }
