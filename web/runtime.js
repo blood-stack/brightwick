@@ -17,8 +17,7 @@ export function cameraZoom() {
   let current = 1.27, target = current
   return {
     magnify(factor) {
-      const step = factor ** (factor < 1 ? 1/2 : 1/3)
-      target = Math.max(.28, Math.min(2.6, target * step))
+      target = Math.max(.28, Math.min(2.6, target * Math.sqrt(factor)))
     },
     frame(ms, reducedMotion) {
       if (reducedMotion || Math.abs(target-current) < .00001) current = target
