@@ -2,6 +2,8 @@
 
 Explore a snowy 24 × 24 courtyard as Kevin. Walk alongside Helen, Filippe and Harry Pawter, orbit the Christmas tree, or zoom in to see the hand-built winter outfits.
 
+Visual versions appear in the browser tab and Git tags. The original is v1.0.0. Increment the patch for each visual trial, the minor for a successful trial that passes visual and performance checks, and the major for a substantial visual upgrade. Reset smaller numbers on promotion.
+
 ## Persistent server
 
 Run `brightwick-url` from any directory on the configured host. It checks the running game and prints the localhost, Wi-Fi and Tailscale links available now. The service stays on **port 3002**. No terminal needs to stay open.

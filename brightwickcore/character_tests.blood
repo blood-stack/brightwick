@@ -30,3 +30,22 @@ test "Kevin sweater and proportions" { verify_character(0, 1.75) }
 test "Helen knit and proportions" { verify_character(1, 1.645) }
 test "Filippe scarf and proportions" { verify_character(2, 0.875) }
 test "Harry tracksuit and proportions" { verify_character(3, 0.875) }
+
+test "portrait smiles lift at both corners" {
+    for id in 0..2 {
+        let m = mesh()
+        character(mut m, id.to_i32(), 1)
+        let y: f32 = if id == 0 { 1.385 } else { 1.310 }
+        let left = false
+        let right = false
+        let center = false
+        for v in m.vertices {
+            if v.rgba == 0x221c59 {
+                if v.x < -0.06 && v.y > y - 0.1 { left = true }
+                if v.x > 0.06 && v.y > y - 0.1 { right = true }
+                if v.x.abs() < 0.01 && v.y < y - 0.125 { center = true }
+            }
+        }
+        assert left && center && right
+    }
+}

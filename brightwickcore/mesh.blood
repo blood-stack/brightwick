@@ -58,7 +58,9 @@ pub fn part(mut m: Mesh, kind: i32, x: f32, y: f32, z: f32, w: f32, h: f32, d: f
     let rotation = math.Mat3.from_rotation_z(rz).mul(math.Mat3.from_rotation_y(ry)).mul(math.Mat3.from_rotation_x(rx))
     let rgba = (tile.to_u32() << 24) | ((rgb & 255) << 16) | (rgb & 0xff00) | (rgb >> 16)
     let piece = Piece { center: math.Vec3.new(x, y, z), radius: math.Vec3.new(w, h, d).scale(0.5), rotation, rgba }
-    if kind == 0 { box_mesh(mut m, piece) } else { round_mesh(mut m, piece, kind) }
+    if kind == 0 { box_mesh(mut m, piece) }
+    else if kind == 8 { paving(mut m, piece) }
+    else { round_mesh(mut m, piece, kind) }
 }
 
 priv fn radial(u: f32) -> math.Vec3 {
@@ -81,9 +83,9 @@ priv fn cap_mesh(mut m: Mesh, piece: Piece, steps: u64, y: f32, radius: f32) {
 }
 
 priv fn round_mesh(mut m: Mesh, piece: Piece, kind: i32) {
-    let sphere = kind == 1 || kind == 5
+    let sphere = kind == 1 || kind == 5 || kind == 7
     let cone = kind == 3 || kind == 6
-    let steps: u64 = if kind == 5 { 6 } else if kind == 6 { 4 } else { 12 }
+    let steps: u64 = if kind == 7 { 24 } else if kind == 5 { 6 } else if kind == 6 { 4 } else { 12 }
     let bands: u64 = if sphere { steps / 2 } else { 1 }
     let top: f32 = if cone { 0.0 } else if kind == 4 { 0.7 } else { 1.0 }
     let base = m.vertices.len().to_u32()
@@ -112,5 +114,24 @@ priv fn round_mesh(mut m: Mesh, piece: Piece, kind: i32) {
     if !sphere {
         cap_mesh(mut m, piece, steps, -1.0, 1.0)
         if !cone { cap_mesh(mut m, piece, steps, 1.0, top) }
+    }
+}
+
+// The lower ring is buried in snow. Only the crown and sloping edge are visible.
+priv fn paving(mut m: Mesh, piece: Piece) {
+    let center = m.vertices.len().to_u32()
+    emit_vertex(mut m, piece, math.Vec3.Y, math.Vec3.Y, 0.5, 0.5)
+    for i in 0..12 {
+        let dir = radial(i.to_f32() / 12.0)
+        let u = 0.5 + dir.x * 0.5
+        let v = 0.5 + dir.z * 0.5
+        emit_vertex(mut m, piece, dir.scale(0.84).add(math.Vec3.Y.scale(0.96)),
+            dir.add(math.Vec3.Y), u, v)
+        emit_vertex(mut m, piece, dir.add(math.Vec3.Y.scale(0.43)), dir, u, v)
+        let a = center + 1 + i.to_u32() * 2
+        let b = center + 1 + ((i + 1) % 12).to_u32() * 2
+        triangle(mut m, center, a, b)
+        triangle(mut m, a, a + 1, b)
+        triangle(mut m, b, a + 1, b + 1)
     }
 }
