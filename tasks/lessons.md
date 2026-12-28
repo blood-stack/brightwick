@@ -5,3 +5,4 @@
 - Preserve timestamps and drawing-buffer dimensions with every hardware run. Chrome trace events can repeat a timestamp or stop before the callback sample ends.
 - Test the literal preview command with Fish configuration disabled. Testing the expanded command misses a missing executable.
 - After a portrait capture, remove the test controller and verify Kevin returns to the simulated position. Reused inputs need defaults every frame.
+- Exercise an unchanged preview before and after probe failure. Recovery must print verified links even when the digest stays the same.

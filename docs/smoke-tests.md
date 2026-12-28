@@ -4,7 +4,7 @@ Build the module, open the preview in Chrome and check the game before collectin
 
 | Action | Expected |
 |---|---|
-| Run `scripts/executable_brightwick-version` and open the phone link | Tab version matches Live. Each changed build prints a fresh link. |
+| Run `scripts/executable_brightwick-version` and open the phone link | Tab version matches Live. Each changed build prints a fresh link. After a failed probe, expect one warning and clean headers when links return, even for an unchanged build. |
 | Stand still, then approach Harry or Filippe | Separate routes, a brief visit within greeting range, then roaming resumes. Running away never teleports them. |
 | Open the page and zoom out | Three cottages, stars and lights, bench, tree, pond, perimeter and snow appear. No pine obscures the spawn. |
 | Jog toward the tree, reverse quickly and circle the pond | Kevin stops at solid landmarks. Both companions move around him. Helen pauses and yields. |

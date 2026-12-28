@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def command(*args: str) -> str:
-    return subprocess.check_output(args, cwd=ROOT, text=True, timeout=35).strip()
+    return subprocess.check_output(args, cwd=ROOT, text=True, stderr=subprocess.PIPE, timeout=35).strip()
 
 
 def snapshot() -> dict:
@@ -65,17 +65,40 @@ def main(argv: list[str] | None = None) -> int:
             print(f"Install {tool} and add it to PATH.", file=sys.stderr)
             return 3
     previous = None
+    retrying = False
     try:
         while True:
-            data = snapshot()
-            if data != previous and not args.quiet:
-                print(render(data, args), flush=True)
-            previous = data
-            if args.once:
-                return 0
+            try:
+                data = snapshot()
+            except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as error:
+                if error.cmd[0] != "node":
+                    raise
+                if not retrying:
+                    reason = error.stderr if isinstance(error, subprocess.CalledProcessError) else "Preview check timed out."
+                    warning = "" if args.plain else "⚠️ "
+                    retry = "" if args.once else "Retrying every 2 seconds. "
+                    reason = (reason or "Preview check failed.").strip()
+                    print(f"{warning}{reason} {retry}Check brightwick.service logs.", file=sys.stderr)
+                if args.once:
+                    return 3
+                retrying = True
+            else:
+                if (retrying or data != previous) and not args.quiet:
+                    print(render(data, args), flush=True)
+                previous = data
+                retrying = False
+                if args.once:
+                    return 0
+            line = ""
             if sys.stderr.isatty() and not args.quiet:
-                print(time.strftime("%H:%M:%S  Watching Brightwick (Ctrl-C to stop)"), end="\r", file=sys.stderr, flush=True)
-            time.sleep(2)
+                status = "Retrying" if retrying else "Watching"
+                line = time.strftime(f"%H:%M:%S  {status} (Ctrl-C to stop)")
+                print(line, end="\r", file=sys.stderr, flush=True)
+            try:
+                time.sleep(2)
+            finally:
+                if line:
+                    print(" " * len(line), end="\r", file=sys.stderr, flush=True)
     except KeyboardInterrupt:
         return 130
     except (OSError, ValueError, subprocess.SubprocessError) as error:

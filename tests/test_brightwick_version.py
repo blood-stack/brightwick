@@ -2,7 +2,7 @@
 import json
 import re
 import runpy
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 import subprocess
 import unittest
 from pathlib import Path
@@ -26,6 +26,26 @@ class VersionTest(unittest.TestCase):
             self.assertEqual(watch(["--json"]), 130)
             self.assertEqual([json.loads(call.args[0]) for call in output.call_args_list
                               if "file" not in call.kwargs], [first, second])
+
+    def test_probe_recovery(self):
+        watch = runpy.run_path(str(ROOT / "scripts/executable_brightwick-version"))["main"]
+        data = {"live": "v1.0.8"}
+        failure = subprocess.CalledProcessError(3, ["node", "scripts/brightwick-url.mjs"])
+        with patch.dict(watch.__globals__, snapshot=Mock(side_effect=[
+                failure, data, failure, failure, data])), \
+                patch("time.sleep", side_effect=[None, None, None, KeyboardInterrupt]), \
+                patch("sys.stderr.isatty", return_value=True), patch("builtins.print") as output:
+            self.assertEqual(watch(["--once"]), 3)
+            output.reset_mock()
+            self.assertEqual(watch(["--json"]), 130)
+            self.assertEqual([json.loads(c.args[0]) for c in output.call_args_list
+                              if "file" not in c.kwargs], [data, data])
+            lines = [c.args[0] for c in output.call_args_list if "file" in c.kwargs]
+            self.assertEqual(sum("Retrying every" in line for line in lines), 1)
+            progress = [line for line in lines if "Retrying every" not in line]
+            self.assertEqual(len(progress), 8)
+            for line, clear in zip(progress[::2], progress[1::2]):
+                self.assertEqual(clear, " " * len(line))
 
     def test_cli(self):
         self.assertEqual(run("--help").returncode, 0)

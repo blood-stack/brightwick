@@ -22,3 +22,11 @@ Chrome mobile exposed a spawn race. The prompt read Filippe but the tap greeted 
 The initial CLI test failed on the missing executable. Both movement tests failed against the formation. The spawn check failed before the 90-tick pause. Moving cancels the pause. Side steps restored the tree route and approach checks.
 
 Passed blood check, blood test --release (67), pnpm build, pnpm test including the 30,000-tick comparison, and python3 tests/test_brightwick_version.py (2). The headless Chrome suite passed desktop and both touch layouts. The Tailscale link returned the v1.0.7 title. Physical phone testing remains open.
+
+## Recover after a failed preview probe
+
+- [x] Reproduce an outage between identical snapshots and check the terminal line.
+- [x] Retry failed probes without printing stale links. Preserve one-shot failure and Git errors.
+- [x] Verify recovery, URL checks and live service. Keep compiler and game edits out of scope.
+
+The recovery test exited 3 before the fix. All three watcher tests and the Node preview suite passed after it. A failed probe injected in Fish followed by a live probe printed v1.0.8 and Ctrl-C returned 130. All three live URLs passed. Revert the watcher and test together to restore fail-fast behavior.
