@@ -1,4 +1,4 @@
-import {owner,clock,qualityControl,stickVector,renderRatio,nearbySpeaker} from './runtime.js'
+import {owner,clock,cameraZoom,qualityControl,stickVector,renderRatio,nearbySpeaker} from './runtime.js'
 import {renderer} from './renderer.js'
 
 const $ = selector => document.querySelector(selector)
@@ -8,7 +8,7 @@ const touch = matchMedia('(any-pointer: coarse)')
 const keys = new Set()
 const input = [0,0,0,0,1,1,0]
 let game, gpu, step, adapt, previous, raf, generation=0, retries=0
-let dx=0,dz=0,drag=0,zoom=1.27,stickId,orbitId,lastX
+let dx=0,dz=0,drag=0,camera=cameraZoom(),stickId,orbitId,lastX
 const params = new URLSearchParams(location.search)
 const bench = params.has('bench')
 const metrics = {frames:[],ready:false}
@@ -70,12 +70,11 @@ function clear() {
   previous=undefined
   step=clock()
 }
-function magnify(f) { zoom=Math.max(.28,Math.min(2.6,zoom*f)) }
-$('#in').onclick=()=>magnify(.8)
-$('#out').onclick=()=>magnify(1.25)
+$('#in').onclick=()=>camera.magnify(.8)
+$('#out').onclick=()=>camera.magnify(1.25)
 $('#names').onclick=()=>$('#names').setAttribute('aria-pressed',String(!(labels.hidden=!labels.hidden)))
 $('#help').onclick=()=>$('#help').setAttribute('aria-expanded',String(!($('section').hidden=!$('section').hidden)))
-$('#reset').onclick=()=>{ clear(); zoom=1.27; if(game) try {game.reset()} catch(error){recover(error)} }
+$('#reset').onclick=()=>{ clear(); camera=cameraZoom(); if(game) try {game.reset()} catch(error){recover(error)} }
 addEventListener('keydown',e=>{
   if(e.ctrlKey||e.metaKey||e.altKey) return
   if(e.repeat) return
@@ -87,8 +86,8 @@ addEventListener('keydown',e=>{
   keys.add(e.code)
   if(e.code==='KeyL') $('#names').click()
   if(e.code==='KeyR') $('#reset').click()
-  if(e.code==='Equal') magnify(.9)
-  if(e.code==='Minus') magnify(1/.9)
+  if(e.code==='Equal') camera.magnify(.9)
+  if(e.code==='Minus') camera.magnify(1/.9)
 })
 addEventListener('keyup',e=>{
   if(e.code==='KeyE' && orbitTimer!==undefined) {
@@ -100,7 +99,7 @@ addEventListener('keyup',e=>{
 })
 addEventListener('blur',clear)
 document.addEventListener('visibilitychange',clear)
-canvas.onwheel=e=>magnify(Math.exp(e.deltaY*.001))
+canvas.onwheel=e=>camera.magnify(Math.exp(e.deltaY*.001))
 canvas.onpointerdown=e=>{
   if(orbitId!==undefined) return
   orbitId=e.pointerId
@@ -163,6 +162,7 @@ function loop(now) {
     input[3]=held('KeyE')-held('KeyQ')+turn
     if(ticks) drag-=turn
     input[4]=width/height
+    const zoom=camera.frame(ms,reducedMotion.matches)
     input[5]=touch.matches ? Math.max(.42,zoom*(width < height ? .68 : .74)) : zoom
     input[8]=Number(touch.matches && width > height)
     input[6]=level

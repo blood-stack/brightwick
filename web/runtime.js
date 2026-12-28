@@ -13,6 +13,21 @@ export function clock() {
   }
 }
 
+export function cameraZoom() {
+  let current = 1.27, target = current
+  return {
+    magnify(factor) {
+      const step = factor ** (factor < 1 ? 1/2 : 1/3)
+      target = Math.max(.28, Math.min(2.6, target * step))
+    },
+    frame(ms, reducedMotion) {
+      if (reducedMotion || Math.abs(target-current) < .00001) current = target
+      else current += (target-current) * (1-Math.exp(-Math.min(ms,100)/120))
+      return current
+    }
+  }
+}
+
 export function qualityControl() {
   let level = 0, good = 0, bad = 0, mean = 16.67
   return ms => {

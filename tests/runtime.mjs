@@ -1,6 +1,29 @@
 import assert from 'node:assert/strict'
-import {clock, qualityControl, owner} from '../web/runtime.js'
+import {clock, cameraZoom, qualityControl, owner} from '../web/runtime.js'
 import {readFileSync} from 'node:fs'
+for(const factor of [.8,1.25,.9,1/.9,Math.exp(-.1),Math.exp(.1)]){
+  const expected=1.27*factor**(factor<1 ? 1/2 : 1/3)
+  const zoom=cameraZoom()
+  zoom.magnify(factor)
+  assert.equal(zoom.frame(0),1.27)
+  const halfway=zoom.frame(50)
+  assert.ok(Math.abs(halfway-expected)<Math.abs(1.27-expected))
+  assert.notEqual(halfway,expected)
+  const split=zoom.frame(50)
+  const single=cameraZoom()
+  single.magnify(factor)
+  assert.ok(Math.abs(single.frame(100)-split)<1e-12)
+  assert.equal(zoom.frame(16,true),expected)
+}
+const zoom=cameraZoom()
+zoom.magnify(1.25)
+zoom.magnify(1.25)
+assert.ok(Math.abs(zoom.frame(16,true)-1.27*1.25**(2/3))<1e-12)
+zoom.magnify(Infinity)
+assert.equal(zoom.frame(16,true),2.6)
+zoom.magnify(0)
+assert.equal(zoom.frame(16,true),.28)
+
 for(const hz of [30,60,90,120,144,165]){
   const step=clock()
   let sum=0
