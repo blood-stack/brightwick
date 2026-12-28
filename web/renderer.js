@@ -57,7 +57,7 @@ void main() {
   }
   vec3 n = normalize(surface);
   vec3 albedo = shade;
-  if(tile>=1 && tile<=4) albedo *= texture(fabric,cloth).rgb;
+  if(tile>=1 && tile<=4) albedo *= texture(fabric,cloth,-.85).rgb;
   if(tile==5) {
     vec2 ripple = sin(world.xz*vec2(5.,9.) + world.zx*3. + time*vec2(.85,1.2));
     if(quality<4) ripple += .48*cos(world.zx*vec2(14.,21.)-world.xz*5.-time*1.6);
@@ -181,9 +181,6 @@ export function renderer(gl, data) {
   gl.bindTexture(tex, fabric)
   gl.texImage2D(tex, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, atlas())
   gl.texParameteri(tex, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR)
-  const aniso = gl.getExtension('EXT_texture_filter_anisotropic')
-  if (aniso) gl.texParameterf(tex, aniso.TEXTURE_MAX_ANISOTROPY_EXT,
-    Math.min(2, gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT)))
   gl.generateMipmap(tex)
   gl.useProgram(main)
   gl.uniform1i(gl.getUniformLocation(main, 'fabric'), 0)
@@ -267,11 +264,7 @@ export function renderer(gl, data) {
     gl.uniform3f(eye, x/length, y/length, z/length)
     gl.uniform1f(time, seconds)
     gl.uniform1i(quality, level)
-    // Draw foreground first so depth testing can skip covered snow and scenery.
-    for (let i = 8; i < scene.length / 4; i++) batch(scene, i)
-    batch(scene, 5)
-    for (let i = 3; i >= 0; i--) batch(scene, i)
-    batch(scene, 4)
+    for (let i = 0; i < scene.length / 4; i++) if (i !== 6 && i !== 7) batch(scene, i)
     gl.depthMask(false)
     gl.enable(gl.BLEND)
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA)
