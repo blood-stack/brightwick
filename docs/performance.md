@@ -2,6 +2,20 @@
 
 The release gate is open. These runs measure Chrome on the available GTX 1070. They do not qualify the integrated GPU, mobile or high-refresh targets.
 
+## Winter courtyard v1.0.10
+
+Run `node tests/compare.cjs` from a checkout with tag v1.0.0, Google Chrome, playwright-core, Git, tar and the Blood build tools. The test builds the original in a temporary directory, prepares the current checkout and alternates both builds at full quality. Each run measures 192 batches of 16 frames after eight warm-up batches. The four views are spawn, orbiting overview, close orbit and the portrait lineup. A one-pixel readback waits for rendering to finish before switching builds.
+
+Median of three runs on the GTX 1070, in milliseconds per frame within a batch. Both builds peaked at 33 draws after warm-up.
+
+| Buffer | Original median | Winter median | Original p95 | Winter p95 |
+|---|---:|---:|---:|---:|
+| 2560 × 1440 | 0.719 | 0.688 | 2.281 | 2.162 |
+| 780 × 1688 | 0.350 | 0.337 | 2.056 | 2.056 |
+| 1688 × 780 | 0.350 | 0.344 | 1.912 | 2.006 |
+
+The full mesh uses 98,088 triangles versus 99,796 originally. Landscape p95 varied across runs and rose by 0.094 ms in this sample. Repeat the paired check before promotion. Two separate 600-frame 1440p runs recorded 55.8–58.2 animation callbacks per second versus 56.9–57.7 originally. Neither measurement establishes presented FPS on a phone.
+
 ## Environment and method
 
 Ryzen 5 5500, GeForce GTX 1070, Linux, hardware-accelerated Google Chrome via ANGLE OpenGL. Three 120-second samples after five seconds of warm-up each. The test held the drawing buffer at 2560 × 1440 with maximum quality. It exercised overview, orbit while jogging, close movement, pond navigation and reversals in 24-second segments. The steering script is open loop for most of the route. Contact with a collider can change the exact path. It does not guarantee a complete tour alongside Helen.

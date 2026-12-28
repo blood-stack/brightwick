@@ -59,3 +59,13 @@ Use the two supplied photos privately to guide the couple, teddy and seal. Keep 
 Three QA checks reproduced blocked sidesteps, missing snow pile collisions and a stalled companion. Checking the proposed ball position before accepting a step fixed all three. The scoped build passed Blood check, 75 release tests and the Node suite including 30,000 ticks. The scene uses 98,760 triangles across 32 groups. Two 600-frame 1440p runs measured 55.0–56.1 callbacks/s against 54.2–55.9 original. All three preview addresses matched the local build.
 
 - v1.0.9 — Walk south off the plaza and turn left. All four walkers leave alternating footprints that fade over six seconds.
+
+## Combined performance
+
+- v1.0.10 — Keep the full winter scene and compare it with v1.0.0 at fixed quality. Preserve reflective highlights, readable knit and paving, and 33 peak draws. Check upfront scene allocation, the material table and portrait visibility.
+- [x] The new tests detected an uncovered paving material, a ball overlapping Harry in the lineup and 34 orbit draws when footprints were active.
+- [x] Check the unified particle batch, sampled grain and matte lighting on desktop and phone-size drawing buffers. Recheck browser recovery, movement and the live addresses before promoting.
+
+QA caught a stale measurement snapshot after the seal update. Rebuilt the integrated trial with Filippe’s two tail tips and waddle. Blood check, 77 release tests, build, Node suite, Chrome recovery, keyboard, touch, both orientations and three preview links passed. The comparison now excludes the initial shadow bake from timing and draw counts. Three repeats kept 33 peak draws and improved median time at each size. Landscape p95 was 0.094 ms higher. See [the measurements](../docs/performance.md). Repeat with the final pines before deciding on a minor release.
+
+- [ ] Publish only the built game to the existing production project. Verify the live commit and bytes, then post the test links.

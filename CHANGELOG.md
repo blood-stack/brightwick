@@ -1,5 +1,12 @@
 # Brightwick changelog
 
+## v1.0.10
+
+- Filippe waddles on his belly and lifts both tips of his plush tail together.
+- Snow and chimney smoke share one draw. The cottages and paving reuse a small grain texture.
+- Matte surfaces use simpler lighting while the pond and ornaments keep sharp reflections.
+- The portrait lineup keeps Harry’s outfit clear of the snowball. All 23 materials are listed in the game module.
+
 ## v1.0.9
 
 - All four walkers leave alternating footprints in snow. The prints fade after six seconds.

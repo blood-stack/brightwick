@@ -14,13 +14,15 @@ vec3 lightSpace(vec3 p) {
 `
 
 const vertex = attributes + `
-out vec3 world, surface, shade, lightUV;
+out vec3 world, shade, lightUV;
+out vec3 fill, lighting;
+uniform vec3 eyeDir;
 out vec2 cloth, localXZ;
 flat out int tile;
-out float ao;
+
 void main() {
   world = (model*vec4(position,1.)).xyz;
-  surface = normalize(mat3(model)*normal);
+  vec3 surface = normalize(mat3(model)*normal);
   tile = int(tint.a * 255. + .5);
   shade = tint.rgb;
   localXZ = position.xz;
@@ -28,7 +30,8 @@ void main() {
   int cell = face ? tile-3 : tile;
   vec2 st = face ? vec2(clamp(uv.x*2.-.5,0.,1.),uv.y) : uv;
   cloth = (vec2(cell%4,cell/4) + mix(vec2(.008),vec2(.992),st)) * vec2(.25,.5);
-  if(tile>=16) cloth = uv;
+  if(tile==16 || tile==18) cloth = vec2(abs(surface.x) > .5 ? world.z : world.x, world.y);
+  else if(tile>=16) cloth = uv;
   else if(tile>=11) {
     int i = tile-11;
     vec2 origin = vec2(i%2,i/2)*256.;
@@ -40,8 +43,15 @@ void main() {
     cloth = (origin + 3. + uv*(size-6.))/vec2(2048.,1024.);
   }
   lightUV = lightSpace(world + surface*.014)*.5+.5;
-  ao = mix(.76,1.,smoothstep(-.9,.48,surface.y)) *
+  float ao = mix(.76,1.,smoothstep(-.9,.48,surface.y)) *
        mix(.84,1.,smoothstep(.0,.38,world.y)+max(0.,surface.y)*(1.-smoothstep(.0,.38,world.y)));
+  vec3 sun = normalize(vec3(-.56,1.,.38));
+  fill = mix(vec3(.68,.52,.49),vec3(.69,.76,.87),surface.y*.5+.5)*ao;
+  float rim = 1.-max(dot(surface,eyeDir),0.);
+  float spec = max(0.,dot(surface,normalize(eyeDir+sun)));
+  lighting = vec3(max(0.,dot(surface,sun)*.75+.25),rim*rim*max(0.,surface.y+.28),.045*pow(spec,24.));
+  // Interpolate matte lighting, but keep the normal for sharp bauble reflections.
+  if(tile>=11 && tile<=14) lighting = surface;
   gl_Position = camera * vec4(world,1.);
 }
 `
@@ -49,27 +59,19 @@ void main() {
 const fragment = `#version 300 es
 precision highp float;
 precision highp sampler2DShadow;
-in vec3 world, surface, shade, lightUV;
+in vec3 world, shade, lightUV, fill, lighting;
 in vec2 cloth, localXZ;
 flat in int tile;
-in float ao;
-uniform sampler2D fabric;
+
+uniform sampler2D fabric, grainMap;
 uniform sampler2DShadow depthMap;
 uniform float time;
 uniform int quality;
 uniform vec3 eyeDir;
 out vec4 color;
-float hash(vec2 p) {
-  vec3 q = fract(p.xyx * vec3(.1031,.1030,.0973));
-  q += dot(q,q.yzx+33.33);
-  return fract((q.x+q.y)*q.z);
-}
 
 float noiseAt(vec2 p) {
-  vec2 i = floor(p), f = fract(p);
-  f = f*f*(3.-2.*f);
-  return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),
-             mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);
+  return textureLod(grainMap,(p+.5)/256.,0.).r;
 }
 
 vec3 paving() {
@@ -87,8 +89,8 @@ vec3 paving() {
                 + fine*(.18*(fleck-.5) - .22*pits));
 }
 
-vec3 cottage(vec3 n) {
-  vec2 wall = vec2(abs(n.x) > .5 ? world.z : world.x, world.y);
+vec3 cottage() {
+  vec2 wall = cloth;
   if(tile==16) {
     // Wrap clapboards continuously across the stepped gable.
     float row = wall.y*4.;
@@ -97,14 +99,14 @@ vec3 cottage(vec3 n) {
     float fade = 1.-smoothstep(.1,.5,fwidth(row));
     float grain = noiseAt(wall*vec2(3.,55.));
     return shade*(.99 + fade*(.09*(.5-y) - .24*seam + .06*(grain-.5)
-                  + .055*(hash(vec2(floor(row),0))-.5)));
+                  + .055*(noiseAt(vec2(floor(row),0))-.5)));
   }
   if(tile==18) {
     vec2 p = wall/vec2(.32,.21);
     p.x += .5*mod(floor(p.y),2.);
     vec2 edge = abs(fract(p)-.5);
     float brick = 1.-smoothstep(.43,.5,max(edge.x,edge.y));
-    vec3 clay = shade*vec3(1.16,.89,.82)*(.84+.32*hash(floor(p)));
+    vec3 clay = shade*vec3(1.16,.89,.82)*(.84+.32*noiseAt(floor(p)));
     return mix(vec3(.85,.71,.58),clay,brick);
   }
   if(tile==19) {
@@ -123,7 +125,7 @@ void main() {
     color = vec4(.055,.09,.21,.52*(1.-smoothstep(.025,.25,dot(localXZ,localXZ))));
     return;
   }
-  float mist = smoothstep(10.,28.,length(world.xz))*.8;
+  float mist = smoothstep(100.,784.,dot(world.xz,world.xz))*.8;
   vec3 haze = vec3(.79,.875,.95);
   if(tile==20) {
     vec2 d = cloth-.5;
@@ -135,31 +137,33 @@ void main() {
     color = vec4(mix(shade*1.08 + vec3(.14,.065,.025),haze,mist),1.);
     return;
   }
-  vec3 n = normalize(surface);
-  vec3 albedo = tile==22 ? paving() : tile>=16 ? cottage(n) : shade;
+  vec3 albedo = tile==22 ? paving() : tile>=16 ? cottage() : shade;
   if((tile>=1 && tile<=4) || (tile>=8 && tile<=15)) albedo *= texture(fabric,cloth,-.45).rgb;
-  if(tile==5) {
-    vec2 ripple = sin(world.xz*vec2(5.,9.) + world.zx*3. + time*vec2(.85,1.2));
-    if(quality<4) ripple += .48*cos(world.zx*vec2(14.,21.)-world.xz*5.-time*1.6);
-    n = normalize(n + vec3(ripple.x,0.,ripple.y)*.11);
-    albedo += vec3(.055,.09,.12)*smoothstep(-1.2,1.5,ripple.x+ripple.y);
-  }
-  vec3 sun = normalize(vec3(-.56,1.,.38));
   float lit = 1.;
   if(max(abs(lightUV.x-.5),abs(lightUV.y-.5)) < .499) {
-    vec3 s = lightUV - vec3(0.,0.,.0018);
-    vec3 d = vec3(vec2(.46,.32) / vec2(textureSize(depthMap,0)),0.);
-    lit = .5*(texture(depthMap,s+d) + texture(depthMap,s-d));
+    lit = texture(depthMap,lightUV - vec3(0.,0.,.0018));
   }
-  float diffuse = max(0.,dot(n,sun)*.75+.25);
-  vec3 ambient = mix(vec3(.68,.52,.49), vec3(.69,.76,.87),n.y*.5+.5);
-  vec3 rgb = albedo * (ambient*ao + vec3(.42,.355,.255)*lit*diffuse);
-  float rim = 1.-max(dot(n,eyeDir),0.);
-  rgb += vec3(.115,.15,.19)*rim*rim*max(0.,n.y+.28);
-  float spec = max(0.,dot(n,normalize(eyeDir+sun)));
-  rgb += lit * (tile==5 ? .75*pow(spec,40.) : .045*pow(spec,24.));
-  if(tile>=11 && tile<=14) rgb += vec3(.87,.91,1.)*(.19*rim*rim + .78*pow(spec,64.));
-  if(tile==5) rgb += vec3(.38,.53,.62)*rim*rim;
+  vec3 rgb;
+  if(tile==5 || (tile>=11 && tile<=14)) {
+    vec3 n = lighting;
+    if(tile==5) {
+      vec2 ripple = sin(world.xz*vec2(5.,9.) + world.zx*3. + time*vec2(.85,1.2));
+      if(quality<4) ripple += .48*cos(world.zx*vec2(14.,21.)-world.xz*5.-time*1.6);
+      n = vec3(.11*ripple.x,1.,.11*ripple.y);
+      albedo += vec3(.055,.09,.12)*smoothstep(-1.2,1.5,ripple.x+ripple.y);
+    }
+    n = normalize(n);
+    vec3 sun = normalize(vec3(-.56,1.,.38));
+    float diffuse = max(0.,dot(n,sun)*.75+.25);
+    float rim = 1.-max(dot(n,eyeDir),0.);
+    float spec = max(0.,dot(n,normalize(eyeDir+sun)));
+    rgb = albedo * (fill + vec3(.42,.355,.255)*lit*diffuse);
+    rgb += tile==5 ? vec3(.53,.72,.86)*rim*rim + .75*lit*pow(spec,40.)
+                   : vec3(.87,.91,1.)*(.24*rim*rim + .82*lit*pow(spec,64.));
+  } else {
+    rgb = albedo*(fill + vec3(.42,.355,.255)*lit*lighting.x);
+    rgb += vec3(.115,.15,.19)*lighting.y + lit*lighting.z;
+  }
   // Compress bright snow without losing the warm window colors.
   rgb = min(rgb,vec3(.82)) + .18*(1.-exp(-max(vec3(0.),rgb-.82)*5.));
   color = vec4(mix(rgb,haze,mist),1.);
@@ -168,19 +172,21 @@ void main() {
 
 const particleVertex = attributes + `
 uniform float time, pixels;
-uniform bool smoke;
+uniform int flakes;
 out vec4 fog;
 float hash(float n) { return fract(sin(n*73.69+4.8)*4123.57); }
 void main() {
   float id = float(gl_VertexID);
   float size;
   vec3 p;
-  if(smoke){
+  if(gl_VertexID >= flakes){
+    id -= float(flakes);
     float age = fract(hash(id+42.) + time*.24 + float(gl_InstanceID)*.35);
     p = model[3].xyz + vec3(age*.95+.13*sin(age*8.),age*2.4,.09*cos(id));
     size = .25+age*.95;
     fog = vec4(.99,.96,.94,.21*(1.-age));
   } else {
+    id += float(gl_InstanceID*flakes);
     p = vec3(hash(id),fract(hash(id+117.)-time*(.085+.05*hash(id+82.))),hash(id+61.));
     p *= vec3(26.,9.,26.);
     p.xz += vec2(-13.) + .48*sin(time*.7+id+p.y*.62);
@@ -235,7 +241,7 @@ export function renderer(gl, data) {
   const particleCamera = gl.getUniformLocation(particles, 'camera')
   const particleTime = gl.getUniformLocation(particles, 'time')
   const pixels = gl.getUniformLocation(particles, 'pixels')
-  const smoke = gl.getUniformLocation(particles, 'smoke')
+  const flakes = gl.getUniformLocation(particles, 'flakes')
 
   const vao = gl.createVertexArray()
   gl.bindVertexArray(vao)
@@ -269,6 +275,19 @@ export function renderer(gl, data) {
   gl.useProgram(main)
   gl.uniform1i(gl.getUniformLocation(main, 'fabric'), 0)
   gl.uniform1i(gl.getUniformLocation(main, 'depthMap'), 1)
+  // One linear fetch replaces four hashes for every stone, timber and snow sample.
+  const grain = gl.createTexture()
+  gl.activeTexture(gl.TEXTURE2)
+  gl.bindTexture(tex, grain)
+  const noise = new Uint8Array(256*256)
+  let seed = 1879
+  for(let i=0;i<noise.length;i++) {
+    seed = Math.imul(seed,1664525) + 1013904223
+    noise[i] = seed >>> 24
+  }
+  gl.texImage2D(tex,0,gl.R8,256,256,0,gl.RED,gl.UNSIGNED_BYTE,noise)
+  gl.texParameteri(tex,gl.TEXTURE_MIN_FILTER,gl.LINEAR)
+  gl.uniform1i(gl.getUniformLocation(main, 'grainMap'), 2)
   const framebuffer = gl.createFramebuffer()
   const depth = gl.createTexture()
   gl.activeTexture(gl.TEXTURE1)
@@ -368,16 +387,14 @@ export function renderer(gl, data) {
     gl.uniformMatrix4fv(particleCamera, false, m)
     gl.uniform1f(particleTime, seconds)
     gl.uniform1f(pixels, gl.drawingBufferHeight * .5 * Math.hypot(m[1],m[5],m[9]))
-    gl.uniform1i(smoke, 0)
-    offset(0)
-    gl.drawArrays(gl.POINTS, 0, level >= 1 ? 470 : 1250)
+    // Split the snow across visible chimneys and append smoke to each instance.
+    const chimneys = Math.max(1, scene[31])
+    const snow = Math.ceil((level >= 1 ? 470 : 1250) / chimneys)
+    const puffs = !scene[31] ? 0 : level >= 1 ? 9 : 18
+    gl.uniform1i(flakes, snow)
+    offset(scene[30])
+    gl.drawArraysInstanced(gl.POINTS, 0, snow+puffs, chimneys)
     stats.calls++
-    if (scene[31]) {
-      gl.uniform1i(smoke, 1)
-      offset(scene[30])
-      gl.drawArraysInstanced(gl.POINTS, 0, level >= 1 ? 9 : 18, scene[31])
-      stats.calls++
-    }
     gl.disable(gl.BLEND)
     gl.depthMask(true)
     if (timing) gl.endQuery(ext.TIME_ELAPSED_EXT)
@@ -392,6 +409,7 @@ export function renderer(gl, data) {
     gl.deleteFramebuffer(framebuffer)
     gl.deleteTexture(depth)
     gl.deleteTexture(fabric)
+    gl.deleteTexture(grain)
   }
   return {draw, dispose}
 }

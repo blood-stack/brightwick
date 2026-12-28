@@ -111,6 +111,8 @@ async function verify(page) {
     brightwick.control=(a,now)=>{a[3]=1; a[5]=1.5}
   })
   await page.waitForTimeout(10000)
+  const peakDraws = await page.evaluate(()=>Math.max(...brightwick.frames.map(f=>f[4])))
+  assert.ok(peakDraws > 0 && peakDraws <= 33,'orbit exceeded the original 33 draws: '+peakDraws)
   console.log(JSON.stringify(await page.evaluate(()=>{
     const m=brightwick
     m.record=false

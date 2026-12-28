@@ -60,3 +60,7 @@ const halfway=ball(0,.5)
 assert.ok(halfway[14]>ball(0,0)[14] && halfway[14]<moved[14])
 engine.reset()
 assert.deepEqual(ball(0),origin)
+
+const lineup = engine.frame([0,0,0,0,16/9,.32,0,1],0,1)
+assert.equal(lineup.scene[23],0,'keep the rolling ball out of portrait closeups')
+assert.deepEqual(ball(0),origin)
