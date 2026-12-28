@@ -37,3 +37,7 @@ Use the hardware matrix and thresholds in the plan. Keep benchmark quality at ze
 **Action** — Run `tests/service.sh` from the checkout after installing the service. Run `brightwick-url` from another directory. Check the printed addresses. Start a separate development preview with `pns`.
 
 **Expected** — The user service and timer are enabled and active, lingering is enabled, and the served Wasm matches the build. The URL command prints the fixed port 3002. The development preview uses another free port.
+
+**Action** — Save a Blood change and reload the local, Wi-Fi and Tailscale pages together. Run `brightwick-url --json`, then repeat without editing.
+
+**Expected** — The first Wasm requests share a rebuild. Unchanged requests reuse the file. The map lists only verified links. The preview test uses a temporary compiler fixture to check failure, recovery and stale output replacement.

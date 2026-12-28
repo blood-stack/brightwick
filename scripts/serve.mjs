@@ -592,6 +592,17 @@ function makePathResolver(rootDir) {
 async function serveStatic(options, port, staticDir) {
   const resolveRequestPath = makePathResolver(staticDir);
   const server = http.createServer(async (request, response) => {
+    if (staticDir === path.resolve('web') && request.url?.split('?')[0] === '/brightwick.wasm') {
+      try {
+        const { prepare } = await import('./prepare.mjs');
+        await prepare();
+      } catch (error) {
+        console.error(glyph(options, '❌', 'Brightwick build failed'), error.stderr || error.message);
+        response.writeHead(503, { 'Content-Type': 'text/plain', 'Cache-Control': 'no-store' });
+        response.end('Build failed. Check the Brightwick service log and reload.');
+        return;
+      }
+    }
     const resolvedPath = await resolveRequestPath(request.url ?? '/');
 
     if (!resolvedPath) {

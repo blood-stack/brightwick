@@ -140,7 +140,7 @@ async function boot(){
   try{
     if(!gl) throw Error('Brightwick needs WebGL2. Enable graphics acceleration and reload.')
     const response=await fetch('brightwick.wasm')
-    if(!response.ok) throw Error('Build brightwick.wasm and reload.')
+    if(!response.ok) throw Error(response.status===503 ? 'Build failed. Check the Brightwick service log and reload.' : 'Build brightwick.wasm and reload.')
     const next=await owner(await response.arrayBuffer())
     if(id!==generation)return
     game=next

@@ -6,11 +6,13 @@ Visual versions appear in the browser tab and Git tags. The original is v1.0.0. 
 
 ## Persistent server
 
-Run `brightwick-url` from any directory on the configured host. It checks the running game and prints the localhost, Wi-Fi and Tailscale links available now. The service stays on **port 3002**. No terminal needs to stay open.
+Run `brightwick-url` from any directory on the configured host. It verifies the page and Wasm against this checkout on every detected address. Only matching localhost, Wi-Fi and Tailscale links print. Use `--json` for a URL map, `--plain` for ASCII or `--quiet` for exit status. A detected address that fails verification returns exit 3. The service stays on **port 3002**. No terminal needs to stay open.
 
-Install or update from this directory with `scripts/install-service.sh`. It requires the local systemd-service helper in ~/linux-config, the build tools below, /usr/bin/node and curl. Installation prepares the Wasm file, links the URL command into ~/.local/bin and enables a user service and health timer. Reserve port 3002 for Brightwick. If the port is occupied the service retries without switching ports.
+Install or update from this directory with `scripts/install-service.sh`. It requires the local systemd-service helper in ~/linux-config, the build tools below, /usr/bin/node and curl. Preview installation with `scripts/install-service.sh --dry-run`. Installation prepares the Wasm file, links the URL command into ~/.local/bin and enables a user service and health timer. Reserve port 3002 for Brightwick. If the port is occupied the service retries without switching ports.
 
-The server exposes web/ on all interfaces allowed by your firewall. With user lingering enabled, it starts at boot and survives logout. It restarts after a crash and a timer checks the Wasm file every minute after a two-minute startup grace period. Run `pnpm build` after Blood changes, then reload the page. Keep the checkout in place.
+The server exposes web/ on all interfaces allowed by your firewall. With user lingering enabled, it starts at boot and survives logout. It restarts after a crash and a timer checks the page every minute after a two-minute startup grace period. Keep the checkout in place.
+
+Reload to test the latest changes. Each Wasm request checks the Blood sources, package files and module contents. Concurrent requests share one build. A failed build leaves the previous file intact and returns HTTP 503 so the page cannot silently run stale code. Check `journalctl --user -u brightwick.service` for compiler errors. Use `pnpm build` to force a rebuild after a toolchain change. Rerun the installer after changing the server scripts.
 
 Use `systemctl --user status brightwick.service` for diagnostics. To stop persistent serving, run `systemctl --user disable --now brightwick-healthcheck.timer brightwick.service`. Disable both so the timer cannot start the server again.
 
@@ -22,7 +24,7 @@ Use Blood 0.0.25, wasm-ld-19, Node 22, pnpm and hardware-accelerated Chrome. Set
 pnpm pns
 ```
 
-On the configured host, run `pns` from this directory in Fish or Bash. The executable forwards arguments to `serve-web`, which starts the project’s dev script. Typed Fish input can also expand the abbreviation directly. The portable equivalents are `pnpm pns` and `pnpm start`. Open the printed URL. The server exposes only web/ and scans for an available port. On the same Wi-Fi network, open the printed Wi-Fi URL without Tailscale. The launcher detects Wi-Fi adapters named wl* or Wi-Fi* at startup. Restart after changing networks. On mobile data, use the Phone URL with Tailscale connected. The wildcard listener is also accessible to networks allowed by the host firewall. Use `pnpm pns --host 127.0.0.1` for loopback only. Rebuild after changing Blood sources and reload. The generated module stays local.
+On the configured host, run `pns` from this directory in Fish or Bash. The executable forwards arguments to `serve-web`, which starts the project’s dev script. Typed Fish input can also expand the abbreviation directly. The portable equivalents are `pnpm pns` and `pnpm start`. Open the printed URL. The server exposes only web/ and scans for an available port. On the same Wi-Fi network, open the printed Wi-Fi URL without Tailscale. The launcher detects Wi-Fi adapters named wl* or Wi-Fi* at startup. Restart after changing networks. On mobile data, use the Phone URL with Tailscale connected. The wildcard listener is also accessible to networks allowed by the host firewall. Use `pnpm pns --host 127.0.0.1` for loopback only. Reload after changing Blood sources. The generated module stays local.
 
 | Action | Keyboard or mouse | Touch |
 |---|---|---|

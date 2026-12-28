@@ -19,5 +19,8 @@ Performance gate added after the initial inspection. Compare identical 2560 × 1
 
 ## Persistent testing
 
-- [ ] Keep the existing service on 3002. Verify all advertised endpoints, including the game module.
-- [ ] Build changed Blood sources before serving Wasm. Check concurrent reloads and failed builds without replacing the last good binary. Retain the health timer and avoid per-frame polling.
+- [x] Keep the existing service on 3002. Verify all advertised endpoints, including the game module.
+- [x] Build changed Blood sources before serving Wasm. Check concurrent reloads and failed builds without replacing the last good binary. Retain the health timer and avoid per-frame polling.
+
+
+The service passed crash recovery, manual restart, enablement, linger and timer checks. Removing the build stamp and requesting all three addresses produced a new Wasm inode. A second check kept that inode and identical bytes. The health timer now probes HTML so a compiler error cannot cause a restart loop. Existing tabs update on reload.
