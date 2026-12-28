@@ -1,6 +1,6 @@
 # Brightwick
 
-Explore a snowy 24 × 24 courtyard as Kevin. Walk alongside Helen, Filippe and Harry Pawter, orbit the Christmas tree, or zoom in to see the hand-built winter outfits. All four walkers leave footprints in the snow that fade over six seconds.
+Explore a snowy 24 × 24 courtyard as Kevin. Walk alongside Helen, Filippe and Harry Pawter, orbit the Christmas tree, or zoom in to see the hand-built winter outfits. Filippe waddles with a two-lobed plush tail. All four walkers leave footprints in the snow that fade over six seconds.
 
 Visual versions appear in the browser tab and Git tags. The original is v1.0.0. Increment the patch for each visual trial, the minor for a successful trial that passes visual and performance checks, and the major for a substantial visual upgrade. Reset smaller numbers on promotion.
 

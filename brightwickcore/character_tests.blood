@@ -112,3 +112,17 @@ test "Kevin wears a black sweater with matching sleeves" {
         assert black
     }
 }
+
+test "Filippe has two splayed tail tips behind the coat" {
+    for joint in [4i32, 5i32] {
+        let m = mesh()
+        character(mut m, 2, joint)
+        let side: f32 = if joint == 4 { -1.0 } else { 1.0 }
+        let tip = false
+        for v in m.vertices {
+            if v.z < -0.40 && side*v.x > 0.09 { tip = true }
+            assert v.y >= 0.0
+        }
+        assert tip
+    }
+}

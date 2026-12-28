@@ -51,6 +51,22 @@ priv fn ptr<T>(base: u32, offset: u32) -> std.ffi.MutPtr<T> needs { std.Unsafe }
 
 priv fn joint_matrix(p: brightwickcore.Pose, id: i32, joint: i32) -> [f32; 16] {
     let v = brightwickcore.pivot(id, joint)
+    if id == 2 {
+        // Roll the shoulders over the belly. Both rear flippers trail the same stroke.
+        let tail = joint >= 4
+        let roll = if tail { 0.0f32 } else { p.swing * 0.32 }
+        let pitch = match joint { 2 => p.swing, 3 => -p.swing, 4 | 5 => p.swing*p.swing, _ => 0.0 }
+        let yaw = math.Mat3.from_rotation_y(p.yaw)
+        let torso = yaw.mul(math.Mat3.from_rotation_z(roll))
+        let r = torso.mul(math.Mat3.from_rotation_x(pitch))
+        let anchor = math.Vec3.new(v[0], v[1], v[2])
+        let offset = torso.mul_vec3(anchor).sub(r.mul_vec3(anchor))
+        let x = r.x_axis
+        let y = r.y_axis
+        let z = r.z_axis
+        return [x.x,x.y,x.z,0.0, y.x,y.y,y.z,0.0, z.x,z.y,z.z,0.0,
+                p.x+offset.x,offset.y,p.z+offset.z,1.0]
+    }
     let angle = match joint { 2 | 5 => p.swing, 3 | 4 => -p.swing, 1 => p.swing * 0.08, _ => 0.0 }
     let (s,c) = std.f32.sin_cos(p.yaw)
     let (a,b) = std.f32.sin_cos(angle)
