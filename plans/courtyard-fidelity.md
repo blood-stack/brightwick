@@ -5,7 +5,7 @@ Refine the existing illustrated village through matched Chrome captures. Keep th
 - [x] Inspect the reference and existing portrait and courtyard captures. Flat paving, faceted faces, segmented glasses and open oval mouths dominate close-ups.
 - [x] Test smooth silhouettes, curved smiles and rounded paving before implementation.
 - [x] Compare portrait, courtyard and mobile captures after geometry and shading passes. Reject distracting detail or artificial shine.
-- [ ] Check Blood, Wasm, browser recovery and frame budgets. Review the diff and push the verified change.
+- [x] Check Blood, Wasm, browser recovery and frame budgets. Review the diff and push the verified change.
 
 Risks include mesh limits, floating details in profile and texture shimmer. Revert the affected update and rebuild to roll back. Compare against the preceding visual tag.
 
@@ -74,7 +74,7 @@ QA caught a stale measurement snapshot after the seal update. Rebuilt the integr
 
 - [x] Record the new branch silhouettes and test the same scene with a single joint draw for all four characters. Compare pixels at identical ticks before accepting the optimization.
 - [x] Skip GPU timer queries outside the benchmark. Check the full-quality scene, recovery, closeups, both touch layouts and paired performance.
-- [ ] Only promote the trial after the median and slower frame checks, live game and test links have been checked.
+- [x] Only promote the trial after the median and slower frame checks, live game and test links have been checked.
 
 All 24 actor meshes and transforms are contiguous, with one rigid transform per joint. Keep the Blood ABI and the world instance path unchanged. Budget 10 normal draws when footprints are active. Roll back the renderer change if indexed transforms distort a pose or hurt performance.
 
@@ -95,3 +95,11 @@ Three paired runs improved median draw time in each view size. Desktop p95 moved
 - [x] Publish v1.0.13 at f8ee64d. Production served all nine matching files and Jarvis confirmed the test links.
 - [x] Test the 1440p greeting and short-screen name placement. Both checks failed on the original fixed size and left-hand label.
 - [x] v1.0.14 — Scale the desktop bubble and move the name between the speakers on short touchscreens. Chrome passed for all three speakers at 2560 × 1440, 320 × 568, 390 × 844 and 844 × 390. Both four-second phone samples recorded 235 callbacks at full quality. Preview links matched. Recheck production after deployment.
+
+## Winter courtyard promotion
+
+- [x] Production served the larger greetings from 600872a together with the slower plush approach at 139865b. All nine files and the root matched across production, localhost, Wi-Fi and Tailscale. Jarvis confirmed the test post.
+- [x] The combined build passed Blood check, all 80 release tests, 30,000-tick parity and the Chrome interaction suite. Both phone orientations remained at full quality. Matched input checks found no repeatable increase in keyboard latency.
+- [x] Promote the tested visuals to v1.1.0. Keep the same gameplay, rendering and pixel budgets. All 15 paired median timings improved. Record the small mixed p95 changes, the 600-frame pacing comparisons and desktop-only test scope in [performance evidence](../docs/performance.md).
+
+Release checks include matching the deployed revision and assets, confirming preview URLs and announcing the controls. The desktop results cannot establish physical phone performance. Compare against v1.0.0 for the original and v1.0.14 for the last visual trial.

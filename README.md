@@ -38,7 +38,7 @@ The server listens on all interfaces by default. Use the Wi-Fi link on the same 
 | Toggle names | L | Speech bubble |
 | Reset | R | Circular arrow |
 
-Approach within 2.5 meters. Helen pauses for 2.5 seconds when you approach. The prompt keeps the current companion in a close tie while you stand still. Tap again to close and offer the next nearby greeting. Walking, orbiting or pressing Escape also closes the bubble.
+Helen pauses for 2.5 seconds when you approach. Walk within 1.25 meters of Harry or Filippe for a short visit. The prompt keeps the current companion in a close tie while you stand still. Tap again to close and offer the next nearby greeting. Walking, orbiting or pressing Escape also closes the bubble.
 
 Walk diagonally down and right from spawn with S + D or the stick to push the snowball. It coasts to a stop. Reset returns it to the plaza. The two snowmen, their piles of snowballs and the six pines inside the fence are solid.
 

@@ -2,6 +2,22 @@
 
 The release gate is open. These runs measure Chrome on the available GTX 1070. They do not qualify the integrated GPU, mobile or high-refresh targets.
 
+## Winter courtyard promotion
+
+The integrated v1.0.14 game at 139865b includes the slower companion approach. Its rendering and simulation are unchanged in v1.1.0. Five full-quality comparisons with v1.0.0 used the paired method below. These are the medians of each run’s median and 95th percentile, in milliseconds per frame within a batch.
+
+| Buffer | Original median | Winter median | Original p95 | Winter p95 |
+|---|---:|---:|---:|---:|
+| 2560 × 1440 | 0.800 | 0.694 | 2.050 | 2.081 |
+| 780 × 1688 | 0.344 | 0.331 | 1.969 | 1.819 |
+| 1688 × 780 | 0.387 | 0.356 | 1.656 | 1.663 |
+
+Median time improved in all 15 pairs. Desktop and landscape p95 rose by 0.031 and 0.007 ms respectively, with individual runs moving in both directions. Portrait p95 improved in all five runs. The full mesh fell from 99,796 to 99,400 triangles. The steady draw peak fell from 33 to 10 with footprints active.
+
+As a separate pacing check, run each build through four 150-frame views after 90 warm-up frames, advancing one simulation tick per animation callback. Use spawn, wide orbit, close orbit and front portrait at 2560 × 1440. Run original, winter, winter, original to limit order bias. With GPU timers enabled, winter recorded 57.8 and 58.3 callbacks/s versus 57.1 and 57.5 originally. GPU query p95 was 26.7 and 28.6 ms versus 37.7 and 32.2 ms originally. Browser scheduling affects these asynchronous queries. No WebGL errors occurred. Phone-size buffers on this GPU do not measure a phone’s presentation rate.
+
+One short integrated smoke test reported 97.4 ms at p95 from key dispatch to the callback after movement. A matched check used the same W/S sequence and reset on both versions, outside conversation mode. Two passes of 48 measured inputs per build at 1440p gave 32.2 ms median and 51.1 ms p95 for winter, against 35.6 and 59.5 ms originally. These times exclude physical key delivery and display scanout.
+
 ## Woodland cutouts v1.0.13
 
 Only the two pine groups can discard pixels. The full mesh uses 99,400 triangles. The same paired test as v1.0.10 measured these medians over three runs of the rendering trial, before integrating the conversation camera and Helen’s approach behavior.

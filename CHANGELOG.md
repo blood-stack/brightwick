@@ -1,5 +1,12 @@
 # Brightwick changelog
 
+## v1.1.0
+
+- Explore the winter courtyard with two snowmen, six extra pines, a decorated tree, fading footprints and a snowball you can push.
+- Kevin has a black sweater with a red pixel heart and no glasses. Harry wears cream and trainers. Filippe wears a bucket hat and striped scarf.
+- Tap E or the chat button to greet Helen, Harry and Filippe. The plushes now approach more slowly and keep 1.6 m apart.
+- The four walkers share one draw call. The full scene stays under the original triangle count.
+
 ## v1.0.14
 
 - Larger desktop greetings scale with the display. On short phones the name sits between the speakers so it stays off their faces.
