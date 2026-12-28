@@ -1,5 +1,12 @@
 # Brightwick changelog
 
+## v1.0.13
+
+- The chat button has a larger tap area. The camera frames Kevin and the speaker side by side.
+- Helen waits to chat after approaching Kevin.
+- Keep the fine needle cutouts on woodland trees. Solid objects can skip that work.
+- The undersides of the decorated tree’s branches now use the same opaque needles as their tops.
+
 ## v1.0.12
 
 - Woodland pines have three rounded snow caps, drooping evergreen sprays and flared trunks. Baubles stay on the plaza tree.

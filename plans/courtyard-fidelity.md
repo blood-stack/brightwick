@@ -79,3 +79,13 @@ QA caught a stale measurement snapshot after the seal update. Rebuilt the integr
 All 24 actor meshes and transforms are contiguous, with one rigid transform per joint. Keep the Blood ABI and the world instance path unchanged. Budget 10 normal draws when footprints are active. Roll back the renderer change if indexed transforms distort a pose or hurt performance.
 
 - v1.0.11 — The new checks first detected 33 draws and one timing request during ordinary play. After batching, peak steady draws are 10 and ordinary play requests no timer. The staged scene uses 99,576 triangles. At 1280 × 720 with the same atlas the four turnaround images matched exactly. Motion differed by up to one channel level, also observed in an unchanged-renderer control. Chrome passed context restore, three greetings, orbit, keyboard and touch. Both emulated orientations held quality zero and recorded 240 callbacks in four seconds.
+
+## Woodland cutouts
+
+- v1.0.12 — Rounded snowy boughs with painted evergreen sprays. Checked all nine production files and tagged the independently built commit. The fragment program for every solid object now contains a pixel discard for the needle tips.
+- [x] Keep cutouts on groups 1 and 4 only. Confirm the plaza tree uses the opaque swatch. Retain the same draw count, textures, shadow and antialiasing settings.
+- [x] Compare the same build at all three buffer sizes and check for gaps and seams. Roll back the shader split if timing or image quality gets worse.
+
+- v1.0.13 — The shader inspection detected pixel discard on all scenery draws. The mesh check found needles on the lower branch caps sampling transparent texels. Both now pass. The same two woodland groups use the cutout variant. The remaining geometry uses the opaque variant.
+
+Three paired runs improved median draw time in each view size. Desktop p95 moved up by 0.094 ms. See [the measurements](../docs/performance.md). The integrated Chrome run passed keyboard and touch greetings for all three speakers, walking away, orbit and context recovery. Checked the lower boughs in the chat views. The desktop greeting looks small at 1440p. Check its size before promotion.

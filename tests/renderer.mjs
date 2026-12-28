@@ -25,6 +25,10 @@ for(let g=0;g<32;g++){
     const v=indices[i]
     assert.ok(ownerByVertex[v]===-1 || ownerByVertex[v]===joint,'a vertex cannot use two joint matrices')
     ownerByVertex[v]=joint
+    if (data.getUint8(v*36+35)===15) {
+      const fringe = data.getFloat32(v*36+28,true) > .5
+      assert.equal(fringe,g===1 || g===4,'only woodland groups use the transparent needle swatch')
+    }
   }
   triangles+=count*n/3
 }

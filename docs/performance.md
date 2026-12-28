@@ -2,6 +2,18 @@
 
 The release gate is open. These runs measure Chrome on the available GTX 1070. They do not qualify the integrated GPU, mobile or high-refresh targets.
 
+## Woodland cutouts v1.0.13
+
+Only the two pine groups can discard pixels. The full mesh uses 99,400 triangles. The same paired test as v1.0.10 measured these medians over three runs of the rendering trial, before integrating the conversation camera and Helen’s approach behavior.
+
+| Buffer | Original median ms | Trial median ms | Original p95 ms | Trial p95 ms |
+|---|---:|---:|---:|---:|
+| 2560 × 1440 | 0.800 | 0.700 | 2.069 | 2.163 |
+| 780 × 1688 | 0.350 | 0.319 | 2.075 | 1.981 |
+| 1688 × 780 | 0.387 | 0.356 | 2.044 | 1.819 |
+
+Steady draws peaked at 10 instead of 33. Desktop p95 rose by 0.094 ms in this sample. Recheck with the integrated game before promotion.
+
 ## Joint batching v1.0.11
 
 The same comparison now checks a maximum of ten draws after the shadow bake. The four walkers use one indexed draw instead of 24. The first paired trial measured median times of 0.606, 0.325 and 0.356 ms at the three sizes below, against 0.700, 0.369 and 0.387 ms originally. The normal game no longer queries a GPU timer. The Chrome benchmark explicitly enables it and verifies both paths. A fresh shadow map at startup or after a quality change can add five draws.

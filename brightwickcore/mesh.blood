@@ -69,13 +69,18 @@ priv fn radial(u: f32) -> math.Vec3 {
     math.Vec3.new(std.f32.sin(angle), 0.0, std.f32.cos(angle))
 }
 
+// Plaza boughs use the opaque half of the fir swatch, including their undersides.
+priv fn round_v(piece: Piece, v: f32) -> f32 {
+    if piece.rgba >> 24 == 15 { v*0.48 } else { v }
+}
+
 priv fn cap_mesh(mut m: Mesh, piece: Piece, steps: u64, y: f32, radius: f32) {
     let center = m.vertices.len().to_u32()
     let n = math.Vec3.Y.scale(y)
-    emit_vertex(mut m, piece, n, n, 0.5, 0.5)
+    emit_vertex(mut m, piece, n, n, 0.5, round_v(piece,0.5))
     for i in 0..steps {
         let dir = radial(i.to_f32() / steps.to_f32())
-        emit_vertex(mut m, piece, n.add(dir.scale(radius)), n, 0.5 + dir.x * 0.5, 0.5 + dir.z * y * 0.5)
+        emit_vertex(mut m, piece, n.add(dir.scale(radius)), n, 0.5 + dir.x * 0.5, round_v(piece,0.5 + dir.z * y * 0.5))
         let a = center + 1 + i.to_u32()
         let b = center + 1 + ((i + 1) % steps).to_u32()
         if y > 0.0 { triangle(mut m, center, a, b) } else { triangle(mut m, center, b, a) }
@@ -101,7 +106,7 @@ priv fn round_mesh(mut m: Mesh, piece: Piece, kind: i32) {
             let dir = radial(u)
             let p = dir.scale(radius).add(math.Vec3.Y.scale(y))
             let normal = if sphere { p } else { dir.add(math.Vec3.Y.scale((1.0 - top) * 0.5)) }
-            emit_vertex(mut m, piece, p, normal, u, if piece.rgba >> 24 == 15 { v*0.48 } else { v })
+            emit_vertex(mut m, piece, p, normal, u, round_v(piece,v))
             if j > 0 && i > 0 {
                 let a = base + ((j - 1) * (steps + 1) + i - 1).to_u32()
                 let b = a + steps.to_u32() + 1

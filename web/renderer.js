@@ -60,7 +60,8 @@ void main() {
 }
 `
 
-const fragment = `#version 300 es
+// Only the two woodland groups need cutouts. Keep early depth testing available elsewhere.
+const fragment = cutout => `#version 300 es
 precision highp float;
 precision highp sampler2DShadow;
 in vec3 world, shade, lightUV, fill, lighting;
@@ -144,7 +145,7 @@ void main() {
   vec3 albedo = tile==22 ? paving() : tile>=16 ? cottage() : shade;
   if((tile>=1 && tile<=4) || (tile>=8 && tile<=15)) {
     vec4 sampleColor = texture(fabric,cloth,-.45);
-    if(tile==15 && sampleColor.a < .5) discard;
+    ${cutout ? 'if(tile==15 && sampleColor.a < .5) discard;' : ''}
     albedo *= sampleColor.rgb;
   }
   float lit = 1.;
@@ -234,7 +235,10 @@ function program(gl, vs, fs) {
 }
 
 export function renderer(gl, data, profile = false) {
-  const main = program(gl, vertex, fragment)
+  const main = program(gl, vertex, fragment(false))
+  const pines = program(gl, vertex, fragment(true))
+  const pineCamera = gl.getUniformLocation(pines, 'camera')
+  const pineEye = gl.getUniformLocation(pines, 'eyeDir')
   const shadow = program(gl, attributes + `
     void main(){gl_Position=vec4(lightSpace((model*vec4(position,1.)).xyz),1.);}
   `, '#version 300 es\nvoid main(){}')
@@ -291,9 +295,6 @@ export function renderer(gl, data, profile = false) {
   gl.texImage2D(tex, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, atlas())
   gl.texParameteri(tex, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR)
   gl.generateMipmap(tex)
-  gl.useProgram(main)
-  gl.uniform1i(gl.getUniformLocation(main, 'fabric'), 0)
-  gl.uniform1i(gl.getUniformLocation(main, 'depthMap'), 1)
   // One linear fetch replaces four hashes for every stone, timber and snow sample.
   const grain = gl.createTexture()
   gl.activeTexture(gl.TEXTURE2)
@@ -306,7 +307,12 @@ export function renderer(gl, data, profile = false) {
   }
   gl.texImage2D(tex,0,gl.R8,256,256,0,gl.RED,gl.UNSIGNED_BYTE,noise)
   gl.texParameteri(tex,gl.TEXTURE_MIN_FILTER,gl.LINEAR)
-  gl.uniform1i(gl.getUniformLocation(main, 'grainMap'), 2)
+  for (const surface of [main,pines]) {
+    gl.useProgram(surface)
+    gl.uniform1i(gl.getUniformLocation(surface, 'fabric'), 0)
+    gl.uniform1i(gl.getUniformLocation(surface, 'depthMap'), 1)
+    gl.uniform1i(gl.getUniformLocation(surface, 'grainMap'), 2)
+  }
   const framebuffer = gl.createFramebuffer()
   const depth = gl.createTexture()
   gl.activeTexture(gl.TEXTURE1)
@@ -388,7 +394,18 @@ export function renderer(gl, data, profile = false) {
     gl.uniform3f(eye, x/length, y/length, z/length)
     gl.uniform1f(time, seconds)
     gl.uniform1i(quality, level)
-    for (let i=0; i<6; i++) batch(scene,i)
+    batch(scene,0)
+    batch(scene,2)
+    batch(scene,3)
+    batch(scene,5)
+    if (scene[7] || scene[19]) {
+      gl.useProgram(pines)
+      gl.uniformMatrix4fv(pineCamera, false, m)
+      gl.uniform3f(pineEye, x/length, y/length, z/length)
+      batch(scene,1)
+      batch(scene,4)
+      gl.useProgram(main)
+    }
     gl.uniformMatrix4fv(joints, false, data.instances, jointOffset, 24*16)
     gl.drawElements(gl.TRIANGLES,actorCount,gl.UNSIGNED_INT,actorStart*4)
     stats.calls++
@@ -427,7 +444,7 @@ export function renderer(gl, data, profile = false) {
 
   function dispose() {
     for (const q of queries) gl.deleteQuery(q)
-    for (const p of [main, shadow, particles, prints]) gl.deleteProgram(p)
+    for (const p of [main, pines, shadow, particles, prints]) gl.deleteProgram(p)
     for (const buffer of [vertices, indices, jointBuffer, instances]) gl.deleteBuffer(buffer)
     gl.deleteVertexArray(vao)
     gl.deleteFramebuffer(framebuffer)
