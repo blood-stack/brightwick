@@ -12,6 +12,8 @@
     <button id="names" title="Names (L)" aria-label="Toggle names" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 5h18v12h-8l-5 4v-4H3zM7 10h10M7 13h6"/></svg></button>
     <button id="reset" title="Reset (R)" aria-label="Reset village"><svg viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 7M4 5v6h6"/></svg></button>
     <button id="help" title="Controls" aria-label="Controls" aria-expanded="false">?</button>
+    <button id="out" aria-label="Zoom out">−</button>
+    <button id="in" aria-label="Zoom in">+</button>
   </nav>
 </header>
 <section hidden><div class="touch"><b>Walk</b> Drag the pad<br><b>Jog</b> Push to the rim<br><b>Talk</b> Tap the chat button<br><b>Orbit</b> Swipe the scene<br><b>Zoom</b> Tap + / −</div><div class="keyboard"><b>Walk</b> WASD or arrows<br><b>Jog</b> Shift<br><b>Talk</b> Tap E<br><b>Orbit</b> Hold Q / E or drag<br><b>Zoom</b> Wheel or + / −<br><b>Names</b> L<br><b>Reset</b> R</div></section>
@@ -30,7 +32,6 @@
 <div aria-live="polite">
   <button id="greeting" hidden><strong></strong><em></em></button>
 </div>
-<footer><button id="out" aria-label="Zoom out">−</button><button id="in" aria-label="Zoom in">+</button></footer>
 <output>Lighting the village…</output>
 <script type="module" src="main.js"></script>
 </html>
