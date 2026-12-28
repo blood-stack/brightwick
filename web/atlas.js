@@ -83,12 +83,42 @@ export function atlas() {
   gloss.addColorStop(.83,'#eee')
   gloss.addColorStop(1,'#abb4ce')
   rect(gloss,256,256,128,256)
+  c.save()
+  c.translate(0,128)
+  c.scale(1,.5)
   rect('#acc4b3',384,256,128,256)
   for (let x=392; x<512; x+=16) {
     for (let y=256; y<512; y+=9) {
       stroke('M'+x+' '+y+'l-7 -17m7 17l7 -17',y%2 ? '#f1ffde' : '#769d83',3)
     }
   }
+  c.restore()
+  // Mirrored panels wrap each bough. Paint overlapping sprays from the bottom up.
+  c.save()
+  c.beginPath()
+  c.rect(384,384,128,128)
+  c.clip()
+  c.clearRect(384,384,128,128)
+  rect('#173f39',384,384,128,83)
+  for (let row=0; row<3; row++) {
+    for (let i=-1; i<=3; i++) {
+      c.save()
+      c.translate(405+i*43+(row%2)*21,454-row*32+5*Math.cos(i*3+row))
+      c.rotate(.22*Math.sin(i*7+row*4))
+      const leaf=c.createLinearGradient(-21,0,21,0)
+      leaf.addColorStop(0,'#245349')
+      leaf.addColorStop(.55,['#67a991','#98c9b1','#659f85'][row])
+      leaf.addColorStop(1,'#214c46')
+      ellipse(0,5,21,43,leaf)
+      stroke('M0 -18 Q2 7 0 34 M0 17 L-9 3 M0 22 L9 9','#c4e5c660',1.8)
+      c.restore()
+    }
+  }
+  const shade=c.createLinearGradient(0,391,0,440)
+  shade.addColorStop(0,'#092139c9')
+  shade.addColorStop(1,'#09213900')
+  rect(shade,384,384,128,60)
+  c.restore()
   c.translate(512, 0)
   rect('#191921', 0, 0, 512, 512)
   const heart = [

@@ -15,7 +15,7 @@ Build the module, open the preview in Chrome and check the game before collectin
 | Tap E or the chat button near each companion. Dismiss, then repeat | The name and greeting match. Nearby speakers take turns. Walking, tapping the box or pressing Escape closes it. |
 | Reset and hold S + D, then release | The snowball turns, coasts briefly and stops. Its contact shadow follows. Reset restores it. Push against a fence, then move diagonally to slide past it. |
 | Walk around both snowmen, their snowball piles and the six interior pines | Kevin and the ball stay outside their footprints. The cottage paths and Helen’s circuit stay open. |
-| Zoom in and circle a pine by the cottages | Five staggered layers of branches show through the snow. Three ornaments stay on the lower branch tips. |
+| Zoom in and circle a pine by the cottages | Three rounded snow shelves sit over drooping green sprays. Brown roots flare above the ground. Only the plaza tree carries baubles. |
 | Hold Q or E, then move forward | Camera rotates continuously. Up remains relative to the screen. |
 | Press L twice then R | Four names appear, disappear and the party returns to spawn. |
 | Switch tabs while moving and release the keys elsewhere | No catch-up burst or stale input on return. |

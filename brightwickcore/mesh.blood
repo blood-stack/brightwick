@@ -101,7 +101,7 @@ priv fn round_mesh(mut m: Mesh, piece: Piece, kind: i32) {
             let dir = radial(u)
             let p = dir.scale(radius).add(math.Vec3.Y.scale(y))
             let normal = if sphere { p } else { dir.add(math.Vec3.Y.scale((1.0 - top) * 0.5)) }
-            emit_vertex(mut m, piece, p, normal, u, v)
+            emit_vertex(mut m, piece, p, normal, u, if piece.rgba >> 24 == 15 { v*0.48 } else { v })
             if j > 0 && i > 0 {
                 let a = base + ((j - 1) * (steps + 1) + i - 1).to_u32()
                 let b = a + steps.to_u32() + 1
@@ -136,36 +136,70 @@ priv fn paving(mut m: Mesh, piece: Piece) {
     }
 }
 
-// Snow and needles share a scalloped edge but need distinct material vertices.
-fn pine_layer(mut m: Mesh, steps: u64, y: f32, radius: f32, height: f32, yaw: f32, ornaments: u64) {
-    let base = m.vertices.len().to_u32()
-    let snow = Piece { center: math.Vec3.new(0.0,y,0.0), radius: math.Vec3.new(1.0,1.0,1.0),
-        rotation: math.Mat3.from_rotation_y(yaw), rgba: 0x00fff4e9 }
-    let fir = Piece { center: snow.center, radius: snow.radius, rotation: snow.rotation, rgba: 0x0f698837 }
-    emit_vertex(mut m,snow,math.Vec3.Y.scale(height),math.Vec3.Y,0.0,0.0)
-    for i in 0..steps {
-        let dir = radial(i.to_f32()/steps.to_f32())
-        let tip = i%2 == 0
-        let variation = std.f32.sin(i.to_f32()*4.3+yaw)
-        let reach = if tip { 0.95f32+0.05*variation } else { 0.69f32 }
-        let lift = if tip { 0.13f32*variation } else { 0.29f32 }
-        let end = dir.scale(radius*reach).add(math.Vec3.Y.scale(lift))
-        let edge = dir.scale(radius*reach*(0.8+0.1*variation)).add(math.Vec3.Y.scale(0.39+lift*0.6-0.12*variation))
-        let normal = dir.add(math.Vec3.Y.scale(if tip { 1.2f32 } else { 0.08f32 }))
-        emit_vertex(mut m,snow,edge,normal,0.0,0.0)
-        emit_vertex(mut m,fir,edge,normal,0.5,0.5)
-        emit_vertex(mut m,fir,end,dir.add(math.Vec3.Y.scale(if tip { -0.24f32 } else { -0.55f32 })),0.5,0.5)
-        let a = base+1+i.to_u32()*3
-        let b = base+1+((i+1)%steps).to_u32()*3
-        triangle(mut m,base,a,b)
-        triangle(mut m,a+1,a+2,b+1)
-        triangle(mut m,b+1,a+2,b+2)
+priv fn strip(mut m: Mesh, a: u32, b: u32, width: u32) {
+    triangle(mut m,a,a+width,b)
+    triangle(mut m,b,a+width,b+width)
+}
+
+fn pine_trunk(mut m: Mesh, close: bool) {
+    let steps: u64 = if close { 10 } else { 4 }
+    let rotation = math.Mat3.from_rotation_y(0.3)
+    let rings: u64 = if close { 3 } else { 2 }
+    for ring in 0..rings {
+        let base = m.vertices.len().to_u32()
+        let foot = ring+1 == rings
+        for i in 0..steps {
+            let dir = radial(i.to_f32()/steps.to_f32())
+            let root = i%2 == 0
+            let radius = if foot { if root { 0.6f32 } else { 0.34f32 } } else if root { 0.35f32 } else { 0.30f32 }
+            let y = if foot { 0.0f32 } else if ring == 0 { 1.95f32 } else if root { 0.61f32 } else { 0.24f32 }
+            let color: u32 = if ring == 0 { 0x0024334a } else if root { 0x00416898 } else { 0x002a405c }
+            let bark = Piece { center: math.Vec3.ZERO, radius: math.Vec3.new(1.0,1.0,1.0),
+                rotation, rgba: color }
+            emit_vertex(mut m,bark,dir.scale(radius).add(math.Vec3.Y.scale(y)),dir,0.0,0.0)
+            if !foot { strip(mut m,base+i.to_u32(),base+((i+1)%steps).to_u32(),steps.to_u32()) }
+        }
     }
-    // Every third vertex is a branch end. Hang the lower pair on opposite sides.
-    for i in 0..ornaments {
-        let branch = 2+i*steps/2
-        let v = m.vertices[base.to_u64()+3+branch*3]
-        let tile = if ornaments == 1 { 11i32 } else { 12+i.to_i32() }
-        part(mut m,5,v.x,v.y-0.04,v.z,0.34,0.34,0.34,0.0,yaw,0.0,0xffffff,tile)
+}
+
+// The snow rolls over the needles. Separate vertices at the lip keep the two materials sharp.
+fn pine_layer(mut m: Mesh, steps: u64, y: f32, radius: f32, yaw: f32, top: bool) {
+    let snow = Piece { center: math.Vec3.new(0.0,y,0.0), radius: math.Vec3.new(radius,1.0,radius),
+        rotation: math.Mat3.from_rotation_y(yaw), rgba: 0x00fff6f5 }
+    let fir = Piece { center: snow.center, radius: snow.radius, rotation: snow.rotation, rgba: 0x0fffffff }
+    let apex = m.vertices.len().to_u32()
+    let height = if top { 2.06f32 } else { 1.41f32 }
+    emit_vertex(mut m,snow,math.Vec3.Y.scale(height),math.Vec3.Y,0.0,0.0)
+    let rings: u64 = if steps == 6 { 1 } else if top { 4 } else { 2 }
+    for ring in 0..(rings+2) {
+        let base = m.vertices.len().to_u32()
+        for i in 0..steps {
+            let u = i.to_f32()/steps.to_f32()
+            let dir = radial(u)
+            let wave = std.f32.sin(18.84956*u+yaw)*0.087+std.f32.cos(31.41593*u)*0.035
+            let a = base+i.to_u32()
+            let b = base+((i+1)%steps).to_u32()
+            if ring == 0 { triangle(mut m,apex,a,b) }
+            else if ring != rings { strip(mut m,a-steps.to_u32(),b-steps.to_u32(),steps.to_u32()) }
+            let lip = dir.scale(0.94+wave*0.23).add(math.Vec3.Y.scale(0.49+wave))
+            if ring == rings+1 {
+                let drop = if i%2 == 0 { 0.0f32 } else { 0.068f32 }
+                let tip = dir.scale(1.0-drop*0.6).add(math.Vec3.Y.scale(drop+wave*0.6))
+                emit_vertex(mut m,fir,tip,dir,(i%2).to_f32(),0.99)
+            } else if ring == rings {
+                emit_vertex(mut m,fir,lip,dir,(i%2).to_f32(),0.53)
+            } else if ring+1 == rings {
+                emit_vertex(mut m,snow,lip,dir.add(math.Vec3.Y.scale(if rings == 1 { 0.6f32 } else { -0.33f32 })),0.0,0.0)
+            } else if ring+2 == rings {
+                let shoulder = dir.scale(0.88).add(math.Vec3.Y.scale(0.69+wave*0.8))
+                emit_vertex(mut m,snow,shoulder,dir.add(math.Vec3.Y.scale(0.75)),0.0,0.0)
+            } else if ring == 1 {
+                let slope = dir.scale(0.53).add(math.Vec3.Y.scale(1.48+wave*0.42))
+                emit_vertex(mut m,snow,slope,dir.add(math.Vec3.Y.scale(0.34)),0.0,0.0)
+            } else {
+                let crown = dir.scale(0.29).add(math.Vec3.Y.scale(1.94))
+                emit_vertex(mut m,snow,crown,dir.add(math.Vec3.Y.scale(0.95)),0.0,0.0)
+            }
+        }
     }
 }

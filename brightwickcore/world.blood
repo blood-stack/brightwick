@@ -108,18 +108,11 @@ pub fn world(mut m: Mesh, group: i32) {
         plaza(mut m)
         block_world(mut m,0.0,-0.26,0.0,80.0,0.5,80.0,0xdceaf7)
     } else if group == 1 || group == 4 {
-        block_world(mut m,0.0,0.5,0.0,0.36,1.0,0.36,0x6f4d43)
-        if group == 1 {
-            for j in 0..5 {
-                let k = j.to_f32()
-                let ornaments: u64 = if j < 2 { 2-j } else { 0 }
-                pine_layer(mut m,[16u64,14,10,8,8][j],0.5+k*0.76,1.8-k*0.29,1.61,k*1.17,ornaments)
-            }
-        } else {
-            for j in 0..3 {
-                let k = j.to_f32()
-                pine_layer(mut m,6,0.5+k*1.18,1.8-k*0.43,2.29,k*1.17,0)
-            }
+        pine_trunk(mut m,group == 1)
+        for j in 0..3 {
+            let k = j.to_f32()
+            let steps: u64 = if group == 4 { 6 } else { 14-2*j }
+            pine_layer(mut m,steps,1.43+k*0.92,1.64-k*0.32,k*1.17,j == 2)
         }
     } else if group == 2 {
         for y in [0.28f32,0.74] {

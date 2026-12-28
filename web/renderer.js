@@ -142,7 +142,11 @@ void main() {
     return;
   }
   vec3 albedo = tile==22 ? paving() : tile>=16 ? cottage() : shade;
-  if((tile>=1 && tile<=4) || (tile>=8 && tile<=15)) albedo *= texture(fabric,cloth,-.45).rgb;
+  if((tile>=1 && tile<=4) || (tile>=8 && tile<=15)) {
+    vec4 sampleColor = texture(fabric,cloth,-.45);
+    if(tile==15 && sampleColor.a < .5) discard;
+    albedo *= sampleColor.rgb;
+  }
   float lit = 1.;
   if(max(abs(lightUV.x-.5),abs(lightUV.y-.5)) < .499) {
     lit = texture(depthMap,lightUV - vec3(0.,0.,.0018));

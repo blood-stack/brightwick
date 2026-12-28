@@ -1,5 +1,9 @@
 # Brightwick changelog
 
+## v1.0.12
+
+- Woodland pines have three rounded snow caps, drooping evergreen sprays and flared trunks. Baubles stay on the plaza tree.
+
 ## v1.0.11
 
 - Staggered snowy branches replace the stacked pine cones. Ornaments hang from the branch tips.

@@ -107,19 +107,27 @@ test "the holiday tree carries multicolored string lights" {
     assert red && blue
 }
 
-test "pine skirts rise between projecting branch tips" {
+test "woodland pines expose the trunk below three snowy boughs" {
     for group in [1i32,4] {
         let m = mesh()
         world(mut m,group)
-        let tips: i32 = 0
-        let gaps: i32 = 0
+        let lower = false
+        let middle = false
+        let upper = false
+        let crown = false
+        let root = false
         for v in m.vertices {
             let radius_sq = v.x*v.x + v.z*v.z
             if v.rgba >> 24 == 15 {
-                if v.y < 0.7 && radius_sq > 2.56 { tips += 1 }
-                if v.y > 0.75 && v.y < 1.1 && radius_sq < 2.0 { gaps += 1 }
+                assert v.y >= 1.15
+                if v.y < 1.55 && radius_sq > 2.4 { lower = true }
+                if v.y > 2.05 && v.y < 2.55 { middle = true }
+                if v.y > 3.0 && v.y < 3.55 { upper = true }
             }
+            if v.y < 0.1 && radius_sq > 0.18 { root = true }
+            if v.y > 4.85 && radius_sq > 0.02 { crown = true }
         }
-        assert tips >= 3 && gaps >= 3
+        assert lower && middle && upper && root
+        if group == 1 { assert crown }
     }
 }
