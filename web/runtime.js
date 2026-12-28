@@ -52,7 +52,8 @@ export async function owner(bytes) {
       new Int32Array(e.memory.buffer,base+60,1)[0] = values[8] ?? 0
       e.frame(base,ticks,alpha)
       const data = views()
-      if (values[7]) tracks = undefined
+      if (values[7] > 0) tracks = undefined
+      else if (values[7] < 0) return data
       else data.footprints = (tracks ??= footprints())(data.actors,ticks)
       return data
     }
@@ -74,7 +75,7 @@ export function renderRatio(width,height,dpr,touch,level) {
 
 // Let everyone in reach speak before repeating.
 export function nearbySpeaker(actors, greeted) {
-  let nearest = 0, limit = 2 * 2
+  let nearest = 0, limit = 2.5 * 2.5
   for (let id = 1; id <= 3; id++) {
     if (greeted & (1 << id)) continue
     const x = actors[id*4] - actors[0], z = actors[id*4+1] - actors[1]

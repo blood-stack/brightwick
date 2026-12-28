@@ -99,3 +99,19 @@ assert.equal(game.frame(idle,0,1).footprints.length,0)
 for(let i=0;i<24;i++) game.frame(south,6,1)
 assert.equal(game.frame([...idle,1],0,1).footprints,undefined)
 assert.equal(game.frame(idle,0,1).footprints.length,0)
+
+game.reset()
+const original = game.frame(idle,0,1).actors.slice()
+for (const aspect of [.46,1.6,2.2]) {
+  for (const speaker of [1,2,3]) {
+    const {actors:a,camera:m} = game.frame([0,0,0,0,aspect,1,0,-speaker],0,1)
+    const i = speaker*4
+    const screenX = j => m[0]*a[j]+m[8]*a[j+1]+m[12]
+    const side = Math.sign(original[i]-original[0])
+    assert.ok(screenX(0)*side<-.18 && screenX(i)*side>.18, 'keep each speaker on their side')
+    assert.ok(a[2]*side>0 && a[i+2]*side<0 && Math.max(Math.abs(a[2]),Math.abs(a[i+2]))<.8)
+    assert.ok(m[5]>.34, 'close camera')
+    assert.deepEqual(game.frame(idle,0,1).actors,original)
+  }
+}
+assert.equal(nearbySpeaker([0,0,0,0,2.4,0,0,0],0),1)

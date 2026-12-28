@@ -203,16 +203,52 @@ pub fn pose(g: Game, id: i32, alpha: f32) -> Pose {
 }
 
 pub fn camera(g: Game, alpha: f32, aspect: f32, zoom: f32) -> [f32; 16] {
+    view_matrix(g, alpha, aspect, zoom, 0.0)
+}
+
+// Stage the pair on a render-only copy, preserving the player's orbit.
+pub fn conversation(mut g: Game, speaker: i32, aspect: f32, zoom: f32, blend: f32) -> [f32; 16] {
+    let (s,c) = std.f32.sin_cos(g.angle)
+    let player = point(g.now[0])
+    let other = point(g.now[speaker.to_u64()])
+    let center = player.lerp(other, 0.5)
+    let right = math.Vec2.new(c,-s)
+    let facing = if (other.x-player.x)*c < (other.y-player.y)*s { -1.0f32 } else { 1.0f32 }
+    g.focus = g.focus.lerp(center, blend)
+    for id in 0i32..4i32 {
+        let p = g.now[id.to_u64()]
+        if id == 0 || id == speaker {
+            let side = if id == 0 { -facing } else { facing }
+            let dest = center.add(right.scale(side*0.56))
+            let pos = point(p).lerp(dest, blend)
+            p.x = pos.x
+            p.z = pos.y
+            p.yaw += wrap(g.angle-side*0.48-p.yaw)*blend
+            p.swing *= 1.0-blend
+        } else {
+            // Keep the other two outside the shot at every orbit angle.
+            p.x = center.x + 40.0*c
+            p.z = center.y - 40.0*s
+        }
+        g.now[id.to_u64()] = p
+    }
+    view_matrix(g, 1.0, aspect, zoom, blend)
+}
+
+priv fn view_matrix(g: Game, alpha: f32, aspect: f32, zoom: f32, blend: f32) -> [f32; 16] {
     let angle = g.old_angle + wrap(g.angle-g.old_angle)*alpha
     let p = g.old_focus.lerp(g.focus, alpha)
     let (s, c) = std.f32.sin_cos(angle)
     let wide = std.f32.min(1.0,std.f32.max(0.0,(zoom-0.3)/1.5))
-    let center = math.Vec3.new(p.x, 0.92 + wide*3.5, p.y)
-    let eye = center.add(math.Vec3.new(16.0*s, 3.5+wide*9.0, 16.0*c))
+    let center = math.Vec3.new(p.x, 0.92 + wide*3.5*(1.0-blend) + 0.14*blend, p.y)
+    let eye = center.add(math.Vec3.new(16.0*s, 3.5+wide*9.0*(1.0-blend), 16.0*c))
     let view = math.Mat4.look_at_rh(eye, center, math.Vec3.Y)
-    let w = std.f32.max(3.0, 3.6*aspect)*zoom
+    let normal = std.f32.max(3.0, 3.6*aspect)*zoom
+    let w = normal + (std.f32.max(1.12, 0.94*aspect)-normal)*blend
     let h = w/aspect
-    let m = math.Mat4.orthographic_rh_no(-w, w, -h, h, 0.1, 64.0).mul(view)
+    // Tall screens see more foreground snow below the speakers.
+    let near = std.f32.max(0.1, std.f32.min(15.2, 21.0-6.0*h))
+    let m = math.Mat4.orthographic_rh_no(-w, w, -h, h, 0.1+(near-0.1)*blend, 64.0).mul(view)
     [m.x_axis.x, m.x_axis.y, m.x_axis.z, m.x_axis.w,
      m.y_axis.x, m.y_axis.y, m.y_axis.z, m.y_axis.w,
      m.z_axis.x, m.z_axis.y, m.z_axis.z, m.z_axis.w,

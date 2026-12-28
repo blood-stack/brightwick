@@ -65,8 +65,12 @@ async function greetings(page, touch) {
   const talk = () => touch ? prompt.tap() : page.keyboard.press('e')
   const check = async name => {
     await page.waitForFunction(name => document.querySelector('#talk:not([hidden]) strong')?.textContent === name, name)
-    await talk()
+    if (touch) {
+      const button = await prompt.boundingBox()
+      await page.touchscreen.tap(button.x-14,button.y+button.height/2)
+    } else await talk()
     await box.waitFor({state:'visible'})
+    await page.waitForFunction(()=>Math.abs(Math.abs(brightwick.actors[2])-.48)<.001)
     assert.equal(await prompt.getAttribute('aria-label'),'Close greeting')
     assert.equal(await box.locator('em').textContent(), "Hi, I'm " + name + "!")
     const rect = await box.boundingBox()

@@ -16,7 +16,8 @@ if (bench) window.brightwick=metrics
 
 const talk = $('#talk'), greeting = $('#greeting')
 const names = ['', 'Helen', 'Filippe', 'Harry']
-let target = 0, greeted = 0, orbitTimer
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
+let chatStart, target = 0, greeted = 0, orbitTimer
 function describeTalk() {
   const action = greeting.hidden ? 'Talk to ' + names[target] : 'Close greeting'
   talk.title = action + ' (E)'
@@ -37,37 +38,23 @@ function interact() {
     stick.releasePointerCapture(stickId)
     dx=dz=0
   }
+  chatStart = performance.now()
   greeting.hidden = false
   describeTalk()
 }
 talk.onclick = greeting.onclick = interact
 
-function updateTalk({actors:a,camera:m}) {
-  if (greeting.hidden) {
-    let next = nearbySpeaker(a,greeted)
-    if (!next && greeted) {
-      greeted = 0
-      next = nearbySpeaker(a,0)
-    }
-    if (next === target) return
-    target = next
-    talk.hidden = !target
-    talk.querySelector('strong').textContent = names[target]
-    describeTalk()
-    return
+function updateTalk(a) {
+  let next = nearbySpeaker(a,greeted)
+  if (!next && greeted) {
+    greeted = 0
+    next = nearbySpeaker(a,0)
   }
-  const x = a[target*4], z = a[target*4+1]
-  const w = m[3]*x+m[11]*z+m[15]
-  const left = (1+(m[0]*x+m[8]*z+m[12])/w)*50
-  const top = (1-(m[1]*x+m[9]*z+m[13])/w)*50
-  const feet = (1-(m[1]*a[0]+m[9]*a[1]+m[13])/(m[3]*a[0]+m[11]*a[1]+m[15]))*50
-  greeting.style.setProperty('--x', left+'%')
-  // Lift the orthographic view just enough to clear the dialogue and controls.
-  const reserve = touch.matches ? (innerWidth < innerHeight ? 332 : 118) : 228
-  const bottom = Math.max(top,feet)
-  const y = Math.min(bottom, Math.max(40, 100 - reserve*100/innerHeight))
-  m[13] += (bottom-y)*.02
-  greeting.style.setProperty('--y', y+'%')
+  if (next === target) return
+  target = next
+  talk.hidden = !target
+  talk.querySelector('strong').textContent = names[target]
+  describeTalk()
 }
 
 function clear() {
@@ -185,8 +172,16 @@ function loop(now) {
       greeted=0
       if(!greeting.hidden) dismiss()
     }
-    const data=greeting.hidden ? game.frame(input,ticks,alpha) : game.frame(input,0,1)
-    updateTalk(data)
+    let data
+    if (!greeting.hidden) {
+      const t = reducedMotion.matches ? 1 : Math.max(0,Math.min(1,(now-chatStart)/460))
+      input[7] = -target
+      // A paused conversation uses the interpolation slot for the camera ease.
+      data = game.frame(input,0,t*t*(3-2*t))
+    } else {
+      data = game.frame(input,ticks,alpha)
+      updateTalk(data.actors)
+    }
     const simulated=performance.now()
     const stats=gpu.draw(data,now*.001,level)
     if(!labels.hidden) place(data)

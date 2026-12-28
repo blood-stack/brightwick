@@ -98,13 +98,19 @@ priv fn visible(v: [f32; 16], t: [f32; 16]) -> bool {
             brightwickcore.tick(mut g, input.read_at(0), input.read_at(1), input.read_at(2)>0.5, input.read_at(3))
         }
         state.write(g)
-        let camera = brightwickcore.camera(g, alpha, input.read_at(4), input.read_at(5))
-        if ptr<i32>(base, 60).read() == 1 { camera[13] += 0.26 }
-        ptr<[f32; 16]>(base, 160).write(camera)
         let portrait = ptr<i32>(base, 92).read()
+        let chat = portrait < 0 && portrait >= -3
+        let camera = if chat {
+            brightwickcore.conversation(mut g, -portrait, input.read_at(4), input.read_at(5), alpha)
+        } else {
+            brightwickcore.camera(g, alpha, input.read_at(4), input.read_at(5))
+        }
+        let lift = if ptr<i32>(base, 60).read() == 1 { 0.26f32 } else { 0.0f32 }
+        camera[13] += if chat { lift + (0.22-lift)*alpha } else { lift }
+        ptr<[f32; 16]>(base, 160).write(camera)
         let actors = ptr<[f32; 4]>(base, 96)
         for id in 0i32..4i32 {
-            let p = brightwickcore.pose(g, id, alpha)
+            let p = brightwickcore.pose(g, id, if chat { 1.0 } else { alpha })
             if portrait > 0 {
                 p.x = (id.to_f32()-1.5)*0.86
                 p.z = 3.0
@@ -122,7 +128,7 @@ priv fn visible(v: [f32; 16], t: [f32; 16]) -> bool {
             let first = n
             if group < 8 {
                 for i in 0i32..brightwickcore.count(group) {
-                    if group == 5 && portrait > 0 && !first_frame { continue }
+                    if group == 5 && portrait != 0 && !first_frame { continue }
                     let t = if group == 5 { ball } else { brightwickcore.placement(group, i) }
                     if !first_frame && group != 0 && group != 5 && !visible(camera, t) { continue }
                     // Leave a clear sight line through the camera-facing forest edge.
