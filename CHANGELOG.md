@@ -1,5 +1,9 @@
 # Brightwick changelog
 
+## v1.0.14
+
+- Larger desktop greetings scale with the display. On short phones the name sits between the speakers so it stays off their faces.
+
 ## v1.0.13
 
 - The chat button has a larger tap area. The camera frames Kevin and the speaker side by side.

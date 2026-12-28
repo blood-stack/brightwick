@@ -75,6 +75,15 @@ output{top:50%;left:50%;transform:translate(-50%,-50%);padding:14px 20px}
 }
 #greeting em{font-style:normal}
 #greeting:after{content:"";position:absolute;bottom:7px;border:8px solid transparent;border-top-color:#de8d21;border-bottom:0}
+@media(pointer:fine) and (min-width:1000px) and (min-height:650px){
+  #greeting{
+    --width:clamp(380px,30vw,720px);
+    height:clamp(94px,12dvh,162px);top:min(75dvh,calc(100dvh - 195px));
+    font-size:clamp(24px,3dvh,42px);border-radius:2em 2.5em 2em 2.4em
+  }
+  #greeting strong{left:1.55em;top:-1em;font-size:.68em;padding:.3em 1.1em .4em}
+  #greeting:after{bottom:.3em;border-width:.34em .34em 0}
+}
 @media(any-pointer:coarse){
   #talk{
     left:auto;right:calc(env(safe-area-inset-right) + var(--edge) + 10px);
@@ -93,4 +102,7 @@ output{top:50%;left:50%;transform:translate(-50%,-50%);padding:14px 20px}
 }
 @media(any-pointer:coarse) and (orientation:landscape){
   #greeting{--width:min(300px,48vw);height:72px;left:50%;top:clamp(80px,73dvh,calc(100dvh - 88px - env(safe-area-inset-bottom)))}
+}
+@media(any-pointer:coarse) and (max-height:640px){
+  #greeting strong{left:50%;translate:-50% 0}
 }

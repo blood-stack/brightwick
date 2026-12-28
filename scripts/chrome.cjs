@@ -76,6 +76,15 @@ async function greetings(page, touch) {
     const rect = await box.boundingBox()
     const {width,height} = page.viewportSize()
     assert.ok(rect.x >= 0 && rect.y >= 0 && rect.x+rect.width <= width && rect.y+rect.height <= height)
+    if (!touch && width>=1800 && height>=900) {
+      assert.ok(rect.width>=Math.min(width*.24,640) && rect.height>=Math.min(height*.09,144),
+        'scale the greeting for a large desktop')
+      assert.ok(rect.y>=height*.72, 'keep the greeting below the speakers’ faces')
+    }
+    if (touch && height<=640) {
+      const badge=await box.locator('strong').boundingBox()
+      assert.ok(Math.abs(badge.x+badge.width/2-width/2)<2, 'keep the name between the two speakers on short screens')
+    }
     for(const selector of ['#talk','#stick','nav']) {
       const other = await page.locator(selector).boundingBox()
       if(other) assert.ok(rect.y+rect.height<=other.y || other.y+other.height<=rect.y ||
@@ -221,6 +230,8 @@ async function verify(page) {
       await phone.waitForFunction(()=>window.brightwick?.ready)
       const touch=await phone.context().newCDPSession(phone)
       const dispatch=(type,...touchPoints)=>touch.send('Input.dispatchTouchEvent',{type,touchPoints})
+      await phone.setViewportSize({width:320,height:568})
+      await greetings(phone,true)
       for(const [width,height,name] of [[390,844,'mobile'],[844,390,'landscape']]){
         await phone.setViewportSize({width,height})
         await greetings(phone,true)

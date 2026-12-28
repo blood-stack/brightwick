@@ -89,3 +89,9 @@ All 24 actor meshes and transforms are contiguous, with one rigid transform per 
 - v1.0.13 — The shader inspection detected pixel discard on all scenery draws. The mesh check found needles on the lower branch caps sampling transparent texels. Both now pass. The same two woodland groups use the cutout variant. The remaining geometry uses the opaque variant.
 
 Three paired runs improved median draw time in each view size. Desktop p95 moved up by 0.094 ms. See [the measurements](../docs/performance.md). The integrated Chrome run passed keyboard and touch greetings for all three speakers, walking away, orbit and context recovery. Checked the lower boughs in the chat views. The desktop greeting looks small at 1440p. Check its size before promotion.
+
+## Greeting size
+
+- [x] Publish v1.0.13 at f8ee64d. Production served all nine matching files and Jarvis confirmed the test links.
+- [x] Test the 1440p greeting and short-screen name placement. Both checks failed on the original fixed size and left-hand label.
+- [x] v1.0.14 — Scale the desktop bubble and move the name between the speakers on short touchscreens. Chrome passed for all three speakers at 2560 × 1440, 320 × 568, 390 × 844 and 844 × 390. Both four-second phone samples recorded 235 callbacks at full quality. Preview links matched. Recheck production after deployment.
