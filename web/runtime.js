@@ -54,7 +54,8 @@ export async function owner(bytes) {
     const b = e.memory.buffer
     const used = new Uint32Array(b,base+56,1)[0]
     if (used > capacity) throw Error('Instance count exceeds allocation')
-    return {actors:new Float32Array(b,actor,16), camera:new Float32Array(b,camera,16),
+    const [path,count] = new Uint32Array(b,base+224,2)
+    return {snowTrail:new Float32Array(b,path,count*3), actors:new Float32Array(b,actor,16), camera:new Float32Array(b,camera,16),
       vertices:new Uint8Array(b,vertex,nv*36), indices:new Uint32Array(b,index,ni),
       scene:new Uint32Array(b,scene,groups*4), instances:new Float32Array(b,instances,used*16)}
   }

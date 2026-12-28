@@ -192,12 +192,14 @@ priv fn snowman(mut m: Mesh, i: u64) {
     drift(mut m,p.x,0.361,p.y,0.3,0.3,0.3)
 }
 
+fn path_x(x: f32, t: f32) -> f32 { if x == 0.0 { -2.25*std.f32.sin(t*2.28) } else { x*(1.0-t*t*0.72) } }
+
 priv fn cottage(mut m: Mesh, x: f32, z: f32, plaster: u32, paint: u32) {
     let face = z+1.87
     // Worn stepping stones trace a curve from each doorstep around the tree.
     for j in 0..16 {
         let t = j.to_f32()/16.0
-        let px = if x == 0.0 { -2.25*std.f32.sin(t*2.28) } else { x*(1.0-t*t*0.72) }
+        let px = path_x(x,t)
         for side in [-1.0f32,1.0] {
             let shade: u32 = if j%3 == 1 { 0xa89b91 } else { 0xbbaea2 }
             part(mut m,8,px+side*0.3,-0.045,face+0.62+t*6.85+side*0.066,0.57,0.096,0.42,0.0,t*8.0,0.0,shade,22)

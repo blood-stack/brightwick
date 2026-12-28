@@ -1,5 +1,9 @@
 # Brightwick changelog
 
+## v1.1.1
+
+- Push the snowball from either side of center. It grows on fresh snow and leaves a widening track until full. Reset clears the track.
+
 ## v1.1.0
 
 - Explore the winter courtyard with two snowmen, six extra pines, a decorated tree, fading footprints and a snowball you can push.

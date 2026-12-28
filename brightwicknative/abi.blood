@@ -5,7 +5,8 @@ priv const MATERIAL_COUNT: u32 = 23
 priv const MATERIAL: u32 = 256
 priv const SCENE: u32 = 352
 priv const STATE: u32 = 1024
-priv const INSTANCES: u32 = 4096
+priv const TRAIL: u32 = 4096
+priv const INSTANCES: u32 = TRAIL + 120 * 12
 priv const LIMIT: u32 = 2048
 priv const VERTICES: u32 = INSTANCES + LIMIT * 64
 priv const INDICES: u32 = VERTICES + 250000 * 36
@@ -26,6 +27,7 @@ priv fn ptr<T>(base: u32, offset: u32) -> std.ffi.MutPtr<T> needs { std.Unsafe }
 
 @export("init") pub fn init(base: u32) -> u32 {
     provide { std.Unsafe } {
+        assert std.mem.size_of<brightwickcore.Game>() <= (TRAIL-STATE).to_u64()
         let m = brightwickcore.mesh()
         let scene = ptr<u32>(base, SCENE)
         for group in 0i32..32i32 {
@@ -100,6 +102,13 @@ priv fn visible(v: [f32; 16], t: [f32; 16]) -> bool {
         state.write(g)
         let portrait = ptr<i32>(base, 92).read()
         let chat = portrait < 0 && portrait >= -3
+        ptr<u32>(base,224).write(base+TRAIL)
+        ptr<u32>(base,228).write(if portrait == 0 { g.picked.to_u32() } else { 0 })
+        let trail = ptr<[f32;3]>(base,TRAIL)
+        for i in 0u64..g.picked {
+            let mark = g.trail[i]
+            trail.write_at(i,[mark.x,mark.y,mark.z])
+        }
         let camera = if chat {
             brightwickcore.conversation(mut g, -portrait, input.read_at(4), input.read_at(5), alpha)
         } else {
@@ -149,7 +158,8 @@ priv fn visible(v: [f32; 16], t: [f32; 16]) -> bool {
                     }
                     if portrait == 0 || first_frame {
                         assert n < LIMIT.to_u64()
-                        matrices.write_at(n,[0.85,0.0,0.0,0.0, 0.0,1.0,0.0,0.0, 0.0,0.0,0.85,0.0, ball[12],0.0,ball[14],1.0])
+                        let r = ball[13]*0.85/0.32
+                        matrices.write_at(n,[r,0.0,0.0,0.0, 0.0,1.0,0.0,0.0, 0.0,0.0,r,0.0, ball[12],0.0,ball[14],1.0])
                         n += 1
                     }
                 }

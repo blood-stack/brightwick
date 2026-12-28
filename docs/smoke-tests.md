@@ -17,7 +17,7 @@ Build the module, open the preview in Chrome and check the game before collectin
 | From reset, walk right until Helen is selected, stop for one second, then tap E | The prompt stays on Helen as Harry catches up. Helen greets Kevin. Close to offer the next companion. |
 | Tap E or just outside the chat circle near each companion. Dismiss, then repeat | The camera moves in on two visible faces above the correct greeting. Reduced motion skips the pan. Closing restores the previous view. Nearby speakers take turns. Walking, tapping the box or pressing Escape closes it. |
 | Greet Filippe at 2560 × 1440, then on a 320 × 568 phone and in landscape | The bubble scales up on the large display. On short touchscreens the name sits between the two faces, clear of the controls. |
-| Reset and hold S + D, then release | The snowball turns, coasts briefly and stops. Its contact shadow follows. Reset restores it. Push against a fence, then move diagonally to slide past it. |
+| Reset and hold S + D, then release | Try a glancing push too. The ball follows your direction and coasts briefly. It grows off the paving, with a larger shadow and a widening track. Reset clears the track and restores the original size. Push against a fence, then move diagonally to slide past it. |
 | Walk around both snowmen, their snowball piles and the six interior pines | Kevin and the ball stay outside their footprints. The cottage paths and Helen’s circuit stay open. |
 | Zoom in and circle a pine by the cottages | Three rounded snow shelves sit over drooping green sprays. Brown roots flare above the ground. Only the plaza tree carries baubles. |
 | Hold Q or E, then move forward | Camera rotates continuously. Up remains relative to the screen. |

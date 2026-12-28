@@ -53,14 +53,22 @@ export function footprints() {
 
 export const printVertex = `#version 300 es
 uniform mat4 camera;
+uniform bool trail;
 uniform vec3 marks[${maxPrints*2}];
 out vec2 sole;
 out float strength;
 void main() {
-  vec3 center = marks[gl_InstanceID*2];
+  vec3 center = marks[trail ? gl_InstanceID : gl_InstanceID*2];
   vec3 stepDir = marks[gl_InstanceID*2+1];
   vec2 right = vec2(stepDir.y,-stepDir.x);
   vec2 corner = vec2(float(gl_VertexID%2)*2.-1.,1.-float(gl_VertexID/2)*2.);
+  if (trail) {
+    sole = corner;
+    strength = -1.;
+    vec2 p = center.xy + corner*center.z;
+    gl_Position = camera*vec4(p.x,-.005,p.y,1.);
+    return;
+  }
   sole = corner * vec2(sign(stepDir.z),1.);
   strength = 1.-smoothstep(90.,360.,center.z);
   vec2 p = center.xy + abs(stepDir.z)*(.13*corner.x*right + .22*corner.y*stepDir.xy);
@@ -75,6 +83,12 @@ in vec2 sole;
 in float strength;
 out vec4 color;
 void main() {
+  if (strength < 0.) {
+    float d = length(sole);
+    float rut = 1.-smoothstep(.46,1.,d);
+    color = vec4(.24,.43,.64,.17*rut);
+    return;
+  }
   vec2 toe = (sole-vec2(-.055,.32))/vec2(.71,.54);
   vec2 heel = (sole-vec2(.04,-.54))/vec2(.58,.31);
   float d = min(length(toe),length(heel));

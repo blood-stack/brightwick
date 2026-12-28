@@ -244,6 +244,7 @@ export function renderer(gl, data, profile = false) {
   `, '#version 300 es\nvoid main(){}')
   const prints = program(gl, printVertex, printFragment)
   const printCamera = gl.getUniformLocation(prints, 'camera')
+  const trail = gl.getUniformLocation(prints, 'trail')
   const marks = gl.getUniformLocation(prints, 'marks')
   const particles = program(gl, particleVertex, particleFragment)
   const camera = gl.getUniformLocation(main, 'camera')
@@ -413,11 +414,14 @@ export function renderer(gl, data, profile = false) {
     gl.depthMask(false)
     gl.enable(gl.BLEND)
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA)
-    if (data.footprints?.length) {
+    for (const stamps of [data.snowTrail,data.footprints]) {
+      if (!stamps?.length) continue
+      const rolling = stamps === data.snowTrail
       gl.useProgram(prints)
       gl.uniformMatrix4fv(printCamera, false, m)
-      gl.uniform3fv(marks, data.footprints)
-      const count = data.footprints.length/6
+      gl.uniform1i(trail,rolling)
+      gl.uniform3fv(marks, stamps)
+      const count = stamps.length/(rolling ? 3 : 6)
       gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, count)
       stats.calls++
       stats.triangles += count*2

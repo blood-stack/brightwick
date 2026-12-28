@@ -23,6 +23,8 @@ pub struct Game {
     old_angle: f32 = 0.0
     focus: math.Vec2
     old_focus: math.Vec2
+    pub trail: [math.Vec3; 120] = [math.Vec3.ZERO; 120]
+    pub picked: u64 = 0
     snow: Snowball = Snowball {}
 }
 

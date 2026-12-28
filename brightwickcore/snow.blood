@@ -5,6 +5,8 @@ const BALL_START: math.Vec2 = math.Vec2 { x: 1.4, y: 4.4 }
 
 @derive(Copy)
 struct Snowball {
+    size: f32 = BALL_RADIUS
+    old_size: f32 = BALL_RADIUS
     center: math.Vec2 = BALL_START
     previous: math.Vec2 = BALL_START
     velocity: math.Vec2 = math.Vec2.ZERO
@@ -13,24 +15,64 @@ struct Snowball {
 }
 
 fn snow_clear(g: Game, pusher: i32, p: math.Vec2) -> bool {
-    if !clear(p, BALL_RADIUS) { return false }
+    if !clear(p, g.snow.size) { return false }
     for i in 0i32..4i32 {
-        let gap = BALL_RADIUS + radius(i)
+        let gap = g.snow.size + radius(i)
         if i != pusher && p.distance_sq(point(g.now[i.to_u64()])) < gap*gap { return false }
     }
     true
 }
 
 fn pushed_snow(g: Game, id: i32, p: math.Vec2) -> math.Vec2 {
-    let gap = radius(id) + BALL_RADIUS
+    let gap = radius(id) + g.snow.size
     let away = g.snow.center.sub(p)
+    if id == 0 && away.length_sq() < (gap+0.14)*(gap+0.14) {
+        let step = p.sub(point(g.now[0]))
+        if step.dot(away) > 0.0 {
+            let next = g.snow.center.add(step)
+            // Leave space for the next layer of snow during a sustained push.
+            if next.distance_sq(p) < (gap+0.01)*(gap+0.01) {
+                next = p.add(next.sub(p).normalize_or_zero().scale(gap+0.01))
+            }
+            if snow_clear(g,id,next) { return next }
+        }
+    }
     if away.length_sq() >= gap*gap { return g.snow.center }
     p.add(away.normalize_or_zero().scale(gap))
+}
+
+fn exposed_snow(p: math.Vec2) -> bool {
+    if p.distance_sq(math.Vec2.new(0.45,3.0)) < 7.2 { return false }
+    if p.y < -5.8 || p.y > 1.21 { return true }
+    for x in [-7.0f32,0.0,7.0] {
+        for j in 0..16 {
+            let t = j.to_f32()/16.0
+            if (p.y-(-5.51+t*6.85)).abs() < 0.29 && (p.x-path_x(x,t)).abs() < 0.61 { return false }
+        }
+    }
+    true
+}
+
+fn collect(mut g: Game) {
+    let p = g.snow.center
+    if g.picked == 120 || !exposed_snow(p) { return }
+    for i in 0u64..g.picked {
+        let mark = g.trail[i]
+        if p.distance_sq(math.Vec2.new(mark.x,mark.y)) < 0.0144 { return }
+    }
+    g.snow.size += 0.005
+    if !snow_clear(g,-1,p) {
+        g.snow.size -= 0.005
+        return
+    }
+    g.trail[g.picked] = math.Vec3.new(p.x,p.y,g.snow.size*0.65)
+    g.picked += 1
 }
 
 fn roll(mut g: Game) {
     let s = g.snow
     s.old_spin = s.spin
+    s.old_size = s.size
     if s.center == s.previous && s.velocity.length_sq() > 0.000001 {
         let next = s.center.add(s.velocity)
         if snow_clear(g, -1, next) { s.center = next }
@@ -40,10 +82,11 @@ fn roll(mut g: Game) {
     if delta.length_sq() > 0.00000001 {
         // No slip. The rotation axis is perpendicular to travel on the XZ plane.
         let axis = math.Vec3.new(delta.y, 0.0, -delta.x)
-        let step = math.Quat.from_axis_angle(axis, delta.length()/BALL_RADIUS)
+        let step = math.Quat.from_axis_angle(axis, delta.length()/s.size)
         s.spin = step.mul(s.spin).normalize_or_identity()
     }
     g.snow = s
+    if delta.length_sq() > 0.00000001 { collect(mut g) }
 }
 
 pub fn snowball_matrix(g: Game, alpha: f32) -> [f32;16] {
@@ -51,8 +94,10 @@ pub fn snowball_matrix(g: Game, alpha: f32) -> [f32;16] {
     let p = s.previous.lerp(s.center, alpha)
     let spin = if s.old_spin == s.spin { s.spin } else { s.old_spin.nlerp(s.spin, alpha) }
     let m = spin.to_mat3()
-    [m.x_axis.x,m.x_axis.y,m.x_axis.z,0.0,
-     m.y_axis.x,m.y_axis.y,m.y_axis.z,0.0,
-     m.z_axis.x,m.z_axis.y,m.z_axis.z,0.0,
-     p.x,BALL_RADIUS,p.y,1.0]
+    let r = s.old_size + (s.size-s.old_size)*alpha
+    let scale = r/BALL_RADIUS
+    let x = m.x_axis.scale(scale)
+    let y = m.y_axis.scale(scale)
+    let z = m.z_axis.scale(scale)
+    [x.x,x.y,x.z,0.0, y.x,y.y,y.z,0.0, z.x,z.y,z.z,0.0, p.x,r,p.y,1.0]
 }

@@ -60,3 +60,35 @@ test "a companion tries the next route when the ball is pinned" {
     tick(mut g, 0.0, 0.0, false, 0.0)
     assert g.route[0] == 1
 }
+
+test "Kevin can keep pushing from either edge of the circular reach" {
+    for side in [-1.0f32,1.0] {
+        let g = start()
+        g.snow.center = math.Vec2.new(side*0.69,3.6)
+        for _ in 0..18 { tick(mut g,0.0,1.0,false,0.0) }
+        assert g.snow.center.y > 4.0
+        assert g.snow.center.x.abs() < 0.74
+    }
+}
+
+test "rolling off the plaza grows the ball and lifts its center" {
+    let g = start()
+    for _ in 0..40 { tick(mut g,1.0,1.0,false,0.0) }
+    assert snowball_matrix(g,1.0)[13] == BALL_RADIUS
+    for _ in 0..85 { tick(mut g,1.0,1.0,false,0.0) }
+    let m = snowball_matrix(g,1.0)
+    assert m[13] > 0.4
+    assert (math.Vec3.new(m[0],m[1],m[2]).length()*BALL_RADIUS-m[13]).abs() < 0.0001
+}
+
+test "a sustained push keeps gathering fresh snow without farming the same strip" {
+    let g = start()
+    g.snow.center = math.Vec2.new(0.0,5.0)
+    for _ in 0..176 { tick(mut g,0.0,1.0,false,0.0) }
+    assert g.snow.size > 0.48
+    let count = g.picked
+    g.snow.center = math.Vec2.new(0.0,6.5)
+    collect(mut g)
+    assert g.picked == count
+    assert !exposed_snow(math.Vec2.new(7.0,-5.51))
+}
