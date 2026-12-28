@@ -74,12 +74,15 @@ export function renderRatio(width,height,dpr,touch,level) {
 }
 
 // Let everyone in reach speak before repeating.
-export function nearbySpeaker(actors, greeted) {
-  let nearest = 0, limit = 2.5 * 2.5
+export function nearbySpeaker(actors, greeted, current = 0) {
+  let nearest = 0, limit = 2.5
   for (let id = 1; id <= 3; id++) {
     if (greeted & (1 << id)) continue
     const x = actors[id*4] - actors[0], z = actors[id*4+1] - actors[1]
-    const distance = x*x + z*z
+    const gap = Math.hypot(x,z)
+    if (gap >= 2.5) continue
+    // Keep a close tie from changing the name as Kevin stops to tap.
+    const distance = id === current ? gap - 0.15 : gap
     if (distance < limit) {
       nearest = id
       limit = distance

@@ -6,3 +6,4 @@
 - Test the literal preview command with Fish configuration disabled. Testing the expanded command misses a missing executable.
 - After a portrait capture, remove the test controller and verify Kevin returns to the simulated position. Reused inputs need defaults every frame.
 - Exercise an unchanged preview before and after probe failure. Recovery must print verified links even when the digest stays the same.
+- Check the named speaker over time after releasing movement. Static distance checks miss other companions catching up.

@@ -44,7 +44,7 @@ On the configured host, run `pns` from this directory in Fish or Bash. The execu
 | Toggle names | L | Speech bubble |
 | Reset | R | Circular arrow |
 
-Approach within two meters. The prompt names the nearest companion. Tap again to close and offer the next nearby greeting. Walking, orbiting or pressing Escape also closes the bubble.
+Approach within 2.5 meters. Helen pauses for 2.5 seconds when you approach. The prompt keeps the current companion in a close tie while you stand still. Tap again to close and offer the next nearby greeting. Walking, orbiting or pressing Escape also closes the bubble.
 
 Walk diagonally down and right from spawn with S + D or the stick to push the snowball. It coasts to a stop. Reset returns it to the plaza. The two snowmen, their piles of snowballs and the six pines inside the fence are solid.
 

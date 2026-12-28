@@ -115,3 +115,13 @@ for (const aspect of [.46,1.6,2.2]) {
   }
 }
 assert.equal(nearbySpeaker([0,0,0,0,2.4,0,0,0],0),1)
+
+// Walk east to Helen, then let Harry catch up while Kevin reaches for Talk.
+game.reset()
+let target = 0
+for (let i=0; i<140; i++) {
+  const {actors} = game.frame([Number(i<20),0,0,0,1.6,1,0],1,1)
+  target = nearbySpeaker(actors,0,i<20 ? 0 : target)
+  if (i>=19) assert.equal(target,1,'Helen stays selected after approach')
+  if (i===139) assert.equal(nearbySpeaker(actors,1<<1,target),3)
+}

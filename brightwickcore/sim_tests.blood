@@ -251,3 +251,13 @@ test "sim independent companions meet Kevin on approach" {
         check_group(g)
     }
 }
+
+test "sim Helen waits for a greeting after approach then resumes patrol" {
+    let g = start()
+    for i in 0..12 { tick(mut g, 1.0, 0.0, false, 0.0) }
+    let p = point(g.now[1])
+    advance(mut g, 0.0, false, 120)
+    assert point(g.now[1]) == p
+    advance(mut g, 0.0, false, 60)
+    assert point(g.now[1]) != p
+}

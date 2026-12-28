@@ -108,6 +108,10 @@ priv fn patrol(mut g: Game) {
     let away = p.sub(point(g.now[0]))
     let d = stop(g.waypoint).sub(p)
     let step = math.Vec2.ZERO
+    // Give Kevin time to talk when he walks up, without stopping an idle patrol.
+    if away.length_sq() < 2.5*2.5 && away.length_sq() < p.distance_sq(point(g.prev[0])) {
+        g.pause = 150
+    }
     if away.length_sq() < 1.0 {
         step = away.normalize_or_zero().scale(1.35/60.0)
     } else if g.pause > 0 {

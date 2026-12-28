@@ -12,6 +12,7 @@ Build the module, open the preview in Chrome and check the game before collectin
 | Open the page and zoom out | Three cottages, stars and lights, bench, tree, pond, perimeter and snow appear. No pine obscures the spawn. |
 | Walk south off the plaza, turn left, stop for six seconds and press R | Alternating heel and toe marks follow the turn on snow. Paving stays clear. Old prints fade and reset clears the trail. |
 | Jog toward the tree, reverse quickly and circle the pond | Kevin stops at solid landmarks. Both companions move around him. Helen pauses and yields. |
+| From reset, walk right until Helen is selected, stop for one second, then tap E | The prompt stays on Helen as Harry catches up. Helen greets Kevin. Close to offer the next companion. |
 | Tap E or just outside the chat circle near each companion. Dismiss, then repeat | The camera moves in on two visible faces above the correct greeting. Reduced motion skips the pan. Closing restores the previous view. Nearby speakers take turns. Walking, tapping the box or pressing Escape closes it. |
 | Reset and hold S + D, then release | The snowball turns, coasts briefly and stops. Its contact shadow follows. Reset restores it. Push against a fence, then move diagonally to slide past it. |
 | Walk around both snowmen, their snowball piles and the six interior pines | Kevin and the ball stay outside their footprints. The cottage paths and Helen’s circuit stay open. |

@@ -45,7 +45,7 @@ function interact() {
 talk.onclick = greeting.onclick = interact
 
 function updateTalk(a) {
-  let next = nearbySpeaker(a,greeted)
+  let next = nearbySpeaker(a,greeted,input[0] || input[1] ? 0 : target)
   if (!next && greeted) {
     greeted = 0
     next = nearbySpeaker(a,0)
