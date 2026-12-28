@@ -1,4 +1,4 @@
-import {owner,clock,qualityControl,stickVector,renderRatio} from './runtime.js'
+import {owner,clock,qualityControl,stickVector,renderRatio,nearbySpeaker} from './runtime.js'
 import {renderer} from './renderer.js'
 
 const $ = selector => document.querySelector(selector)
@@ -14,7 +14,68 @@ const bench = params.has('bench')
 const metrics = {frames:[],ready:false}
 if (bench) window.brightwick=metrics
 
+const talk = $('#talk'), greeting = $('#greeting')
+const names = ['', 'Helen', 'Filippe', 'Harry']
+let target = 0, greeted = 0, orbitTimer
+function describeTalk() {
+  const action = greeting.hidden ? 'Talk to ' + names[target] : 'Close greeting'
+  talk.title = action + ' (E)'
+  talk.setAttribute('aria-label',action)
+  talk.setAttribute('aria-expanded',String(!greeting.hidden))
+}
+function dismiss() { greeting.hidden = true; describeTalk() }
+function interact() {
+  if (!target) return
+  if (!greeting.hidden) {
+    greeted |= 1 << target
+    dismiss()
+    return
+  }
+  greeting.querySelector('strong').textContent = names[target]
+  greeting.querySelector('em').textContent = "Hi, I'm " + names[target] + "!"
+  if (stickId !== undefined && stick.hasPointerCapture(stickId)) {
+    stick.releasePointerCapture(stickId)
+    dx=dz=0
+  }
+  greeting.hidden = false
+  describeTalk()
+}
+talk.onclick = greeting.onclick = interact
+
+function updateTalk({actors:a,camera:m}) {
+  if (greeting.hidden) {
+    let next = nearbySpeaker(a,greeted)
+    if (!next && greeted) {
+      greeted = 0
+      next = nearbySpeaker(a,0)
+    }
+    if (next === target) return
+    target = next
+    talk.hidden = !target
+    talk.querySelector('strong').textContent = names[target]
+    describeTalk()
+    return
+  }
+  const x = a[target*4], z = a[target*4+1]
+  const w = m[3]*x+m[11]*z+m[15]
+  const left = (1+(m[0]*x+m[8]*z+m[12])/w)*50
+  const top = (1-(m[1]*x+m[9]*z+m[13])/w)*50
+  const feet = (1-(m[1]*a[0]+m[9]*a[1]+m[13])/(m[3]*a[0]+m[11]*a[1]+m[15]))*50
+  greeting.style.setProperty('--x', left+'%')
+  // Lift the orthographic view just enough to clear the dialogue and controls.
+  const reserve = touch.matches ? (innerWidth < innerHeight ? 332 : 118) : 228
+  const bottom = Math.max(top,feet)
+  const y = Math.min(bottom, Math.max(40, 100 - reserve*100/innerHeight))
+  m[13] += (bottom-y)*.02
+  greeting.style.setProperty('--y', y+'%')
+}
+
 function clear() {
+  clearTimeout(orbitTimer)
+  orbitTimer = undefined
+  greeted = target = 0
+  talk.hidden = true
+  dismiss()
   keys.clear()
   dx=dz=drag=0
   stickId=orbitId=undefined
@@ -30,14 +91,26 @@ $('#help').onclick=()=>$('#help').setAttribute('aria-expanded',String(!($('secti
 $('#reset').onclick=()=>{ clear(); zoom=1.27; if(game) try {game.reset()} catch(error){recover(error)} }
 addEventListener('keydown',e=>{
   if(e.ctrlKey||e.metaKey||e.altKey) return
-  keys.add(e.code)
   if(e.repeat) return
+  if(e.code==='KeyE') {
+    orbitTimer=setTimeout(()=>{ orbitTimer=undefined; keys.add('KeyE') },180)
+    return
+  }
+  if(e.code==='Escape') dismiss()
+  keys.add(e.code)
   if(e.code==='KeyL') $('#names').click()
   if(e.code==='KeyR') $('#reset').click()
   if(e.code==='Equal') magnify(.9)
   if(e.code==='Minus') magnify(1/.9)
 })
-addEventListener('keyup',e=>keys.delete(e.code))
+addEventListener('keyup',e=>{
+  if(e.code==='KeyE' && orbitTimer!==undefined) {
+    clearTimeout(orbitTimer)
+    orbitTimer=undefined
+    interact()
+  }
+  keys.delete(e.code)
+})
 addEventListener('blur',clear)
 document.addEventListener('visibilitychange',clear)
 canvas.onwheel=e=>magnify(Math.exp(e.deltaY*.001))
@@ -106,8 +179,14 @@ function loop(now) {
     input[5]=touch.matches ? Math.max(.42,zoom*(width < height ? .68 : .74)) : zoom
     input[8]=Number(touch.matches && width > height)
     input[6]=level
+    input[7]=0
     if(bench && metrics.control) metrics.control(input,now)
-    const data=game.frame(input,ticks,alpha)
+    if(input[0] || input[1] || input[3]) {
+      greeted=0
+      if(!greeting.hidden) dismiss()
+    }
+    const data=greeting.hidden ? game.frame(input,ticks,alpha) : game.frame(input,0,1)
+    updateTalk(data)
     const simulated=performance.now()
     const stats=gpu.draw(data,now*.001,level)
     if(!labels.hidden) place(data)

@@ -4,3 +4,4 @@
 - Check each positioned name in Chrome. Fixed children give the labels wrapper no layout height.
 - Preserve timestamps and drawing-buffer dimensions with every hardware run. Chrome trace events can repeat a timestamp or stop before the callback sample ends.
 - Test the literal preview command with Fish configuration disabled. Testing the expanded command misses a missing executable.
+- After a portrait capture, remove the test controller and verify Kevin returns to the simulated position. Reused inputs need defaults every frame.

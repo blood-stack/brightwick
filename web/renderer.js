@@ -23,9 +23,20 @@ void main() {
   tile = int(tint.a * 255. + .5);
   shade = tint.rgb;
   localXZ = position.xz;
-  int cell = tile>=8 ? tile-3 : tile;
-  vec2 st = tile>=8 ? vec2(clamp(uv.x*2.-.5,0.,1.),uv.y) : uv;
+  bool face = tile>=8 && tile<=10;
+  int cell = face ? tile-3 : tile;
+  vec2 st = face ? vec2(clamp(uv.x*2.-.5,0.,1.),uv.y) : uv;
   cloth = (vec2(cell%4,cell/4) + mix(vec2(.008),vec2(.992),st)) * vec2(.25,.5);
+  if(tile>=11) {
+    int i = tile-11;
+    vec2 origin = vec2(i%2,i/2)*256.;
+    vec2 size = vec2(256.);
+    if(tile>=14) {
+      origin = vec2(tile==14 ? 256. : 384.,256.);
+      size.x = 128.;
+    }
+    cloth = (origin + 3. + uv*(size-6.))/vec2(2048.,1024.);
+  }
   lightUV = lightSpace(world + surface*.014)*.5+.5;
   ao = mix(.76,1.,smoothstep(-.9,.48,surface.y)) *
        mix(.84,1.,smoothstep(.0,.38,world.y)+max(0.,surface.y)*(1.-smoothstep(.0,.38,world.y)));
@@ -80,6 +91,7 @@ void main() {
   rgb += vec3(.115,.15,.19)*rim*rim*max(0.,n.y+.28);
   float spec = max(0.,dot(n,normalize(eyeDir+sun)));
   rgb += lit * (tile==5 ? .75*pow(spec,40.) : .045*pow(spec,24.));
+  if(tile>=11 && tile<=14) rgb += vec3(.87,.91,1.)*(.19*rim*rim + .78*pow(spec,64.));
   if(tile==5) rgb += vec3(.38,.53,.62)*rim*rim;
   // Compress bright snow without losing the warm window colors.
   rgb = min(rgb,vec3(.82)) + .18*(1.-exp(-max(vec3(0.),rgb-.82)*5.));

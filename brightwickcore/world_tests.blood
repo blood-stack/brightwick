@@ -66,3 +66,15 @@ test "snow ground draws last so opaque scenery rejects hidden fragments" {
     let v = m.vertices[m.indices[last].to_u64()]
     assert v.x.abs() == 40.0 && v.z.abs() == 40.0
 }
+
+test "holiday tree carries four patterned ornament finishes" {
+    let m = mesh()
+    world(mut m, 0)
+    for tile in 11..15 {
+        let found = false
+        for v in m.vertices {
+            if v.rgba >> 24 == tile.to_u32() && v.y > 0.55 && (v.z + 2.0).abs() < 2.0 { found = true }
+        }
+        assert found
+    }
+}

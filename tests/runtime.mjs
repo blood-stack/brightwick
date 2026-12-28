@@ -60,3 +60,14 @@ for(const group of [1,4]){
 assert.throws(()=>game.frame(input,7,1),WebAssembly.RuntimeError)
 const restored=await owner(readFileSync('web/brightwick.wasm'))
 assert.deepEqual([...restored.frame(input,0,1).actors.slice(0,2)],[0,3])
+
+const {nearbySpeaker} = await import('../web/runtime.js')
+const party = [0,0,0,0, 1.55,0,0,0, -.55,-1,0,0, .6,-1,0,0]
+assert.equal(nearbySpeaker(party,0),2)
+assert.equal(nearbySpeaker(party,1<<2),3)
+assert.equal(nearbySpeaker(party,(1<<2)|(1<<3)),1)
+assert.equal(nearbySpeaker(party,14),0)
+party[0] = 1
+assert.equal(nearbySpeaker(party,0),1)
+party[0] = 5
+assert.equal(nearbySpeaker(party,0),0)

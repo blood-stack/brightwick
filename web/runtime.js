@@ -65,3 +65,18 @@ export function renderRatio(width,height,dpr,touch,level) {
   const scale=touch ? Math.min(dpr,2,Math.sqrt(1400000/(width*height))) : dpr
   return scale*(level>=5 ? .8 : 1)
 }
+
+// The two followers stay close. Let everyone in reach speak before repeating.
+export function nearbySpeaker(actors, greeted) {
+  let nearest = 0, limit = 2 * 2
+  for (let id = 1; id <= 3; id++) {
+    if (greeted & (1 << id)) continue
+    const x = actors[id*4] - actors[0], z = actors[id*4+1] - actors[1]
+    const distance = x*x + z*z
+    if (distance < limit) {
+      nearest = id
+      limit = distance
+    }
+  }
+  return nearest
+}

@@ -77,3 +77,38 @@ test "illustrated faces center the eyes on the front of each head" {
         assert front
     }
 }
+
+test "Kevin has no frame geometry in front of his eyes" {
+    let m = mesh()
+    character(mut m, 0, 1)
+    for v in m.vertices {
+        if (v.y - 1.385).abs() < 0.06 && v.x.abs() > 0.04 {
+            assert v.z < 0.22
+        }
+    }
+}
+
+test "Harry has cream joggers and sleeve cuffs" {
+    for joint in 2..6 {
+        let m = mesh()
+        character(mut m, 3, joint.to_i32())
+        let cream = false
+        for v in m.vertices {
+            if v.rgba == 0xcbe6f9 { cream = true }
+        }
+        assert cream
+    }
+}
+
+test "Kevin wears a black sweater with matching sleeves" {
+    for joint in [0i32, 2i32, 3i32] {
+        let m = mesh()
+        character(mut m, 0, joint)
+        let black = false
+        for v in m.vertices {
+            if v.rgba == 0x211919 { black = true }
+            assert v.rgba != 0x2a1c98
+        }
+        assert black
+    }
+}

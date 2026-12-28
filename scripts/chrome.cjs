@@ -59,7 +59,52 @@ async function measure(page,run) {
   console.log(JSON.stringify(result))
 }
 
+async function greetings(page, touch) {
+  const prompt = page.locator('#talk')
+  const box = page.locator('#greeting')
+  const talk = () => touch ? prompt.tap() : page.keyboard.press('e')
+  const check = async name => {
+    await page.waitForFunction(name => document.querySelector('#talk:not([hidden]) strong')?.textContent === name, name)
+    await talk()
+    await box.waitFor({state:'visible'})
+    assert.equal(await prompt.getAttribute('aria-label'),'Close greeting')
+    assert.equal(await box.locator('em').textContent(), "Hi, I'm " + name + "!")
+    const rect = await box.boundingBox()
+    const {width,height} = page.viewportSize()
+    assert.ok(rect.x >= 0 && rect.y >= 0 && rect.x+rect.width <= width && rect.y+rect.height <= height)
+    for(const selector of ['#talk','#stick','footer']) {
+      const other = await page.locator(selector).boundingBox()
+      if(other) assert.ok(rect.y+rect.height<=other.y || other.y+other.height<=rect.y ||
+        rect.x+rect.width<=other.x || other.x+other.width<=rect.x, selector+' overlaps '+name)
+    }
+    await page.screenshot({path:'captures/chat-'+name+'-'+width+'.png',scale:'css'})
+    await talk()
+    await box.waitFor({state:'hidden'})
+  }
+  await page.locator('#reset').click()
+  await check('Filippe')
+  await check('Harry')
+  // Turnaround places Helen next to Kevin, independent of her patrol timing.
+  await page.evaluate(()=>{ brightwick.control=a=>{a[7]=1} })
+  await page.locator('#reset').click()
+  await check('Helen')
+  await page.evaluate(()=>{ brightwick.control=null })
+  await page.locator('#reset').click()
+  await page.waitForFunction(()=>brightwick.actors[0]===0,null,{timeout:2000})
+  if(!touch) {
+    await page.keyboard.down('e')
+    await page.waitForTimeout(300)
+    await page.keyboard.up('e')
+    assert.ok(await box.isHidden())
+    await page.keyboard.down('s')
+    await page.waitForFunction(()=>Math.abs(brightwick.actors[0])>.002,null,{timeout:2000})
+    await page.keyboard.up('s')
+    await page.keyboard.press('r')
+  }
+}
+
 async function verify(page) {
+  await greetings(page,false)
   await page.evaluate(()=>{
     brightwick.quality=0
     brightwick.record=true
@@ -75,6 +120,9 @@ async function verify(page) {
     return {orbitCallbacks:m.frames.length,p99:intervals[Math.ceil(intervals.length*.99)-1],gpu95:gpu[Math.ceil(gpu.length*.95)-1]}
   })))
   await page.keyboard.press('r')
+  await page.locator('#talk').waitFor({state:'visible'})
+  await page.keyboard.press('e')
+  await page.locator('#greeting').waitFor({state:'visible'})
   // Dispatch-to-next-paint estimate. OS input delivery and scanout are outside this clock.
   await page.evaluate(()=>{
     window.responseTimes=[]
@@ -93,6 +141,7 @@ async function verify(page) {
     await page.keyboard.down(key)
     await page.waitForFunction(i=>responseTimes.length>i,i,{timeout:5000})
     await page.keyboard.up(key)
+    assert.ok(await page.locator('#greeting').isHidden())
     await page.keyboard.press('r')
     await page.waitForFunction(()=>brightwick.actors[1]===3)
   }
@@ -156,13 +205,17 @@ async function verify(page) {
       const dispatch=(type,...touchPoints)=>touch.send('Input.dispatchTouchEvent',{type,touchPoints})
       for(const [width,height,name] of [[390,844,'mobile'],[844,390,'landscape']]){
         await phone.setViewportSize({width,height})
+        await greetings(phone,true)
         await phone.locator('#reset').tap()
         await phone.waitForTimeout(400)
         const stick=await phone.locator('#stick').boundingBox()
         assert.ok(stick && stick.x+stick.width<width/2 && stick.y>height*.54)
         const finger={id:1,x:stick.x+stick.width/2,y:stick.y+stick.height*.79}
+        await phone.locator('#talk').tap()
+        assert.ok(await phone.locator('#greeting').isVisible())
         await dispatch('touchStart',finger)
         await phone.waitForFunction(()=>brightwick.actors[1]>3.1)
+        assert.ok(await phone.locator('#greeting').isHidden())
         await dispatch('touchStart',finger,{id:2,x:width*.7,y:height*.4})
         await dispatch('touchMove',finger,{id:2,x:width*.55,y:height*.4})
         await phone.waitForFunction(()=>Math.abs(brightwick.actors[0])>.002)

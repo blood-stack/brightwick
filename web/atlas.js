@@ -57,34 +57,60 @@ export function atlas() {
     c.fillText(text, 256, y, width)
   }
 
-  rect('#fff', 0, 0, 1024, 1024)
-  c.translate(512, 0)
-  rect('#281e27', 0, 0, 512, 512)
-  for (const y of [20, 158, 408, 470]) band(y, '#ac252d')
-  flakes(222, 32, 28)
-  flakes(302, 32, 28)
-  flakes(376, 32, 24)
-  label('HOLIDAY PARTY?', '#fff8ed', 148, 56, 190)
-  c.save()
-  c.translate(256, 274)
-  c.scale(.44, 1)
-  rect('#eebeb2', -169, -90, 338, 166)
-  for (const x of [-73, 73]) {
-    dot('#311d22', x, 0, 68)
-    dot('#fffaf0', x, 0, 62)
-    if (x < 0) {
-      dot('#ffcfad', x, -4, 45)
-      rect('#b51f30', x - 56, -58, 112, 26)
-      rect('#fffaf0', x - 59, -34, 118, 12)
-    } else {
-      dot('#4a3730', x - 40, -47, 25)
-      dot('#4a3730', x + 40, -47, 25)
-    }
-    dot('#392621', x - 21, -7, 7)
-    dot('#392621', x + 21, -7, 7)
-    dot('#8a4235', x, 10, 11)
+  // Gold flutes, peppermint, mirrored rainbow tiles and lacquer share one cell.
+  for (let x = 0; x < 256; x += 32) {
+    const flute = c.createLinearGradient(x,0,x+32,0)
+    flute.addColorStop(0,'#a65313')
+    flute.addColorStop(.32,'#ffcc44')
+    flute.addColorStop(.58,'#fff2b4')
+    flute.addColorStop(1,'#cf7815')
+    rect(flute,x,0,32,256)
+    rect('#cb1434',256+x,0,16,256)
+    rect('#fff5d9',272+x,0,16,256)
+    rect('#f5af66',272+x,0,2,256)
   }
-  c.restore()
+  rect('#263843',0,256,256,256)
+  for (let y = 0; y < 16; y++) {
+    for (let x = 0; x < 32; x++) {
+      const light = 44 + (x*29 + y*17 + x*y*7)%32
+      rect('hsl('+(213-y*18)+' 83% '+light+'%)',x*8,256+y*16,7.5,15)
+    }
+  }
+  const gloss = c.createLinearGradient(0,256,0,512)
+  gloss.addColorStop(0,'#fff')
+  gloss.addColorStop(.46,'#fff')
+  gloss.addColorStop(.58,'#9394b4')
+  gloss.addColorStop(.83,'#eee')
+  gloss.addColorStop(1,'#abb4ce')
+  rect(gloss,256,256,128,256)
+  rect('#acc4b3',384,256,128,256)
+  for (let x=392; x<512; x+=16) {
+    for (let y=256; y<512; y+=9) {
+      stroke('M'+x+' '+y+'l-7 -17m7 17l7 -17',y%2 ? '#f1ffde' : '#769d83',3)
+    }
+  }
+  c.translate(512, 0)
+  rect('#191921', 0, 0, 512, 512)
+  const heart = [
+    '  ###   ###  ',
+    ' ##### ##### ',
+    '##++#########',
+    '##+##########',
+    '#############',
+    ' ########### ',
+    '  #########  ',
+    '   #######   ',
+    '    #####    ',
+    '     ###     ',
+    '      #      '
+  ]
+  heart.forEach((row,y) => {
+    for (let x=0; x<row.length; x++) {
+      if (row[x]===' ') continue
+      const color = row[x]==='+' ? '#fff6e9' : y>7 ? '#cb102d' : '#ff163b'
+      rect(color, 204+x*8, 98+y*24, 8, 24)
+    }
+  })
 
   c.translate(512, 0)
   rect('#5989ba', 0, 0, 512, 512)
@@ -99,14 +125,12 @@ export function atlas() {
   }
 
   c.translate(-1536, 512)
-  rect('#b52436', 0, 0, 512, 512)
-  for (let i = 0; i < 512; i += 64) {
-    rect('#152839bb', i + 6, 0, 19, 512)
-    rect('#152839aa', 0, i + 6, 512, 19)
-    rect('#e9b356aa', i + 37, 0, 2, 512)
-    rect('#e9b356aa', 0, i + 37, 512, 2)
-    rect('#1c534abb', i + 45, 0, 7, 512)
-    rect('#1c534abb', 0, i + 45, 512, 7)
+  rect('#f9e6cb', 0, 0, 512, 512)
+  label('BUILD-A-BEAR', '#a27242', 240, 42, 156)
+  label('EST. 1997', '#ae804f', 279, 29, 78)
+  for (let x = 0; x < 512; x += 4) {
+    rect('#ae86563b', x, 0, 2, 39)
+    rect('#ae86563b', x, 459, 2, 53)
   }
 
   // Subtle vertical ribbing survives close inspection and filters away at distance.

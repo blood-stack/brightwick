@@ -30,10 +30,13 @@ On the configured host, run `pns` from this directory in Fish or Bash. The execu
 |---|---|---|
 | Move | WASD or arrows | Drag the stick |
 | Jog | Hold Shift | Push to the outer edge |
-| Orbit | Q or E, or drag | Drag the scene |
+| Talk | Tap E near Helen, Harry or Filippe | Tap the round chat button |
+| Orbit | Hold Q or E, or drag | Drag the scene |
 | Zoom | Wheel or + / − | Tap + / − |
 | Toggle names | L | Speech bubble |
 | Reset | R | Circular arrow |
+
+Approach within two meters. The prompt names the nearest companion. Tap again to close and offer the next nearby greeting. Walking, orbiting or pressing Escape also closes the bubble.
 
 ## Verify
 
