@@ -23,6 +23,7 @@ pub struct Game {
     old_angle: f32 = 0.0
     focus: math.Vec2
     old_focus: math.Vec2
+    snow: Snowball = Snowball {}
 }
 
 pub fn start() -> Game {
@@ -47,7 +48,8 @@ fn clear(p: math.Vec2, r: f32) -> bool {
     outside(p, r, -5.0, 2.0, 1.6, 0.55) &&
     outside(p, r, -7.0, -7.0, 2.25, 2.0) &&
     outside(p, r, 0.0, -8.0, 2.25, 2.0) &&
-    outside(p, r, 7.0, -7.0, 2.25, 2.0)
+    outside(p, r, 7.0, -7.0, 2.25, 2.0) &&
+    winter_clear(p, r)
 }
 
 fn stop(i: i32) -> math.Vec2 {
@@ -68,7 +70,8 @@ priv fn legal(g: Game, id: i32, p: math.Vec2) -> bool {
         }
         i += 1
     }
-    true
+    let snow = pushed_snow(g, id, p)
+    snow == g.snow.center || snow_clear(g, id, snow)
 }
 
 priv fn wrap(a: f32) -> f32 {
@@ -92,6 +95,7 @@ priv fn move_actor(mut g: Game, id: i32, delta: math.Vec2) {
     let yaw = a.yaw
     let swing = a.swing * 0.65
     if step.length_sq() > 0.00000001 {
+        g.snow.center = pushed_snow(g, id, q)
         yaw = wrap(yaw + wrap(std.f32.atan2(step.x, step.y) - yaw) * 0.36)
         g.phase[id.to_u64()] = wrap(g.phase[id.to_u64()] + step.length() * (if id < 2 { 5.0 } else { 8.0 }))
         swing = std.f32.sin(g.phase[id.to_u64()]) * 0.48
@@ -168,6 +172,7 @@ priv fn wander(mut g: Game, id: i32) {
 
 pub fn tick(mut g: Game, x: f32, z: f32, jog: bool, orbit: f32) {
     g.prev = g.now
+    g.snow.previous = g.snow.center
     g.old_angle = g.angle
     g.angle = wrap(g.angle + orbit * 0.025)
     let input = math.Vec2.new(x, z)
@@ -184,6 +189,7 @@ pub fn tick(mut g: Game, x: f32, z: f32, jog: bool, orbit: f32) {
         wander(mut g, 2)
         wander(mut g, 3)
     }
+    roll(mut g)
     g.old_focus = g.focus
     g.focus = g.focus.lerp(point(g.now[0]), 0.115)
 }

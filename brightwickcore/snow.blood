@@ -1,0 +1,58 @@
+namespace brightwickcore
+
+const BALL_RADIUS: f32 = 0.32
+const BALL_START: math.Vec2 = math.Vec2 { x: 1.4, y: 4.4 }
+
+@derive(Copy)
+struct Snowball {
+    center: math.Vec2 = BALL_START
+    previous: math.Vec2 = BALL_START
+    velocity: math.Vec2 = math.Vec2.ZERO
+    spin: math.Quat = math.Quat.IDENTITY
+    old_spin: math.Quat = math.Quat.IDENTITY
+}
+
+fn snow_clear(g: Game, pusher: i32, p: math.Vec2) -> bool {
+    if !clear(p, BALL_RADIUS) { return false }
+    for i in 0i32..4i32 {
+        let gap = BALL_RADIUS + radius(i)
+        if i != pusher && p.distance_sq(point(g.now[i.to_u64()])) < gap*gap { return false }
+    }
+    true
+}
+
+fn pushed_snow(g: Game, id: i32, p: math.Vec2) -> math.Vec2 {
+    let gap = radius(id) + BALL_RADIUS
+    let away = g.snow.center.sub(p)
+    if away.length_sq() >= gap*gap { return g.snow.center }
+    p.add(away.normalize_or_zero().scale(gap))
+}
+
+fn roll(mut g: Game) {
+    let s = g.snow
+    s.old_spin = s.spin
+    if s.center == s.previous && s.velocity.length_sq() > 0.000001 {
+        let next = s.center.add(s.velocity)
+        if snow_clear(g, -1, next) { s.center = next }
+    }
+    let delta = s.center.sub(s.previous)
+    s.velocity = delta.scale(0.88)
+    if delta.length_sq() > 0.00000001 {
+        // No slip. The rotation axis is perpendicular to travel on the XZ plane.
+        let axis = math.Vec3.new(delta.y, 0.0, -delta.x)
+        let step = math.Quat.from_axis_angle(axis, delta.length()/BALL_RADIUS)
+        s.spin = step.mul(s.spin).normalize_or_identity()
+    }
+    g.snow = s
+}
+
+pub fn snowball_matrix(g: Game, alpha: f32) -> [f32;16] {
+    let s = g.snow
+    let p = s.previous.lerp(s.center, alpha)
+    let spin = if s.old_spin == s.spin { s.spin } else { s.old_spin.nlerp(s.spin, alpha) }
+    let m = spin.to_mat3()
+    [m.x_axis.x,m.x_axis.y,m.x_axis.z,0.0,
+     m.y_axis.x,m.y_axis.y,m.y_axis.z,0.0,
+     m.z_axis.x,m.z_axis.y,m.z_axis.z,0.0,
+     p.x,BALL_RADIUS,p.y,1.0]
+}

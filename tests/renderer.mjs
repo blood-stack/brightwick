@@ -21,7 +21,7 @@ for(let g=0;g<32;g++){
   assert.ok((offset+n)*16<=first.instances.length)
   triangles+=count*n/3
 }
-assert.ok(triangles<=150000)
+assert.ok(triangles<=99796,'exceeds v1.0.0 full-scene triangle count')
 for(let i=0;i<300;i++){
   const d=engine.frame(input,1,.5)
   const used=(d.scene.at(-2)+d.scene.at(-1))*16
@@ -37,3 +37,26 @@ const normal=engine.frame(input,0,1).camera[13]
 input[8]=1
 const lifted=engine.frame(input,0,1).camera[13]
 assert.ok(lifted-normal>=.24,'landscape touch controls need clear space')
+
+// A diagonal walk from spawn rolls the ball off the plaza, shadow included.
+const walk=[1,1,0,0,16/9,1.27,0]
+engine.reset()
+const ball = (ticks,alpha=1) => {
+  const d=engine.frame(walk,ticks,alpha)
+  assert.equal(d.scene[23],1,'one rollable snowball')
+  const start=d.scene[22]*16
+  const t=d.instances.slice(start,start+16)
+  const shadow=(d.scene[26]+d.scene[27]-1)*16
+  assert.equal(t[12],d.instances[shadow+12])
+  assert.equal(t[14],d.instances[shadow+14])
+  return t
+}
+const origin=ball(0)
+for(let i=0;i<6;i++) ball(6)
+const moved=ball(1)
+assert.ok(moved[12]>origin[12] && moved[14]>origin[14])
+assert.notDeepEqual(moved.slice(0,12),origin.slice(0,12))
+const halfway=ball(0,.5)
+assert.ok(halfway[14]>ball(0,0)[14] && halfway[14]<moved[14])
+engine.reset()
+assert.deepEqual(ball(0),origin)

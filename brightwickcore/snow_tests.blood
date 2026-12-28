@@ -1,0 +1,62 @@
+namespace brightwickcore
+
+test "snowball coasts briefly after a push then settles" {
+    let g = start()
+    for _ in 0..44 { tick(mut g, 1.0, 1.0, false, 0.0) }
+    let p = g.snow.center
+    assert p.x > 1.6 && p.y > 4.6
+    tick(mut g, 0.0, 0.0, false, 0.0)
+    assert g.snow.center.x > p.x && g.snow.center.y > p.y
+    for _ in 0..100 { tick(mut g, 0.0, 0.0, false, 0.0) }
+    assert g.snow.center == g.snow.previous
+}
+
+test "a snowball cannot roll through the fence or another actor" {
+    let g = start()
+    g.snow.center = math.Vec2.new(0.0,11.68)
+    g.now[0].z = 11.01
+    for _ in 0..60 { tick(mut g, 0.0, 1.0, true, 0.0) }
+    assert g.snow.center.y <= 11.68 && g.now[0].z <= 11.011
+    assert !snow_clear(g, 0, point(g.now[1]))
+    assert !snow_clear(g, 0, math.Vec2.new(6.0,3.0))
+    assert !snow_clear(g, 0, math.Vec2.new(3.9,-0.65))
+}
+
+test "snowball turns one radian per radius and reverses back to its start" {
+    let g = start()
+    g.snow.previous = g.snow.center
+    g.snow.center = g.snow.center.add(math.Vec2.new(0.0,BALL_RADIUS))
+    roll(mut g)
+    let t = snowball_matrix(g,1.0)
+    assert (t[6]-std.f32.sin(1.0)).abs() < 0.0001
+    let p = g.snow.previous
+    g.snow.previous = g.snow.center
+    g.snow.center = p
+    roll(mut g)
+    assert (snowball_matrix(g,1.0)[5]-1.0).abs() < 0.0001
+}
+
+test "Kevin can sidestep a snowball pinned to the fence" {
+    let g = start()
+    g.snow.center = math.Vec2.new(0.0,11.68)
+    g.now[0].z = 11.01
+    tick(mut g, 1.0, 1.0, false, 0.0)
+    assert g.now[0].x > 0.0 && g.now[0].z <= 11.011
+}
+
+test "snowball piles block walkers and rolling snow" {
+    let g = start()
+    for p in [math.Vec2.new(-4.72,-1.07),math.Vec2.new(4.77,-0.37)] {
+        assert !clear(p, radius(0)) && !snow_clear(g,0,p)
+    }
+}
+
+test "a companion tries the next route when the ball is pinned" {
+    let g = start()
+    g.spawn_pause = 0
+    g.now[0] = Pose { x: -1.9, z: 1.31 }
+    g.now[2] = Pose { x: -1.9, z: 0.05 }
+    g.snow.center = math.Vec2.new(-1.9,0.64)
+    tick(mut g, 0.0, 0.0, false, 0.0)
+    assert g.route[0] == 1
+}

@@ -44,10 +44,16 @@ Use the two supplied photos privately to guide the couple, teddy and seal. Keep 
 
 ## Winter play
 
-- [ ] Add snowmen and snow-covered pines around the plaza. Keep the walking route and entrances clear. Check the new footprints.
-- [ ] Test rolling against the perimeter, moving shadow, interpolation and reset. Use the old light group for one rollable snowball, and move colored bulbs into the static tree mesh.
-- [ ] Compare the same camera path on the original and winter builds. Keep 32 groups, unchanged pixel budgets and no more full-scene triangles than v1.0.0. Verify all three preview addresses and post the trial before promotion.
+- [x] Add snowmen and snow-covered pines around the plaza. Keep the walking route and entrances clear. Check the new footprints.
+- [x] Test rolling against the perimeter, moving shadow, interpolation and reset. Use the old light group for one rollable snowball, and move colored bulbs into the static tree mesh.
+- [x] Compare the same camera path on the original and winter builds. Keep 32 groups, unchanged pixel budgets and no more full-scene triangles than v1.0.0. Verify all three preview addresses and publish trial notes with the test links.
 
 ## Independent companions
 
 - v1.0.7 — Harry and Filippe wander different routes. Walk toward either within three meters and they come closer, pause for a greeting and resume exploring.
+
+## Winter trial
+
+- v1.0.8 — Push the snowball down and right from spawn. It rolls briefly after release. Two snowmen guard the plaza, six snowy pines stand inside the fence and multicolored lights brighten the tree.
+
+Three QA checks reproduced blocked sidesteps, missing snow pile collisions and a stalled companion. Checking the proposed ball position before accepting a step fixed all three. The scoped build passed Blood check, 75 release tests and the Node suite including 30,000 ticks. The scene uses 98,760 triangles across 32 groups. Two 600-frame 1440p runs measured 55.0–56.1 callbacks/s against 54.2–55.9 original. All three preview addresses matched the local build.

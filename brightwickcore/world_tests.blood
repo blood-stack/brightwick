@@ -78,3 +78,31 @@ test "holiday tree carries four patterned ornament finishes" {
         assert found
     }
 }
+
+test "plaza snowmen and interior pines reserve space outside Helen's route" {
+    assert !clear(math.Vec2.new(-3.85, -1.35), 0.35)
+    assert !clear(math.Vec2.new(3.9, -0.65), 0.35)
+    let inside: i32 = 0
+    for i in 0i32..count(1) {
+        let p = placement(1, i)
+        if p[12].abs() < 12.0 && p[14].abs() < 12.0 {
+            assert !clear(math.Vec2.new(p[12], p[14]), 0.35)
+            inside += 1
+        }
+    }
+    assert inside >= 4
+}
+
+test "the holiday tree carries multicolored string lights" {
+    let m = mesh()
+    world(mut m,0)
+    let red = false
+    let blue = false
+    for v in m.vertices {
+        if v.rgba >> 24 == 6 && (v.z+2.0).abs() < 1.8 && v.x.abs() < 1.8 && v.y < 4.1 {
+            if (v.rgba & 255) > 220 && ((v.rgba >> 16) & 255) < 125 { red = true }
+            if (v.rgba & 255) < 100 && ((v.rgba >> 16) & 255) > 220 { blue = true }
+        }
+    }
+    assert red && blue
+}

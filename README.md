@@ -40,6 +40,8 @@ On the configured host, run `pns` from this directory in Fish or Bash. The execu
 
 Approach within two meters. The prompt names the nearest companion. Tap again to close and offer the next nearby greeting. Walking, orbiting or pressing Escape also closes the bubble.
 
+Walk diagonally down and right from spawn with S + D or the stick to push the snowball. It coasts to a stop. Reset returns it to the plaza. The two snowmen, their piles of snowballs and the six pines inside the fence are solid.
+
 ## Verify
 
 Run `blood check`, `blood test --release`, `pnpm build` and `pnpm test` in order. The final command compares native and Wasm actor poses after 30,000 ticks. For the native timing alone use `blood run brightwick.main --release`. It prints JSON. CPU timings cannot establish display performance.

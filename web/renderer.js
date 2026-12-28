@@ -258,7 +258,8 @@ export function renderer(gl, data) {
   gl.texParameteri(tex, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
   gl.texParameteri(tex, gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE)
   gl.texParameteri(tex, gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL)
-  const scenery = { scene: data.scene.slice(0, 24), instances: data.instances.slice() }
+  // Only groups 0–4 are static. Group 5 rolls and has a moving contact shadow.
+  const scenery = { scene: data.scene.slice(0, 20), instances: data.instances.slice(0, data.scene[22]*16) }
   let shadowSize = 0
   const stats = { calls: 0, triangles: 0, gpuMs: null }
   function batch(scene, group) {
@@ -283,7 +284,7 @@ export function renderer(gl, data) {
     gl.clear(gl.DEPTH_BUFFER_BIT)
     gl.useProgram(shadow)
     gl.bufferSubData(gl.ARRAY_BUFFER, 0, scenery.instances)
-    for (let i = 0; i < 6; i++) batch(scenery.scene, i)
+    for (let i = 0; i < scenery.scene.length/4; i++) batch(scenery.scene, i)
     gl.bindFramebuffer(gl.FRAMEBUFFER, null)
     shadowSize = size
   }
