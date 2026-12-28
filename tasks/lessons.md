@@ -7,3 +7,4 @@
 - After a portrait capture, remove the test controller and verify Kevin returns to the simulated position. Reused inputs need defaults every frame.
 - Exercise an unchanged preview before and after probe failure. Recovery must print verified links even when the digest stays the same.
 - Check the named speaker over time after releasing movement. Static distance checks miss other companions catching up.
+- Verify both the loaded tab version and a rendered greeting. An old tab or a browser without WebGL2 can hide a healthy preview.

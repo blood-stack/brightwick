@@ -5,6 +5,7 @@ Build the module, open the preview in Chrome and check the game before collectin
 | Action | Expected |
 |---|---|
 | Run `scripts/executable_brightwick-version` and open the phone link | Tab version matches Live. Each changed build prints a fresh link. After a failed probe, expect one warning and clean headers when links return, even for an unchanged build. |
+| Reload the Tailscale link in Chrome and greet a companion | The current version appears in the tab and the game draws behind the greeting. If an automated tab reports missing WebGL2, check a fresh canvas in that browser and repeat in GPU-enabled Chrome. |
 | Run `scripts/executable_brightwick-version --changelog`, then repeat with `--md` | Both exit after showing every version newest first. The Markdown preview shows headings and bullets. Piped output matches CHANGELOG.md. |
 | From reset, walk diagonally forward left or right briefly, stop for a second and tap E | Left selects Filippe, right selects Harry. They stay at least 1.6 m apart, approach within 1.25 m and move slower than half Helen’s pace. Running away never teleports them. |
 | Watch Filippe from behind and from the side, then greet him | Two rounded white tips fan out behind the coat. His shoulders rock, front flippers alternate and both tips lift together. The pose settles when he stops. |

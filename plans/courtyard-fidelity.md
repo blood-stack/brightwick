@@ -103,3 +103,5 @@ Three paired runs improved median draw time in each view size. Desktop p95 moved
 - [x] Promote the tested visuals to v1.1.0. Keep the same gameplay, rendering and pixel budgets. All 15 paired median timings improved. Record the small mixed p95 changes, the 600-frame pacing comparisons and desktop-only test scope in [performance evidence](../docs/performance.md).
 
 Release checks include matching the deployed revision and assets, confirming preview URLs and announcing the controls. The desktop results cannot establish physical phone performance. Compare against v1.0.0 for the original and v1.0.14 for the last visual trial.
+
+- [x] v1.1.0 at 4a1c1f1 reached production with all nine public files verified. Jarvis confirmed the release post. GPU-enabled Chrome opened and closed the greeting at six sizes on production and on Tailscale. See the [headless browser limitation](../docs/postmortem/2026-12-27-preview-webgl.md).
