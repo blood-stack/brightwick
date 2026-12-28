@@ -125,3 +125,15 @@ for (let i=0; i<140; i++) {
   if (i>=19) assert.equal(target,1,'Helen stays selected after approach')
   if (i===139) assert.equal(nearbySpeaker(actors,1<<1,target),3)
 }
+
+// A short diagonal walk selects one plush and keeps the prompt while Kevin stops.
+for (const side of [-1,1]) {
+  game.reset()
+  let selected = 0
+  for (let i=0; i<70; i++) {
+    const walking = i<10
+    const {actors} = game.frame([walking ? side : 0,walking ? -1 : 0,0,0,1.6,1,0],1,1)
+    selected = nearbySpeaker(actors,0,walking ? 0 : selected)
+    if (i>=9) assert.equal(selected,side<0 ? 2 : 3)
+  }
+}

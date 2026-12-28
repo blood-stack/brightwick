@@ -28,7 +28,7 @@ pub struct Game {
 
 pub fn start() -> Game {
     let actors = [Pose { x: 0.0, z: 3.0 }, Pose { x: 1.55, z: 3.0 },
-                  Pose { x: -0.55, z: 2.0 }, Pose { x: 0.6, z: 2.0 }]
+                  Pose { x: -0.8, z: 2.0 }, Pose { x: 0.85, z: 2.0 }]
     let focus = math.Vec2.new(0.0, 3.0)
     Game { now: actors, prev: actors, focus, old_focus: focus }
 }
@@ -65,7 +65,7 @@ priv fn legal(g: Game, id: i32, p: math.Vec2) -> bool {
     let i: i32 = 0
     while i < 4 {
         if i != id {
-            let gap = r + radius(i)
+            let gap = if id >= 2 && i >= 2 { 1.6 } else { r + radius(i) }
             if p.distance_sq(point(g.now[i.to_u64()])) < gap*gap { return false }
         }
         i += 1
@@ -138,19 +138,21 @@ priv fn wander(mut g: Game, id: i32) {
     let k = point(g.now[0])
     let gap = k.distance(p)
     let closing = gap < point(g.prev[0]).distance(p)
-    if gap < 3.0 && closing {
+    let nearby = gap < 1.25
+    let stride: f32 = (if id == 2 { 0.55 } else { 0.65 }) / 60.0
+    if nearby && closing {
         g.visit[index] = 150
     }
     let step = math.Vec2.ZERO
-    if g.visit[index] > 0 && gap < 3.0 {
+    if g.visit[index] > 0 && nearby {
         g.visit[index] -= 1
         if closing && gap < 1.2 {
             // Leave Kevin a path through the group.
             let forward = k.sub(point(g.prev[0])).normalize_or_zero()
             let side = math.Vec2.new(forward.y, -forward.x)
-            step = side.scale(if p.sub(k).dot(side) > 0.0 { 0.027 } else { -0.027 })
+            step = side.scale(if p.sub(k).dot(side) > 0.0 { stride } else { -stride })
         } else if gap > 0.95 {
-            step = k.sub(p).normalize_or_zero().scale(std.f32.min(gap-0.95, 1.65/60.0))
+            step = k.sub(p).normalize_or_zero().scale(std.f32.min(gap-0.95, stride))
             if !legal(g,id,p.add(step)) {
                 let side = math.Vec2.new(step.y, -step.x)
                 step = if legal(g,id,p.add(side)) { side } else { side.neg() }
@@ -164,8 +166,7 @@ priv fn wander(mut g: Game, id: i32) {
             [math.Vec2.new(1.9,2.55), math.Vec2.new(0.7,4.1), math.Vec2.new(0.6,1.2)]
         }
         let d = route[g.route[index].to_u64()].sub(p)
-        let pace: f32 = if id == 2 { 0.95 } else { 1.15 }
-        step = d.normalize_or_zero().scale(pace/60.0)
+        step = d.normalize_or_zero().scale(stride)
         if d.length_sq() < 0.001 || !legal(g,id,p.add(step)) {
             g.route[index] = (g.route[index]+1)%3
             step = math.Vec2.ZERO

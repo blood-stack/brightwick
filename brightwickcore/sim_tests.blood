@@ -54,6 +54,7 @@ test "scene patrol legs avoid static obstacles" {
 test "scene spawn clear of actors and scenery" { check_group(start()) }
 
 priv fn check_group(g: Game) {
+    assert point(g.now[2]).distance(point(g.now[3])) >= 1.59999
     let i: i32 = 0
     while i < 4 {
         let p = point(g.now[i.to_u64()])
@@ -63,7 +64,7 @@ priv fn check_group(g: Game) {
             assert p.distance(point(g.now[j.to_u64()])) >= radius(i) + radius(j) - 0.00001
             j += 1
         }
-        if i >= 2 { assert p.distance(point(g.prev[i.to_u64()])) <= 0.028 }
+        if i >= 2 { assert p.distance(point(g.prev[i.to_u64()])) < 1.35/120.0 }
         i += 1
     }
 }
@@ -238,12 +239,20 @@ test "sim independent companions wander while Kevin stands still" {
     check_group(g)
 }
 
+test "sim a distant plush keeps roaming inside Talk range" {
+    let g = start()
+    g.now[2].x = -1.5
+    tick(mut g, -1.0, 0.0, false, 0.0)
+    assert g.visit[0] == 0
+}
+
 test "sim independent companions meet Kevin on approach" {
     for id in 2..4 {
         let g = start()
-        let side: f32 = if id == 2 { -1.0 } else { 1.0 }
-        g.now[id].x = side*2.4
-        tick(mut g, side, 0.0, false, 0.0)
+        g.now[id].x = 0.0
+        g.now[id].z = 4.23
+        tick(mut g, 0.0, 1.0, false, 0.0)
+        assert g.visit[id-2] > 0
         advance(mut g, 0.0, false, 90)
         let gap = point(g.now[id]).distance(point(g.now[0]))
         assert gap > 0.8 && gap < 1.1

@@ -6,7 +6,7 @@ Build the module, open the preview in Chrome and check the game before collectin
 |---|---|
 | Run `scripts/executable_brightwick-version` and open the phone link | Tab version matches Live. Each changed build prints a fresh link. After a failed probe, expect one warning and clean headers when links return, even for an unchanged build. |
 | Run `scripts/executable_brightwick-version --changelog`, then repeat with `--md` | Both exit after showing every version newest first. The Markdown preview shows headings and bullets. Piped output matches CHANGELOG.md. |
-| Stand still, then approach Harry or Filippe | Separate routes, a brief visit within greeting range, then roaming resumes. Running away never teleports them. |
+| From reset, walk diagonally forward left or right briefly, stop for a second and tap E | Left selects Filippe, right selects Harry. They stay at least 1.6 m apart, approach within 1.25 m and move slower than half Helen’s pace. Running away never teleports them. |
 | Watch Filippe from behind and from the side, then greet him | Two rounded white tips fan out behind the coat. His shoulders rock, front flippers alternate and both tips lift together. The pose settles when he stops. |
 | Open Controls on desktop and phone | − and + sit directly below Reset and Controls. The help panel opens below both rows. |
 | Open the page and zoom out | Three cottages, stars and lights, bench, tree, pond, perimeter and snow appear. No pine obscures the spawn. |
