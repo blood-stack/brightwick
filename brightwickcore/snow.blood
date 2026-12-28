@@ -65,7 +65,7 @@ fn collect(mut g: Game) {
         g.snow.size -= 0.005
         return
     }
-    g.trail[g.picked] = math.Vec3.new(p.x,p.y,g.snow.size*0.65)
+    g.trail[g.picked] = math.Vec3.new(p.x,p.y,g.snow.size)
     g.picked += 1
 }
 

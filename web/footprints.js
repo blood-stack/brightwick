@@ -53,19 +53,19 @@ export function footprints() {
 
 export const printVertex = `#version 300 es
 uniform mat4 camera;
-uniform bool trail;
+uniform int trail;
 uniform vec3 marks[${maxPrints*2}];
 out vec2 sole;
 out float strength;
 void main() {
-  vec3 center = marks[trail ? gl_InstanceID : gl_InstanceID*2];
+  vec3 center = marks[trail != 0 ? gl_InstanceID : gl_InstanceID*2];
   vec3 stepDir = marks[gl_InstanceID*2+1];
   vec2 right = vec2(stepDir.y,-stepDir.x);
   vec2 corner = vec2(float(gl_VertexID%2)*2.-1.,1.-float(gl_VertexID/2)*2.);
-  if (trail) {
+  if (trail != 0) {
     sole = corner;
-    strength = -1.;
-    vec2 p = center.xy + corner*center.z;
+    strength = -float(trail);
+    vec2 p = center.xy + corner*center.z*1.12;
     gl_Position = camera*vec4(p.x,-.005,p.y,1.);
     return;
   }
@@ -84,9 +84,14 @@ in float strength;
 out vec4 color;
 void main() {
   if (strength < 0.) {
-    float d = length(sole);
-    float rut = 1.-smoothstep(.46,1.,d);
-    color = vec4(.24,.43,.64,.17*rut);
+    float d = length(sole)*1.12;
+    float edge = clamp(fwidth(d),.02,.12);
+    if (strength < -1.5) {
+      color = vec4(vec3(1.-smoothstep(1.08-edge,1.08+edge,d)),1.);
+      return;
+    }
+    vec3 ice = mix(vec3(.46,.66,.82),vec3(.69,.84,.93),smoothstep(.45,.94,d));
+    color = vec4(mix(ice,vec3(1.),smoothstep(.94-edge,.94+edge,d)),1.);
     return;
   }
   vec2 toe = (sole-vec2(-.055,.32))/vec2(.71,.54);

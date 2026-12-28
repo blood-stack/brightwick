@@ -419,12 +419,17 @@ export function renderer(gl, data, profile = false) {
       const rolling = stamps === data.snowTrail
       gl.useProgram(prints)
       gl.uniformMatrix4fv(printCamera, false, m)
-      gl.uniform1i(trail,rolling)
       gl.uniform3fv(marks, stamps)
       const count = stamps.length/(rolling ? 3 : 6)
-      gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, count)
-      stats.calls++
-      stats.triangles += count*2
+      // Merge overlapping snow rims first, then carve one groove without stacking opacity.
+      for (const pass of rolling ? [2,1] : [0]) {
+        gl.uniform1i(trail,pass)
+        if (rolling) gl.blendEquation(pass === 2 ? gl.MAX : gl.MIN)
+        gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, count)
+        stats.calls++
+        stats.triangles += count*2
+      }
+      if (rolling) gl.blendEquation(gl.FUNC_ADD)
       gl.useProgram(main)
     }
     batch(scene, 6)

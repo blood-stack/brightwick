@@ -92,3 +92,15 @@ assert.ok(rolled.snowTrail.length>12)
 assert.ok(rolled.instances[(rolled.scene[26]+rolled.scene[27]-1)*16]>.85)
 engine.reset()
 assert.equal(engine.frame(walk,0,1).snowTrail.length,0)
+
+// Every pickup keeps the ball's full radius at that point, even after it grows.
+let previous=origin[13]
+for(let i=0;i<28;i++) {
+  const current=ball(6)
+  const {snowTrail}=engine.frame(walk,0,1)
+  if (current[13]>previous) {
+    assert.equal(snowTrail.at(-1),current[13],'pickup width should match the ball diameter')
+    previous=current[13]
+  }
+}
+assert.ok(previous>.48)

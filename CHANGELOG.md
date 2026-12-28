@@ -1,5 +1,9 @@
 # Brightwick changelog
 
+## v1.1.3
+
+- The snowball cuts a blue groove with snowy edges. Each section keeps the width of the ball when it passed.
+
 ## v1.1.2
 
 - On narrow touch screens, greetings sit below the companions. Tap anywhere in the game to close the greeting and bring back the controls.
