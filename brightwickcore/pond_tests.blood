@@ -1,0 +1,15 @@
+namespace brightwickcore
+
+test "pond has a west landing and fishing rod within the shore" {
+    let m = mesh()
+    village_pond(mut m)
+    let deck = false
+    let tip = false
+    for v in m.vertices {
+        if v.x > 4.8 && v.x < 5.1 && v.z > 2.4 && v.z < 3.6 && v.y > 0.2 && v.y < 0.3 { deck = true }
+        if v.x > 5.4 && v.x < 6.0 && v.y > 1.4 { tip = true }
+        if v.y > 0.4 { assert (v.x-6.0)*(v.x-6.0)+(v.z-3.0)*(v.z-3.0) < 6.25 }
+    }
+    assert deck && tip
+    assert m.indices.len()/3 <= 6690
+}

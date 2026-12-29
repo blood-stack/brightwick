@@ -2,18 +2,31 @@ namespace brightwickcore
 
 priv fn village_pond(mut m: Mesh) {
     part(mut m,2,6.0,0.004,3.0,5.0,0.04,5.0,0.0,0.0,0.0,0x367f93,5)
-    for j in 0..28 {
-        let a = j.to_f32()*0.2244
-        let x = 6.0+2.4*std.f32.sin(a)
-        let z = 3.0+2.4*std.f32.cos(a)
-        part(mut m,5,x,0.04,z,0.86,0.43,0.57,0.0,a,0.0,0x928886,0)
-        drift(mut m,x,0.18,z,0.71,0.2,0.43)
-    }
-    for i in 0..7 {
-        let a = i.to_f32()*2.4
-        let r = 0.84+(i%3).to_f32()*0.47
+    // Leave the west bank open for the landing.
+    for j in 0..21 {
+        let a = -1.23+j.to_f32()*0.28
+        let r = 2.31+0.1*std.f32.sin(a*5.0)
         let x = 6.0+r*std.f32.sin(a)
         let z = 3.0+r*std.f32.cos(a)
+        let h = 0.28+(j%4).to_f32()*0.08
+        let color = if j%3 == 0 { 0x716e79u32 } else { 0x928886u32 }
+        part(mut m,5,x,0.04,z,1.04,h,0.72,0.0,a,0.0,color,0)
+        drift(mut m,x,h*0.4,z,0.83,0.2,0.56)
+    }
+    for a in [0.67f32,2.46,3.74] {
+        let x = 6.0+2.04*std.f32.sin(a)
+        let z = 3.0+2.04*std.f32.cos(a)
+        for i in [-1.0f32,0.0,1.0] {
+            let h = 0.79-0.19*i*i+0.09*i
+            let dx = i*0.13
+            part(mut m,0,x+dx,h*0.5,z,0.036,h,0.036,0.0,0.0,-dx,0x89904b,0)
+            part(mut m,5,x+dx*(1.0+h*0.5),h,z,0.12,0.32,0.12,0.0,0.0,-dx,0x884523,0)
+            part(mut m,6,x+dx,0.26,z,0.13,0.61,0.12,0.42,a,-i*0.63,0x627d50,0)
+        }
+    }
+    for a in [-0.76f32,-0.23,1.32,1.96,3.13] {
+        let x = 6.0+1.53*std.f32.sin(a)
+        let z = 3.0+1.53*std.f32.cos(a)
         part(mut m,2,x,0.046,z,0.65,0.034,0.54,0.0,a,0.0,0x418a72,0)
         for j in 0..8 {
             let b = j.to_f32()*0.7854
@@ -21,9 +34,23 @@ priv fn village_pond(mut m: Mesh) {
         }
         part(mut m,5,x,0.16,z,0.14,0.13,0.14,0.0,0.0,0.0,0xffc34b,0)
     }
-    part(mut m,2,4.18,0.44,3.8,0.38,0.9,0.38,0.0,0.0,0.0,0x925c39,0)
-    for y in [0.52f32,0.58,0.64] {
-        part(mut m,2,4.18,y,3.8,0.44,0.058,0.44,0.0,0.0,0.0,0xe5b977,0)
+    for z in [2.52f32,3.48] {
+        block_world(mut m,4.21,0.11,z,1.54,0.18,0.13,0x663f32)
+        part(mut m,2,4.81,0.31,z,0.21,0.66,0.21,0.0,0.0,0.0,0x925c39,0)
+        for y in [0.44f32,0.5] {
+            part(mut m,2,4.81,y,z,0.24,0.055,0.24,0.0,0.0,0.0,0xe5b977,0)
+        }
+        drift(mut m,4.81,0.65,z,0.26,0.11,0.26)
     }
-    drift(mut m,4.18,0.9,3.8,0.44,0.13,0.44)
+    for i in 0..7 {
+        let color = if i%2 == 0 { 0xb77749u32 } else { 0xcc9058u32 }
+        block_world(mut m,3.55+i.to_f32()*0.22,0.23,3.0,0.21,0.09,1.18,color)
+    }
+    // Cork grip, brass reel and a suspended line to the red float.
+    part(mut m,2,4.98,0.96,2.7,0.045,1.95,0.045,0.0,0.0,-0.79,0x53312a,0)
+    part(mut m,2,4.42,0.4,2.7,0.09,0.42,0.09,0.0,0.0,-0.79,0xeaae69,0)
+    part(mut m,2,4.59,0.48,2.76,0.21,0.1,0.21,1.5708,0.0,0.0,0xd99735,0)
+    block_world(mut m,5.67,0.89,2.7,0.012,1.53,0.012,0xeddcb6)
+    part(mut m,5,5.67,0.08,2.7,0.18,0.18,0.18,0.0,0.0,0.0,0xfff5d6,0)
+    part(mut m,5,5.67,0.16,2.7,0.16,0.16,0.16,0.0,0.0,0.0,0xe34430,0)
 }
