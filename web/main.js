@@ -219,6 +219,8 @@ function loop(now) {
       greeted=0
       if(!greeting.hidden) dismiss()
     }
+    // A ripe crop may replace Wasm geometry. Finish edits before taking its views.
+    world.tick(now,ms)
     let data
     if (!greeting.hidden) {
       const t = reducedMotion.matches ? 1 : Math.max(0,Math.min(1,(now-chatStart)/460))
@@ -228,7 +230,7 @@ function loop(now) {
     } else {
       data = game.frame(input,world.active?0:ticks,world.active?1:alpha)
       if (!world.active && !world.room) updateTalk(data.actors)
-      world.update(data,now)
+      world.update(data)
     }
     const simulated=performance.now()
     const stats=gpu.draw(data,now*.001,level,canScale && adapt.probeGPU)

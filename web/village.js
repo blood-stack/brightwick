@@ -23,7 +23,7 @@ export function village(names, pause, portrait) {
   let storage
   try { storage=window.localStorage } catch { /* Play in memory. */ }
   const data=progress(storage,modules)
-  let game, session, room=0, action, scene, camera, prop, x=0, z=3
+  let game, session, room=0, action, scene, camera, prop, x=0, z=3, lastGrowthSave=0
 
   function identify() {
     switcher.querySelector('strong').textContent=names[data.actor]
@@ -166,7 +166,16 @@ export function village(names, pause, portrait) {
       else return false
       return true
     },
-    update(frame,now) {
+    tick(now,ms) {
+      session?.frame?.(now)
+      if (session && dialog.dataset.feature==='greenhouse') return
+      if (!data.greenhouse.pots.some(pot=>pot?.stage==='grow')) return
+      if (greenhouse.advance(data.greenhouse,Math.min(ms,250)) || now-lastGrowthSave>=1000) {
+        save()
+        lastGrowthSave=now
+      }
+    },
+    update(frame) {
       camera=frame.camera
       if (session && dialog.classList.contains('editor')) {
         if (innerWidth<=720 && innerHeight>=innerWidth) camera[13]+=.76
@@ -180,7 +189,6 @@ export function village(names, pause, portrait) {
         act.hidden=!next
         act.querySelector('strong').textContent=verbs[next]??''
       }
-      session?.frame?.(now)
       if (prop) showCursor(prop)
     }
   }

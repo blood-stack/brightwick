@@ -41,7 +41,9 @@ async function play(page, name) {
   const snap=step=>page.screenshot({path:folder+'/'+name+'-'+step+'.png',scale:'css'})
   const errors=[]
   page.on('pageerror',e=>errors.push(e.message))
-  page.on('console',m=>{if(m.type()==='error') console.error(m.text())})
+  page.on('console',m=>{if(m.type()==='error' || /INVALID_OPERATION/.test(m.text()))console.error(m.text())})
+  const checkGL=async step=>assert.equal(await page.evaluate(()=>
+    document.querySelector('canvas').getContext('webgl2').getError()),0,step)
   // The full run harvests its own flowers. The focused editor test starts with one.
   if(run('decorating') && !run('greenhouse')) {
     await page.addInitScript(()=>{
@@ -76,7 +78,7 @@ async function play(page, name) {
         .some(e=>e.name.endsWith('/wood-table-001.jpg')),{},{timeout:3000})
       assert.equal(await woodLoads(),1,'the kitchen lazily loads one local wood texture')
       await frame()
-      assert.equal(await page.evaluate(()=>document.querySelector('canvas').getContext('webgl2').getError()),0)
+      await checkGL('load wood grain')
     }
     await snap(room===1?'greenhouse':'house')
   }
@@ -182,9 +184,11 @@ async function play(page, name) {
     assert.equal((await save()).greenhouse.pots[0].stage,'dry')
     await use(pot)
     await snap('growing')
+    await checkGL('plant and water')
     await key('Escape')
     await use('#action')
     await page.locator(pot+'[data-stage=ready]').waitFor({timeout:18000})
+    await checkGL('draw the first ripe crop')
     await snap('bloom')
     await use(pot)
     assert.equal((await save()).bag.flower,1)
@@ -204,6 +208,12 @@ async function play(page, name) {
     await seed('aurora')
     await use(nextPot(2))
     await use(nextPot(2))
+    await use('#cancel')
+    await page.waitForFunction(()=>JSON.parse(localStorage.getItem('brightwick.village'))
+      .greenhouse.pots[2]?.stage==='ready',null,{timeout:15000})
+    await checkGL('grow a flower while walking')
+    await snap('crop')
+    await use('#action')
     await page.locator(nextPot(2)+'[data-stage=ready]').waitFor({timeout:15000})
     await snap('aurora')
     await use(nextPot(2))
@@ -332,6 +342,7 @@ async function play(page, name) {
     assert.equal((await save()).fishing.total,1)
     console.log(name,'cast, cancelled, hooked, eased, landed, recast and reloaded')
   }
+  await checkGL(name+' completed activities')
   assert.deepEqual(errors,[])
 }
 

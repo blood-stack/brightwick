@@ -63,3 +63,15 @@ The touch lookup concerned a different X11 issue. A focused test reproduced the 
 Quaternius lists the Ultimate Food Pack under CC0. The published storage provider returned a quota page for individual OBJ assets and the license text. No response was treated as a model. Check alternative independently licensed assets, verify provenance and compare with the existing procedural meshes. The downloaded Poly Haven Wood Table 001 texture matched the published hash and byte count.
 
 The kitchen now uses that verified 215,573-byte texture. Its SHA-256 is `460dd08d240f4a1f02982415048c3c5c200f385db212da18dc7e2df68bf4d0be`. Chrome verified that walking outdoors does not fetch it. Entering the house loaded the image locally and produced no WebGL errors at desktop, portrait and landscape sizes. The food models remain original until an alternative passes the same provenance and visual checks.
+
+## Interior framing
+
+At 390 × 844 the camera crops the stove and pantry. Opening the furniture panel also cuts off the back wall. At 1366 × 768 the chimney is missing its cap. The existing browser tests interact with a floor map, so they can pass even when a room is partly hidden. The incident search returned unrelated loopback advice. Check the projected room bounds at walking and editing scale, including the actual area left by the panel, before changing the camera.
+
+## Growth during drawing
+
+Chrome’s first combined run at 85fb676 passed walker changes, paving and the winter bouquet. The next WebGL error check returned 1282 (INVALID_OPERATION) after entering the house. The isolated kitchen test passed at the same size. The incident lookup concerned software WebGL startup, while this occurred during play on the GTX 1070. Check errors just before and after timed growth and make sure the scene, index buffer and revision describe one frame.
+
+The focused greenhouse run reported an insufficient buffer in `glDrawElementsInstanced` on the first bloom. The activity callback updated the shared scene count after the engine had exposed a shorter index view for that frame. The host now runs activity timers before obtaining any Wasm views. A separate reproducer timed out at eleven seconds when the player closed the pot menu. Only the menu used to tick its plants. The host now advances watered plants outside that menu, checkpoints remaining time once per second and saves the ripe stage immediately.
+
+The greenhouse runner passed the dry, growing, first bloom and off-menu growth checks on desktop and both touch sizes. The full desktop run also completed all five activities and the selector without a WebGL error. Reproduce with `node scripts/village-chrome.cjs http://127.0.0.1:3002 greenhouse` against a built preview, with Playwright Core and Chrome available.

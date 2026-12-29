@@ -61,7 +61,9 @@ A versioned save in browser storage keeps the chosen walker, the shared flower, 
 
 Run `blood check`, `blood test --release`, `pnpm build` and `pnpm test` in order. The final command compares native and Wasm actor poses after 30,000 ticks. For the native timing alone use `blood run brightwick.main --release`. It prints JSON. CPU timings cannot establish display performance.
 
-For optional browser checks, make playwright-core available to Node and install Google Chrome. Run `node scripts/chrome.cjs http://127.0.0.1:3002` with your printed port. Append `--measure` to run three two-minute 1440p samples. Run `node scripts/village-chrome.cjs http://127.0.0.1:3002` to play walkers, paths, greenhouse and cooking on desktop, portrait and landscape. Keep Chrome visible and in the foreground. Screenshots and raw metrics go to the ignored captures/ directory. See the [manual checks](docs/smoke-tests.md), [ABI](docs/contract.md) and [implementation record](plans/snowy-courtyard-mvp.md).
+For optional browser checks, make playwright-core available to Node and install Google Chrome. Run `node scripts/chrome.cjs http://127.0.0.1:3002` with your printed port. Append `--measure` to run three two-minute 1440p samples. Keep Chrome visible and in the foreground during measurements.
+
+Run `node scripts/village-chrome.cjs http://127.0.0.1:3002` for all five activities and the character wheel in desktop, portrait and landscape Chrome. Append `greenhouse` to check growing plants both in the pot menu and while walking. Watered plants grow during play. Hidden tabs pause growth. Screenshots and raw metrics go to the ignored captures/ directory. See the [manual checks](docs/smoke-tests.md), [ABI](docs/contract.md) and [village plan](plans/village-expansion.md).
 
 The [performance record](docs/performance.md) covers the GTX 1070 trial, frame pacing and the limits of the measurements.
 
