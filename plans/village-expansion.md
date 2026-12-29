@@ -12,7 +12,7 @@ Build a playable winter village in Blood, WebAssembly and WebGL2. Choose any of 
 - [x] Verify every character and loop, regressions, layouts and performance. Refresh instructions and the release module.
 - [ ] Reserve 07:30–08:00 Toronto time on December 29 for the final integration checks and one production release. Confirm the remote SHA and live bytes.
 
-The coordinator owns all shared files and production delivery. Use the six named worktrees only. Push every working feature for a verified Vercel branch preview. Keep production delivery separate. Before creating any texture or model, look up open-source options, check the license and assess visual and performance fit. Document each chosen asset. Keep the cast and world original. No copied games, new engine, account or server-side save. No changes to the separate 0.0.26 migration. Use the pinned 0.0.25 toolchain throughout.
+The coordinator owns all shared files and production delivery. Use the seven named worktrees only. Push every working feature for a verified Vercel branch preview. Keep production delivery separate. Before creating any texture or model, look up open-source options, check the license and assess visual and performance fit. Document each chosen asset. Keep the cast and world original. No copied games, new engine, account or server-side save. No changes to the separate 0.0.26 migration. Use the pinned 0.0.25 toolchain throughout.
 
 ## Shared contracts
 
@@ -37,6 +37,7 @@ Each row defines the sole value of `{{worker}}`, the branch, worktree, preview p
 | decorating | swarm/decorating | .worktrees/decorating | 3424 | node tests/decorating.mjs |
 | paving | swarm/paving | .worktrees/paving | 3425 | node tests/paving.mjs |
 | characters | swarm/characters | .worktrees/characters | 3426 | node tests/characters.mjs |
+| boutique | swarm/boutique | .worktrees/boutique | 3429 | node tests/boutique.mjs |
 
 1. **greenhouse** — Plant, water, grow and harvest flowers from six pots. Show distinct stages, add one flower once, then allow replanting. Test no dry harvest, reload during growth, completed harvest, invalid saves and replay. Use scenery kinds sprout, bloom or vegetable. Commit `feat: grow flowers in the greenhouse`. Next consider breeding, rare flowers, vegetables and winter arrangements.
    The snow-capped porch, citrus trees, trailing baskets, seedling flats and garden tools replace the repeated display. Six labeled planters keep the original centers clear. Both mesh tests failed on the original model, then all 91 release tests passed. The rebuilt Wasm passed the Node suite and Vercel dry run. The outdoor scene grew from 95,792 to 96,248 triangles (+456).
@@ -55,6 +56,21 @@ Each row defines the sole value of `{{worker}}`, the branch, worktree, preview p
 
    Turnaround on d21f09c layered Helen’s hair over her knit, ribbed Kevin’s collar and removed snowflake bleed, draped Filippe’s scarf and shaped Harry’s hood and tail. Checked [Quaternius](https://quaternius.com/packs/universalbasecharacters.html) and [Poly Haven](https://polyhaven.com/license) CC0 assets. Kept the original six-joint meshes and atlas. Hair and scarf assertions failed first. Blood check, 100 release tests, Wasm refresh, Node suite and Vercel dry run passed. Chrome showed all four walking and turning at play scale and in static closeups. Courtyard measured 95,492 triangles (+144) across 32 groups.
 
+7. **boutique** — The user added an Astra low worker for a clothing shop in the right cottage. Own the boutique module, CSS, tests, `brightwickcore/boutique.blood` and its tests. Research open assets before modeling. Build a walkable fitting room with a rear display and side racks. Offer an original and two fitted alternatives per walker. Arrow keys, number keys and touch preview the actual 3D actor. Wear commits one choice, cancel restores the previous one. Test individual fits, invalid saves and reversal. Confirm a complete visit with all four walkers.
+
+### Clothing contract
+
+- [ ] Boutique exports `restore(raw)` with a four-element `wear` array of integer look IDs 0–2, and `open(ctx)`. Use `ctx.tryOn(look)`, then `ctx.portrait(ctx.actor,canvas)` for each preview. Only a confirmed choice updates `ctx.state.wear[ctx.actor]`. The host restores the saved outfit on close. Keep the room free to visit and all outfits available.
+- [ ] The character worker owns `brightwickcore/outfits.blood`, its tests and any necessary character mesh changes. Export `dressed(mut m, id, joint, look)`. Look zero is the original character. The other looks vary garment shape, surface and silhouette while following each actor’s existing joints. Preserve the original faces. Keep the courtyard under budget even with four dressed actors and 160 path tiles.
+- [ ] The coordinator connects the right door at (7, −5) to room 3, adds collision and prompts, and wires saved wardrobe changes to the same geometry in the world, conversation, shop and character wheel. Check walking, reload, cancellation and restoration of a previous outfit, as well as the untouched wardrobe of each companion.
+
+| Walker | Original | Look 1 | Look 2 |
+|---|---|---|---|
+| Kevin | Heart knit | Pine ranger | Lantern coat |
+| Helen | Snowflake knit | Berry cape | Aurora dress |
+| Filippe | Dock scarf | Harbor watch | Starlight parade |
+| Harry | Cream hoodie | Honey scout | Cocoa baker |
+
 ### Worker prompt
 
 **Target.** A bounded feature for the active Astra low model. The raw inputs are the gameplay contract above and web/style.css. Test real state transitions, including cancellation and malformed saves. Chrome play and the focused test judge completion.
@@ -65,7 +81,7 @@ Each row defines the sole value of `{{worker}}`, the branch, worktree, preview p
 
 **Optimized prompt.** [Saved template](../prompts/village-expansion.md).
 
-**Adapter notes.** The six original eco sessions delivered the initial modules. The user then selected Astra low for every worker. Continue from the saved branch checkpoints on the same six worktrees, with up to three concurrent writers. Preserve previous results. Push working feature branches after fetching, rebasing and checking the deployment fingerprint. The coordinator publishes dependent slices on the playable integration branch and verifies the Vercel SHA. Production stays separate.
+**Adapter notes.** The six original eco sessions delivered the initial modules. The user then selected Astra low for every worker and added a seventh worker for the clothing store. Continue from the saved branch checkpoints on the same worktrees, with up to three concurrent writers. Preserve previous results. Push working feature branches after fetching, rebasing and checking the deployment fingerprint. The coordinator publishes dependent slices on the playable integration branch and verifies the Vercel SHA. Production stays separate.
 
 **Model work.** Conservatory and plants belong to greenhouse, hearth and cabinetry to cooking, pond to fishing, standalone furniture to decorating, path material and borders to paving, bodies and faces to characters. The coordinator owns lighting, camera, renderer, shared rooms, ABI and interaction. Use the game meshes in all character selection views.
 

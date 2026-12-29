@@ -15,6 +15,8 @@ each pass. Report the sources checked and credit anything you use.
 
 Support all four playable characters, desktop and touch input,
 and the shared local save system.
+For the boutique and its fitted clothing, use the clothing contract in
+the plan. The same dressed mesh must appear in every view.
 
 Report the playable result, changed files, test commands and exit
 codes, visual evidence, limitations and proposed next improvement.
