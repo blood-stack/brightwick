@@ -1,5 +1,23 @@
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b)
 
+function blendPose(a,b,t){
+  const out=a.map((v,i)=>v+(b[i]-v)*t)
+  const delta=b[2]-a[2]
+  const turn=Math.atan2(Math.sin(delta),Math.cos(delta))
+  out[2]=a[2]+turn*t
+  // Align both joint bases to the displayed heading so U-turns don't flatten the walker.
+  const left=turn*t,right=left-turn
+  const c=Math.cos(left)*(1-t),s=Math.sin(left)*(1-t)
+  const d=Math.cos(right)*t,r=Math.sin(right)*t
+  for(let j=4;j<100;j+=16){
+    for(let i=j;i<j+12;i+=4){
+      out[i]=c*a[i]+s*a[i+2]+d*b[i]+r*b[i+2]
+      out[i+2]=c*a[i+2]-s*a[i]+d*b[i+2]-r*b[i]
+    }
+  }
+  return out
+}
+
 function pause(reason){
   const dialog=document.createElement('dialog')
   const button=document.createElement('button')
@@ -29,6 +47,11 @@ export async function connect(){
   let first
   try { first=await exchange({}) } catch(error){ failed(error); throw error }
   let base=first.save,peer=first.peer,pose,stopped=false
+  let from,received=performance.now(),duration=0
+  function displayed(now){
+    const elapsed=now-received
+    return elapsed<duration ? blendPose(from,peer.pose,elapsed/duration) : peer.pose
+  }
   const snapshot=JSON.stringify({...base,actor,place:first.place})
   let pending=JSON.parse(snapshot)
   const fields=Object.keys(base).filter(k=>!['actor','place','daySeconds','layout','version'].includes(k))
@@ -49,7 +72,13 @@ export async function connect(){
           const sent=pending
           for(const key of fields) if(!same(sent[key],base[key])) changes[key]=[base[key],sent[key]]
           const reply=await exchange({token:first.token,place:position(),pose,changes})
-          peer=reply.peer
+          const now=performance.now(),next=reply.peer
+          from=displayed(now)
+          const continuous=from && next.pose && peer.place?.room===next.place?.room &&
+            Math.hypot(next.pose[0]-from[0],next.pose[1]-from[1])<2
+          duration=continuous ? Math.min(now-received,200) : 0
+          received=now
+          peer=next
           let updated=false
           for(const key of fields){
             if(!same(reply.save[key],sent[key])){
@@ -82,9 +111,10 @@ export async function connect(){
         actors[other*4]=10000
         return
       }
-      actors.set(peer.pose.slice(0,4),other*4)
-      instances.set(peer.pose.slice(4,100),joints(other))
-      if(!room || room===4) instances.set(peer.pose.slice(100),shadow(other))
+      const remote=displayed(performance.now())
+      actors.set(remote.slice(0,4),other*4)
+      instances.set(remote.slice(4,100),joints(other))
+      if(!room || room===4) instances.set(remote.slice(100),shadow(other))
       frame.peer=other
     }
   }

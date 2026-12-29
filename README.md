@@ -97,7 +97,7 @@ Opening a role again transfers control to the new device. Wait a moment after wa
 
 The trial shares saved activities and walker poses. Close an activity to receive the other player's edits. If both edit the same activity at once, the first save wins. A lost connection requires a reload. Minigames, conversations, companions and collision physics still simulate locally. The tent uses its entry point on return.
 
-Run `node tests/multiplayer.mjs` for server checks. With Playwright and Chrome available, run `node tests/multiplayer-browser.mjs` for four isolated sessions. See [the phone handoff steps](docs/smoke-tests.md#private-multiplayer-preview).
+Remote walking blends between updates for up to 200 ms. Room changes and large jumps appear immediately. Run `node tests/peer-motion.mjs` for movement and `node tests/multiplayer.mjs` for server checks. With Playwright and Chrome available, run `node tests/multiplayer-browser.mjs` for four isolated sessions. See [the phone handoff steps](docs/smoke-tests.md#private-multiplayer-preview).
 
 ## Saving your village
 
