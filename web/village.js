@@ -144,7 +144,7 @@ export function village(names, pause, portrait) {
     session=modules[id].open({
       root,state:data[id],bag:data.bag,actor,position:{x,z},save,close,
       portrait(...args) { portraits=true; portrait(...args) },
-      model:game.model, reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches,
+      stage:true, model:game.model, reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches,
       journal:()=>achievements.book(data),
       tryOn(look) {
         fitting=data.boutique.wear.slice()
@@ -205,7 +205,7 @@ export function village(names, pause, portrait) {
       scene=undefined
       moveTo(0)
     },
-    reset(){game.reset();scene=undefined;moveTo(0)},
+    reset(){game.reset();moveTo(0)},
     close,
     release(e) {
       if(dialog.dataset.feature==='fishing') session?.key?.(e)
@@ -235,6 +235,15 @@ export function village(names, pause, portrait) {
         lastGrowthSave=now
       }
     },
+    stage(input) {
+      if(!session?.pose) return
+      const [px,pz,yaw,swing=0]=session.pose()
+      input[0]=px
+      input[1]=pz
+      input[2]=swing
+      input[3]=yaw
+      input[7]=6
+    },
     layout(input,touch) {
       sx=sy=1
       if(!room) return
@@ -257,6 +266,7 @@ export function village(names, pause, portrait) {
         else { camera[12]-=.22; camera[13]+=.15 }
       }
       session?.view?.(frame,innerWidth,innerHeight)
+      if(session?.pose) return
       x=frame.actors[data.actor*4]
       z=frame.actors[data.actor*4+1]
       const next=activityAt(room,x,z)

@@ -119,3 +119,17 @@ After correcting the nested quotes, the helper verified all 31 local, Wi-Fi and 
 The portrait Chrome pass on the merged swatches failed only at the last Kevin wheel pixel comparison. All saved outfit IDs matched. Desktop and both compact sizes passed. The memory search returned unrelated PDF guidance. Inspect the portrait rendering and frame readiness before repeating the 390 × 844 case. Preserve exact outfit checks.
 
 Forcing a quality change isolated one real problem. At 320 × 568 on Low the game drew a 347 px portrait after using 384 px on Epic. The portrait host now preserves a 384 px square only during portrait sessions, within the 2× device cap. Epic, High, Medium and Low output identical portrait pixels on the compact profiles. The initial 390 px failure did not recur when explicitly changing quality or in the full rerun. There the drawing surface remained large enough for 384 px. Its exact cause is unconfirmed. Keep the test strict and capture both PNGs in ignored test output for any future mismatch.
+
+## Greeting transforms
+
+Adding a greeting amplitude to the native joint helper left the seal animation test calling the earlier three-argument signature. The checker stopped at seal_tests.blood line 5 before producing a build. The memory search found no related issue. Update all ordinary gait assertions to supply zero gesture and independently test the speaker’s arm and neck with nonzero amplitude.
+
+## Right lane traffic
+
+The route audit reached the greenhouse, house and pond with all walkers but reported a long stall near (2.39, 0.04) for Kevin on one variable-tick walk to the right shop. The normal Chrome run and fixed-tick Wasm runs reached the shop. Track actor and ball positions to distinguish traffic from a fixed obstacle, then keep a regression for any confirmed jam.
+
+## Orbit batch limit
+
+The original desktop Chrome benchmark sampled 14 draws, exceeding its 10-draw limit after greetings. The five-layout village test passed but does not measure the full orbit. No relevant memory hit. Inspect reset and shadow invalidation in the first measured frame, then verify the complete orbit against the unchanged ceiling.
+
+The outdoor reset called arrange twice and invalidated the baked shadow map after the benchmark warm-up. An isolated regression saw the geometry revision rise from 40 to 41 with no edits. Resetting now preserves the existing outdoor mesh, paths, stars and wardrobe while clearing movement and the snowball. The revision and geometry assertions pass. The original ten-draw orbit check passed without changing the limit or warm-up. It measured 599 callbacks in ten seconds, 16.8 ms p99 intervals and 1.94 ms p95 GPU time on the GTX 1070. These are local Chrome measurements. The seal gait tests and all 118 native release tests passed after supplying zero amplitude to normal gait calls. The new Wasm tests check the speaker’s arm and head only, and that activity poses and shadows leave the walking state unchanged.

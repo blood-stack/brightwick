@@ -75,3 +75,7 @@ Enter the glasshouse, walk forward and choose Tend flowers. Tap each 3D planter 
 ### Village stars
 
 Lay one stone. Close the editor, verify one First stone celebration and reopen the game. Press J or the star. Check each of six tabs. The first path award stays filled after erasing the stone. Outdoors, the four walkers pose together before the tree. Close the view and check that they have not moved. Run the focused `achievements` Chrome check to exercise migration from a save that predates awards.
+
+### Character gestures
+
+Stand near a friend and tap Talk. The speaker nods and lifts one arm. Let the greeting finish, close it and take a step. Check that the two actors did not swap places or drift away. Reduced motion skips the gesture. Check the same four outfits in the tailor mirror and the wheel after changing graphics settings.

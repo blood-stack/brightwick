@@ -231,10 +231,13 @@ function loop(now) {
     let data
     if (!greeting.hidden) {
       const t = reducedMotion.matches ? 1 : Math.max(0,Math.min(1,(now-chatStart)/460))
+      const wave = Math.max(0,Math.min(1,(now-chatStart-180)/980))
+      input[2] = reducedMotion.matches || wave===1 ? 0 : Math.sin(wave*Math.PI)*(.7+.3*Math.sin(wave*Math.PI*5))
       input[7] = -target || -4
       // A paused conversation uses the interpolation slot for the camera ease.
       data = game.frame(input,0,t*t*(3-2*t))
     } else {
+      world.stage(input)
       data = game.frame(input,world.active?0:ticks,world.active?1:alpha)
       if (!world.active && !world.room) updateTalk(data.actors)
       world.update(data)

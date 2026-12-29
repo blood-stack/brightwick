@@ -171,8 +171,22 @@ priv fn wardrobe(base: u32, looks: i32) needs { std.Unsafe } {
     }
 }
 
-priv fn joint_matrix(p: brightwickcore.Pose, id: i32, joint: i32) -> [f32; 16] {
+priv fn joint_matrix(p: brightwickcore.Pose, id: i32, joint: i32, hello: f32) -> [f32; 16] {
     let v = brightwickcore.pivot(id, joint)
+    if hello > 0.0 && (joint == 1 || joint == 3) {
+        // The two raised paws need a shorter arc than a dangling sleeve.
+        let arc = [0.82f32,0.38,0.58,0.26]
+        let yaw = math.Mat3.from_rotation_y(p.yaw)
+        let r = if joint == 1 { yaw.mul(math.Mat3.from_rotation_x(0.13*hello)) }
+                else { yaw.mul(math.Mat3.from_rotation_z(arc[id.to_u64()]*hello)) }
+        let anchor = math.Vec3.new(v[0],v[1],v[2])
+        let offset = yaw.mul_vec3(anchor).sub(r.mul_vec3(anchor))
+        let x = r.x_axis
+        let y = r.y_axis
+        let z = r.z_axis
+        return [x.x,x.y,x.z,0.0, y.x,y.y,y.z,0.0, z.x,z.y,z.z,0.0,
+                p.x+offset.x,offset.y,p.z+offset.z,1.0]
+    }
     if id == 2 {
         // Roll the shoulders over the belly. Both rear flippers trail the same stroke.
         let tail = joint >= 4
@@ -215,12 +229,13 @@ priv fn visible(v: [f32; 16], t: [f32; 16]) -> bool {
         let quality = ptr<i32>(base, 88).read()
         let state = ptr<brightwickcore.Game>(base, STATE)
         let g = state.read()
+        let portrait = ptr<i32>(base, 92).read()
+        if portrait == 6 { assert ticks == 0 }
         assert ticks >= 0 && ticks <= 6
         for _ in 0i32..ticks {
             brightwickcore.tick(mut g, input.read_at(0), input.read_at(1), input.read_at(2)>0.5, input.read_at(3))
         }
         state.write(g)
-        let portrait = ptr<i32>(base, 92).read()
         let chat = portrait < 0 && portrait >= -4
         ptr<u32>(base,224).write(base+TRAIL)
         ptr<u32>(base,228).write(if portrait == 0 && g.room == 0 { g.picked.to_u32() } else { 0 })
@@ -240,7 +255,11 @@ priv fn visible(v: [f32; 16], t: [f32; 16]) -> bool {
         let actors = ptr<[f32; 4]>(base, 96)
         for id in 0i32..4i32 {
             let p = brightwickcore.pose(g, id, if chat { 1.0 } else { alpha })
-            if portrait > 0 {
+            if portrait == 6 {
+                if id == g.player {
+                    p = brightwickcore.Pose { x:input.read_at(0),z:input.read_at(1),yaw:input.read_at(3),swing:input.read_at(2) }
+                }
+            } else if portrait > 0 {
                 p.x = (id.to_f32()-1.5)*0.86
                 p.z = 3.0
                 p.yaw = ((portrait-1)%4).to_f32()*1.57079633
@@ -289,7 +308,8 @@ priv fn visible(v: [f32; 16], t: [f32; 16]) -> bool {
                 let id = (group-8)/6
                 let p = actors.read_at(id.to_u64())
                 assert n < LIMIT.to_u64()
-                matrices.write_at(n,joint_matrix(brightwickcore.Pose { x:p[0], z:p[1], yaw:p[2], swing:p[3] },id,(group-8)%6))
+                let hello = if chat && id == (-portrait)%4 { input.read_at(2) } else { 0.0f32 }
+                matrices.write_at(n,joint_matrix(brightwickcore.Pose { x:p[0], z:p[1], yaw:p[2], swing:p[3] },id,(group-8)%6,hello))
                 n += 1
             }
             scene.write_at(group.to_u64()*4+2,first.to_u32())

@@ -200,3 +200,30 @@ test "Filippe's scarf rests against the coat at the shoulder" {
         if v.rgba == 0x29198d && v.y > 0.38 { assert v.z < 0.23 }
     }
 }
+
+test "portrait eye bands use more space on the same head" {
+    for id in 0..3 {
+        let m = mesh()
+        character(mut m, id.to_i32(), 1)
+        let upper = false
+        for v in m.vertices {
+            if v.rgba >> 24 == id.to_u32()+8 && v.nz > 0.8 && v.ny > 0.19 && v.ny < 0.4 {
+                assert v.v > 0.425 && v.v < 0.45
+                upper = true
+            }
+        }
+        assert upper
+    }
+}
+
+test "Harry's eyes and crown read above the muzzle" {
+    let m = mesh()
+    character(mut m, 3, 1)
+    let eyes = false
+    let tuft = false
+    for v in m.vertices {
+        if v.rgba == 0x191722 && v.y > 0.681 { eyes = true }
+        if v.x.abs() < 0.06 && v.y > 0.851 { tuft = true }
+    }
+    assert eyes && tuft
+}

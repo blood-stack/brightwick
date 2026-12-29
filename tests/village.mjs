@@ -142,3 +142,32 @@ const afterTools=decorated.frame(idle,0,1)
 assert.deepEqual(afterTools.indices,savedIndices)
 assert.deepEqual(afterTools.vertices,savedVertices)
 console.log('Dynamic tool meshes are separate from the village')
+
+// An activity can turn a walker for the fitting rug or kitchen. Only the
+// displayed pose and shadow move. The walking simulation stays where it was.
+for (let id=0;id<4;id++) {
+  engine.select(id)
+  engine.reset()
+  engine.arrange(3,[])
+  const at=id*4, start=engine.frame(idle,0,1).actors.slice()
+  const staged=engine.frame([-.75,-.2,0,.42,1.6,1.27,0,6],0,1)
+  for(const [k,n] of [-.75,-.2,.42,0].entries()) assert.ok(Math.abs(staged.actors[at+k]-n)<.00001,'stage the chosen actor')
+  const foot=staged.scene[26]*16
+  assert.ok(Math.abs(staged.instances[foot+12]+.75)<.00001 && Math.abs(staged.instances[foot+14]+.2)<.00001)
+  for(let j=0;j<4;j++) if(j!==id)
+    assert.deepEqual(staged.actors.slice(j*4,j*4+4),start.slice(j*4,j*4+4))
+  assert.deepEqual(engine.frame(idle,0,1).actors,start)
+  engine.arrange(0,[])
+}
+console.log('Temporary fitting and activity poses preserve movement')
+
+engine.arrange(0,[{kind:'path',x:4,z:7,color:0x965522}],[1,2,1,2],7)
+const plaza=engine.frame(idle,0,1)
+const drawn=plaza.scene[1]
+engine.frame([0,1,1,0,1,1,0],6,1)
+engine.reset()
+const reset=engine.frame(idle,0,1)
+assert.equal(reset.revision,plaza.revision,'outdoor reset should reuse the existing shadow map')
+assert.equal(reset.scene[1],drawn,'outdoor reset should preserve the path and ornaments')
+assert.equal(reset.wardrobe,plaza.wardrobe)
+console.log('Movement reset preserves outdoor geometry and shadows')

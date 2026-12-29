@@ -87,7 +87,12 @@ export async function owner(bytes) {
         indices:new Uint32Array(b,start+8+nv*36,ni).slice()
       }
     },
-    reset() { e.reset(base); tracks = undefined; if (player) e.select_player(base,player); arrange(0,[]) },
+    reset() {
+      e.reset(base)
+      tracks=undefined
+      if(player) e.select_player(base,player)
+      if(room) arrange(0,[])
+    },
     select(id) {
       if (![0,1,2,3].includes(id)) throw Error('Unknown walker')
       if (id !== player) e.select_player(base,id)
@@ -100,7 +105,7 @@ export async function owner(bytes) {
       new Int32Array(e.memory.buffer,base+60,1)[0] = values[8] ?? 0
       e.frame(base,ticks,alpha)
       const data = views()
-      if (values[7]===5) return data // An achievement group photo leaves tracks intact.
+      if (values[7]===5 || values[7]===6) return data // Staging leaves tracks intact.
       if (room || values[7] > 0) tracks = undefined
       else if (values[7] < 0) return data
       else data.footprints = (tracks ??= footprints())(data.actors,ticks)

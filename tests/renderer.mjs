@@ -104,3 +104,19 @@ for(let i=0;i<28;i++) {
   }
 }
 assert.ok(previous>.48)
+
+for(let id=0;id<4;id++){
+  engine.select((id+1)%4)
+  engine.reset()
+  function joints(motion){
+    const scene=engine.frame([0,0,motion,0,1.5,1.0,0,-id||-4],0,1)
+    return scene.instances.slice(scene.scene[34]*16)
+  }
+  const rest=joints(0), hello=joints(1)
+  for(let i=0;i<24;i++){
+    const greeting=i===id*6+1 || i===id*6+3
+    assert.equal(rest.slice(i*16,i*16+16).some((n,j)=>n!==hello[i*16+j]),greeting,'speaker nods and waves')
+  }
+  assert.deepEqual(joints(0),rest)
+}
+console.log('Only the current speaker nods and waves')
