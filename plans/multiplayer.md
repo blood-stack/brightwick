@@ -34,3 +34,8 @@ Kevin authorized publishing both role links under /brightwick/ with one shared c
 - [ ] Check production through Bloodstack, including rejected access and both roles. Disable the dedicated Funnel port to withdraw public access. Leave private Serve 443 intact.
 
 Release v2.2.0 supersedes the trial-only restriction. The unprotected server originally returned 200 to an empty claim. The authenticated host now returns 401 without the code. Both public ingress addresses rejected unauthenticated requests. The motion, role, relay, server, four-context Chrome and full Blood 0.0.25 suites passed. The Wasm release fingerprint matched. Production checks follow the main push.
+
+## Four-digit access
+
+- [x] Keep the deployed PIN in the owner-only host file. Preserve leading zeros and existing long codes.
+- [x] The short-code test failed before the change. PIN, shared cooldown, active sessions, takeover, relay and motion checks passed afterward. Five wrong attempts can delay both players for five minutes. Rotate back to a random long code and restart to roll back.

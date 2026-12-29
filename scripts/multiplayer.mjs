@@ -19,7 +19,8 @@ function valid(p){
     && Math.max(Math.abs(p.x),Math.abs(p.z))<=32 && Math.abs(p.yaw)<=3.142
 }
 export function host(dir,code){
-  if(code!==undefined && !/^[a-zA-Z0-9_-]{22,64}$/.test(code)) throw Error('Invalid village access code')
+  if(code!==undefined && !/^(?:[0-9]{4}|[a-zA-Z0-9_-]{22,64})$/.test(code)) throw Error('Invalid village access code')
+  let failures=0,blockedUntil=0
   const expected=code && Buffer.from('Bearer '+code)
   mkdirSync(dir,{recursive:true,mode:0o700})
   const file=dir+'/village.json'
@@ -58,8 +59,17 @@ export function host(dir,code){
       const {token,place,pose,changes={}}=msg
       if(!Object.keys(msg).length){
         if(expected){
-          const auth=Buffer.from(req.headers.authorization || '')
-          if(auth.length!==expected.length || !timingSafeEqual(auth,expected)) return send(401)
+          if(!req.headers.authorization) return send(401)
+          if(Date.now()<blockedUntil) return send(429)
+          const auth=Buffer.from(req.headers.authorization)
+          if(auth.length!==expected.length || !timingSafeEqual(auth,expected)){
+            if(++failures>=5){
+              blockedUntil=Date.now()+300000
+              failures=0
+            }
+            return send(401)
+          }
+          failures=0
         }
         tokens[id]=randomUUID()
       }

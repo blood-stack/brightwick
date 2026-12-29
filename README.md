@@ -97,7 +97,7 @@ Each walker has one active device. Stop walking for a second before joining as t
 
 ### Hosting the shared village
 
-Run `node scripts/prepare.mjs --vercel` and `node scripts/multiplayer.mjs` on the persistent host. Without a code file only the local trial runs on port 4317. The save lives in `~/.local/share/brightwick/multiplayer/village.json`. For public access, place a randomly generated 16-byte base64url code in `access-code` beside the save, readable only by the owner. Restart the host after setting or rotating the code. This also enables the POST-only listener on loopback port 4318.
+Run `node scripts/prepare.mjs --vercel` and `node scripts/multiplayer.mjs` on the persistent host. Without a code file only the local trial runs on port 4317. The save lives in `~/.local/share/brightwick/multiplayer/village.json`. For public access, place a randomly generated 16-byte base64url code or a four-digit PIN in `access-code` beside the save, readable only by the owner. A PIN is easier to guess. Five consecutive wrong entries pause new sign-ins for both players for five minutes. Active sessions continue. Restart the host after setting or rotating the code. This also enables the POST-only listener on loopback port 4318.
 
 Forward only that listener through HTTPS using Funnel on port 8443. Set the Brightwick Vercel production variable `VILLAGE_HOST` to that HTTPS origin including the port, without a trailing slash, then deploy. The host must stay online. Turn off the dedicated 8443 Funnel to withdraw public access. Never put the code in a URL or a tracked file.
 
