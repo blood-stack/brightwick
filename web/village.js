@@ -142,6 +142,7 @@ export function village(names, pause, portrait) {
     const actor=data.actor
     session=modules[id].open({
       root,portrait,state:data[id],bag:data.bag,actor,position:{x,z},save,close,
+      model:game.model, reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches,
       journal:()=>achievements.book(data),
       tryOn(look) {
         fitting=data.boutique.wear.slice()

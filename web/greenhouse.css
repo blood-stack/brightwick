@@ -44,11 +44,6 @@
   @media (prefers-reduced-motion:no-preference) {
     .gh-pot i{transition:scale .14s}
     .gh-pot[data-stage="ready"] i{animation:gh-ready 1.4s ease-in-out infinite alternate}
-    .gh-pot[data-stage="grow"]::after{
-      content:'';position:absolute;top:10%;left:45%;width:6px;height:10px;border-radius:50%;
-      background:#4cbcee;box-shadow:9px 6px #78d8ff,-10px 3px #4cbcee;
-      animation:gh-drops .55s ease-in both
-    }
   }
   @media (max-height:499px) and (orientation:landscape) {
     .gh-seeds{inset:50% max(14px,env(safe-area-inset-right)) auto auto;translate:0 -50%;flex-direction:column}
@@ -59,5 +54,4 @@
 @media (max-height:499px) and (orientation:landscape) {
   #activity[data-feature="greenhouse"] .activity-head{left:max(12px,env(safe-area-inset-left));right:auto}
 }
-@keyframes gh-drops{from{translate:0 -22px}to{translate:0 22px;opacity:0}}
 @keyframes gh-ready{to{translate:0 -4px}}

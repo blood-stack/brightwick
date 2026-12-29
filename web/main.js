@@ -246,6 +246,7 @@ function loop(now) {
       metrics.camera=data.camera
       metrics.room=world.room
       metrics.player=world.actor
+      metrics.props=data.parts?.length??0
       metrics.ready=true
       if(metrics.record) metrics.frames.push([ms,simulated-begin,performance.now()-simulated,stats.gpuMs,stats.calls,stats.triangles,width,height,level])
     }

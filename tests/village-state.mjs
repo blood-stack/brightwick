@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import {frameActivity, anchor} from '../web/scene.js'
+import {frameActivity, anchor, modelAt} from '../web/scene.js'
 import {progress, groundCell, activityAt} from '../web/village-state.js'
 
 const modules = {fishing:{restore: raw => ({caught: Number.isSafeInteger(raw?.caught) ? raw.caught : 0})}}
@@ -62,3 +62,10 @@ for(const [width,height] of [[320,568],[568,320],[390,844],[844,390],[1366,768]]
   assert.ok(m.every(Number.isFinite))
 }
 console.log('3D activity framing and direct touch targets passed')
+
+const point=modelAt('can',2,1,-1,.8,Math.PI,Math.PI/2)
+const t=point.matrix
+assert.equal(point.mesh,'can')
+assert.deepEqual([...t.slice(12)],[2,1,-1,1])
+assert.ok(Math.abs(t[0])<1e-5 && Math.abs(t[1]-.8)<1e-5)
+assert.ok(Math.abs(t[4]-.8)<1e-5 && Math.abs(t[10]+.8)<1e-5)

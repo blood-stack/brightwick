@@ -1,4 +1,4 @@
-import {frameActivity,anchor} from './scene.js'
+import {frameActivity,anchor,modelAt} from './scene.js'
 
 const VERSION = 1
 const POTS = 6
@@ -180,6 +180,8 @@ export function open(ctx) {
   const doc = ctx.root.ownerDocument ?? globalThis.document
   const state = ctx.state ?? restore(undefined)
   const bag = ctx.bag ?? {flower: 0}
+  const tools=ctx.model && [0,1,2].map(i=>ctx.model('garden',i))
+  let pour
   let last, persistedAt = 0, hovered, active = 0, dead = false
 
   const root = doc.createElement('div')
@@ -305,6 +307,7 @@ export function open(ctx) {
       say(changed ? `${SEEDS[selected].name} planted. Tap again to water.` : 'That pot is already taken.')
     } else if (stage === 'dry') {
       changed = water(state, index)
+      if(changed && tools && !ctx.reducedMotion) pour={index,start:last??performance.now()}
       say(changed ? 'Watered! Ready in 8 seconds.' : 'That pot is already watered.')
     } else if (stage === 'ready') {
       const name = doubleYield(state,index) ? 'Two turnips' : crop(state.pots[index])
@@ -414,7 +417,15 @@ export function open(ctx) {
   }
 
   let lastWidth,lastHeight
-  function view({camera},width,height) {
+  function view(frame,width,height) {
+    const {camera}=frame
+    frame.parts=[]
+    if(tools && state.picked.length) frame.parts.push(modelAt(tools[2],-2.6,.02,.91,1.22,-.48))
+    if(pour) {
+      const time=(last-pour.start)/1000
+      if(time>=1.16) pour=undefined
+      else waterPot(frame.parts,tools,CENTRES[pour.index],time)
+    }
     const compact=height<500 && width>height
     const px=frameActivity(camera,width,height,[0,.72,-1],[6.65,4.75],
       compact ? {left:36,right:106,top:10,bottom:10} : {top:40,bottom:116})
@@ -427,4 +438,22 @@ export function open(ctx) {
 
   paintAll()
   return {key, point, frame, view, dispose}
+}
+
+// Attach the stream to the brass rose, then let gravity carry it into the pot.
+function waterPot(parts,[can,drops],[x,z],time) {
+  const side=x>0?-1:1
+  const tilt=Math.min(1,time/.27,(1.16-time)/.26)
+  const roll=.69*tilt
+  const cx=x+.70*side, cy=1.62+.2*(1-tilt)
+  parts.push(modelAt(can,cx,cy,z,.84,side===1?0:Math.PI,roll))
+  if(time<.22 || time>.99) return
+  const dx=.84*(-.86*Math.cos(roll)-.18*Math.sin(roll))
+  const dy=.84*(-.86*Math.sin(roll)+.18*Math.cos(roll))
+  for(let i=0;i<3;i++){
+    const t=(time-.22)-i*.11
+    if(t<0) continue
+    const age=t%.36
+    parts.push(modelAt(drops,cx+side*(dx-age*.10),cy+dy-4.9*age*age,z,.82,i))
+  }
 }

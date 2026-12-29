@@ -120,3 +120,29 @@ test "the tailor racks are solid with a clear turning circle and a protected exi
     assert !room_clear(g,math.Vec2.new(0.0,-2.3))
     assert room_clear(g,math.Vec2.new(0.0,2.8))
 }
+
+test "plush walkers can pass each other on the greenhouse lane" {
+    for id in [2i32,3] {
+        let g = start()
+        let i = id.to_u64()
+        let other = (5-id).to_u64()
+        g.now[i] = Pose { x:-2.45,z:2.7 }
+        g.now[other] = Pose { x:-1.89,z:1.04 }
+        select_player(mut g,id)
+        for _ in 0..70 {
+            tick(mut g,0.0,-1.0,true,0.0)
+            assert point(g.now[i]).distance(point(g.now[other])) >= radius(2)+radius(3)
+        }
+        assert g.now[i].z < 0.0
+    }
+}
+
+test "two nearby plush walkers resume their patrols after switching" {
+    let g = start()
+    select_player(mut g,3)
+    g.now[2] = Pose { x:-0.4,z:2.0 }
+    g.now[3] = Pose { x:0.4,z:2.0 }
+    select_player(mut g,0)
+    for _ in 0..100 { tick(mut g,0.0,0.0,false,0.0) }
+    assert point(g.now[2]).distance(point(g.now[3])) >= 1.6
+}

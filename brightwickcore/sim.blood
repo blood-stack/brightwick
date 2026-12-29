@@ -86,8 +86,14 @@ priv fn legal(g: Game, id: i32, p: math.Vec2) -> bool {
     let i: i32 = 0
     while i < 4 {
         if i != id {
-            let gap = if id >= 2 && i >= 2 { 1.6 } else { r + radius(i) }
-            if p.distance_sq(point(g.now[i.to_u64()])) < gap*gap { return false }
+            let other = point(g.now[i.to_u64()])
+            let distance = p.distance_sq(other)
+            let gap = r + radius(i)
+            if distance < gap*gap { return false }
+            // The two wandering routes keep their spacing. A controlled plush
+            // can approach for a visit, then the pair can walk apart again.
+            if id >= 2 && i >= 2 && g.player < 2 && distance < 1.6*1.6 &&
+                distance < point(g.now[id.to_u64()]).distance_sq(other) { return false }
         }
         i += 1
     }
@@ -166,7 +172,10 @@ priv fn wander(mut g: Game, id: i32) {
         g.visit[index] = 150
     }
     let step = math.Vec2.ZERO
-    if g.visit[index] > 0 && nearby {
+    let apart = p.sub(point(g.now[(5-id).to_u64()]))
+    if g.player < 2 && apart.length_sq() < 1.6*1.6 {
+        step = apart.normalize_or_zero().scale(stride)
+    } else if g.visit[index] > 0 && nearby {
         g.visit[index] -= 1
         if closing && gap < 1.2 {
             // Leave the player a path through the group.

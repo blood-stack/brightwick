@@ -15,3 +15,12 @@ export function anchor(button,m,x,y,z) {
   button.style.left=(1+m[0]*x+m[4]*y+m[8]*z+m[12])*50+'%'
   button.style.top=(1-m[1]*x-m[5]*y-m[9]*z-m[13])*50+'%'
 }
+
+// Local roll comes before the heading so a pouring tool can face either way.
+export function modelAt(mesh,x,y,z,scale=1,yaw=0,roll=0) {
+  const c=Math.cos(yaw), s=Math.sin(yaw), u=Math.cos(roll)*scale, v=Math.sin(roll)*scale
+  const matrix=new Float32Array([
+    c*u,v,-s*u,0, -c*v,u,s*v,0, s*scale,0,c*scale,0, x,y,z,1
+  ])
+  return {mesh,matrix}
+}

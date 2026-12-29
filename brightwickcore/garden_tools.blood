@@ -1,0 +1,82 @@
+namespace brightwickcore
+
+pub fn garden_tool(mut m: Mesh, kind: i32) {
+    if kind == 0 { watering_can(mut m) }
+    else if kind == 1 { water_beads(mut m) }
+    else if kind == 2 { cutting_basket(mut m) }
+}
+
+// Overlap the short arcs at each join so no daylight shows through the handle.
+priv fn garden_bail(mut m: Mesh, y: f32, r: f32, w: f32, color: u32) {
+    for i in 0..10 {
+        let a = (i.to_f32()+0.5)*0.3141593
+        let (s,c) = std.f32.sin_cos(a)
+        part(mut m,2,r*c,y+r*s,0.0,w,r*0.35,w,0.0,0.0,a,color,0)
+    }
+}
+
+priv fn watering_can(mut m: Mesh) {
+    let enamel: u32 = 0x35b6ba
+    let teal: u32 = 0x176672
+    part(mut m,2,0.0,0.0,0.0,0.58,0.58,0.58,0.0,0.0,0.0,enamel,0)
+    for y in [-0.274f32,0.274] {
+        part(mut m,2,0.0,y,0.0,0.61,0.052,0.61,0.0,0.0,0.0,teal,0)
+        part(mut m,2,0.0,y*0.85,0.0,0.595,0.024,0.595,0.0,0.0,0.0,BRASS,0)
+    }
+    part(mut m,2,0.0,0.302,0.0,0.50,0.009,0.50,0.0,0.0,0.0,0x173f4d,0)
+    garden_bail(mut m,0.321,0.285,0.067,teal)
+    for side in [-1.0f32,1.0] {
+        part(mut m,5,side*0.285,0.29,0.0,0.12,0.15,0.11,0.0,0.0,0.0,BRASS,0)
+        part(mut m,2,0.367,side*0.142,0.0,0.055,0.225,0.055,0.0,0.0,1.57-side*0.41,teal,0)
+    }
+    part(mut m,2,0.46,0.0,0.0,0.072,0.22,0.072,0.0,0.0,0.0,BRASS,0)
+    // The rose face is centred on (-0.86, 0.18, 0).
+    part(mut m,4,-0.495,-0.014,0.0,0.173,0.66,0.173,0.0,0.0,1.082,enamel,0)
+    part(mut m,4,-0.779,0.137,0.0,0.255,0.16,0.255,0.0,0.0,-2.06,BRASS,0)
+    part(mut m,2,-0.849,0.174,0.0,0.283,0.026,0.283,0.0,0.0,1.082,teal,0)
+    for i in 0..7 {
+        let (s,c) = std.f32.sin_cos(i.to_f32()*0.897598)
+        part(mut m,5,-0.863+0.041*c,0.182+0.077*c,0.087*s,0.029,0.029,0.029,0.0,0.0,0.0,BRASS,0)
+    }
+    for i in 0..5 {
+        let a = i.to_f32()*1.256637
+        let (s,c) = std.f32.sin_cos(a)
+        part(mut m,5,0.085*c,0.085*s,0.282,0.152,0.085,0.037,0.0,0.0,a,0xfff1c1,0)
+    }
+    part(mut m,5,0.0,0.0,0.305,0.108,0.108,0.055,0.0,0.0,0.0,BRASS,0)
+}
+
+priv fn water_beads(mut m: Mesh) {
+    for i in 0..4 {
+        let x = if i%2 == 0 { -0.019f32 } else { 0.019f32 }
+        let y = -0.0445-i.to_f32()*0.06916667
+        part(mut m,5,x,y,0.0,0.062,0.056,0.062,0.0,0.0,0.0,0x56cffa,0)
+        part(mut m,3,x,y+0.022,0.0,0.049,0.045,0.049,0.0,0.0,0.0,0x95eaff,0)
+        part(mut m,5,x-0.008,y+0.006,0.024,0.019,0.026,0.015,0.0,0.0,0.0,0xf0ffff,6)
+    }
+}
+
+priv fn cutting_basket(mut m: Mesh) {
+    part(mut m,4,0.0,0.105,0.0,0.56,0.21,0.39,3.141593,0.0,0.0,0xb96c32,0)
+    for i in 0..4 {
+        let t = i.to_f32()
+        part(mut m,2,0.0,0.032+0.05*t,0.0,0.45+0.045*t,0.031,0.32+0.03*t,0.0,0.0,0.0,0xe4a353,0)
+    }
+    for i in 0..12 {
+        let (s,c) = std.f32.sin_cos(i.to_f32()*0.523599)
+        part(mut m,0,0.24*s,0.11,0.17*c,0.028,0.195,0.032,0.32,i.to_f32()*0.523599,0.0,0xffc46c,0)
+    }
+    garden_bail(mut m,0.238,0.275,0.032,0xb46b30)
+    part(mut m,2,0.0,0.219,0.0,0.60,0.044,0.42,0.0,0.0,0.0,0xffcb78,0)
+    part(mut m,5,0.0,0.24,0.0,0.58,0.14,0.40,0.0,0.0,0.0,0x438653,0)
+    for j in 0..3 {
+        let x = (j.to_f32()-1.0)*0.16
+        let y = if j == 1 { 0.35f32 } else { 0.30f32 }
+        let color: u32 = if j == 0 { 0xff6681 } else if j == 1 { 0xb88afe } else { 0x84d9fa }
+        for i in 0..5 {
+            let (s,c) = std.f32.sin_cos(i.to_f32()*1.256637)
+            part(mut m,5,x+0.059*s,y+0.046*c,0.08-0.038*c,0.096,0.093,0.084,0.0,0.0,0.0,color,0)
+        }
+        part(mut m,5,x,y+0.02,0.125,0.08,0.08,0.08,0.0,0.0,0.0,BRASS,0)
+    }
+}

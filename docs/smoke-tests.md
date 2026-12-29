@@ -70,7 +70,7 @@ Use the hardware matrix and thresholds in the plan. Keep benchmark quality at ze
 
 ### Direct greenhouse play
 
-Enter the glasshouse, walk forward and choose Tend flowers. Tap each 3D planter at its rim. Plant with the plus, use the water drop and wait for the harvest check. The marker should stay on the same pot when the screen rotates. Pick Frostbell and Rose, then Aurora. Grow a turnip in a row between two flowers and pick it first for two vegetables. Arrow keys and Enter provide the same actions.
+Enter the glasshouse, walk forward and choose Tend flowers. Tap each 3D planter at its rim. Plant with the plus, use the water drop and wait for the harvest check. The watering can should tip over that planter and leave on its own. Reduced motion skips the pour. The marker should stay on the same pot when the screen rotates. The first flower brings out a basket. Pick Frostbell and Rose, then Aurora. Grow a turnip in a row between two flowers and pick it first for two vegetables. Arrow keys and Enter provide the same actions.
 
 ### Village stars
 

@@ -28,6 +28,7 @@ export function cameraZoom() {
   }
 }
 
+const families = ['garden']
 const kinds = ['','path','sprout','bloom','vegetable','chair','table','lamp','vase']
 
 export async function owner(bytes) {
@@ -75,6 +76,17 @@ export async function owner(bytes) {
   }
   return {
     arrange, allowed,
+    model(family,id) {
+      if (!Number.isInteger(id) || id<0 || id>255) throw Error('Invalid model index')
+      const start=e.model(base,families.indexOf(family),id)
+      if (!start) throw Error('Unknown model '+family+' '+id)
+      const b=e.memory.buffer
+      const [nv,ni]=new Uint32Array(b,start,2)
+      return {
+        vertices:new Uint8Array(b,start+8,nv*36).slice(),
+        indices:new Uint32Array(b,start+8+nv*36,ni).slice()
+      }
+    },
     reset() { e.reset(base); tracks = undefined; if (player) e.select_player(base,player); arrange(0,[]) },
     select(id) {
       if (![0,1,2,3].includes(id)) throw Error('Unknown walker')

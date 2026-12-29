@@ -118,3 +118,27 @@ for(let id=0;id<4;id++){
   assert.deepEqual([...party.slice(id*4+1,id*4+4)],[3,0,0])
 }
 assert.deepEqual(decorated.frame(idle,0,1).actors,beforePhoto,'group picture does not move the actors')
+
+// One-off active models must never replace the room buffers or invalidate
+// geometry retained by another tool.
+const beforeTools=decorated.frame(idle,0,1)
+const savedIndices=beforeTools.indices.slice()
+const savedVertices=beforeTools.vertices.slice()
+const can=decorated.model('garden',0)
+const savedCan=can.vertices.slice()
+const drops=decorated.model('garden',1)
+const basket=decorated.model('garden',2)
+for(const {vertices,indices} of [can,drops,basket]){
+  assert.ok(vertices.length>0 && vertices.length%36===0)
+  assert.ok(indices.length>0 && indices.length%3===0)
+  assert.ok(indices.every(i=>i<vertices.length/36))
+  assert.ok(indices.buffer!==vertices.buffer)
+}
+assert.deepEqual(can.vertices,savedCan)
+assert.notEqual(can.indices.length,drops.indices.length)
+assert.throws(()=>decorated.model('garden',3),/model/i)
+assert.throws(()=>decorated.model('unsupported',0),/model/i)
+const afterTools=decorated.frame(idle,0,1)
+assert.deepEqual(afterTools.indices,savedIndices)
+assert.deepEqual(afterTools.vertices,savedVertices)
+console.log('Dynamic tool meshes are separate from the village')

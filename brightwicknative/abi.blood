@@ -11,7 +11,8 @@ priv const LIMIT: u32 = 2048
 priv const VERTICES: u32 = INSTANCES + LIMIT * 64
 priv const INDICES: u32 = VERTICES + 250000 * 36
 
-priv const PROPS: u32 = INDICES + 600000 * 4
+priv const MODEL: u32 = INDICES + 600000 * 4
+priv const PROPS: u32 = MODEL + 384 * 1024
 
 @export("version") pub fn version() -> i32 { 1 }
 @export("stride") pub fn stride() -> i32 { std.mem.size_of<brightwickcore.Vertex>().to_i32() }
@@ -19,6 +20,28 @@ priv const PROPS: u32 = INDICES + 600000 * 4
 
 priv fn ptr<T>(base: u32, offset: u32) -> std.ffi.MutPtr<T> needs { std.Unsafe } {
     std.ffi.MutPtr.from_raw<T>((base + offset).to_u64())
+}
+
+// Scratch space is copied by the host before another model is requested.
+// Room geometry, draw groups, shadows and game state remain unchanged.
+@export("model") pub fn model(base: u32, family: i32, kind: i32) -> u32 {
+    let m = brightwickcore.mesh()
+    if family == 0 && kind >= 0 && kind < 3 {
+        brightwickcore.garden_tool(mut m,kind)
+    } else { return 0 }
+    let nv = m.vertices.len().to_u32()
+    let ni = m.indices.len().to_u32()
+    let offset = MODEL+8+nv*36
+    assert nv > 0 && ni > 0 && offset+ni*4 <= PROPS
+    provide { std.Unsafe } {
+        ptr<u32>(base,MODEL).write(nv)
+        ptr<u32>(base,MODEL+4).write(ni)
+        let vertices = ptr<brightwickcore.Vertex>(base,MODEL+8)
+        let indices = ptr<u32>(base,offset)
+        for i in 0u64..m.vertices.len() { vertices.write_at(i,m.vertices[i]) }
+        for i in 0u64..m.indices.len() { indices.write_at(i,m.indices[i]) }
+    }
+    base+MODEL
 }
 
 @export("reset") pub fn reset(base: u32) {

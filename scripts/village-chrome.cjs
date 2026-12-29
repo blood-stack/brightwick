@@ -282,15 +282,22 @@ async function play(page, name) {
     else await page.touchscreen.tap(px,py)
     assert.equal((await save()).greenhouse.pots[0].stage,'dry')
     await use(pot)
+    if(await page.evaluate(()=>matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+      await frame()
+      assert.equal(await page.evaluate(()=>brightwick.props),0,'skip pouring in reduced motion')
+    } else await page.waitForFunction(()=>brightwick.props>=2,null,{timeout:1300})
     await snap('growing')
     await checkGL('plant and water')
     await key('Escape')
     await use('#action')
     await page.locator(pot+'[data-stage=ready]').waitFor({timeout:18000})
     await checkGL('draw the first ripe crop')
+    assert.equal(await page.evaluate(()=>brightwick.props),0,'the can goes away by itself')
     await snap('bloom')
     await use(pot)
     assert.equal((await save()).bag.flower,1)
+    await frame()
+    assert.equal(await page.evaluate(()=>brightwick.props),1,'harvest appears in the basket')
     const seed=id=>use('.gh-seeds [data-seed="'+id+'"]')
     const nextPot=i=>'.gh-pot[data-pot="'+i+'"]'
     assert.ok(await page.locator('[data-seed=aurora]').isDisabled())
@@ -560,6 +567,7 @@ async function play(page, name) {
       const phone=name!=='desktop'
       const page=await browser.newPage({viewport:{width,height},hasTouch:phone,isMobile:phone,deviceScaleFactor:phone?2:1})
       page.setDefaultTimeout(10000)
+      if(process.env.REDUCED) await page.emulateMedia({reducedMotion:'reduce'})
       await play(page,name)
       await page.close()
     }

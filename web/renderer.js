@@ -352,11 +352,15 @@ export function renderer(gl, data, profile = false) {
   }
   const vertices = upload(gl.ARRAY_BUFFER, data.vertices, gl.STATIC_DRAW)
   const indices = upload(gl.ELEMENT_ARRAY_BUFFER, data.indices, gl.STATIC_DRAW)
-  for (let i = 0; i < 8; i++) gl.enableVertexAttribArray(i)
-  gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 36, 0)
-  gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 36, 12)
-  gl.vertexAttribPointer(2, 2, gl.FLOAT, false, 36, 24)
-  gl.vertexAttribPointer(3, 4, gl.UNSIGNED_BYTE, true, 36, 32)
+  function vertexLayout() {
+    for (let i=0;i<4;i++) gl.enableVertexAttribArray(i)
+    gl.vertexAttribPointer(0,3,gl.FLOAT,false,36,0)
+    gl.vertexAttribPointer(1,3,gl.FLOAT,false,36,12)
+    gl.vertexAttribPointer(2,2,gl.FLOAT,false,36,24)
+    gl.vertexAttribPointer(3,4,gl.UNSIGNED_BYTE,true,36,32)
+  }
+  vertexLayout()
+  for (let i=4;i<8;i++) gl.enableVertexAttribArray(i)
   // Zero keeps the instanced world transform. Characters have one rigid joint per vertex.
   let actorStart, actorCount, cast, wardrobe, jointIds
   function rig(data) {
@@ -382,6 +386,42 @@ export function renderer(gl, data, profile = false) {
   function offset(first) {
     for (let i = 0; i < 4; i++)
       gl.vertexAttribPointer(i + 4, 4, gl.FLOAT, false, 64, first * 64 + i * 16)
+  }
+
+  // Tools use the world shader and their own tiny static buffers. Only a
+  // transform changes during animation, and closing a session frees the buffers.
+  const models=new Map()
+  function drawModels(parts) {
+    gl.vertexAttribI4ui(8,0,0,0,0)
+    for(const {mesh,matrix} of parts) {
+      let entry=models.get(mesh)
+      if(!entry) {
+        const array=gl.createVertexArray()
+        gl.bindVertexArray(array)
+        const v=upload(gl.ARRAY_BUFFER,mesh.vertices,gl.STATIC_DRAW)
+        const i=upload(gl.ELEMENT_ARRAY_BUFFER,mesh.indices,gl.STATIC_DRAW)
+        vertexLayout()
+        entry={array,v,i}
+        models.set(mesh,entry)
+      } else gl.bindVertexArray(entry.array)
+      for(let j=0;j<4;j++) {
+        const i=j*4
+        gl.vertexAttrib4f(j+4,matrix[i],matrix[i+1],matrix[i+2],matrix[i+3])
+      }
+      gl.drawElements(gl.TRIANGLES,mesh.indices.length,gl.UNSIGNED_INT,0)
+      stats.calls++
+      stats.triangles+=mesh.indices.length/3
+    }
+    gl.bindVertexArray(vao)
+    gl.bindBuffer(gl.ARRAY_BUFFER,instances)
+  }
+  function releaseModels() {
+    for(const {array,v,i} of models.values()) {
+      gl.deleteVertexArray(array)
+      gl.deleteBuffer(v)
+      gl.deleteBuffer(i)
+    }
+    models.clear()
   }
 
   const tex = gl.TEXTURE_2D
@@ -608,6 +648,8 @@ export function renderer(gl, data, profile = false) {
     gl.drawElements(gl.TRIANGLES,count,gl.UNSIGNED_INT,first*4)
     stats.calls++
     stats.triangles += count/3
+    if(data.parts?.length) drawModels(data.parts)
+    else if(!data.parts && models.size) releaseModels()
     gl.depthMask(false)
     gl.enable(gl.BLEND)
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA)
@@ -651,6 +693,7 @@ export function renderer(gl, data, profile = false) {
   }
 
   function dispose() {
+    releaseModels()
     for (const q of queries) gl.deleteQuery(q)
     for (const p of [main, pines, ball, shadow, particles, prints]) gl.deleteProgram(p)
     for (const buffer of [vertices, indices, jointBuffer, instances]) gl.deleteBuffer(buffer)
