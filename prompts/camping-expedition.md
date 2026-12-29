@@ -1,0 +1,5 @@
+Implement only the {{worker}} card from plans/camping-expedition.md with gpt-6.3-astra at low effort.
+Work in the assigned worktree on swarm/{{worker}}. Read the shared contracts, active instructions and your card's files. Other agents are editing other files. Preserve their work. Do not edit files outside the card, merge, deploy, install dependencies or launch workers.
+Demonstrate the failing test first. Implement the smallest complete playable behavior, run the card check, inspect the diff and commit the listed files only. The lead integrates shared changes, pushes the working Vercel branch and owns the plan, browser verification and release.
+All four family members must participate throughout, with any walker leading. Give each a visible job. Keep play tactile, forgiving, original, vegan and accessible. Check open assets and licenses before creating models. Preserve village progress, touch, keyboard and reduced motion.
+Report branch, commit, files, checks with exit codes, remaining integration checks and risks.
