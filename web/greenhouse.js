@@ -99,16 +99,23 @@ export function advance(state, elapsedMs) {
   return grow(state, elapsedMs).length > 0
 }
 
+function doubleYield(state, index) {
+  const pot = state.pots[index]
+  if (index % 3 !== 1 || pot?.seed !== 'turnip' || pot.stage !== 'ready' || !state.picked.includes('aurora')) return false
+  return [index-1,index+1].every(i => state.pots[i]?.stage === 'ready' && state.pots[i].seed !== 'turnip')
+}
+
 export function harvest(state, index, bag) {
   const pot = state?.pots?.[index]
   if (!pot || pot.stage !== 'ready') return false
   const seed = pot.seed ?? 'frostbell'
+  const yieldCount = doubleYield(state,index) ? 2 : 1
   const item = seed === 'turnip' ? 'vegetable' : 'flower'
   if (item === 'flower' && !state.picked.includes(seed)) state.picked.push(seed)
   state.pots[index] = null
   if (bag && typeof bag === 'object') {
     const count = Number.isSafeInteger(bag[item]) && bag[item] > 0 ? bag[item] : 0
-    bag[item] = Math.min(9999, count + 1)
+    bag[item] = Math.min(9999, count + yieldCount)
   }
   return true
 }
@@ -121,7 +128,7 @@ export function scenery(state) {
     const base = potAt(i)
     props.push(pot.stage === 'ready'
       ? {...base, kind: pot.seed === 'turnip' ? 'vegetable' : 'bloom', color: colour(pot.color, PALETTE[i % PALETTE.length])}
-      : base)
+      : pot.stage === 'grow' ? {...base, color: pot.color} : base)
   }
   return props
 }
@@ -186,7 +193,7 @@ function label(state, index) {
     ? `, ${amount(secondsLeft(state.pots[index]), 'second')} left` : ''
   const pot = state.pots[index]
   const words = stage === 'ready' && pot.seed === 'turnip' ? 'ripe' : WORDS[stage].toLowerCase()
-  return `${NAMES[index]} pot, ${pot ? crop(pot) + ', ' : ''}${words}${timer}. ${ACTION[stage]}`
+  return `${NAMES[index]} pot, ${pot ? crop(pot) + ', ' : ''}${words}${timer}. ${doubleYield(state,index) ? 'Harvest 2' : ACTION[stage]}`
 }
 
 function amount(count, noun) {
@@ -227,7 +234,7 @@ export function open(ctx) {
       if (dead || button.disabled) return
       selected = seed
       updateBag()
-      say(`${name} selected. Pick an empty pot.`)
+      say(`${name} selected. Tap an empty pot.`)
     })
     tray.append(button)
   }
@@ -235,7 +242,7 @@ export function open(ctx) {
   const shelf = doc.createElement('div')
   shelf.className = 'gh-shelf'
   shelf.setAttribute('role', 'group')
-  shelf.setAttribute('aria-label', 'Six clay pots, two shelves')
+  shelf.setAttribute('aria-label', 'Six pots, back row then front row')
 
   const bagLine = doc.createElement('p')
   bagLine.className = 'gh-bag'
@@ -247,7 +254,10 @@ export function open(ctx) {
   live.className = 'gh-live'
   live.setAttribute('role', 'status')
   live.setAttribute('aria-live', 'polite')
-  live.textContent = 'Pick a seed, plant in an empty pot, then water once.'
+  live.textContent = doubleYield(state,1) || doubleYield(state,4) ? 'Pick the middle turnip first for two!'
+    : state.pots.some(p => p?.stage === 'ready') ? 'Tap a golden pot to harvest.'
+    : state.pots.some(p => p?.stage === 'dry') ? 'Tap a blue pot to water it.'
+    : 'Choose a free seed, then tap a pot.'
 
   const buttons = []
   for (let i = 0; i < POTS; i++) {
@@ -265,7 +275,7 @@ export function open(ctx) {
   const hint = doc.createElement('p')
   hint.className = 'gh-hint'
   hint.setAttribute('aria-live','polite')
-  root.append(lead, tray, hint, shelf, bagLine, live)
+  root.append(lead, tray, shelf, live, hint, bagLine)
   ctx.root.replaceChildren(root)
 
   function say(text) {
@@ -281,9 +291,9 @@ export function open(ctx) {
       button.dataset.picked = String(state.picked.includes(seed))
       button.setAttribute('aria-label', SEEDS[seed].name + (state.picked.includes(seed) ? ', collected' : ''))
     }
-    hint.textContent = state.picked.includes('aurora') ? 'Winter bouquet complete! Frostbell · Rose · Aurora'
-      : crossed(state) ? 'Rare Aurora unlocked! Harvest it to finish the winter bouquet.'
-      : `Harvest Frostbell + Rose to cross Aurora · ${state.picked.length}/2`
+    hint.textContent = state.picked.includes('aurora') ? 'Bouquet complete! Pick a ripe turnip between two blooms for double yield.'
+      : crossed(state) ? 'Grow and pick Aurora to finish your bouquet.'
+      : `Pick Frostbell + Rose to unlock Aurora · ${state.picked.length}/2`
   }
 
   function paint(index) {
@@ -294,12 +304,11 @@ export function open(ctx) {
     button.disabled = stage === 'grow'
     const pot = state.pots[index]
     const art = stage === 'ready' ? botanical(pot.seed ?? 'frostbell', true) : ART[stage]
+    const action = stage === 'grow' ? `${secondsLeft(pot)}s`
+      : doubleYield(state,index) ? 'Harvest 2' : stage === 'empty' ? 'Plant' : ACTION[stage]
     button.innerHTML = `<div class="gh-art">${art}</div>
-      <div class="gh-copy">
-        <strong class="gh-name">${NAMES[index]}</strong>
-        <div class="gh-state">${pot ? crop(pot) : WORDS[stage]}</div>
-        <div class="gh-action">${stage === 'grow' ? `${secondsLeft(state.pots[index])}s` : ACTION[stage]}</div>
-      </div>`
+      <div class="gh-copy"><strong>${pot ? crop(pot) : 'Empty'}</strong>
+        <div class="gh-action">${action}</div></div>`
     if (index === hovered) button.dataset.hover = 'true'
   }
 
@@ -323,22 +332,20 @@ export function open(ctx) {
     let changed = false
     if (stage === 'empty') {
       changed = plant(state, index, selected)
-      say(changed ? `${SEEDS[selected].name} planted in ${NAMES[index].toLowerCase()}. Water it next.` : 'That pot is already taken.')
+      say(changed ? `${SEEDS[selected].name} planted. Tap again to water.` : 'That pot is already taken.')
     } else if (stage === 'dry') {
       changed = water(state, index)
-      say(changed ? 'The seed drinks. Keep the shelf warm while it sprouts.' : 'That pot is already watered.')
+      say(changed ? 'Watered! Ready in 8 seconds.' : 'That pot is already watered.')
     } else if (stage === 'ready') {
-      const name = crop(state.pots[index])
+      const name = doubleYield(state,index) ? 'Two turnips' : crop(state.pots[index])
       changed = harvest(state, index, bag)
       say(changed ? `${name} added to your bag.` : 'This bloom is already gathered.')
     } else {
       say(`${amount(secondsLeft(state.pots[index]), 'second')} until harvest.`)
     }
     if (changed) {
-      try { ctx.save() } catch { /* keep playing in memory */ }
-      persistedAt = last ?? 0
-      paint(index)
-      updateBag()
+      persist()
+      paintAll()
     }
     return changed
   }
@@ -360,10 +367,13 @@ export function open(ctx) {
     if (delta > 0) {
       const opened = grow(state, delta)
       for (const index of opened) {
-        paint(index)
         say(`${crop(state.pots[index])} ready in the ${NAMES[index].toLowerCase()} pot.`)
       }
-      if (opened.length) persist()
+      if (opened.length) {
+        if (doubleYield(state,1) || doubleYield(state,4)) say('Pick the middle turnip first for two!')
+        paintAll()
+        persist()
+      }
       else if (state.pots.some(pot => pot?.stage === 'grow') &&
         now - persistedAt >= 1000) {
         persist()
