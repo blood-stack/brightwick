@@ -44,6 +44,14 @@ export function favor(data,actorId,location) {
   return {feature,label,text}
 }
 
+export function recommendFavor(data,preferredActorId) {
+  for(const actorId of [preferredActorId,...cast.map(c=>c.id)]) {
+    const request=favor(data,actorId)
+    if(request) return {actorId,...request}
+  }
+  return null
+}
+
 export function scene(data,id) {
   const {done}=data.story
   const narration=text=>({id,speaker:-1,feature:'characters',text})
