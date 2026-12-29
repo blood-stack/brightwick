@@ -1,3 +1,4 @@
+import {storyCompass,storyQuests} from './story-compass.js'
 import {recommend} from './quests.js'
 import {frameActivity,modelAt} from './scene.js'
 import {groundPoint} from './village-state.js'
@@ -23,7 +24,7 @@ function showPlace(m,w,h,q,t) {
 
 export function guide(data,pause) {
   const box=document.querySelector('#guide'),quest=box.querySelector('#quest')
-  const arrow=quest.querySelector('svg'), next=box.querySelector('#another')
+  const compass=storyCompass(quest,data), next=box.querySelector('#another')
   const tip=box.querySelector('#quest-tip'), label=quest.querySelector('strong')
   const reduced=matchMedia('(prefers-reduced-motion: reduce)')
   let list=[],current,star,start,showStar=false,arrival=false,until=0,chosen
@@ -35,7 +36,6 @@ export function guide(data,pause) {
     if(!q) return
     label.textContent=q.label
     quest.title='Show me (N) · '+q.tip
-    quest.setAttribute('aria-label',q.label+' · Show me')
   }
   function stop() {
     start=undefined
@@ -62,7 +62,7 @@ export function guide(data,pause) {
     get active(){return start!=null},
     stop,
     refresh(room,reset=false) {
-      list=recommend(data,room)
+      list=storyQuests(data,room,recommend(data,room))
       if(reset || !list.some(q=>q.id===chosen)) chosen=undefined
       const q=list.find(q=>q.id===chosen)??list[0]
       if(reset || current?.id!==q?.id) {
@@ -78,7 +78,9 @@ export function guide(data,pause) {
     view(frame,action,x,z) {
       if(!current) return
       const now=performance.now(), q=current, m=frame.camera
-      const near=action===(q.room?q.feature:doors[q.feature]??q.feature)
+      const near=['paving','decorating','characters','party'].includes(q.feature)
+        ? Math.hypot(q.x-x,q.z-z)<1.2
+        : action===(q.room?q.feature:doors[q.feature]??q.feature)
       if(near!==arrival) {
         arrival=near
         box.classList.toggle('arrived',near)
@@ -95,12 +97,7 @@ export function guide(data,pause) {
         if(!reduced.matches && f>0) showPlace(m,innerWidth,innerHeight,q,f*f*(3-2*f))
         if(elapsed>=2500) stop()
       } else if(now>=until && !tip.hidden) tip.hidden=true
-      const dx=q.x-x,dz=q.z-z
-      const u=(m[0]*dx+m[8]*dz)*innerWidth
-      const v=(m[1]*dx+m[9]*dz)*innerHeight
-      const heading=near?0:Math.round(Math.atan2(u,v)*180/Math.PI)
-      const angle=heading+'deg'
-      if(arrow.style.rotate!==angle) arrow.style.rotate=angle
+      compass(q,m,x,z,near)
       if(near && start==null) showStar=false
       if(!showStar || !star) return
       const bob=reduced.matches?0:Math.sin(now*.0035)*.085

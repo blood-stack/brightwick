@@ -1,0 +1,13 @@
+#quest svg{flex:none;width:36px;height:36px;margin-left:-5px;stroke:none}
+#quest .needle,#quest .heart{transform-origin:50% 50%}
+#quest .heart,#guide.arrived .needle{display:none}
+#guide.arrived .heart{display:block;filter:drop-shadow(0 0 3px #ffcc65)}
+#quest [data-done="1"] .pips circle:first-child,
+#quest [data-done="2"] .pips circle:nth-child(-n+2),
+#quest [data-done="3"] .pips circle:nth-child(-n+3),
+#quest [data-done="4"] .pips circle{fill:#ffd355;stroke:#ffdc72}
+@media(prefers-reduced-motion:no-preference){
+  #guide.arrived .heart{animation:compass-beat .32s ease-out}
+  @keyframes compass-beat{0%{scale:.75}55%{scale:1.16}100%{scale:1}}
+}
+@media(max-width:365px){#quest svg{width:32px;height:32px}}

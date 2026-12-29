@@ -29,3 +29,15 @@ Both node tests/snow-ball.mjs and pnpm test exited 0. The focused checks covered
 The guide returns actorId, feature, label and text, or null when all four favors are done. The free Frostbell and snowberry starters keep the garden and stove available with an empty bag. The guide never spends supplies or changes the save.
 
 The new test exited 1 on missing recommendFavor, then passed alongside pnpm test. The same story test passed with the village state, paving and achievement modules from dba5b66 and greenhouse from 675f82e loaded in memory. A ready pot alone earned nothing. Harvesting a turnip left Helen’s request open. Picking a Frostbell, Rose and neighboring Aurora still counted once. Every walker landed a fish, cooked a free meal, placed a chair and undid a path without losing credit. Invalid entries were ignored. Valid saved friend IDs remain authoritative after removal. The host owns guide presentation and Chrome checks.
+
+## Winter compass
+
+- [x] Test direction with real camera matrices, room routing, arrival and changing favor progress.
+- [x] Reuse the existing quest button, tap preview and keyboard support. Keep explicit side quests available.
+- [x] Verify focused tests and the full suite. Leave phone and Chrome walkthroughs to integration.
+
+The original guide files matched preview/village. The guide now calls storyQuests(data,room,list) on refresh. It prefers the walking friend’s unfinished favor, then the remaining cast order. The house offers Kevin’s furniture option. Outside, the last invitation leads to the tree at (0, 7.4). Open Story to celebrate. Marking party returns to normal suggestions. Without a registered story save, all original quests stay available.
+
+The existing button keeps N, focus, tap preview and side quest cycling. The dial shows four progress lights and a heart at arrival. Screen readers get an eight-way direction relative to the display. The camera projection accounts for screen aspect, tilt and rotation. Only the heart scales briefly, and only when motion is allowed. No additional art files or models.
+
+The first compass test exited 1 on the absent module. Then node tests/story-compass.mjs, node tests/snow-ball.mjs and pnpm test exited 0. Compass checks covered 320×568 and 900×400 projections, four headings, diagonal tilt, the guide preview under reduced motion, side quest cycling, rooms and party arrival. Integration must register story, update it before guide refresh, include both focused tests and check the rendered button in Chrome.
