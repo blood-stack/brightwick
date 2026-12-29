@@ -1,10 +1,23 @@
 namespace brightwickcore
 
+// Stretch the painted eyes over the two front rings without shifting the scalp or chin.
+priv fn face_mesh(mut m: Mesh, y: f32, w: f32, h: f32, d: f32, tile: i32) {
+    let start = m.vertices.len()
+    shape(mut m, 7, 0.0, y, 0.0, w, h, d, 0.0, 0.0, 0xffffff, tile)
+    for i in start..m.vertices.len() {
+        let v = m.vertices[i]
+        if v.nz > 0.25 && (v.v - 0.5).abs() < 0.10 {
+            v.v = 0.5 + (v.v - 0.5) * 0.76
+            m.vertices[i] = v
+        }
+    }
+}
+
 priv fn portrait(mut m: Mesh, id: i32) {
     let helen = id == 1
     let y: f32 = if helen { 1310.0 } else { 1385.0 }
     let radius: f32 = if helen { 228.0 } else { 206.0 }
-    shape(mut m, 7, 0.0, y, 0.0, radius * 2.0, 501.0, 433.0, 0.0, 0.0, 0xffffff, 8 + id)
+    face_mesh(mut m, y, radius * 2.0, 501.0, 433.0, 8 + id)
     smile(mut m, y, radius, helen)
     if !helen {
         for s in [1.0f32, -1.0] {
@@ -53,8 +66,8 @@ priv fn smile(mut m: Mesh, y: f32, radius: f32, open: bool) {
         for i in 0..17 {
             let t = i.to_f32() / 8.0 - 1.0
             let x = t * width
-            let top = if !open { -116.0 + 18.0 * t * t } else if teeth { -108.0 + 5.0 * t * t } else { -104.0 + 7.0 * t * t }
-            let depth: f32 = if !open { 8.0 } else if teeth { 11.0 } else { 30.0 }
+            let top = if !open { -116.0 + 21.0 * t * t } else if teeth { -108.0 + 5.0 * t * t } else { -104.0 + 7.0 * t * t }
+            let depth: f32 = if open && !teeth { 30.0 } else { 11.0 }
             let lift: f32 = if teeth { 5.0 } else { 3.0 }
             let a = m.vertices.len().to_u32()
             for h in [top, top - 2.0 - depth * std.f32.sqrt(1.0 - t * t)] {
