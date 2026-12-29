@@ -1,0 +1,48 @@
+namespace brightwickcore
+
+priv fn wall_emblem(mut m: Mesh, x: f32, theme: i32) {
+    if theme == 1 {
+        for side in [-1.0f32,1.0] {
+            part(mut m,5,x+side*0.082,2.89,-3.865,0.23,0.095,0.038,0.0,0.0,side*0.52,0x94c59a,0)
+            part(mut m,5,x+side*0.069,2.77,-3.854,0.15,0.15,0.062,0.0,0.0,0.0,0xff8163,0)
+        }
+        part(mut m,5,x,2.68,-3.841,0.15,0.15,0.061,0.0,0.0,0.0,BRASS,0)
+    } else if theme == 2 {
+        for twist in [0.0f32,0.7854] {
+            part(mut m,0,x,2.78,-3.87+twist*0.008,0.22,0.22,0.023,0.0,0.0,twist,0xffde98,0)
+        }
+        part(mut m,0,x,2.78,-3.846,0.11,0.11,0.031,0.0,0.0,0.7854,0x98cdfc,0)
+    } else {
+        for level in 0..3 {
+            let t = level.to_f32()
+            part(mut m,6,x,2.68+t*0.108,-3.865,0.47-t*0.089,0.23,0.105,0.0,0.0,0.0,0xc6e7bb,0)
+        }
+    }
+}
+
+pub fn room_finish(mut m: Mesh, theme: i32) {
+    let paper: u32 = if theme == 1 { 0xa53c55 } else if theme == 2 { 0x515b95 } else { 0x347864 }
+    let trim: u32 = if theme == 1 { 0x672038 } else if theme == 2 { 0x33365f } else { 0x18463f }
+    let glow: u32 = if theme == 1 { 0xffac74 } else if theme == 2 { 0xbcdcff } else { 0xffd37c }
+    for side in [-1.0f32,1.0] {
+        // Leave the central window and the structural posts at ±3 exposed.
+        for bay in [0i32,1] {
+            let x = side*(if bay == 0 { 2.1f32 } else { 4.0 })
+            let w: f32 = if bay == 0 { 1.6 } else { 1.8 }
+            part(mut m,0,x,1.74,-3.914,w,2.82,0.038,0.0,0.0,0.0,paper,16)
+            for edge in [-1.0f32,1.0] {
+                board(mut m,x+edge*(w*0.5-0.05),1.74,-3.872,0.082,2.81,0.055,trim)
+            }
+            board(mut m,x,3.065,-3.868,w,0.11,0.066,trim)
+            board(mut m,x,2.996,-3.857,w,0.035,0.078,BRASS)
+            wall_emblem(mut m,side*(if bay == 0 { 1.89f32 } else { 4.05 }),theme)
+        }
+        // A bracket projects just beyond the panelling, clear of the pantry.
+        let x = side*4.6
+        board(mut m,x,2.51,-3.81,0.26,0.61,0.19,trim)
+        part(mut m,4,x,2.53,-3.685,0.27,0.36,0.24,0.0,0.0,0.0,glow,6)
+        part(mut m,6,x,2.79,-3.685,0.48,0.2,0.37,0.0,0.7854,0.0,trim,0)
+        board(mut m,x,2.34,-3.688,0.33,0.06,0.28,BRASS)
+        part(mut m,5,x,2.26,-3.68,0.12,0.17,0.12,0.0,0.0,0.0,BRASS,0)
+    }
+}
