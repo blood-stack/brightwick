@@ -23,21 +23,18 @@ export const PALETTE = Object.freeze([
 
 const WALKERS = ['Kevin', 'Helen', 'Filippe', 'Harry']
 
-// Existing courtyard fixtures. Squares cover the cottages and bench; circles
-// cover the tree, pond, snowmen and their snow piles.
+// Match placeable(0, x, z) and clear() before the engine is available.
+const CLEARANCE = 0.46
 const FIXTURES = [
-  {x: -7, z: -7, rx: 2.7, rz: 2.4},
-  {x: 0, z: -8, rx: 2.7, rz: 2.4},
-  {x: 7, z: -7, rx: 2.7, rz: 2.4},
-  {x: 0, z: -2, r: 1.7},
-  {x: 6, z: 3, r: 2.8},
-  {x: -5, z: 2, rx: 1.9, rz: 0.9},
-  // Keep both thresholds and the cells in front of them walkable.
-  {x: -7, z: -5, rx: 1.2, rz: 1.2},
-  {x: 0, z: -6, rx: 1.2, rz: 1.2}
+  {x: -7, z: -7, rx: 2.25, rz: 2},
+  {x: 0, z: -8, rx: 2.25, rz: 2},
+  {x: 7, z: -7, rx: 2.25, rz: 2},
+  {x: -5, z: 2, rx: 1.6, rz: 0.55}
 ]
 
-const SNOWMEN = [
+const OBSTACLES = [
+  [0, -2, 1.45],
+  [6, 3, 2.5],
   [-3.85, -1.35, 0.48],
   [3.9, -0.65, 0.48],
   [-4.65, -2.85, 0.85],
@@ -45,14 +42,12 @@ const SNOWMEN = [
   [-8.4, 0.1, 1.25],
   [9.2, -0.65, 1.12],
   [-6.3, 7.5, 0.96],
-  [6.8, 8.3, 1.2]
-]
-
-const PILES = [
-  [-4.59, -1.17, 0.5],
-  [-3.11, -1.17, 0.5],
-  [3.16, -0.47, 0.5],
-  [4.64, -0.47, 0.5]
+  [6.8, 8.3, 1.2],
+  // Keep the editor’s wider snow piles on both sides of each snowman.
+  [-4.59, -1.17, 0.44],
+  [-3.11, -1.17, 0.44],
+  [3.16, -0.47, 0.44],
+  [4.64, -0.47, 0.44]
 ]
 
 function inside(x, z) {
@@ -60,15 +55,17 @@ function inside(x, z) {
 }
 
 function blocked(x, z) {
-  for (const fixture of FIXTURES) {
-    const dx = x - fixture.x, dz = z - fixture.z
-    if (fixture.r != null) {
-      if (dx * dx + dz * dz <= fixture.r * fixture.r) return true
-    } else if (Math.abs(dx) <= fixture.rx && Math.abs(dz) <= fixture.rz) return true
+  for (const door of [-7, 0, 7]) {
+    if (Math.abs(x - door) < 1.5 && z <= (door === 0 ? -4 : -3)) return true
   }
-  for (const [x0, z0, radius] of [...SNOWMEN, ...PILES]) {
-    const dx = x - x0, dz = z - z0, reach = radius + 0.4
-    if (dx * dx + dz * dz <= reach * reach) return true
+  for (const fixture of FIXTURES) {
+    const dx = Math.max(0, Math.abs(x - fixture.x) - fixture.rx)
+    const dz = Math.max(0, Math.abs(z - fixture.z) - fixture.rz)
+    if (dx * dx + dz * dz < CLEARANCE * CLEARANCE) return true
+  }
+  for (const [x0, z0, radius] of OBSTACLES) {
+    const dx = x - x0, dz = z - z0, reach = radius + CLEARANCE
+    if (dx * dx + dz * dz < reach * reach) return true
   }
   return false
 }

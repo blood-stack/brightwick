@@ -1,3 +1,5 @@
+import {readFileSync} from 'node:fs'
+import {owner} from '../web/runtime.js'
 import assert from 'node:assert/strict'
 import {restore, open, scenery, PALETTE} from '../web/paving.js'
 
@@ -125,6 +127,23 @@ assert.deepEqual(dirty.tiles, [{x: 1, z: 1, color: SNOW}, {x: 2, z: 2, color: PI
 // Every grid cell is offered once and the saved array never grows past the cap.
 const grid = []
 for (let x = -11; x <= 11; x++) for (let z = -11; z <= 11; z++) grid.push({x, z, color: HONEY})
+// Saves load before the engine. Keep the three extra snow-pile exclusions.
+const engine = await owner(readFileSync(new URL('../deploy/brightwick.wasm', import.meta.url)))
+const extra = new Set(['-3,-2', '3,-1', '3,0'])
+const mismatch = []
+for (const tile of grid) {
+  const {x, z} = tile
+  const expected = engine.allowed(0, x, z) && !extra.has(x + ',' + z)
+  const raw = {tiles: [tile]}
+  if (Boolean(restore(raw).tiles.length) !== expected || Boolean(scenery(raw).length) !== expected) mismatch.push([x, z])
+}
+assert.deepEqual(mismatch, [])
+const protectedCells = [[7,-4], [-7,-3], [0,-4], [8,-11], [-7,2], [4,5], [-5,8], [10,-2]]
+const valid = {x: 7, z: -2, color: PINE, turn: 3}
+const mixed = {tiles: [...protectedCells.map(([x,z]) => ({x,z,color:HONEY})), valid]}
+assert.deepEqual(restore(mixed).tiles, [valid])
+assert.deepEqual(scenery(mixed), [{kind: 'path', ...valid}])
+
 const capped = restore({tiles: grid})
 assert.equal(capped.tiles.length, 160)
 assert.equal(new Set(capped.tiles.map(tile => tile.x + ',' + tile.z)).size, 160)
