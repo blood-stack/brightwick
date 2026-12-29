@@ -150,22 +150,39 @@ test "knit curves over the chest and narrows into the hem" {
     }
 }
 
-test "Harry has bare paws and blue fabric soles" {
-    for joint in 2..6 {
+test "Harry keeps bare hands" {
+    for joint in 2..4 {
         let m = mesh()
         character(mut m, 3, joint.to_i32())
         let fur = false
-        let sole = false
         for v in m.vertices {
             if v.rgba == 0x609bd4 { fur = true }
-            if joint >= 4 { assert v.z.abs() < 0.10 }
-            if v.rgba == 0x997329 {
-                assert v.y < 0.002
-                if v.y.abs() < 0.001 { sole = true }
-            }
             assert v.rgba != 0x273353
         }
-        assert fur && (joint < 4 || sole)
+        assert fur
+    }
+}
+
+test "Helen has red toes and pink laces, Kevin and Harry share high tops" {
+    for id in [0i32, 1i32, 3i32] {
+        for joint in 4..6 {
+            let m = mesh()
+            character(mut m, id, joint.to_i32())
+            let toe = false
+            let upper = false
+            let tread = false
+            for v in m.vertices {
+                if v.y.abs() < 0.001 { tread = true }
+                if id == 1 {
+                    if v.rgba == 0x3430de && v.z > 0.16 { toe = true }
+                    if v.rgba == 0xd3c0ff && v.z > 0.11 { upper = true }
+                } else {
+                    if v.rgba == 0xfaf8fa && v.z > 0.16 { toe = true }
+                    if v.rgba == 0x21191a && v.y > 0.16 && v.z > 0.07 { upper = true }
+                }
+            }
+            assert toe && upper && tread
+        }
     }
 }
 
