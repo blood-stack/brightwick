@@ -486,3 +486,47 @@ for(let mask=1;mask<64;mask++){
 assert.equal(combinations,41)
 assert.equal(served.size,7)
 console.log('Served all 41 recipes across seven prepared meals')
+
+{
+  const {handle, root, ctx} = host()
+  const tap = name => find(root,'cook-'+name).dispatch('click')
+  const data = {camera:new Float32Array(16)}
+  for(let i=1;i<=3;i++){
+    tap('request')
+    start(handle)
+    if(i===2){
+      tap('cancel')
+      assert.equal(ctx.state.streak,1)
+      start(handle)
+    }
+    inZone(handle,clock())
+    handle.key({code:'Enter',target:null})
+    assert.equal(ctx.state.streak,i)
+    assert.equal(ctx.bag.meal,i)
+    assert.equal(ctx.saves,i)
+    handle.view(data,320,568)
+    assert.equal(data.parts.length,i+1)
+    assert.match(find(root,'cook-request').getAttribute('aria-label'),new RegExp(i+' in a row'))
+  }
+  assert.deepEqual(data.parts.map(item=>item.mesh.id),[7,9,14,10])
+  const saved = restore(JSON.parse(JSON.stringify(ctx.state)))
+  assert.equal(saved.bestStreak,3)
+  assert.equal(saved.streak,3)
+  tap('request')
+  start(handle)
+  tap('action')
+  assert.equal(ctx.state.streak,0)
+  assert.equal(ctx.state.bestStreak,3)
+  assert.equal(ctx.saves,4)
+  assert.equal(ctx.bag.meal,3)
+  const casual=host({state:saved})
+  start(casual.handle)
+  inZone(casual.handle,clock())
+  casual.handle.key({code:'Enter',target:null})
+  assert.equal(casual.ctx.state.streak,0)
+  assert.equal(casual.ctx.state.bestStreak,3)
+  assert.equal(casual.ctx.bag.meal,1)
+}
+assert.deepEqual(restore({streak:-2,bestStreak:1.2}),fresh)
+assert.equal(restore({meals:2,streak:999999,bestStreak:999999}).bestStreak,2)
+console.log('Three-course guest table, streak restore, cancellation, miss and casual play passed')
