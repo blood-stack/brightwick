@@ -86,7 +86,9 @@ for(let look=0;look<3;look++){
     })
     const poses=new Set()
     for(let i=0;i<6;i++){
-      for(const t of [0,431,950,1560,2320]){
+      const duration=emotes[i].duration
+      assert.ok(duration>=8000 && duration<=14000)
+      for(const t of [431,950,1560,2320,...Array.from({length:97},(_,k)=>k*duration/96)]){
         const f=fresh()
         assert.equal(dance(f,i,t),true)
         assert.deepEqual(f.actors,actors)
@@ -111,9 +113,13 @@ for(let look=0;look<3;look++){
         assert.ok(dance(f,i,t,reduced))
         return f.instances.slice(start,start+96)
       }
-      assert.deepEqual(pose(431),pose(3200*1000+431))
-      const seam=pose(3200)
-      for(const t of [3199,3201]) assert.ok(pose(t).every((v,j)=>Math.abs(v-seam[j])<.012))
+      const phrases=[0,1,2,3].map(k=>pose(k*duration/4+431))
+      for(const [n,a] of phrases.entries()) for(const b of phrases.slice(n+1)){
+        assert.ok(a.some((v,j)=>Math.abs(v-b[j])>.12),`Similar phrases for ${id} in ${i}`)
+      }
+      assert.deepEqual(pose(431),pose(duration*1000+431))
+      const seam=pose(duration)
+      for(const t of [duration-1,duration+1]) assert.ok(pose(t).every((v,j)=>Math.abs(v-seam[j])<.012))
       const reduced=pose(400,true)
       assert.deepEqual(reduced.subarray(0,16),original.subarray(start,start+16))
       assert.deepEqual(pose(3600000,true),reduced)
@@ -126,10 +132,10 @@ for(let look=0;look<3;look++){
         return f.camera.slice()
       }
       const close=shot(500)
-      for(const t of [3199,3200,3201,3600000]) assert.deepEqual(shot(t),close)
+      for(const t of [...emotes.map(e=>e.duration),3600000]) assert.deepEqual(shot(t),close)
     }
     assert.equal(poses.size,6)
   }
 }
-assert.equal(respond(game.frame([0,0,0,0,1,1,0],0,1),5,3200+820),-1)
+assert.equal(respond(game.frame([0,0,0,0,1,1,0],0,1),5,emotes[5].duration+820),-1)
 console.log('🌟 Six emotes passed across four walkers and three outfits')
