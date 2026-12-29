@@ -61,10 +61,28 @@ pub fn part(mut m: Mesh, kind: i32, x: f32, y: f32, z: f32, w: f32, h: f32, d: f
     if kind == 0 { box_mesh(mut m, piece) }
     else if kind == 8 { paving(mut m, piece) }
     else if kind == 9 {
-        // Eight sloping faces meet at the crown. Cut corners leave pockets of snow.
+        // Half and three-quarter turns split the stone across opposite axes.
+        if ry > 3.0 {
+            let xs = [-1.0f32,-1.0,1.0,1.0]
+            for side in [-1.0f32,1.0] {
+                let base = m.vertices.len().to_u32()
+                let center = side*0.52
+                emit_vertex(mut m,piece,math.Vec3.new(center,1.0,0.0),math.Vec3.Y,0.5,0.5)
+                for i in 0..4 {
+                    let x = xs[i]
+                    let z = xs[(i+1)%4]
+                    let normal = math.Vec3.new(x*0.32,1.0,z*0.16).mul(piece.radius)
+                    emit_vertex(mut m,piece,math.Vec3.new(center+x*0.48,0.2,z),normal,0.5+x*0.5,0.5+z*0.5)
+                    triangle(mut m,base,base+1+i.to_u32(),base+1+((i+1)%4).to_u32())
+                }
+            }
+            return
+        }
+        // A quarter turn opens the corners to form a regular octagon.
         let base = m.vertices.len().to_u32()
         emit_vertex(mut m,piece,math.Vec3.Y,math.Vec3.Y,0.5,0.5)
-        let xs = [-0.78f32, -1.0, -1.0, -0.78, 0.78, 1.0, 1.0, 0.78]
+        let edge = if ry > 1.0 { 0.414f32 } else { 0.78f32 }
+        let xs = [-edge, -1.0, -1.0, -edge, edge, 1.0, 1.0, edge]
         for i in 0..8 {
             let x = xs[i]
             let z = xs[(i+2)%8]
