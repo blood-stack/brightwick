@@ -26,7 +26,8 @@ const kitchen = (x, z) => Math.hypot(x + 3, z + 3) <= 2
 function reserved(x, z) {
   if (x === 0) return 'the central aisle'
   if (z >= 2) return 'the entrance'
-  if (kitchen(x, z)) return 'the kitchen'
+  if (z === -3) return 'the rear fixtures'
+  if ((x < 0 && z <= -2) || kitchen(x, z)) return 'the kitchen'
   return null
 }
 

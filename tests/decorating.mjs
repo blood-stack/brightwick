@@ -1,3 +1,6 @@
+import {readFileSync} from 'node:fs'
+import {owner} from '../web/runtime.js'
+import {activityAt} from '../web/village-state.js'
 import assert from 'node:assert/strict'
 import {restore, open, scenery} from '../web/decorating.js'
 
@@ -95,10 +98,15 @@ function key(controller, code, extra = {}) {
 // The specification's own floor: 9 by 7 cells, minus the aisle, entrance,
 // kitchen and the player's cell.
 const kitchen = (x, z) => Math.hypot(x + 3, z + 3) <= 2
+const engine = await owner(readFileSync('deploy/brightwick.wasm'))
 const playable = []
 for (let z = -3; z <= 3; z++) {
   for (let x = -4; x <= 4; x++) {
-    if (x !== 0 && z < 2 && !kitchen(x, z)) playable.push({x, z})
+    const allowed = engine.allowed(2, x, z) && x !== 0 && z < 2 && !kitchen(x, z)
+    const raw = {pieces: [{kind: 'chair', x, z, turn: 2}]}
+    assert.deepEqual(restore(raw).pieces, allowed ? raw.pieces : [], `restore ${x},${z}`)
+    assert.equal(scenery(raw).length, Number(allowed), `scenery ${x},${z}`)
+    if (allowed) playable.push({x, z})
   }
 }
 
@@ -131,6 +139,24 @@ for (const bad of ['nope', false, 3, [], {pieces: 'x'}, {pieces: {}}, {pieces: [
 }
 const longSave = {pieces: playable.map(({x, z}, i) => ({kind: ['chair', 'table', 'lamp', 'vase'][i % 4], x, z, turn: i % 4}))}
 const capped = restore(longSave)
+assert.deepEqual(restore({pieces: [{kind: 'lamp', x: -1, z: -2}, ...capped.pieces]}), capped)
+
+// Even the densest save leaves a route from the mat to the kitchen and back.
+engine.arrange(2, scenery(capped))
+function walkTo(axis, target) {
+  const input = [0,0,0,0,1.6,1.27,0]
+  let {actors} = engine.frame(input,0,1)
+  for (let i = 0; i < 160 && Math.abs(target - actors[axis]) > .04; i++) {
+    input[axis] = Math.sign(target - actors[axis])
+    actors = engine.frame(input,1,1).actors
+  }
+  assert.ok(Math.abs(target - actors[axis]) <= .04)
+  return activityAt(2, actors[0], actors[1])
+}
+walkTo(1,-2)
+assert.equal(walkTo(0,-2), 'cooking')
+walkTo(0,0)
+assert.equal(walkTo(1,2.8), 'exit')
 assert.equal(capped.pieces.length, 24)
 for (const piece of capped.pieces) {
   assert.ok(!kitchen(piece.x, piece.z) && piece.x !== 0 && piece.z < 2)
