@@ -82,6 +82,10 @@ Review the greenhouse, stove, pond, wardrobe, decorating, paths, market, playgro
 
 - [x] Add a cosy interior with four bedrolls. Enter a pitched tent from either clearing, choose any bag and return outside. Allow sleep before cooking and on repeat visits.
 - [x] Use a 15-second tuck-in, sleep and wake sequence. Flip the visible time between day and night only on completion, keep cooking progress and award the sunrise page on waking to daylight. Remember the phase on reload and leave the village clock alone.
-- [ ] Check four leaders, all bags, two successive sleeps, early exit, reload, both sites, reduced motion, Chrome and release bytes.
+- [x] Check four leaders, all bags, two successive sleeps, early exit, reload, both sites, reduced motion, Chrome and local release bytes.
 
 The forest worker owns tent mesh and bedrolls, the memories worker owns the sleeping poses, and the supper worker owns phase changes and save validation. The lead owns room entry, walking, controls, host rendering, browser checks, integration and release. Keep the ABI and home checkpoint safe. Use the merged plush Filippe model from 254ac05. Restore the same source, deploy bundle and build inputs together on rollback.
+
+The dedicated Chrome tent pass walked to Kevin’s bag, cancelled a nap without changing the time, then slept twice and reloaded both phases. The camera showed all four faces, closed eyes and separate quilts. The release integration includes upstream through ef07cbf. Keep the drawstring models in family 8 and the camping models in family 9. The rebuilt package fingerprint passed the deployment check.
+
+The integrated build passed Blood type checks, 156 release tests, all web checks, the deployment dry run and four complete Chrome playthroughs. Each leader started a 15-second sleep from a different bag and came home with all seven memories. Verified mobile layouts using Chrome emulation. The deployment step compares the tagged site to both public URLs.

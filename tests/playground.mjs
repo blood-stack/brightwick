@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs'
 import {sightlines} from './sightlines.js'
 import {owner} from '../web/runtime.js'
 import {pines,snowmen,bench} from '../web/landmarks.js'
-import {nearby,restore,rest,flurry} from '../web/playground.js'
+import {nearby,restore,rest,flurry,open} from '../web/playground.js'
 
 assert.equal(nearby(0,3),undefined)
 assert.deepEqual(restore({scores:[4,-2,1]}),{scores:[0,0]})
@@ -21,12 +21,14 @@ for(let actor=0;actor<4;actor++){
   game.select(actor)
   const before=game.position()
   const f=game.frame(input,0,1)
-  const friend=(actor+2)%4
-  rest(f,320,568,friend,500,false)
+  const order=[2,0,1,3].map(id=>(id+actor)%4)
+  rest(f,320,568,order,500,false)
   const visible=sightlines(f)(f)
   assert.equal(visible.length,0,'the prop we sit on stays solid')
-  for(const [index,id] of [actor,friend].entries()) {
-    const x=bench.x+(index?1:-1)*.60, z=bench.z
+  for(const [index,id] of order.entries()) {
+    const x=bench.x+(index-1.5)*.66, z=bench.z
+    const body=f.scene[34]*16+id*96
+    for(const part of [body,body+16]) assert.ok((x-bench.x)*f.instances[part+1]>0,'lean toward the middle')
     assert.ok(Math.abs(f.actors[id*4]-x)<.01)
     assert.ok(Math.abs(f.actors[id*4+1]-z)<.32)
     assert.ok(Math.abs(f.instances[(f.scene[26]+f.scene[27]-5+id)*16+12]-x)<.01,'shadow under seated friend')
@@ -35,9 +37,30 @@ for(let actor=0;actor<4;actor++){
     const m=f.camera, dx=x-bench.x,dz=z-bench.z
     if(m[2]*dx+m[10]*dz>=0) continue
     const side=Math.abs(m[0]*dx+m[8]*dz)/Math.hypot(m[0],m[8])
-    assert.ok(side>1.06+1.22*r,'both friends stay clear of the foreground pine')
+    assert.ok(side>1.06+1.22*r,'all four stay clear of the foreground pine')
   }
   assert.deepEqual(game.position(),before)
+}
+{
+  const button={classList:{toggle(){}},setAttribute(){}}, photo={append(){}}
+  const root={querySelector:id=>id==='#play-photo'?photo:button}
+  let portrait
+  globalThis.document={querySelector:()=>({cloneNode(){}})}
+  const play=open({root,landmark:nearby(bench.x,bench.z+1),model(){},groupPhoto:view=>portrait=view})
+  delete globalThis.document
+  function seats(view){
+    const f=game.frame(input,0,1)
+    view(f,320,568)
+    return [0,1,2,3].map(id=>f.actors[4*id])
+  }
+  assert.match(button.textContent,/Shuffle/)
+  const before=seats(play.view)
+  button.onclick()
+  const after=seats(play.view)
+  assert.deepEqual(new Set(after),new Set(before))
+  assert.ok(after.every((x,i)=>x!==before[i]))
+  photo.onclick()
+  assert.deepEqual(seats(portrait),after)
 }
 for(const [i,[x,z,scale]] of pines.entries()){
   const f=game.frame(input,0,1)

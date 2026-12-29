@@ -6,7 +6,7 @@ export function footprints() {
   const marks = new Float32Array(maxPrints * 6)
   const walkers = Array.from({length:4}, () => ({x:0,z:0,distance:0,side:1}))
   let used = 0, ready = false
-  return (actors, ticks) => {
+  return (actors, ticks, riders) => {
     let expired = 0
     for (let i=2; i<used; i+=6) {
       marks[i] += ticks
@@ -22,7 +22,7 @@ export function footprints() {
       w.x = x
       w.z = z
       const distance = Math.hypot(dx,dz)
-      if (!ready || !distance) continue
+      if (!ready || !distance || (id>=2 && riders?.includes(id))) continue
       // Half a swing cycle in move_actor. Carry overshoot across rendered frames.
       const stride = Math.PI / (id < 2 ? 5 : 8)
       w.distance += distance

@@ -4,6 +4,7 @@ Build the module, open the preview in Chrome and check the game before collectin
 
 | Action | Expected |
 |---|---|
+| As Kevin, open Menu near Filippe and pick him up. Switch to Helen, pick up Harry, walk and turn. Put Harry down, then select Filippe. Repeat with the bags swapped between parents. | Both parents turn to show the riders. Each boy peeks out of his own bag, with no second body or separate tracks. Both can lead again on open ground. |
 | Choose Camp in the cottage, pack tofu, reset with R, reload and press G. | The trip survives both resets. Everyone returns to the same safe cottage spot. |
 | Lead as each walker. Follow tracks, the path between both ponds and the tall fir. Go around the ice on either side trail. | Four packs move together. All three illustrated memories persist. Solid ice banks and fir trunks block movement. |
 | Pick berries, mushrooms, greens or nuts. Collect wood, pitch, chop and light. Reload and cancel cooking, then finish a dish. | The tent and supplies persist. Skewers always work. Each family member takes a turn, holds food and eats. No stove or story credit. |

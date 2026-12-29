@@ -454,6 +454,7 @@ export function village(names, pause, portrait, shutter) {
         if(directions.active) directions.stop()
       }
       if(!session && !dancing) directions.stage(input,game)
+      input[9]=Boolean(session?.grouping)
       if(session?.grouping) input[7]=8
       else if(session?.tableau || heldScene) input[7]=session?.tableau??heldScene.stage
       // Both cameras can look far beyond the native walking frustum.
@@ -543,7 +544,7 @@ export function village(names, pause, portrait, shutter) {
       }
       if(!session && !dancing) directions.view(frame,action,x,z)
       if (prop) showCursor(prop)
-      if(ghost) frame.parts=[ghost]
+      if(ghost) (frame.parts??=[]).push(ghost)
     }
   }
 }

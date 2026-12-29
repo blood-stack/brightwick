@@ -75,16 +75,37 @@ function interact() {
 }
 talk.onclick = greeting.onclick = interact
 
-function updateTalk(a) {
+const rides=$('#rides')
+let scoop, pickupSpots
+rides.onclick=e=>{
+  const child=Number(e.target.dataset.child)
+  if(game.carry(child)){
+    if(!reducedMotion.matches) scoop={child,start:performance.now(),x:pickupSpots[child*4],z:pickupSpots[child*4+1]}
+    clear()
+  }
+}
+function updateRides({actors:a,riders,room,player}){
+  pickupSpots=a
+  for(const button of rides.children){
+    const child=Number(button.dataset.child)
+    const down=riders[player]===child
+    button.hidden=room!==0 || player>=2 || (!down && (riders[player]!==0 || riders.includes(child) ||
+      Math.hypot(a[child*4]-a[player*4],a[child*4+1]-a[player*4+1])>=2.5))
+    const label=down?'Put '+names[child]+' down':'Pick up '+names[child]
+    if(button.textContent!==label) button.textContent=label
+  }
+}
+function updateTalk(a,riders) {
   const player=world.actor
   const current=input[0] || input[1] ? player : target
+  const riding=(riders.includes(2)?4:0)|(riders.includes(3)?8:0)
   let ordinary=0
   for(let id=0;id<4;id++) if(!thoughts.topic(id)) ordinary|=1<<id
-  let next=nearbySpeaker(a,greeted|ordinary,current,player)
-  if(next===player) next=nearbySpeaker(a,greeted,current,player)
+  let next=nearbySpeaker(a,riding|greeted|ordinary,current,player)
+  if(next===player) next=nearbySpeaker(a,riding|greeted,current,player)
   if (next===player && greeted) {
     greeted = 0
-    next = nearbySpeaker(a,0,player,player)
+    next = nearbySpeaker(a,riding,player,player)
   }
   if (next===player) next=-1
   if(next===target && talk.classList.contains('thinking')===Boolean(thoughts.topic(next))) return
@@ -274,11 +295,11 @@ stick.onlostpointercapture=e=>{
   stickId=undefined
   $('#stick i').style.transform=''
 }
-function place({camera:m,actors:a}) {
+function place({camera:m,actors:a,riders}) {
   for(let i=0;i<4;i++){
     const x=a[i*4],z=a[i*4+1],y=[1.86,1.76,.98,.98][i]
     const w=m[3]*x+m[7]*y+m[11]*z+m[15]
-    labels.children[i].hidden=world.room!==0 && world.room!==4 && i!==world.actor
+    labels.children[i].hidden=(world.room!==0 && world.room<4 && i!==world.actor) || (i>=2 && riders.includes(i))
     const style=labels.children[i].style
     style.left=(1+(m[0]*x+m[4]*y+m[8]*z+m[12])/w)*50+'%'
     style.top=(1-(m[1]*x+m[5]*y+m[9]*z+m[13])/w)*50+'%'
@@ -350,12 +371,24 @@ function loop(now) {
     if(!data.photo)sceneTime=now*.001
     data.daySeconds=bench && Number.isFinite(metrics.sampleDay)?metrics.sampleDay:world.daySeconds
     if(pack.matches(':popover-open')) {
+      updateRides(data)
       const shown=menuTime(data.daySeconds)
       if(villageTime.textContent!==shown) {
         villageTime.textContent=shown
         villageTime.setAttribute('aria-label','Village time, '+shown)
         const hour=(9+data.daySeconds*.08)%24
         villageTime.classList.toggle('night',hour>=18 || hour<6)
+      }
+    }
+    if(scoop){
+      const t=Math.min(1,(now-scoop.start)/460)
+      const bag=data.parts?.find(part=>part.child===scoop.child)
+      if(t>=1 || data.riders[world.actor]!==scoop.child) scoop=undefined
+      else if(bag){
+        const m=bag.matrix, remaining=(1-t)**2*(1+2*t)
+        m[12]+=(scoop.x-m[12]+.35*m[8])*remaining
+        m[14]+=(scoop.z-m[14]+.35*m[10])*remaining
+        m[13]+=-.42*remaining+.18*Math.sin(t*Math.PI)
       }
     }
     const stats=gpu.draw(data,sceneTime,level,canScale && adapt.probeGPU)
@@ -366,7 +399,7 @@ function loop(now) {
     const thinking=outside && data.thoughts.some(Boolean)
     if(!labels.hidden || thinking) place(data)
     thoughts.update(data,thinking,labels)
-    if(outside) updateTalk(data.actors)
+    if(outside) updateTalk(data.actors,data.riders)
     if(bench){
       metrics.daySeconds=data.daySeconds
       metrics.actors=data.actors

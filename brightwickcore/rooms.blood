@@ -8,6 +8,8 @@ pub fn set_room(mut g: Game, room: i32) {
     if room == g.room { return }
     let i = g.player.to_u64()
     if g.room == 0 {
+        put_down(mut g,0)
+        put_down(mut g,1)
         g.doorway = g.now[i]
         g.outdoor_angle = g.angle
         g.outdoor_tilt = g.tilt

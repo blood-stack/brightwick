@@ -8,6 +8,8 @@ Three-year-old Harry Pawter has invited a snowball to the Snow Ball. His big bro
 
 Tap your name to choose a family member. Walk with the stick or **WASD** and tap the glowing action when you get close. Everyone shares the garden, kitchen and bag, so you can pick a flower as Helen and put it in a vase as Kevin. Take your time. Nothing closes at night.
 
+For a piggyback ride, walk close to either boy outdoors as Kevin or Helen. Open **Menu** and choose **Pick up Filippe** or **Pick up Harry**. Filippe peeks out of a blue fish bag and Harry rides in a black-and-gold paw bag. Switch parents to carry both at once. Use the same menu to put a boy down, or choose him to lead. Rides end when you enter a building, reset the walk or reload.
+
 [First steps](#your-first-five-minutes) · [Camping](#camp-under-the-pines) · [Snow Market](#decorate-the-village) · [Controls](#controls) · [Saving](#saving-your-village) · [Run locally](#local-setup) · [Verify](#verification-commands) · [Version history](#version-history)
 
 <details>
@@ -52,6 +54,8 @@ Harry packed four bowls. Filippe packed a map. Take Kevin, Helen and the boys in
 5. Light four stars, take a photo, or choose **Story**. Close the scene to keep walking. Come back to **Sit together** whenever you like.
 6. Walk to the tent door or choose **Enter tent** by the fire. Tap the moon on any of the four bags, or walk to one and press **F**. Everyone tucks in for 15 seconds and wakes up outside. A daytime nap brings out the stars. A night’s sleep brings morning. You can sleep as soon as the tent is up and repeat as often as you like. **Esc** cancels a nap. **Camp** or **G** steps outside without sleeping.
 
+![The family asleep in matching quilted sleeping bags inside the tent](assets/family-tent.png)
+
 **Menu → Journal** keeps seven illustrated memories and hints for unfinished pages. Nothing depends on a random drop. Switch leaders with **C**. **R** returns the family to the trailhead or pitched tent. Reloading does the same. **Home** on the trail or **G** ends the outing and clears trip supplies. Your village bag, recipes, Snow Ball and stars stay separate.
 
 ## Decorate the village
@@ -79,7 +83,7 @@ A day lasts five minutes. Open **Menu** to see the village clock. Try the pond i
 | Middle cottage | Tap the guest portrait to pick a recipe. Open **Menu → Decorate** away from the stove to place a chair, turn a table or fill a vase. |
 | Snowdrop Tailors on the right | Try a swatch, turn your walker in the mirror and choose **Wear**. Each family member keeps their own outfit. |
 | Snowmen | Walk up to either snowman. Choose **Play catch** and tap when the button turns gold. Can you return three throws in a row? |
-| Bench on the left | Choose **Sit together**. Tap the name to invite someone else. Use the camera for a portrait. |
+| Bench on the left | Choose **Sit together**. All four lean in together. Tap **Shuffle** to switch seats. Use the camera for a portrait. |
 | Snowy firs | Shake the branches for a shower of snow. Visit the big tree to make a wish. |
 | Snow Market | Pick a pavilion, find a patch of open snow, then walk up to it for pancakes. |
 

@@ -1,5 +1,4 @@
 import {yardView} from './yard-view.js'
-import {cast} from './characters.js'
 import {modelAt,frameActivity} from './scene.js'
 import {bench} from './landmarks.js'
 import {sit} from './bench.js'
@@ -21,15 +20,16 @@ function moveShadow(frame,id) {
   instances[i+14]=actors[4*id+1]
 }
 
-export function rest(frame,w,h,friend,ms,reduced) {
+export function rest(frame,w,h,order,ms,reduced) {
   // This fixed view looks straight at the seat. The foot ray starts inside it.
   frame.staged=true
   frame.instances=frame.instances.slice()
   frame.actors=frame.actors.slice()
   const {x,z}=bench
-  for(const id of [frame.player,friend]) {
-    const seat=x+(id===frame.player?-.6:.6)
-    sit(frame,id,seat,z,ms,reduced)
+  for(const [index,id] of order.entries()) {
+    const offset=index-1.5
+    const seat=x+offset*.66
+    sit(frame,id,seat,z,ms,reduced,offset*.12)
     frame.actors.set([seat,z+.25,0,0],id*4)
     moveShadow(frame,id)
   }
@@ -74,7 +74,8 @@ export function open(ctx) {
   const star=ctx.model('guide',0)
   const makeRound=()=>volley(index,x,z,still)
   let round=tossing?makeRound():null
-  let last,ms=0,friend=(actor+1)%4,flake
+  const order=[2,0,1,3]
+  let last,ms=0,flake
   root.innerHTML='<button id="play-photo" aria-label="Take a photo (V)" title="Photo (V)"></button><button id="play-next"></button>'
   const photo=root.querySelector('#play-photo'), button=root.querySelector('#play-next')
   photo.append(document.querySelector('#camera svg').cloneNode(true))
@@ -87,20 +88,24 @@ export function open(ctx) {
   }
   function label() {
     const ready=round?.label==='Catch!'
-    const text=resting?'Get up':seated?'With '+cast[friend].name+'  ↻':!tossing?prop.verb+'  ↻':
+    const text=resting?'Get up':seated?'Shuffle  ↻':!tossing?prop.verb+'  ↻':
       round.finished?(round.score===3?'Perfect!':'Splat!')+'  ↻':round.label
     const message=text==='Get ready…'?'Tap on gold':text
     if(button.textContent!==message) button.textContent=message
     if(round) button.dataset.score=round.score
     button.classList.toggle('ready',ready)
     button.classList.toggle('waiting',Boolean(round && !ready && !round.finished))
-    button.setAttribute('aria-label',seated?'Invite a friend, sitting with '+cast[friend].name:
+    button.setAttribute('aria-label',seated?'Shuffle seats':
       round?.finished?'Play again':message)
   }
   function act(){
     if(resting) return ctx.close()
     if(seated) {
-      do { friend=(friend+1)%4 } while(friend===actor)
+      // Sattolo’s shuffle moves everyone on every tap.
+      for(let i=order.length-1;i>0;i--) {
+        const j=Math.floor(Math.random()*i)
+        ;[order[i],order[j]]=[order[j],order[i]]
+      }
     } else if(round) {
       if(round.finished) round=makeRound()
       else if(round.hit() && round.score>state.scores[index]) {
@@ -114,7 +119,7 @@ export function open(ctx) {
   function view(frame,w,h){
     if(yard){
       if(yardView(frame,w,h,prop.piece,ms,still,ctx.model)) moveShadow(frame,actor)
-    } else if(seated) rest(frame,w,h,friend,ms,still)
+    } else if(seated) rest(frame,w,h,order,ms,still)
     else if(round) {
       round.view(frame,w,h)
       moveShadow(frame,actor)

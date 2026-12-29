@@ -15,3 +15,7 @@ A separate Google Chrome run exited zero. Kitchen return, R and reload passed. F
 A walk to Kevin’s bag showed the correct action, but F failed to open the sleep animation and Chrome timed out after 30 seconds. Check the shared action guard against the first actor’s zero ID, then exercise keyboard and touch on all bags. The sleep pose test also caught signed zero while turning back to the entrance. Normalizing the resting pose kept that assertion green.
 
 The action guard treated Kevin’s zero actor ID as unavailable. Store the action as a name like other prompts. The lookup had no relevant match. The dedicated Chrome tent check passed keyboard entry, cancellation, two complete sleep cycles and reloads at both times of day. An early screenshot read also preceded file creation. Check capture timestamps before inspection.
+
+The dry run after the tent commit rejected a stale release fingerprint. Check the exact release inputs and regenerate both tracked deploy files before publishing. The branch stopped before push.
+
+The test command in package.json changed after the first build. That manifest is part of the release fingerprint. Refresh the bundle after the last test registration. Rebuilt with the latest main, then passed the dry run, both tent doors and the ride tests. The incident lookup did not identify another applicable remedy.
