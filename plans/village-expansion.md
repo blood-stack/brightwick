@@ -53,6 +53,8 @@ Each row defines the sole value of `{{worker}}`, the branch, worktree, preview p
 
    Second pass on 029a8a9 refined cuffs, fingers, laces, Helen’s flower, Filippe’s pin and Harry’s expression. The wheel now uses greeting(speaker, listener, bag) with numeric IDs and reacts to vegetables, flowers, fish and meals. New greeting and wrist checks failed first. Blood check, 95 release tests, Wasm refresh, Node suite and Vercel dry run passed. Chrome switched all walkers on desktop and touch, including 320×568 with reduced motion and no scrolling. Courtyard measured 95,960 triangles (+24) across 32 groups.
 
+   Turnaround on d21f09c layered Helen’s hair over her knit, ribbed Kevin’s collar and removed snowflake bleed, draped Filippe’s scarf and shaped Harry’s hood and tail. Checked [Quaternius](https://quaternius.com/packs/universalbasecharacters.html) and [Poly Haven](https://polyhaven.com/license) CC0 assets. Kept the original six-joint meshes and atlas. Hair and scarf assertions failed first. Blood check, 100 release tests, Wasm refresh, Node suite and Vercel dry run passed. Chrome showed all four walking and turning at play scale and in static closeups. Courtyard measured 95,492 triangles (+144) across 32 groups.
+
 ### Worker prompt
 
 **Target.** A bounded feature for the active Astra low model. The raw inputs are the gameplay contract above and web/style.css. Test real state transitions, including cancellation and malformed saves. Chrome play and the focused test judge completion.
@@ -149,3 +151,5 @@ The first integrated run found a draw error when a crop ripened. Chrome returned
 Greenhouse ea49941 with the shared growth fix (9/9/9/9/9 = 45) passed a full set of six visible plants with the menu closed in all three layouts. Frostbell, Rose, Turnip and Aurora have separate silhouettes. The integrated 097cd1e run also completed all six activities in sequence across all three sizes with no reported WebGL error. Next let players tap the visible 3D pots while tending the shelf.
 
 Cooking 0aa0567 (9/9/9/9/9 = 45) passed making Snowberry Honey Cakes twice through Cook again on three layouts. Turnips now match the harvested ingredient and fish recipes accept mixed pond catches. A knife, ingredients and berry bowl make the 3D worktop easier to read. Checked the branch Wasm and both cooking modules on Vercel.
+
+Walkers 298a0f0 (9/9/9/9/10 = 46) passed the wheel, four unique avatars, movement and reload across all three Chrome layouts. The rear and profile review showed Helen’s layered hair, Kevin’s collar, Filippe’s scarf and Harry’s hood and tail with 144 extra triangles. The same mesh powers the selector and village. The updated Wasm and selector modules matched Vercel.
