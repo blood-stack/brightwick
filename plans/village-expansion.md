@@ -6,7 +6,7 @@ Build a playable winter village in Blood, WebAssembly and WebGL2. Choose any of 
 
 - [x] Inspect main at f8cc98b, the existing web runtime, renderer, 32-group ABI, simulation, lessons, graphics plan and deployment contract. Keep the upgrade checkout and all existing untracked references intact.
 - [x] Check the baseline and publish the six assignments locally with the [worker prompt](../prompts/village-expansion.md).
-- [ ] Establish shared state, controls, scenery and save contracts before independent work.
+- [x] Establish shared state, controls, scenery and save contracts before independent work.
 - [ ] Exercise each MVP, then improve accepted features with the same workers.
 - [ ] Integrate walkable rooms, collision, player routing, camera, saved scenery and shadows.
 - [ ] Verify every character and loop, regressions, layouts and performance. Refresh instructions and the release module.
@@ -89,3 +89,5 @@ The approved references were checked on GitHub. Use original implementations thr
 ### Progress
 
 The initial compiler picked up a separate upgrade. With Blood 0.0.25 on PATH, check, 84 release tests, build, all six Node checks and the Vercel dry run exited 0. The 30,000-tick run reported 63,106 vertices, 199,650 indices and 98,720 full-scene triangles. GitHub and Vercel both identify the current repository and main branch. The plan and prompt commit precedes implementation.
+
+The shared contract commit adds validated version-one storage, floor projection and location prompts. `node tests/village-state.mjs` exited 1 with the missing module, then 0. The test covers an untouched future version, malformed input, storage failure and a tilted camera. The six workers can now start.
