@@ -89,6 +89,16 @@ A day lasts five minutes. Open **Menu** to see the village clock. Try the pond i
 
 Press **B** and hover, drag or use the arrow keys to try a dance on your walker. Choose a move, then press **V** to freeze the pose for a photo. On a phone, both actions live in **Menu**. Hide the controls and save a postcard.
 
+## Private multiplayer trial
+
+Use the multiplayer branch based on v2.1.0 to share a fresh village across devices. Run `node scripts/prepare.mjs --vercel` and then `HOST=(tailscale ip -4) node scripts/multiplayer.mjs` in Fish. Open port 4317 at that Tailscale address with **/kevin** or **/helen**. Anyone with network access can take either role. Keep the host private and running.
+
+Opening a role again transfers control to the new device. Wait a moment after walking for the server to receive your position. The old screen pauses. Reload to reclaim control. The host saves to `~/.local/share/brightwick/multiplayer/village.json`. Local villages stay separate. The root page still uses browser storage.
+
+The trial shares saved activities and walker poses. Close an activity to receive the other player's edits. If both edit the same activity at once, the first save wins. A lost connection requires a reload. Minigames, conversations, companions and collision physics still simulate locally. The tent uses its entry point on return.
+
+Run `node tests/multiplayer.mjs` for server checks. With Playwright and Chrome available, run `node tests/multiplayer-browser.mjs` for four isolated sessions. See [the phone handoff steps](docs/smoke-tests.md#private-multiplayer-preview).
+
 ## Saving your village
 
 Updates keep your progress. Starting with v1.7.1, compatible builds carry newer save fields forward. If a newer format needs an update, your village stays protected. You can still play temporarily. Reopen the latest version at the same address to continue saving.

@@ -129,3 +129,14 @@ Run `node scripts/village-chrome.cjs URL market market-walk market-all market-sa
 ### Family thoughts
 
 Run `node scripts/thoughts-chrome.cjs URL` with Google Chrome and playwright-core. From the plaza, wait for Harry’s fish cloud. Check E, direct taps, all three replies, dismissal and small screens. Walk out of range and check the cloud fades. Switch to Harry and check he has no cloud. Open the camera and check that clouds disappear.
+
+## Private multiplayer preview
+
+Use the private Node host with a fresh test village. Connect all four devices to the same tailnet.
+
+| Action | Expected |
+|---|---|
+| Open /kevin and /helen on separate PCs and walk toward each other. | Both see both walkers moving. Settings shows Shared village. |
+| Stop, wait one second, then open /kevin on a phone. | Kevin resumes at his last safe position. His PC reports another device took control. Helen can still walk. |
+| Repeat with /helen on another phone. Reload Kevin on his PC. | Each transfer affects only the named walker. |
+| Open Paths as Kevin, select Erase and close it. Helen opens Paths, selects Paint and closes it. Reopen Paths as Kevin. | Helen sees Erase and Kevin sees Paint. Neither gets a stale-save warning. |

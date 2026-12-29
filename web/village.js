@@ -23,7 +23,7 @@ import * as achievements from './achievements.js'
 import * as boutique from './boutique.js'
 import * as characters from './characters.js'
 
-const modules = {camping,campJournal,market,playground,story,greenhouse,cooking,fishing,decorating,paving,characters,boutique,achievements}
+export const modules = {camping,campJournal,market,playground,story,greenhouse,cooking,fishing,decorating,paving,characters,boutique,achievements}
 const titles = {
   camping:'Family campout',market:'Snow Market',playground:'Winter play',story:'The Snow Ball',photo:'Camera',emotes:'Dance',achievements:'Village stars',boutique:'Snowdrop Tailors',greenhouse:'Winter blooms',cooking:'Hearth kitchen',fishing:'Lily pond',
   decorating:'Furnish',paving:'Lay a path',characters:'Choose a family member'
@@ -34,13 +34,14 @@ const verbs = {
   greenhouse:'Tend flowers', cooking:'Cook a meal', fishing:'Go fishing',exit:'Go outside'
 }
 
-export function village(names, pause, portrait, shutter) {
+export function village(names, pause, portrait, shutter, network) {
   const $ = selector=>document.querySelector(selector)
   const dialog=$('#activity'), root=$('#activity-body'), act=$('#action'), edit=$('#edit')
   const switcher=$('#switch'), leave=$('#leave'), preview=$('#preview')
   const stars=$('#stars'), toast=$('#star-toast')
-  let storage
-  try { storage=window.localStorage } catch { /* Play in memory. */ }
+  let networkStarted=false
+  let storage=network
+  if(!network) try { storage=window.localStorage } catch { /* Play in memory. */ }
   const data=progress(storage,modules)
   const directions=guide(data,pause)
   let game, session, room=0, action, scene, camera, prop, x=0, z=3, lastGrowthSave=0
@@ -48,6 +49,14 @@ export function village(names, pause, portrait, shutter) {
   let landmark, rewardTimer, dancing, heldDance, heldScene, ready=false, moving=false, lastWalkSave=0
   const cancel=$('#cancel'), heading=$('#activity-title')
   const status=$('#save-status'), unsaved=$('#unsaved')
+  if(network){
+    // Local stale-tab detection cannot arbitrate edits from other devices.
+    data.save=()=>network.checkpoint(data,modules)
+    data.restart=()=>false
+    switcher.disabled=true
+    $('#start-over').disabled=true
+    status.textContent='Shared village'
+  }
   if(data.newer()) {
     $('#start-over').disabled=true
     status.textContent='Newer save protected'
@@ -74,7 +83,7 @@ export function village(names, pause, portrait, shutter) {
     const saved=data.save()
     if(unsaved.hidden!==saved || !status.textContent || !saved) {
       unsaved.hidden=saved
-      status.textContent=saved?'Saved locally':data.stale()?'Reload to save':'Not saved'
+      status.textContent=saved?(network?'Shared village':'Saved locally'):data.stale()?'Reload to save':'Not saved'
       if(!saved) unsaved.textContent=data.stale()?'Save changed in another tab. Reload to continue.':'Playing without saving'
     }
   }
@@ -257,6 +266,7 @@ export function village(names, pause, portrait, shutter) {
   }
 
   function open(id,finale=false) {
+    if(network && id==='characters') return
     if(room>=4 && !['camping','characters','photo'].includes(id)) return
     if(room===5 && id==='photo') return
     const feature=id==='camping'?{open:()=>trip.panel(finale)}:id==='story'?party:id==='photo' ? photo : id==='emotes' ? emotes : modules[id]
@@ -392,12 +402,23 @@ export function village(names, pause, portrait, shutter) {
         if(data.place.room) moveTo(data.place.room)
         game.resume(data.place)
       }
-      if(data.camping.trip){
+      if(data.camping.trip && (!network || network.place?.room>=4)){
         moveTo(4)
         trailCheckpoint()
+        if(network?.place?.room===5) moveTo(5)
+        else if(network?.place) game.resume(network.place)
       }
+      const initial=!ready && !networkStarted
       ready=true
       persist()
+      if(network && initial){
+        networkStarted=true
+        network.start(data,()=>game.position(),()=>!!session,()=>{
+          countStars()
+          arrange()
+          directions.refresh(room)
+        })
+      }
     },
     restart() {
       if(!ready || !data.restart()) return false

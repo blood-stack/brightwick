@@ -685,6 +685,12 @@ export function renderer(gl, data, profile = false) {
     const first = solo ? cast[data.player].start : actorStart
     const count = solo ? cast[data.player].count : actorCount
     gl.drawElements(gl.TRIANGLES,count,gl.UNSIGNED_INT,first*4)
+    if(solo && data.peer!=null){
+      const peer=cast[data.peer]
+      gl.drawElements(gl.TRIANGLES,peer.count,gl.UNSIGNED_INT,peer.start*4)
+      stats.calls++
+      stats.triangles+=peer.count/3
+    }
     stats.calls++
     stats.triangles += count/3
     if(data.parts?.length) drawModels(data.parts)
