@@ -16,3 +16,10 @@ The initial test failed on the absent module. A second failing assertion measure
 The focused test passed for all six gestures, four walkers and three outfits. It samples actual sole or belly vertices against the ground, checks rigid joint matrices, untouched neighbors and simulation state, and checks the final transition and reduced motion. The full pnpm test suite passed. Browser control, layout and deployment checks remain with the host integration.
 
 The six original SVG silhouettes and timed shoulder, hip, neck and foot movements reuse Brightwick meshes. No new textures, models, music or saved data. Select by tapping, dragging to a sector, pressing 1–6, or using arrows and Enter. Release in the center to abandon a drag.
+
+## A friend waves back
+
+- [x] Check that one nearby idle friend can reply outdoors without changing the player, other walkers or simulation. Cover walking, range, timing, reduced motion and rooms.
+- [x] Reuse the original raised-paw pose for a short reply. End before the initial plush walkers depart. Recheck the focused modules and full suite.
+
+Call respond(frame,index,elapsedMs,reducedMotion) after dance on every fresh frame. The nearest still friend within 2.7 metres answers from 450 to 1450 ms. Motion ends the reply without handing it to another friend. Tests failed first on the missing module. Both emote test files and pnpm test passed, including a real 120-tick courtyard sequence and a zero-swing stride.
