@@ -211,3 +211,44 @@
     height: 40px;
   }
 }
+
+#activity[data-feature="greenhouse"] .gh svg { stroke: none }
+#activity[data-feature="greenhouse"] .gh-seeds {
+  display: grid;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  gap: 5px;
+}
+#activity[data-feature="greenhouse"] .gh-seeds button {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  height: 62px;
+  padding: 3px 0;
+  border: 2px solid #d1b38e;
+  border-radius: 12px;
+  background: #fffaed;
+  color: #583928;
+  font: 700 11px/1 system-ui,sans-serif;
+}
+#activity[data-feature="greenhouse"] .gh-seeds svg { width: 43px }
+#activity[data-feature="greenhouse"] .gh-seeds [aria-pressed="true"] {
+  background: #e0f5e7;
+  border-color: #246654;
+  box-shadow: inset 0 -3px #8ec1a8;
+}
+#activity[data-feature="greenhouse"] .gh-seeds button:disabled {
+  filter: grayscale(.7);
+  opacity: .65;
+  cursor: default;
+}
+#activity[data-feature="greenhouse"] .gh-seeds [data-picked="true"]::after {
+  content: '✓';
+  position: absolute;
+  top: 3px;
+  right: 4px;
+  color: #246654;
+}
+#activity[data-feature="greenhouse"] .gh-seeds button:focus-visible {
+  outline: 3px solid #ad4729;
+  outline-offset: 1px;
+}

@@ -184,7 +184,7 @@ function harness(seed = fresh(), actor = 0) {
   const bag = {flower: 0}
   const ctx = {root, state: seed, bag, actor, saves: 0, save() { this.saves++ }}
   const ctl = open(ctx)
-  return {doc, root, bag, ctx, ctl, buttons: walk(root, 'button')}
+  return {doc, root, bag, ctx, ctl, buttons: walk(root, 'button').filter(b => b.dataset.pot != null), seeds: walk(root,'button').filter(b => b.dataset.seed)}
 }
 
 // Every walker can open the shelf with their own line.
@@ -276,4 +276,36 @@ assert.equal(closing.ctx.saves, savedBefore + 1, 'dispose persists the remaining
 assert.equal(closing.root.children.length, 0, 'the shelf leaves the host root')
 assert.equal(closing.ctl.point(-2, -2, true), false, 'disposed controllers are inert')
 
-console.log('Greenhouse pots, growth, harvest, reload, invalid saves and replay passed')
+const patch = fresh(), produce = {flower:0,vegetable:0}
+assert.equal(plant(patch,0,'aurora'),false)
+assert.equal(plant(patch,0,'unknown'),false)
+for(const [i,seed] of ['frostbell','rose','turnip'].entries()){
+  assert.ok(plant(patch,i,seed))
+  assert.ok(water(patch,i))
+}
+const {advance} = await import('../web/greenhouse.js')
+assert.equal(advance(patch,7999),false)
+const winter = restore(JSON.parse(JSON.stringify(patch)))
+assert.equal(advance(winter,1),true)
+assert.equal(advance(winter,1),false)
+assert.deepEqual(scenery(winter).map(p=>p.kind),['bloom','bloom','vegetable'])
+assert.ok(harvest(winter,2,produce))
+assert.equal(harvest(winter,2,produce),false)
+assert.ok(harvest(winter,0,produce))
+assert.equal(plant(winter,0,'aurora'),false)
+assert.ok(harvest(winter,1,produce))
+assert.deepEqual(produce,{flower:2,vegetable:1})
+const unlocked = harness(restore(winter))
+assert.equal(unlocked.seeds.length,4)
+unlocked.seeds[3].fire('click')
+unlocked.buttons[0].fire('click')
+assert.equal(unlocked.ctx.state.pots[0].seed,'aurora')
+unlocked.buttons[0].fire('click')
+for(let i=0;i<=32;i++) unlocked.ctl.frame(i*250)
+unlocked.buttons[0].fire('click')
+assert.match(harness(restore(unlocked.ctx.state)).root.textContent,/bouquet complete/i)
+unlocked.ctl.dispose()
+unlocked.buttons[0].fire('click')
+assert.equal(unlocked.ctx.state.pots[0],null)
+assert.equal(restore({pots:[{stage:'ready',seed:'invalid'}]}).pots[0],null)
+console.log('Greenhouse pots, growth, harvest, reload, invalid saves, replay and winter bouquet passed')
