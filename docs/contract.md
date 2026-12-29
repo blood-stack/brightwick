@@ -56,3 +56,11 @@ For incompatible changes to identifiers, item types, rolling history or array or
 The render clock starts at 9 AM and loops through 24 hours over 300 seconds of visible play. The menu displays quarter-hours. Camera mode holds the clock and offers independent presets. The current light never gates gameplay. The optional `daySeconds` field accepts finite values in [0, 300) and travels only with a changed gameplay checkpoint. A sky change alone cannot take over a different tab’s save.
 
 The main surface, cutout firs and snowball share the light palette. Materials 6 and 20 provide the actual bulb and window locations for a depth-tested glow pass after dark. Rebuild the light list with each scenery revision. Portrait previews use studio light. The test-only bench interface can sample a given second without speeding up the simulation.
+
+## Family campout
+
+Room 4 is a temporary outdoor scene. Its group 0 contains the forest, group 6 ends with four walker shadows and all 24 joints remain visible. No snowball, paving or market placements enter the forest. The arrange variant is 0 before pitching, −1 for Lantern Hollow or 1 for Starlight Ridge. Only a pitched site blocks the fire ring, bench and tent. The forest saves the outdoor poses before hiking and restores them on exit.
+
+Model family 8 supplies packs in cast order (0–3), tent, fire ring, flames, logs, berries, mushrooms, pine nuts, greens, trail sign, bench, skewers, axe, skillet, hash, oats, pockets, lights and hares (4–21). Models use the existing scratch and copy contract.
+
+Version-one camping.trip is null or a validated outing. Restore by replaying prerequisites in order. Keep the village departure in place, never a room 4 position. Reload at the selected site or entrance. Leaving clears trip, including gathered node IDs. Version-one campJournal.seen holds unique discovery IDs independently. Neither module grants household ingredients, stars or chapter progress.

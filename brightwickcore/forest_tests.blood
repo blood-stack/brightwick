@@ -103,3 +103,13 @@ test "forest and resident courtyard fit the ABI with each walker's largest outfi
     }
     assert vertices <= 250000 && indices <= 600000
 }
+
+test "foreground firs below the fireside portrait on the first camera turn" {
+    let m = mesh()
+    forest(mut m)
+    for v in m.vertices {
+        if v.z > -1.0 && v.z < -0.6 && v.x.abs() > 9.3 && v.x.abs() < 9.7 {
+            assert v.y < 2.6
+        }
+    }
+}

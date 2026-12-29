@@ -20,6 +20,7 @@ pub struct Game {
     speed: f32 = 0.0
     pub player: i32 = 0
     pub room: i32 = 0
+    pub campsite: i32 = 0
     doorway: Pose = Pose { x:0.0,z:0.0 }
     village: [Pose; 4] = [Pose { x:0.0,z:0.0 };4]
     hikers: [i32; 4] = [0,1,2,3]

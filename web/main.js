@@ -278,7 +278,7 @@ function place({camera:m,actors:a}) {
   for(let i=0;i<4;i++){
     const x=a[i*4],z=a[i*4+1],y=[1.86,1.76,.98,.98][i]
     const w=m[3]*x+m[7]*y+m[11]*z+m[15]
-    labels.children[i].hidden=world.room!==0 && i!==world.actor
+    labels.children[i].hidden=world.room!==0 && world.room!==4 && i!==world.actor
     const style=labels.children[i].style
     style.left=(1+(m[0]*x+m[4]*y+m[8]*z+m[12])/w)*50+'%'
     style.top=(1-(m[1]*x+m[5]*y+m[9]*z+m[13])/w)*50+'%'
@@ -314,8 +314,8 @@ function loop(now) {
     if(!world.room && outsideCamera) { camera=outsideCamera; outsideCamera=undefined }
     input[4]=innerWidth/innerHeight
     const zoom=camera.frame(ms,reducedMotion.matches)
-    input[5]=touch.matches && !world.room ? Math.max(.42,zoom*(width < height ? .68 : .74)) : zoom
-    input[8]=Number(!world.room && touch.matches && width > height)
+    input[5]=touch.matches && (!world.room || world.room===4) ? Math.max(.42,zoom*(width < height ? .68 : .74)) : zoom
+    input[8]=Number((!world.room || world.room===4) && touch.matches && width > height)
     world.layout(input,touch.matches)
     input[6]=level
     input[7]=world.lineup?5:0

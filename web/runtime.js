@@ -33,7 +33,7 @@ export function cameraZoom() {
   }
 }
 
-const families = ['garden','kitchen','fish','tackle','guide','decor','festival','trinkets']
+const families = ['garden','kitchen','fish','tackle','guide','decor','festival','trinkets','camp']
 const kinds = ['','path','sprout','bloom','vegetable','chair','table','lamp','vase',...yardKinds]
 
 export async function owner(bytes) {
@@ -55,7 +55,7 @@ export async function owner(bytes) {
       Boolean(e.placeable(place,x,z))
   }
   function arrange(place, items, wear, stars=0, variant=0) {
-    if (![0,1,2,3].includes(place)) throw Error('Unknown village room')
+    if (![0,1,2,3,4].includes(place)) throw Error('Unknown village room')
     const rows = new Int32Array(e.memory.buffer,props,184*5)
     let n=0
     for (const {kind,x,z,turn=0,color=0xffffff} of items) {
@@ -135,7 +135,7 @@ export async function owner(bytes) {
       data.ensemble=values[7]===10
       data.staged=data.ensemble || (values[7]>0 && values[7]<=6)
       if (data.ensemble || values[7]===5 || values[7]===6) return data // Staging leaves tracks intact.
-      if (room || (values[7] > 0 && values[7] <= 4)) tracks = undefined
+      if ((room && room!==4) || (values[7] > 0 && values[7] <= 4)) tracks = undefined
       else if (values[7] < 0) return data
       else data.footprints = (tracks ??= footprints())(data.actors,ticks)
       return data

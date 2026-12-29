@@ -1,5 +1,11 @@
 # Brightwick changelog
 
+## v2.1.0
+
+- Take the whole family on an overnight hike. Switch leaders, follow snowy evergreen trails around two icy ponds and choose either clearing.
+- Pack vegan protein, forage, gather and chop wood, pitch a tent and cook one of five meals for four.
+- Share supper under string lights, tell a story, connect the stars, save a fireside photo and wake up at dawn. Discover seven illustrated journal pages across repeat trips.
+
 ## v2.0.1
 
 - Pick any outdoor dance and all three friends scurry over, turn your way and match your steps. The camera widens for the group. Press V to catch the run-in or a synchronized jump.

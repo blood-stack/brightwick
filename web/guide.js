@@ -1,3 +1,4 @@
+import {campQuests} from './camp-trail.js'
 import {storyCompass,storyQuests} from './story-compass.js'
 import {recommend} from './quests.js'
 import {frameActivity,modelAt} from './scene.js'
@@ -71,7 +72,7 @@ export function guide(data,pause) {
       show()
     },
     refresh(room,reset=false) {
-      list=storyQuests(data,room,recommend(data,room),preferred)
+      list=room===4?campQuests(data.camping.trip):storyQuests(data,room,recommend(data,room),preferred)
       const carry=chosen && room && current?.room===0 && doors[current.feature]
       if(carry) chosen=list.find(q=>q.feature===current.feature)?.id
       else if(reset || !list.some(q=>q.id===chosen)) chosen=undefined

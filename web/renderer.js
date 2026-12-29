@@ -94,6 +94,7 @@ uniform sampler2DShadow depthMap;
 uniform float time;
 uniform int quality;
 uniform int room;
+uniform float campFire;
 uniform vec3 eyeDir;
 out vec4 color;
 
@@ -226,11 +227,15 @@ void main() {
     rgb = albedo*(fill + vec3(.42,.355,.255)*lit*lighting.x);
     rgb += vec3(.115,.15,.19)*lighting.y + lit*lighting.z;
   }
-  if(room==0) {
+  if(room==0 || room==4) {
     float sun=tile==5 || (tile>=11 && tile<=14) ? .48 : max(lighting.x,0.);
     rgb=winter(rgb,world,sun*lit);
     if(tile>=1 && tile<=4 || tile>=8 && tile<=10)
       rgb+=daylight.y*albedo*vec3(.37,.245,.13);
+    if(room==4 && campFire!=0.) {
+      vec3 delta=world-vec3(campFire,.58,-6.);
+      rgb+=(albedo+.24)*vec3(1.,.46,.14)*1.38/(1.+dot(delta,delta)*.56);
+    }
   } else if(room>0) {
     rgb*=mix(vec3(1.),vec3(1.025,.948,.902),daylight.y);
     vec2 fromLamp = world.xz-vec2(-3.,-3.1);
@@ -336,6 +341,7 @@ export function renderer(gl, data, profile = false) {
   const time = gl.getUniformLocation(main, 'time')
   const quality = gl.getUniformLocation(main, 'quality')
   const room = gl.getUniformLocation(main, 'room')
+  const campFire = gl.getUniformLocation(main, 'campFire')
 
   const vao = gl.createVertexArray()
   gl.bindVertexArray(vao)
@@ -593,7 +599,7 @@ export function renderer(gl, data, profile = false) {
   const weather=winterParticles(gl,program,instances,preset(0))
   let lens
   function draw(data, seconds, level, probeGPU = false) {
-    if (data.room>=2 && !plank) loadWood()
+    if ((data.room===2 || data.room===3) && !plank) loadWood()
     stats.gpuMs = null
     const timing = (profile || probeGPU) && startTimer()
     const settings = preset(level)
@@ -610,7 +616,7 @@ export function renderer(gl, data, profile = false) {
     if(portraits.size) drawPortraits(data)
     gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight)
     const {sunset,night}=daylight(data.photo?.light?0:data.daySeconds??0)
-    if (data.room) gl.clearColor(.12,.22,.25,1)
+    if (data.room && data.room!==4) gl.clearColor(.12,.22,.25,1)
     else gl.clearColor(.69+sunset*.23-night*.622,.83-sunset*.18-night*.709,.95-sunset*.42-night*.686,1)
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
     gl.useProgram(main)
@@ -622,6 +628,7 @@ export function renderer(gl, data, profile = false) {
     gl.uniform1f(time, seconds)
     gl.uniform1i(quality, level)
     gl.uniform1i(room, data.room)
+    gl.uniform1f(campFire,data.campFire??0)
     gl.uniform2f(day,sunset,night)
     gl.uniform1i(smiling,Number(!!data.smiling))
     gl.uniform2f(bounce,29+(data.snowBounce?.index??0),data.snowBounce?.amount??0)
@@ -647,7 +654,7 @@ export function renderer(gl, data, profile = false) {
       gl.useProgram(main)
     }
     gl.uniformMatrix4fv(joints, false, data.instances, jointOffset, 24*16)
-    const solo = data.room && !data.ensemble
+    const solo = data.room && data.room!==4 && !data.ensemble
     const first = solo ? cast[data.player].start : actorStart
     const count = solo ? cast[data.player].count : actorCount
     gl.drawElements(gl.TRIANGLES,count,gl.UNSIGNED_INT,first*4)
@@ -677,7 +684,7 @@ export function renderer(gl, data, profile = false) {
       gl.useProgram(main)
     }
     batch(scene, 6)
-    if (!data.room) {
+    if (!data.room || data.room===4) {
       weather.draw(data,seconds,settings,night+sunset>.01?night+.28*sunset:0)
       stats.calls++
     }

@@ -56,6 +56,7 @@ async function hike(page,id) {
   await room(0)
   await tap('#menu')
   await tap('#camp')
+  await snap('packing')
   await tap('[data-protein="'+protein+'"]')
   await room(4)
   assert.equal((await save()).camping.trip.protein,protein)
@@ -64,6 +65,18 @@ async function hike(page,id) {
     await use()
     assert.ok((await save()).campJournal.seen.includes(memory),memory)
     if(z===0) await snap('ponds')
+  }
+  if(id===0){
+    await walk(page,-7,-6)
+    await walk(page,-7,-2)
+    await walk(page,-8,1)
+    await use()
+    await walk(page,-6,5)
+    await use()
+    const foods=(await save()).camping.trip.gathered
+    assert.ok(foods.includes('mushroom') && foods.includes('berry'))
+    await walk(page,-8,1)
+    await walk(page,-7,-2)
   }
   await walk(page,x,-6)
   await walk(page,x,-2)
@@ -90,6 +103,16 @@ async function hike(page,id) {
   assert.equal((await save()).camping.trip.dish,'skewers')
   for(let i=0;i<4;i++) await tap('[data-star="'+i+'"]')
   await snap('fire')
+  if(id===0){
+    await tap('[data-tale]')
+    for(let i=0;i<3;i++) await tap('[data-next]')
+    await tap('#camp-photo')
+    await page.keyboard.press('q')
+    await page.keyboard.press('h')
+    await snap('photo')
+    await page.keyboard.press('Escape')
+    await use()
+  }
   await tap('#sleep')
   assert.equal((await save()).camping.trip.morning,true)
   await page.keyboard.press('g')
@@ -104,9 +127,42 @@ async function hike(page,id) {
   console.log('🏕️',id,site,protein,page.viewportSize(),'returned home with seven memories')
 }
 
+async function recovery(browser){
+  const ctx=await browser.newContext({viewport:{width:850,height:580},storageState:{cookies:[],origins:[{
+    origin:url.origin,localStorage:[{name:'brightwick.village',value:JSON.stringify({
+      version:1,layout:4,actor:3,place:{room:2,x:-3,z:-2,yaw:0}
+    })}]
+  }]}})
+  try{
+    const page=await ctx.newPage()
+    const state=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('brightwick.village')))
+    const room=n=>page.waitForFunction(r=>window.brightwick?.ready && brightwick.room===r,n)
+    await page.goto(url.href)
+    await room(2)
+    await page.click('#menu')
+    await page.click('#camp')
+    await page.click('[data-protein=tofu]')
+    await room(4)
+    await page.keyboard.press('r')
+    await page.evaluate(()=>new Promise(requestAnimationFrame))
+    assert.equal((await state()).camping.trip?.protein,'tofu','R preserves the trip')
+    await page.reload()
+    await room(4)
+    await page.keyboard.press('g')
+    await page.evaluate(()=>new Promise(requestAnimationFrame))
+    assert.equal((await state()).place.room,2,'return to the kitchen')
+    assert.equal((await state()).place.x,-3)
+    assert.equal((await state()).place.z,-2)
+    assert.equal((await state()).camping.trip,null)
+    console.log('🏠 Kitchen return, reset and reload passed')
+  } finally {await ctx.close()}
+}
+
 ;(async()=>{
   const browser=await chromium.launch({channel:'chrome',headless:true,args:['--enable-gpu','--disable-dev-shm-usage']})
   try {
+    await recovery(browser)
+    if(process.argv.includes('--recovery')) return
     const screens=[[1366,768],[390,844],[320,568],[568,320]]
     for(const [id,[width,height]] of screens.entries()) {
       const phone=id!==0

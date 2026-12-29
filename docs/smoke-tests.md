@@ -4,6 +4,10 @@ Build the module, open the preview in Chrome and check the game before collectin
 
 | Action | Expected |
 |---|---|
+| Choose Camp in the cottage, pack tofu, reset with R, reload and press G. | The trip survives both resets. Everyone returns to the same safe cottage spot. |
+| Lead as each walker. Follow tracks, the path between both ponds and the tall fir. Go around the ice on either side trail. | Four packs move together. All three illustrated memories persist. Solid ice banks and fir trunks block movement. |
+| Pick berries, mushrooms, greens or nuts. Collect wood, pitch, chop and light. Reload and cancel cooking, then finish a dish. | The tent and supplies persist. Skewers always work. Each family member takes a turn, holds food and eats. No stove or story credit. |
+| Try Story and Stars. Orbit a fireside photo. Sleep, leave and open Journal. Repeat on 320 × 568 and 568 × 320 with reduced motion. | The fire, family and controls fit. The seven pages have clues or drawings. Returning resets only trip supplies. |
 | Approach the bench and invite all three friends. Take a photo and return to walking. | Both friends and their boots stay in frame. Their walking spots stay unchanged. |
 | Miss a throw, replay, then tap on gold three times. Catch at the other snowman and reload. | The ball splats after a miss. The next round earns three catches. All three snowman stars survive reload. |
 | Shake a fir, walk away and approach the tree as Helen. | Flakes tumble, movement cancels and the snowball rolls around the base. The tree offers a wish or a party. |

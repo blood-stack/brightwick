@@ -5,8 +5,8 @@ Take Kevin, Helen, Filippe the seal and Harry Pawter the teddy bear on an option
 ## Progress
 
 - [x] Inspect the simulation, rendering, save and kitchen contracts. Verify baseline kitchen, save, story and release checks.
-- [ ] Build trail, food and journal cards independently.
-- [ ] Integrate into the village, verify all leaders in Chrome and ship the minor release.
+- [x] Build trail, food and journal cards independently.
+- [x] Integrate into the village, verify all leaders in Chrome and prepare v2.1.0.
 
 ## Shared contracts
 
@@ -20,7 +20,7 @@ Each worker owns only the listed files. Start on the committed plan in .worktree
 
 - Own brightwickcore/{forest.blood,forest_tests.blood,sim.blood,rooms.blood}. Commit `feat: hike together around two frozen forest ponds`.
 - Test room 4 entry, all leaders, walking, follower turns, pond collision, exit and restoration before implementation. The old set_room rejects 4.
-- Implement pub fn forest(mut m: Mesh) for the whole static outdoor mesh, including original snowy trees, textured snowy path, clearings and two visibly blue frozen ponds with seams and banks. Keep stops accessible, camera sightlines open and model budgets bounded. Lead supplies all interactive props. Use existing set_room, tick, camera, pose and select_player APIs. Handle 4 as outdoors, preserve all four positions on return to room 0. Follow the leader around bends. No parked children. Keep Game within 3072 bytes. Tell lead about any checkpoint changes required. Done-check: blood test --release.
+- Implement pub fn forest(mut m: Mesh) for the whole static outdoor mesh, including original snowy trees, textured snowy path, clearings and two visibly blue frozen ponds with seams and banks. Keep stops accessible, camera sightlines open and model budgets bounded. The separate props card supplies all interactive models. Use existing set_room, tick, camera, pose and select_player APIs. Handle 4 as outdoors, preserve all four positions on return to room 0. Follow the leader around bends. No parked children. Keep Game within 3072 bytes. Tell lead about any checkpoint changes required. Done-check: blood test --release.
 
 ### camp-supper
 
@@ -63,3 +63,17 @@ Use ideas only. Reviewed the CC0 [Survival](https://quaternius.com/packs/surviva
 ## Follow-up for existing activities
 
 Review the greenhouse, stove, pond, wardrobe, decorating, paths, market, playground and bench separately. For each, define visible family actions, keep any walker playable and test all four leaders before release. Preserve existing controls, chapter progression and save data.
+
+## Integration review
+
+- The same three Astra low workers also supplied original native camping props, illustrated meal steps, family eating poses, a short story, a landmark fir, shrubs and a real Chrome walk-through. The lead owns release integration.
+- Checked [Snow 02](https://polyhaven.com/a/snow_02) and [Ice Texture](https://www.publicdomainpictures.net/en/view-image.php?image=31780&picture=ice-texture), both CC0. Their photographic detail competes with the small stylized models. Use the village’s winter materials and low-poly ice instead.
+- Keep the campout self-contained. The wider world direction reserves forest north of town, lake to its east and a mine to its north. Town, beach, lake, mining, expanded inventory and old activities are separate projects.
+- The original runtime rejected room 4. The new checkpoint test also caught a dropped trip on R and checked safe return to the cottage. Test all four leaders, both sites, prior saves and release fingerprints together.
+
+## Release checks
+
+- Blood 0.0.25 passed type checking and all 151 release tests. The full web suite passed, including the 30,000-tick parity probe, old saves, both proteins, five dishes, seven pages and solid campsite furniture. The Vercel dry run matched the committed build inputs.
+- Chrome returned all four leaders home with seven memories at 1366×768, 390×844, 320×568 and 568×320. The last two used reduced motion. Both camps, both proteins, the story, a camera turn and the cottage reset/reload path passed. These are emulated phone sizes.
+- The first camera turn hid Kevin behind a fir. Lower crowns cleared the view. The README shows the corrected in-game photo. Trail messages now credit the writer of each memory.
+- Publish from the verified integration with the latest main, tag v2.1.0 and compare both public routes with the tag using scripts/verify-live.mjs. Keep other work in progress separate. Roll back the complete camping change including deploy/brightwick.wasm and its fingerprint together.

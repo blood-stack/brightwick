@@ -45,6 +45,8 @@ priv fn ptr<T>(base: u32, offset: u32) -> std.ffi.MutPtr<T> needs { std.Unsafe }
         brightwickcore.yard_mesh(mut m,kind+8,0.0,0.0,turn,color & 0xffffff)
     } else if family == 7 && kind >= 0 && kind < 8 {
         brightwickcore.yard_mesh(mut m,kind+14,0.0,0.0,turn,color & 0xffffff)
+    } else if family == 8 && kind >= 0 && kind < 22 {
+        brightwickcore.camp_prop(mut m,kind)
     } else { return 0 }
     let nv = m.vertices.len().to_u32()
     let ni = m.indices.len().to_u32()
@@ -196,7 +198,15 @@ priv fn write_objects(base: u32, m: brightwickcore.Mesh) needs { std.Unsafe } {
         brightwickcore.set_room(mut g,room)
         let props = ptr<[i32;5]>(base,PROPS)
         let m = brightwickcore.mesh()
-        if room != 0 { brightwickcore.finished_interior(mut m,room,variant) }
+        if room == 4 {
+            if variant == -1 || variant == 1 {
+                g.campsite = variant
+                let placed = brightwickcore.forest_spawn(mut g,variant.to_f32()*7.0,-4.8,3.14159265)
+                assert placed
+            }
+            brightwickcore.forest(mut m)
+        }
+        else if room != 0 { brightwickcore.finished_interior(mut m,room,variant) }
         else if variant == 1 || stars > 0 { brightwickcore.courtyard(mut m,variant != 1,stars) }
         let plots: i32 = 0
         let paths: i32 = 0
@@ -394,7 +404,7 @@ priv fn visible(v: [f32; 16], t: [f32; 16]) -> bool {
                 }
                 if group == 6 {
                     for id in 0i32..4i32 {
-                        if g.room != 0 && !ensemble && id != g.player { continue }
+                        if g.room != 0 && g.room != 4 && !ensemble && id != g.player { continue }
                         let p = actors.read_at(id.to_u64())
                         let r = if id < 2 { 0.92f32 } else { 0.72f32 }
                         assert n < LIMIT.to_u64()

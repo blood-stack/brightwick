@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Brightwick 2.0.1 · Winter Village</title>
+<title>Brightwick 2.1.0 · Winter Village</title>
 <meta name="description" content="Play a cozy 3D village game in your browser. Grow flowers, cook for family, fish through winter and dance in the snow.">
 <link rel="canonical" href="https://bloodstack.dev/brightwick/">
 <meta property="og:type" content="website">
@@ -31,6 +31,9 @@
 <link rel="stylesheet" href="paving.css">
 <link rel="stylesheet" href="decorating.css">
 <link rel="stylesheet" href="guide.css">
+<link rel="stylesheet" href="camp-kitchen.css">
+<link rel="stylesheet" href="camp-journal.css">
+<link rel="stylesheet" href="camp-trail.css">
 <canvas aria-label="Brightwick winter village" tabindex="0"></canvas>
 <div id="dance-view" tabindex="-1"></div>
 <header>
@@ -83,6 +86,10 @@
       <button id="market" title="Free outdoor decorations (O)" aria-keyshortcuts="O" aria-haspopup="dialog">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12v9h16v-9M2 9l3-6h14l3 6a2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0ZM10 21v-6h4v6"/></svg>
         Snow Market</button>
+      <button id="camp" title="Family campout" aria-haspopup="dialog">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 26 18 4M28 26 14 4M4 26h24L16 8Z" fill="#ffb759"/><path d="M11 26 16 16 21 26" fill="#356753"/></svg>Camp</button>
+      <button id="camp-book" title="Trail journal" aria-haspopup="dialog">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="6" y="4" width="21" height="24" rx="4" fill="#ffc870"/><path d="M11 4v24M15 19l4-9 4 9Zm4 0v4"/></svg>Journal</button>
       <button id="help" title="Controls" aria-label="Controls" aria-expanded="false"><em>?</em>Help</button>
       <button id="settings" title="Settings (Esc)" aria-label="Settings" aria-keyshortcuts="Escape" aria-controls="graphics" aria-expanded="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2h4l.6 2.5 1.7.7 2.2-1.3 2.8 2.8-1.3 2.2.7 1.7L23 11v3l-2.5.6-.7 1.7 1.3 2.2-2.8 2.8-2.2-1.3-1.7.7L14 23h-4l-.6-2.5-1.7-.7-2.2 1.3-2.8-2.8L4 16l-.7-1.7L1 14v-3l2.5-.6.7-1.7-1.3-2.2 2.8-2.8L8 5l1.7-.7Z"/><circle cx="12" cy="12" r="3.6"/></svg>
@@ -128,6 +135,7 @@
     <strong>Exit</strong><kbd>G</kbd>
   </button>
 </div>
+<div id="trail-note" role="status" hidden></div>
 <button id="action" aria-keyshortcuts="F" hidden><kbd>F</kbd><strong></strong></button>
 <svg id="preview" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" hidden><polygon vector-effect="non-scaling-stroke"/></svg>
 <div id="star-toast" role="status" aria-live="polite" hidden></div>

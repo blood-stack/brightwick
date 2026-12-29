@@ -2,6 +2,7 @@ namespace brightwickcore
 
 pub fn set_room(mut g: Game, room: i32) {
     assert room >= 0 && room <= 4
+    g.campsite = 0
     g.plot_count = 0
     g.furniture = [false; 63]
     if room == g.room { return }
@@ -56,7 +57,13 @@ pub fn furnish(mut g: Game, x: i32, z: i32) {
 }
 
 fn room_clear(g: Game, p: math.Vec2) -> bool {
-    if g.room == 4 { return forest_clear(p) }
+    if g.room == 4 {
+        if !forest_clear(p) { return false }
+        if g.campsite == 0 { return true }
+        let x = g.campsite.to_f32()*7.0
+        return p.distance_sq(math.Vec2.new(x,-6.0)) >= 1.0 &&
+            outside(p,0.32,x,-7.24,2.05,0.42) && outside(p,0.32,x+2.5,-8.4,1.54,1.18)
+    }
     let r = 0.35f32
     if p.x.abs() > 4.95-r || p.y.abs() > 3.95-r { return false }
     if g.room == 1 {

@@ -16,7 +16,7 @@ export function sitTogether(frame,w,h,x,z,ms,reduced){
     instances[shadow+12]=a
     instances[shadow+14]=b
   })
-  frameActivity(camera,w,h,[x,.94,z-.8],[5.7,2.85],{tilt:.36,top:24,bottom:h<=400?108:174})
+  frameActivity(camera,w,h,[x,1.39,z-.8],[5.7,3.75],{tilt:.36,top:24,bottom:h<=400?108:174})
 }
 
 // Roll the bind-pose limb into the plate grip, then pitch around its shoulder.

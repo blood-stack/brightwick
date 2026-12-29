@@ -1,6 +1,6 @@
 # Brightwick
 
-[**Play Brightwick**](https://bloodstack.dev/brightwick/) · A cozy 3D winter village for phones and keyboards · [What’s new in 2.0](CHANGELOG.md#v200)
+[**Play Brightwick**](https://bloodstack.dev/brightwick/) · A cozy 3D winter village for phones and keyboards · [What’s new in 2.1](CHANGELOG.md#v210)
 
 [![The family in Brightwick’s snowy plaza, with three cottages and a fishing pond](assets/courtyard.jpg)](https://bloodstack.dev/brightwick/)
 
@@ -8,7 +8,7 @@ Three-year-old Harry Pawter has invited a snowball to the Snow Ball. His big bro
 
 Tap your name to choose a family member. Walk with the stick or **WASD** and tap the glowing action when you get close. Everyone shares the garden, kitchen and bag, so you can pick a flower as Helen and put it in a vase as Kevin. Take your time. Nothing closes at night.
 
-[First steps](#your-first-five-minutes) · [Snow Market](#decorate-the-village) · [Controls](#controls) · [Saving](#saving-your-village) · [Run locally](#local-setup) · [Verify](#verification-commands) · [Version history](#version-history)
+[First steps](#your-first-five-minutes) · [Camping](#camp-under-the-pines) · [Snow Market](#decorate-the-village) · [Controls](#controls) · [Saving](#saving-your-village) · [Run locally](#local-setup) · [Verify](#verification-commands) · [Version history](#version-history)
 
 <details>
 <summary>How the 3D village runs in your browser</summary>
@@ -38,6 +38,20 @@ Open **Menu → Snow Ball** or press **Y** for the invitation. Help the family i
 Each favor lights a dot on the compass. With four lights, follow the arrow to the big tree and tap **Snow Ball**. Tap **Next** or press **Enter** to hear what Harry whispers. Choose **Invite** to replay the opening. Walk away to skip, or come back to dance again.
 
 For your first family album picture, tap the camera or press **V** during the finale, then **Save**. The PNG downloads to your device. Brightwick keeps a small copy of that first photo in your local village save when storage is available. Reopen **Snow Ball → Album** to see it. Later downloads leave it in place. Restarting the village clears the album.
+
+## Camp under the pines
+
+[![Kevin, Filippe, Harry and Helen sharing supper beside their campfire](assets/family-camping.png)](https://bloodstack.dev/brightwick/)
+
+Harry packed four bowls. Filippe packed a map. Take Kevin, Helen and the boys into the snowy forest for as long as you like. Pick any family member to lead, then choose **Menu → Camp** outdoors or in the middle cottage.
+
+1. Pack vegan sausages or smoked tofu. The family brings enough food for skewers even if you skip foraging.
+2. Follow the centre path to snow hares, two frozen ponds and a tall fir. Tap the nearby action or press **F** to save a memory. Walk around the ice on either side to find berries, mushrooms, greens and pine nuts.
+3. Gather a bundle of wood on either side trail. Follow the compass to Lantern Hollow on the left or Starlight Ridge on the right. Pitch the tent, chop the wood and light the fire. You can also choose a site first and collect wood later.
+4. Choose one of five vegan dishes. Each missing ingredient appears beside its recipe. Tap through the four family jobs at your own pace. Watch everyone lift their plates and eat.
+5. Light four stars, take a photo, or choose **Story**. Close the scene to keep walking. Come back to **Sit together** or choose **Sleep till dawn** when you’re ready.
+
+**Menu → Journal** keeps seven illustrated memories and hints for unfinished pages. Nothing depends on a random drop. Switch leaders with **C**. **R** returns the family to the trailhead or pitched tent. Reloading does the same. **Home** on the trail or **G** ends the outing and clears trip supplies. Your village bag, recipes, Snow Ball and stars stay separate.
 
 ## Decorate the village
 
@@ -158,6 +172,8 @@ The server listens on all interfaces by default. Use the Wi-Fi link on the same 
 
 Run `blood check`, `blood test --release`, `pnpm build` and `pnpm test` in order. The final command compares native and Wasm actor poses after 30,000 ticks. For the native timing alone use `blood run brightwick.main --release`. It prints JSON. CPU timings cannot establish display performance.
 
+For the family hike, run `node scripts/camping-chrome.cjs http://127.0.0.1:3002` with your printed port, Google Chrome and playwright-core available to Node. The check uses disposable saves and writes screenshots under `captures/camping/`. Append `--recovery` for the kitchen return check alone.
+
 For optional browser checks, make playwright-core available to Node and install Google Chrome. Run `node scripts/chrome.cjs http://127.0.0.1:3002` with your printed port. Append `--measure` to run three two-minute 1440p samples. Keep Chrome visible and in the foreground during measurements.
 
 Run `node scripts/village-chrome.cjs http://127.0.0.1:3002` for all five activities, the camera, fitting room and both wheels in desktop, portrait and landscape Chrome. Use `market market-walk market-all market-saves` for the stall, catalog, placement, interaction and save checks. Append `saves` to test returning to a room, cancelling a restart, a rejected write and two tabs sharing a save in a disposable profile. Append `orbit` for a full turn, combined gestures, camera reset, and solid scenery and manual framing around the tree, roof and indoor wall. Set `NO_MSAA=1` to test the single-sample graphics path. Append `guide` for the quiet HUD, menu, quest tips, skipping and persistence checks. Append `atlas portrait-quality boutique` to check repeated graphics loads and compare all four graphics levels, twelve looks and saved wheel images. Set `SMALL=1` to run at 320 × 568 and 568 × 320. Append `greenhouse` to check planting, watering, harvesting and growth while walking. Set `REDUCED=1` to skip the moving can and drops. Choose one size with `SCREEN=portrait` and one active walker with `WALKER=2` (Filippe). Watered plants grow during play. Hidden tabs pause growth. Screenshots and raw metrics go to the ignored captures/ directory. See the [manual checks](docs/smoke-tests.md), [ABI](docs/contract.md) and [village plan](plans/village-expansion.md).
@@ -176,7 +192,7 @@ Append `--mobile` to the Chrome check for the touch layouts. This exercises a de
 
 The Vercel project `brightwick-hp` publishes `web/` from `blood-stack/brightwick` on `main`. Run `pnpm refresh-wasm` after changing Blood sources, workspace files or package.json. Commit both files in `deploy/` with the change. The Vercel build verifies the source and module fingerprints before copying the module into the site.
 
-Run `node scripts/prepare.mjs --vercel --dry-run` to verify the release locally and `node tests/preview.mjs` to check for stale releases. After deployment, run `node scripts/verify-live.mjs v2.0.1` for this release. The [release handoff](docs/handoffs/brightwick-2.0.md) covers the acceptance and recovery steps. It compares the bytes served at both public addresses with the tagged files.
+Run `node scripts/prepare.mjs --vercel --dry-run` to verify the release locally and `node tests/preview.mjs` to check for stale releases. After deployment, run `node scripts/verify-live.mjs v2.1.0` for this release. The [release handoff](docs/handoffs/brightwick-2.0.md) covers the acceptance and recovery steps. It compares the bytes served at both public addresses with the tagged files.
 
 To refresh the public images, start the local game, then run `node scripts/social-preview.cjs http://127.0.0.1:3002/` with the printed port. It opens a clean Google Chrome profile, captures the courtyard and greeting and uses a real group portrait for the link preview. Review the three images under `assets/`. The next build copies the card to the site. GitHub’s own social preview is a separate repository setting.
 
