@@ -112,10 +112,25 @@ priv fn move_actor(mut g: Game, id: i32, delta: math.Vec2) {
     let p = point(a)
     let q = p.add(delta)
     if !legal(g, id, q) {
-        q = math.Vec2.new(p.x + delta.x, p.y)
-        if delta.x == 0.0 || !legal(g, id, q) {
-            q = math.Vec2.new(p.x, p.y + delta.y)
-            if !legal(g, id, q) { q = p }
+        // A pinned ball can block both axes. Keep the part of a glancing
+        // step that runs along its edge without pushing it through a wall.
+        let gap = g.snow.size + radius(id)
+        let slid = false
+        if g.room == 0 && id == g.player && q.distance_sq(g.snow.center) < gap*gap {
+            let n = p.sub(g.snow.center).normalize_or_zero()
+            let side = math.Vec2.new(-n.y,n.x)
+            let step = side.scale(delta.dot(side))
+            if step.length_sq() > 0.00000001 && legal(g,id,p.add(step)) {
+                q = p.add(step)
+                slid = true
+            }
+        }
+        if !slid {
+            q = math.Vec2.new(p.x + delta.x, p.y)
+            if delta.x == 0.0 || !legal(g, id, q) {
+                q = math.Vec2.new(p.x, p.y + delta.y)
+                if !legal(g, id, q) { q = p }
+            }
         }
     }
     let step = q.sub(p)

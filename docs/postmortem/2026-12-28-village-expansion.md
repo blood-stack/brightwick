@@ -133,3 +133,13 @@ The route audit reached the greenhouse, house and pond with all walkers but repo
 The original desktop Chrome benchmark sampled 14 draws, exceeding its 10-draw limit after greetings. The five-layout village test passed but does not measure the full orbit. No relevant memory hit. Inspect reset and shadow invalidation in the first measured frame, then verify the complete orbit against the unchanged ceiling.
 
 The outdoor reset called arrange twice and invalidated the baked shadow map after the benchmark warm-up. An isolated regression saw the geometry revision rise from 40 to 41 with no edits. Resetting now preserves the existing outdoor mesh, paths, stars and wardrobe while clearing movement and the snowball. The revision and geometry assertions pass. The original ten-draw orbit check passed without changing the limit or warm-up. It measured 599 callbacks in ten seconds, 16.8 ms p99 intervals and 1.94 ms p95 GPU time on the GTX 1070. These are local Chrome measurements. The seal gait tests and all 118 native release tests passed after supplying zero amplitude to normal gait calls. The new Wasm tests check the speaker’s arm and head only, and that activity poses and shadows leave the walking state unchanged.
+
+### Fitting capture follow-up
+
+After enabling the full-size fitting pose, the 568 × 320 test caught the same Kevin reload mismatch. Both PNGs are 384 px squares and the saved IDs still match. The 9,139 versus 9,143 unique pixel colours rule out an empty image. Inspect the changed pixel locations and atlas before choosing a fix. The second memory lookup had no match for the renderer.
+
+Across ten page reloads the same portrait originally produced two PNGs. Only 42 pixels changed by one colour level, all within Kevin’s short hair. The seeded, overlapping translucent strokes were rasterized on a default canvas before upload. Requesting consistent 2D readback for the atlas removed the observed variation in Chrome. All five layouts now pass twelve atlas rebuilds, ten fresh page loads and the unchanged full outfit comparison. This checks repeatability on this browser and hardware, not identical rasterization across GPU vendors.
+
+### Right lane resolution
+
+A variable-frame Wasm replay of 36 input schedules for each walker hit four stalls. A snowball with nowhere to roll made both the intended step and its axis fallbacks fail. Two native fixtures reproduced the pond and tailor wall contacts before the fix. The blocked walker now keeps the component of their step tangent to the ball, after checking the new destination with normal collision rules. Both new fixtures, the solid fence, ball spin and snow growth tests pass. The 144 route replays then finished in at most 342 simulation ticks. The store itself did not move.

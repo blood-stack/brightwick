@@ -136,7 +136,7 @@ export function village(names, pause, portrait) {
     pause()
     toast.hidden=true
     dialog.dataset.feature=id
-    dialog.classList.toggle('in-world',id==='greenhouse')
+    dialog.classList.toggle('in-world',id==='greenhouse' || id==='boutique')
     dialog.classList.toggle('editor',id==='paving'||id==='decorating')
     $('#activity-title').textContent=titles[id]
     dialog.showModal()
@@ -144,7 +144,7 @@ export function village(names, pause, portrait) {
     session=modules[id].open({
       root,state:data[id],bag:data.bag,actor,position:{x,z},save,close,
       portrait(...args) { portraits=true; portrait(...args) },
-      stage:true, model:game.model, reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches,
+      model:game.model, reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches,
       journal:()=>achievements.book(data),
       tryOn(look) {
         fitting=data.boutique.wear.slice()

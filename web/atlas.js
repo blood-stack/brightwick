@@ -3,7 +3,8 @@ export function atlas() {
   const canvas = document.createElement('canvas')
   canvas.width = 2048
   canvas.height = 1024
-  const c = canvas.getContext('2d')
+  // Rasterize the tiny overlapping hair strokes consistently across GL resets.
+  const c = canvas.getContext('2d',{willReadFrequently:true})
   c.textAlign = 'center'
   c.lineCap = 'round'
 

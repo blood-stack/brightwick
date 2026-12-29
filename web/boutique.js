@@ -1,3 +1,4 @@
+import {frameActivity} from './scene.js'
 import {cast} from './characters.js'
 
 const looks=[
@@ -25,7 +26,9 @@ export function open(ctx) {
     parent.append(node)
     return node
   }
-  const mirror=add(root,'div','boutique-mirror')
+  draggable(add(root,'div','boutique-stage'))
+  const dock=add(root,'div','boutique-dock')
+  const mirror=add(dock,'div','boutique-mirror')
   const canvas=add(mirror,'canvas','boutique-model')
   canvas.width=canvas.height=384
   canvas.setAttribute('aria-hidden','true')
@@ -34,16 +37,19 @@ export function open(ctx) {
     angle+=by
     ctx.portrait(actor,canvas,angle)
   }
-  canvas.onpointerdown=e=>{
-    if(e.button!==0 || !e.isPrimary) return
-    canvas.setPointerCapture(e.pointerId)
-    last=e.clientX
+  function draggable(area) {
+    area.onpointerdown=e=>{
+      if(e.button!==0 || !e.isPrimary) return
+      area.setPointerCapture(e.pointerId)
+      last=e.clientX
+    }
+    area.onpointermove=e=>{
+      if(!area.hasPointerCapture(e.pointerId) || !e.isPrimary) return
+      turn((e.clientX-last)*Math.PI*2/Math.min(440,area.clientWidth))
+      last=e.clientX
+    }
   }
-  canvas.onpointermove=e=>{
-    if(!canvas.hasPointerCapture(e.pointerId) || !e.isPrimary) return
-    turn((e.clientX-last)*Math.PI*2/canvas.clientWidth)
-    last=e.clientX
-  }
+  draggable(canvas)
   const controls=add(mirror,'div','boutique-turn')
   function rotate(symbol,label,step) {
     const button=add(controls,'button','boutique-angle',symbol)
@@ -52,17 +58,17 @@ export function open(ctx) {
     button.onclick=()=>turn(step)
   }
   rotate('↶','Turn left (Q)',-Math.PI/4)
-  add(controls,'strong','boutique-caption',cast[actor].name)
   rotate('↷','Turn right (E)',Math.PI/4)
   const status=add(mirror,'span','boutique-status')
   status.setAttribute('aria-live','polite')
-  const rail=add(root,'div','boutique-rail')
+  const rail=add(dock,'div','boutique-rail')
+  const label=add(rail,'strong','boutique-label')
   const buttons=names.map((name,id)=>{
     const button=add(rail,'button','boutique-look')
     button.dataset.look=String(id)
     add(button,'small','boutique-number',String(id+1))
-    add(button,'strong','boutique-name',name)
-    if (id===selected) add(button,'small','boutique-current','Worn')
+    button.title=name
+    button.setAttribute('aria-label',name+(id===selected?', worn':''))
     button.onclick=()=>preview(id)
     return button
   })
@@ -77,12 +83,20 @@ export function open(ctx) {
     selected=id
     buttons.forEach((button,i)=>button.setAttribute('aria-pressed',String(i===id)))
     status.textContent=cast[actor].name+' · '+names[id]
+    label.textContent=names[id]
     ctx.tryOn(id)
     wear.textContent=id===state.wear[actor]?'Keep':'Wear'
     turn(0)
   }
   preview(selected)
+  function view(frame,width,height) {
+    const side=width>height && width>=480
+    frameActivity(frame.camera,width,height,[0,actor<2?.82:.5,0],actor<2?[2.18,2.40]:[1.82,1.77],
+      side ? {right:218,tilt:.48} : {top:34,bottom:184,tilt:.48})
+  }
   return {
+    view,
+    pose:()=>[0,0,angle],
     key({code}) {
       if (code==='KeyQ'||code==='KeyE') {
         turn(code==='KeyQ'?-Math.PI/4:Math.PI/4)

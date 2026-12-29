@@ -92,3 +92,30 @@ test "a sustained push keeps gathering fresh snow without farming the same strip
     assert g.picked == count
     assert !exposed_snow(math.Vec2.new(7.0,-5.51))
 }
+
+test "walkers can brush past a snowball pinned to the pond" {
+    let g = start()
+    g.now[0] = Pose { x:2.391093,z:3.386962 }
+    g.snow.center = math.Vec2.new(3.12387,3.28382)
+    g.snow.size = 0.39
+    for _ in 0..30 {
+        tick(mut g,0.0076,-1.0,true,0.0)
+        assert point(g.now[0]).distance(g.snow.center) >= radius(0)+g.snow.size-0.00001
+        assert clear(g.snow.center,g.snow.size)
+    }
+    assert g.now[0].z < 2.0
+}
+
+test "a glancing push against the tailor wall keeps the lane open" {
+    let g = start()
+    select_player(mut g,2)
+    g.now[2] = Pose { x:3.750285,z:-4.400012 }
+    g.snow.center = math.Vec2.new(4.134987,-5.199298)
+    g.snow.size = 0.615
+    for _ in 0..27 {
+        tick(mut g,1.0,0.0,true,0.0)
+        assert point(g.now[2]).distance(g.snow.center) >= radius(2)+g.snow.size-0.00001
+        assert clear(g.snow.center,g.snow.size)
+    }
+    assert g.now[2].x > 5.0
+}

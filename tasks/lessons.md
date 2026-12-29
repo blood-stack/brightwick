@@ -18,3 +18,5 @@
 - Check approach routes with each controlled walker. Autonomous spacing must leave room for visits, and changing walkers mid-visit must let both previous companions keep moving.
 - When verifying character parity, vary graphics quality on the smallest viewport and compare the real pixels after a reload. Record both images on failure.
 - Keep resets independent of mesh revisions. The outdoor geometry and shadow map should change only for real scenery, wardrobe or graphics edits.
+- Stress glancing contact at different tick counts. Stepping along a blocked snowball can keep the lane open when neither axis alone is legal.
+- For atlas consistency test fresh page contexts as well as repeated canvas builds. Seeded grain can still differ by one colour step between rendering paths.

@@ -108,6 +108,32 @@ async function play(page, name) {
     assert.equal((await save()).actor,id)
     assert.equal(await dialog.isVisible(),false)
   }
+  if(features.has('atlas')) {
+    const samples=await page.evaluate(async()=>{
+      const {atlas}=await import('./atlas.js')
+      const unique=new Set()
+      for(let i=0;i<12;i++){
+        const texture=atlas()
+        const pixels=texture.getContext('2d').getImageData(512,512,512,330)
+        const hash=await crypto.subtle.digest('SHA-256',pixels.data)
+        unique.add(new Uint8Array(hash).join())
+        texture.width=1
+      }
+      return unique.size
+    })
+    console.log(name,'distinct hair textures in 12 atlases',samples)
+    assert.equal(samples,1,'the same close shave after rebuilding the graphics context')
+    const looks=new Set()
+    for(let i=0;i<10;i++) {
+      await key('c')
+      await frame()
+      looks.add(await page.locator('.seat[data-id="0"] canvas').evaluate(c=>c.toDataURL()))
+      await page.reload()
+      await page.waitForFunction(()=>window.brightwick?.ready)
+    }
+    console.log(name,'distinct portraits across 10 loads',looks.size)
+    assert.equal(looks.size,1,'stable portrait with a new WebGL context')
+  }
   if(features.has('portrait-quality')) {
     let expected
     for(const level of [0,5,3,1]){
@@ -454,8 +480,16 @@ async function play(page, name) {
     const clothes=[0,0,0,0], models=[]
     for(const actor of [0,1,2,3]){
       await choose(actor)
+      const position=()=>page.evaluate(()=>brightwick.actors.slice(brightwick.player*4,brightwick.player*4+3).join(','))
+      const original=await position()
       await use('#action')
       const base=await mirror()
+      assert.equal(await position(),'0,0,0','try on the rug facing the camera')
+      assert.ok(await page.locator('.boutique-stage').isVisible(),'the shop is the fitting room')
+      assert.ok(await dialog.locator('button').evaluateAll(buttons=>buttons.every(button=>{
+        const b=button.getBoundingClientRect()
+        return b.width>=44 && b.height>=44 && b.x>=0 && b.y>=0 && b.bottom<=innerHeight && b.right<=innerWidth
+      })),'all fitting controls fit on screen')
       const views=[base]
       for(const n of [1,2]) {
         await use('[data-look="'+n+'"]')
@@ -467,6 +501,7 @@ async function play(page, name) {
       assert.ok(fits[0]<=1 && fits[1]<=1,name+' fitting room overflow '+fits)
       await key('e')
       assert.ok(await mirror()!==views[2],'show a second angle')
+      assert.ok(Math.abs(Number((await position()).split(',')[2])-Math.PI/4)<.001,'the walker turns with the mirror')
       await key('q')
       assert.ok(await mirror()===views[2],'return to front')
       if(actor===0) {
@@ -476,9 +511,30 @@ async function play(page, name) {
         await page.mouse.down()
         await page.mouse.move(x+rect.width*.4,y,{steps:4})
         await page.mouse.up()
-        assert.ok(await mirror()!==views[2],'drag to inspect clothes')
+        const angle=await mirror()
+        assert.ok(angle!==views[2],'drag to inspect clothes')
+        const pose=await position()
+        const stage=await page.locator('.boutique-stage').boundingBox()
+        const sx=stage.width*.36,sy=stage.height*.36
+        if(name==='desktop'){
+          await page.mouse.move(sx,sy)
+          await page.mouse.down()
+          await page.mouse.move(sx+54,sy,{steps:4})
+          await page.mouse.up()
+        }else{
+          const touch=await page.context().newCDPSession(page)
+          const drag=(type,offset)=>touch.send('Input.dispatchTouchEvent',{type,
+            touchPoints:offset==null?[]:[{id:1,x:sx+offset,y:sy}]})
+          await drag('touchStart',0)
+          await drag('touchMove',54)
+          await drag('touchEnd')
+          await touch.detach()
+        }
+        assert.ok(await mirror()!==angle && await position()!==pose,'drag on the shop floor also turns the mirror')
       }
       await key('Escape')
+      await frame()
+      assert.equal(await position(),original,'cancel restores the same spot and angle')
       assert.deepEqual((await save()).boutique.wear,clothes)
       await key('c')
       const seat='.seat[data-id="'+actor+'"] canvas'

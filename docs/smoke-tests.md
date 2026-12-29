@@ -79,3 +79,7 @@ Lay one stone. Close the editor, verify one First stone celebration and reopen t
 ### Character gestures
 
 Stand near a friend and tap Talk. The speaker nods and lifts one arm. Let the greeting finish, close it and take a step. Check that the two actors did not swap places or drift away. Reduced motion skips the gesture. Check the same four outfits in the tailor mirror and the wheel after changing graphics settings.
+
+### In-store fitting
+
+Walk into the right cottage. Choose Try on outfits. Drag on the stitched carpet, then on the small mirror. Both should turn the same dressed walker. Turn with Q and E, change swatches and check the outfit name. Escape returns the walker to their previous angle and position. Wear changes that walker alone. Repeat with both short walkers, who get a closer view.
