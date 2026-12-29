@@ -33,3 +33,20 @@ The previous timer failed the 1,000-cycle check. Both emote suites and pnpm test
 
 
 The integrated Chrome test reproduced the timer returning -1 after four beats. With the timer removed, the dancer stays centered after repeating. Opening the menu keeps playback running so Photo can freeze the current gesture. The same attempt can be interrupted with a tap on the scene, by walking, by pressing Escape or by choosing another activity. Reduced motion holds one pose. The host hides the quest while dancing. No progress is saved or consumed.
+
+## A longer dance floor set
+
+- [x] Check four distinct phrases per routine, seam continuity, ground contact across all looks, fixed camera and the held pose.
+- [x] Choreograph original twelve-beat loops. Timing references inform length only. Retain the existing meshes, icons and silent performance.
+
+The first duration assertion failed on the old four-beat routines. The twelve-beat versions pass across four walkers and three looks. Each test samples 97 positions across a cycle plus four extra timestamps. Compare poses 431 ms into each quarter, then check adjacent frames at the wrap. Camera framing, the held greeting and the one-time reply stay independent of phase.
+
+Shuffle ends on a high kick, Spin reverses after a freeze, Snow hop doubles its skips before a rocket jump, Bounce mixes flapping and waddling, Star points both ways and Wave answers with the opposite hand. Durations range from 8.64 to 11.52 seconds.
+
+### Preview the actual dance
+
+- [x] Start each preview at a distinct gesture. Hover, hold and drag or use the arrows without committing. Hold a still pose for reduced motion.
+- [x] Reframe the human dancers to clear the tree star. Check an actual 96-pose contact sheet. Hide prompts and nearby actions, leaving the menu and touch stick available.
+- [x] Verify one full Snow hop cycle on phones and over two on desktop. Open Photo during playback and interrupt through Escape, movement or switching.
+
+The wheel initially showed a static walker. The six-preview test and a Chrome assertion for unwanted buttons both failed before the changes. All four characters and twelve fitted looks passed the joint checks. Chrome passed five viewport sizes and a separate reduced-motion check. The [timing reference](https://radarnite.com/sync/smooth-moves) informed the range of lengths. All steps, silhouettes and movement curves are original.

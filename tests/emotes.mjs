@@ -1,3 +1,4 @@
+import {sightlines} from '../web/sightlines.js'
 import {respond} from '../web/emote-friends.js'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
@@ -18,9 +19,9 @@ class Element {
   getBoundingClientRect(){return {left:0,top:0,width:300,height:300}}
   setPointerCapture(){}
 }
-function wheel(){
+function wheel(reducedMotion=false){
   const root=new Element(), picks=[]
-  const session=open({root,perform:i=>picks.push(i)})
+  const session=open({root,reducedMotion,perform:i=>picks.push(i)})
   const [ring]=root.children
   assert.deepEqual(ring.children.map(e=>e.dataset.emote),['0','1','2','3','4','5'])
   return {session,ring,picks}
@@ -50,6 +51,49 @@ for(let i=0;i<6;i++){
 }
 
 const game=await owner(readFileSync(new URL('../web/brightwick.wasm',import.meta.url)))
+const intro=[0,0,0,0,1.6,1.27,0,7]
+for(let actor=0;actor<4;actor++){
+  game.select(actor)
+  game.reset()
+  const f=game.frame(intro,0,1)
+  const visible=sightlines(f,new Uint8Array(f.vertices.length/36))
+  for(const t of [-1,420,13000]) {
+    focus(f,390,844,t)
+    assert.equal(visible(f).fades[3],0,'shift the close-up clear of the tree at spawn')
+  }
+  const hop=t=>{
+    const f=game.frame(intro,0,1)
+    dance(f,2,t)
+    const at=f.scene[34]*16+actor*96
+    return f.instances.slice(at,at+16)
+  }
+  assert.ok(hop(400)[12]-hop(1200)[12]>.10,'skip to opposite sides on consecutive leaps')
+  assert.ok(hop(8400)[0]<-.98,'a full in-air spin on the rocket jump')
+  assert.ok(hop(9000)[0]>.98,'face front again after landing')
+}
+game.select(0)
+game.reset()
+for(const reduced of [false,true]){
+  const {session,picks}=wheel(reduced)
+  const preview=now=>{
+    session.frame?.(now)
+    const f=game.frame(intro,0,1)
+    session.view(f,320,568)
+    const at=f.scene[34]*16
+    return f.instances.slice(at,at+96)
+  }
+  const a=preview(500)
+  if(reduced)assert.deepEqual(preview(750),a,'still preview with reduced motion')
+  else assert.notDeepEqual(preview(750),a,'animate the real walker inside the wheel')
+  const poses=new Set([a.join()])
+  for(let i=1;i<6;i++) {
+    session.key({code:'ArrowRight'})
+    poses.add(preview(750+i*100).join())
+  }
+  assert.equal(poses.size,6,'each highlighted dance has its own preview')
+  assert.deepEqual(picks,[],'looking at moves never commits one')
+  session.dispose()
+}
 // A switch between fixed ticks starts on the new walker's current step.
 game.frame([0,0,0,0,1.6,1.27,0],1,1)
 game.select(1)
@@ -86,7 +130,9 @@ for(let look=0;look<3;look++){
     })
     const poses=new Set()
     for(let i=0;i<6;i++){
-      for(const t of [0,431,950,1560,2320]){
+      const duration=emotes[i].duration
+      assert.ok(duration>=8000 && duration<=14000)
+      for(const t of [431,950,1560,2320,...Array.from({length:97},(_,k)=>k*duration/96)]){
         const f=fresh()
         assert.equal(dance(f,i,t),true)
         assert.deepEqual(f.actors,actors)
@@ -111,9 +157,13 @@ for(let look=0;look<3;look++){
         assert.ok(dance(f,i,t,reduced))
         return f.instances.slice(start,start+96)
       }
-      assert.deepEqual(pose(431),pose(3200*1000+431))
-      const seam=pose(3200)
-      for(const t of [3199,3201]) assert.ok(pose(t).every((v,j)=>Math.abs(v-seam[j])<.012))
+      const phrases=[0,1,2,3].map(k=>pose(k*duration/4+431))
+      for(const [n,a] of phrases.entries()) for(const b of phrases.slice(n+1)){
+        assert.ok(a.some((v,j)=>Math.abs(v-b[j])>.12),`Similar phrases for ${id} in ${i}`)
+      }
+      assert.deepEqual(pose(431),pose(duration*1000+431))
+      const seam=pose(duration)
+      for(const t of [duration-1,duration+1]) assert.ok(pose(t).every((v,j)=>Math.abs(v-seam[j])<.012))
       const reduced=pose(400,true)
       assert.deepEqual(reduced.subarray(0,16),original.subarray(start,start+16))
       assert.deepEqual(pose(3600000,true),reduced)
@@ -126,10 +176,10 @@ for(let look=0;look<3;look++){
         return f.camera.slice()
       }
       const close=shot(500)
-      for(const t of [3199,3200,3201,3600000]) assert.deepEqual(shot(t),close)
+      for(const t of [...emotes.map(e=>e.duration),3600000]) assert.deepEqual(shot(t),close)
     }
     assert.equal(poses.size,6)
   }
 }
-assert.equal(respond(game.frame([0,0,0,0,1,1,0],0,1),5,3200+820),-1)
+assert.equal(respond(game.frame([0,0,0,0,1,1,0],0,1),5,emotes[5].duration+820),-1)
 console.log('🌟 Six emotes passed across four walkers and three outfits')

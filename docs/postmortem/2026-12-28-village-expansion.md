@@ -277,3 +277,9 @@ The tab was open but unselected. Selecting it explicitly exposed GitHub’s Sign
 ### Verified recovery for the first minor
 
 With capacity available, requesting a production deployment from the pushed main commit returned a Git source pinned to dba5b66. Vercel marked it Ready. The release verifier compared 45 out of 45 files successfully on both domains. It had previously matched v1.2.0 and rejected v1.4.0. Keep deploying from the public main SHA when a quota-delayed job needs resubmission, verify the resulting Git source and each route, then announce the live version.
+
+### Framing the dancers
+
+The longer-loop tests passed, but the real 96-pose Chrome contact sheet showed a translucent golden star and tinsel across Kevin’s face at the starting position. The straight-on human dance view points back through the new tree location. The previous screenshot was taken before the tree moved. No prior memory entry matched. Reproduce with the real occlusion bands and check both human and plush framing, unobstructed feet and loop continuity.
+
+A slight angle away from the tree cleared the sightline. The original test saw the tree fade by 0.75. The final frame reports 0 and shows the dancer unobscured. The full set of dance poses and all five browser layouts passed. Keep a real scene check alongside animation-only joint tests.

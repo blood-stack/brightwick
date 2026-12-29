@@ -1,5 +1,10 @@
 # Brightwick changelog
 
+## v1.5.1
+
+- Try six twelve-beat dances on the real walker inside the wheel. Hover, drag or use the arrow keys to preview a routine.
+- Shuffle adds a high kick. Snow hop skips sideways, then spins in midair. The camera stays on the dancer through each loop and hides nearby prompts.
+
 ## v1.5.0
 
 - Come back to your walker’s last safe spot, even inside a cottage. Changes save locally as you play. An older tab warns you before it can overwrite a newer village.

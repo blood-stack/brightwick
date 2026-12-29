@@ -28,7 +28,7 @@ You can play for a few minutes on a phone or settle in at a keyboard. Everyone s
 | Snowdrop Tailors on the right | Try a swatch, turn your walker in the mirror and choose **Wear**. Each friend keeps their own outfit. |
 | Plaza | Open **Menu → Paths** to lay a trail. Switch materials, turn a stone or undo a placement. |
 
-Press **B** to dance, then **V** to freeze the pose for a photo. On a phone, both actions live in **Menu**. Try a sunset, hide the controls and save a postcard.
+Press **B** and hover, drag or use the arrow keys to try a dance on your walker. Choose a move, then press **V** to freeze the pose for a photo. On a phone, both actions live in **Menu**. Try a sunset, hide the controls and save a postcard.
 
 ## Saving your village
 
