@@ -205,6 +205,7 @@ function easeIn(g, from) {
     const root = fakeRoot()
     const hook = open({root,state:fresh.fishing,bag:fresh.bag,actor,save(){return false},close(){},preview(){},choose(){}})
     hook.frame(0)
+    assert.equal(root.querySelector('.fw-spot').selectedIndex,0)
     assert.equal(root.getAttribute('data-phase'), 'idle')
     assert.ok(root.innerHTML.includes('role="progressbar"'))
     assert.match(root.innerHTML,/fw-spot/)
@@ -240,7 +241,7 @@ function fakeRoot() {
   }
   return root
 }
-{
+for (const useModel of [true,false]) {
   const key = 'brightwick.village'
   const storage = {
     data: {[key]:JSON.stringify({version:1,actor:2,bag:{flower:0,vegetable:0,fish:1,meal:0},fishing:{total:1,best:333,catches:[{kind:0,grams:333}]}})},
@@ -252,8 +253,16 @@ function fakeRoot() {
   const bag = saved.bag
   saves = 0
   const root = fakeRoot()
-  const ctx = {root, state, bag, actor:2, save(){ saves++; return saved.save() }, close(){}, preview(){}, choose(){}}
+  const portraits = []
+  const ctx = {root, state, bag, actor:2, position:{x:7,z:3}, catchPortrait(kind,canvas){ portraits.push([kind,canvas]) }, save(){ saves++; return saved.save() }, close(){}, preview(){}, choose(){}}
+  if (!useModel) delete ctx.catchPortrait
   const hook = open(ctx)
+  assert.equal(root.querySelector('.fw-spot').selectedIndex,1)
+  const spot = root.querySelector('.fw-spot')
+  if (!useModel) {
+    spot.selectedIndex = 0
+    spot.dispatch('change')
+  }
   for (const method of ['key','point','frame','dispose']) assert.equal(typeof hook[method], 'function', method)
   const main = root.querySelector('.fw-main')
   const stop = root.querySelector('.fw-stop')
@@ -300,6 +309,12 @@ function fakeRoot() {
     hook.frame(t)
   }
   assert.equal(root.getAttribute('data-phase'), 'landed')
+  hook.frame(t + 10)
+  const kind = state.catches.at(-1).kind
+  if (useModel) assert.deepEqual(portraits,[[kind,root.querySelector('.fw-portrait')]])
+  else assert.match(root.querySelector('.fw-status').innerHTML,/<svg/)
+  assert.equal(FISH[kind].spot,spot.selectedIndex)
+  assert.match(root.querySelector('.fw-status').innerHTML,/Personal best/)
   assert.equal(state.total, 2)
   assert.equal(bag.fish, 2)
   assert.equal(saves, 1)

@@ -341,6 +341,16 @@
   display:block;
   color:var(--fw-timber-dark);
 }
+#activity[data-feature="fishing"] .fw-status small {
+  display:block;
+  color:var(--fw-pine);
+}
+#activity[data-feature="fishing"] .fw-status .fw-portrait {
+  width:104px;
+  height:68px;
+  float:left;
+  margin-right:8px;
+}
 #activity[data-feature="fishing"] .fw-status svg {
   width:64px;
   float:left;

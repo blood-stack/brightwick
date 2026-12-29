@@ -398,6 +398,7 @@ export function open(ctx) {
   if (!status || !main || !stop || !tensionBar || !catchBar || !alert) throw Error('Fishing panel did not mount')
   const spot = $('.fw-spot'), bait = $('.fw-bait'), book = $('.fw-book')
   const setup = $('.fw-setup'), meters = $('.fw-meters')
+  spot.selectedIndex = ctx.position?.x > POND.x ? 1 : 0
   function journal() {
     $('summary').textContent = `Fish journal · ${state.records.filter(Boolean).length} of ${FISH.length}${state.best ? ` · Best ${state.best} g` : ''}`
     $('.fw-pages').innerHTML = FISH.map((fish,i)=>`<div>${portrait(i)}<div>${fish.name}<small>${fish.rarity} · ${SPOTS[fish.spot]}</small></div>${state.records[i] ? `${state.records[i]} g` : '—'}</div>`).join('')
@@ -440,7 +441,12 @@ export function open(ctx) {
         journal()
         log.textContent = catchLog()
         if (v.phase === 'idle') choose()
-        if (v.result) status.innerHTML = portrait(v.result.kind) + v.message
+        if (v.result) {
+          const {kind} = v.result
+          const image = ctx.catchPortrait ? '<canvas class="fw-portrait" width="208" height="136" aria-hidden="true"></canvas>' : portrait(kind)
+          status.innerHTML = image + v.message + `<small>Personal best · ${state.records[kind]} g</small>`
+          ctx.catchPortrait?.(kind,$('.fw-portrait'))
+        }
       }
       alert.textContent = v.phase === 'bite' ? 'A bite! Hook it now.' : ''
     }
