@@ -283,6 +283,10 @@ function fakeRoot() {
   assert.equal(hook.key({type:'keydown', code:'Space', key:' '}), true)
   assert.equal(root.getAttribute('data-phase'), 'reel')
   assert.equal(hook.key({type:'keyup', code:'Space', key:' '}), true)
+  main.dispatch('pointerdown',{timeStamp:50100})
+  main.dispatch('pointerup',{timeStamp:51800})
+  main.dispatch('click',{timeStamp:51801,detail:1,pointerType:'touch'})
+  assert.equal(root.getAttribute('data-reeling'),'false','a long touch stays released after its synthetic click')
   let held = false, t = 9000
   while (root.getAttribute('data-phase') === 'reel' && t < 40000) {
     const value = Number(tension.getAttribute('aria-valuenow'))
@@ -311,6 +315,11 @@ function fakeRoot() {
   stop.dispatch('click')
   assert.equal(root.getAttribute('data-phase'), 'idle', 'Stop cancels the transient cast')
 
+  const pond=root.querySelector('.fw-scene')
+  pond.dispatch('pointerdown')
+  pond.dispatch('pointerup')
+  assert.equal(root.getAttribute('data-phase'),'cast','the pond in the instruction is tappable')
+  stop.dispatch('click')
   // Assistive activation (a bare click, no pointer) can play the whole loop.
   main.dispatch('click', {timeStamp:900000})
   assert.equal(root.getAttribute('data-phase'), 'cast')

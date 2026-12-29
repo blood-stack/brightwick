@@ -178,9 +178,83 @@ async function play(page, name) {
     await use('#cancel')
     console.log(name,'cooked with honey, recorded a recipe, restarted and cancelled')
   }
+  if(run('decorating')){
+    await use('#edit')
+    const cell=(x,z)=>'[data-x="'+x+'"][data-z="'+z+'"]'
+    const pieces=async()=>(await save()).decorating.pieces
+    await use('[data-kind="chair"]')
+    await use(cell(-2,0))
+    assert.equal((await pieces())[0].kind,'chair')
+    await use('[data-act=rotate]')
+    assert.equal((await pieces())[0].turn,1)
+    await use('[data-act=move]')
+    await use(cell(-3,1))
+    assert.equal((await pieces())[0].x,-3)
+    await snap('furniture')
+    await key('Escape')
+    await use('#edit')
+    await use(cell(-3,1))
+    await use('[data-act=remove]')
+    assert.equal((await pieces()).length,0)
+    for (const [i,kind] of ['lamp','table','chair','vase'].entries()) {
+      await use('[data-kind="'+kind+'"]')
+      await use(cell(i<2?-2:2,i%2))
+    }
+    assert.equal((await pieces()).length,4)
+    await use('#cancel')
+    await snap('furnished')
+    console.log(name,'placed, rotated, moved, reopened, removed and arranged four pieces')
+  }
   if(run('cooking')||run('decorating')) {
     await key('g')
     await page.waitForFunction(()=>brightwick.room===0)
+  }
+  if(run('fishing')){
+    await use('#reset')
+    await frame()
+    await walk(page,[0,5.5],[3,5.5],[3,3.68])
+    await use('#action')
+    await use('.fw-scene')
+    await use('.fw-stop')
+    await key('Escape')
+    await use('#action')
+    await use('.fw-main')
+    const phase=state=>page.waitForFunction(state=>document.querySelector('#activity-body').dataset.phase===state,state)
+    await phase('bite')
+    await snap('bite')
+    const button=await page.locator('.fw-main').boundingBox()
+    const point={x:button.x+button.width/2,y:button.y+button.height/2}
+    const touch=await page.context().newCDPSession(page)
+    const reel=async hold=>{
+      if(name==='desktop') await page.keyboard[hold?'down':'up']('Space')
+      else await touch.send('Input.dispatchTouchEvent',{type:hold?'touchStart':'touchEnd',touchPoints:hold?[point]:[]})
+    }
+    await reel(true)
+    await phase('reel')
+    const state=page.locator('#activity-body')
+    const threshold=direction=>page.waitForFunction(direction=>{
+      const bar=document.querySelector('.fw-tension-track')
+      const value=Number(bar.getAttribute('aria-valuenow'))
+      return document.querySelector('#activity-body').dataset.phase!=='reel' || (direction?value>=70:value<=40)
+    },direction)
+    for(let i=0;i<6;i++){
+      await threshold(true)
+      await reel(false)
+      if(await state.getAttribute('data-phase')==='landed')break
+      assert.equal(await state.getAttribute('data-reeling'),'false','releasing eases tension')
+      await threshold(false)
+      await reel(true)
+    }
+    await phase('landed')
+    await touch.detach()
+    await snap('caught')
+    assert.equal((await save()).bag.fish,1)
+    await use('.fw-main')
+    await use('#cancel')
+    await page.reload()
+    await page.waitForFunction(()=>window.brightwick?.ready)
+    assert.equal((await save()).fishing.total,1)
+    console.log(name,'cast, cancelled, hooked, eased, landed, recast and reloaded')
   }
   assert.deepEqual(errors,[])
 }

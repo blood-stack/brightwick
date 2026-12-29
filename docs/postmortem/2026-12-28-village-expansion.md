@@ -41,3 +41,19 @@ The timing lookup returned an unrelated video workflow. A screenshot showed the 
 ## Concurrent release
 
 While the character model test was red, a second writer committed the shared integration and the new test on preview/village in 62c3441. Preserve that commit, attach the matching model implementation immediately and verify the complete tree before publishing a preview. Keep the requested final release checks independent.
+
+The concurrent index lookup supports staging only the verified paths. The scoped commit restored coverage before publication. After the first fetch and rebase, the published tree matched the local one. Vercel reported Ready for 2bfb1d6. An anonymous fetch returned the normal 302 Vercel Authentication response. Use the authorized project CLI to check the preview and keep protection enabled.
+
+The CLI authenticated and the Wasm bytes matched. The environment safety check rejected a force-removal command while tidying the disposable CLI directory. Keep the directory private, remove only the newly created temporary file with a plain single-path command and continue the asset comparisons.
+
+CLI cleanup succeeded. The fetched preview HTML contains bytes after the expected 5,312-byte file. Compare the response suffix separately from the application to distinguish platform toolbar injection from a source mismatch.
+
+The preview adds only the Vercel feedback script with its own deployment ID after the app HTML. Check the complete source prefix and permit only this identified preview tag. Production should serve the unchanged document.
+
+## Fishing controls
+
+The first end-to-end keyboard test cast successfully, hooked a fish, then failed the release assertion. The panel still reported reeling after Space was released. The game routes keydown to the current session, but its keyup handler only cleared movement keys. The fishing game already handles keyup. Route releases to the active fishing session and verify a full catch on keyboard and touch.
+
+The release lookup covered a different terminal. Forwarding keyup allowed desktop to land a catch. Touch then failed on the separate long-press path. The pointer filter measured 600 ms from pointerdown, shorter than a reeling hold. Inspect the generated click after pointerup and make the same release survive a long press.
+
+The touch lookup concerned a different X11 issue. A focused test reproduced the extra click 1,701 ms after pressing. Filter pointer clicks by input type and click count, preserving assistive activation. The same test passed. A separate test showed that tapping the illustrated pond did nothing despite the hint. The scene now shares the button's press and release handlers. Chrome passed casting, cancelling, hooking, easing, catching, recasting and reloading on desktop, portrait and landscape. The preview CLI verified Wasm and both wheel files against the pushed SHA. Production matched all 25 files without a toolbar.

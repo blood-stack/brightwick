@@ -105,3 +105,7 @@ The first integration combined the six module branches one by one. Each focused 
 | Cooking MVP | 8 | 8 | 9 | 9 | 9 | 43 | Completed with honey on three layouts. Improve the room and stove. |
 
 Each verified milestone has three checked preview URLs in the designated channel. Keep private addresses and receipts outside this repository.
+
+### Touch and keyboard pass
+
+The browser runner now plays all six cards. Decorating completed all operations in three layouts (8/7/8/9/8 = 40). Portrait crops the work area. Reframe the whole grid before promoting it. Fishing initially failed both keyboard and long touch release. The test detected a false second press after 1,701 ms and an inert pond illustration. With both fixes a full catch, cancellation, second cast and reload passed in three layouts (8/8/9/9/9 = 43). The six MVP milestones and the replacement model wheel were delivered with checked device links. GitHub and Vercel also exposed the integrated 2bfb1d6 through production during the concurrent release. Its 25 files matched byte for byte. Later work remains on previews until the final window.

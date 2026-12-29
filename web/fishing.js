@@ -352,7 +352,7 @@ export function open(ctx) {
   if (!status || !main || !stop || !tensionBar || !catchBar || !alert) throw Error('Fishing panel did not mount')
   safe.style.width = '68%'
   safe.style.left = `${SLACK}%`
-  let clock = 0, paintKey = '', hidden = false, pointerAt = -Infinity, keyAt = -Infinity
+  let clock = 0, paintKey = '', hidden = false, keyAt = -Infinity
   const timeOf = event => Number.isFinite(event?.timeStamp) ? event.timeStamp : clock
   const unwire = []
   const on = (target, type, fn) => {
@@ -414,17 +414,19 @@ export function open(ctx) {
     paint()
   }
 
-  on(main, 'pointerdown', event => {
-    pointerAt = timeOf(event)
-    try { main.setPointerCapture?.(event.pointerId) } catch {}
-    press()
-  })
-  for (const type of ['pointerup','pointercancel','lostpointercapture']) on(main, type, release)
+  for (const control of [main,$('.fw-scene')]) {
+    on(control, 'pointerdown', event => {
+      if (event.isPrimary===false || event.button>0) return
+      control.setPointerCapture?.(event.pointerId)
+      press()
+    })
+    for (const type of ['pointerup','pointercancel','lostpointercapture']) on(control,type,release)
+  }
   // Assistive activation arrives as a click. Real pointer taps are suppressed
   // so they never act twice; a click while reeling eases the line instead.
   on(main, 'click', event => {
     const at = timeOf(event)
-    if (at - pointerAt < 600 || at - keyAt < 600) return
+    if (event.detail > 0 || event.pointerType || at - keyAt < 600) return
     if (g.phase === 'reel' && g.view().reeling) {
       g.release()
       paint()

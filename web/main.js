@@ -130,6 +130,7 @@ addEventListener('keydown',e=>{
   if(e.code==='Minus') camera.magnify(1/.9)
 })
 addEventListener('keyup',e=>{
+  world.release(e)
   if(e.code==='KeyE' && orbitTimer!==undefined) {
     clearTimeout(orbitTimer)
     orbitTimer=undefined

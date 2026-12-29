@@ -43,6 +43,8 @@
   font:inherit;
 }
 #activity[data-feature="fishing"] .fw-scene {
+  touch-action:none;
+  cursor:pointer;
   display:block;
   width:100%;
   height:clamp(104px,24dvh,152px);

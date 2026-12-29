@@ -148,6 +148,9 @@ export function village(names, pause, portrait) {
     },
     reset(){game.reset();scene=undefined;moveTo(0)},
     close,
+    release(e) {
+      if(dialog.dataset.feature==='fishing') session?.key?.(e)
+    },
     key(e) {
       if (session) {
         if (e.code==='Escape') { e.preventDefault();close() }
