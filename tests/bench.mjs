@@ -49,4 +49,19 @@ for(let look=0;look<3;look++){
     assert.deepEqual(fresh().instances,original)
   }
 }
-console.log('🪑 Bench poses passed for four walkers and three outfits')
+
+game.arrange(0,[],[0,0,0,0])
+game.select(3)
+for(const swing of [-.48,0,.48]){
+  const f=game.frame([0,0,swing,0,1.6,1.27,0,6],0,1)
+  const legs=f.scene[34]*16+3*96+4*16
+  for(const side of [0,1]){
+    const leg=legs+side*16
+    assert.ok(f.instances[leg+5]>.96,'Harry keeps his legs nearly vertical through a stride')
+    assert.ok(Math.sign(f.instances[leg+9]) === Math.sign(side ? -swing : swing))
+  }
+  sit(f,3,0,0,0,true)
+  for(const leg of [legs,legs+16])
+    assert.ok(-f.instances[leg+6]>.95,'Harry shows both soles when seated')
+}
+console.log('🪑 Bench poses and Harry’s walking stride passed')
