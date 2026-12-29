@@ -139,5 +139,5 @@ Use the [Kevin](https://bloodstack.dev/brightwick/kevin) and [Helen](https://blo
 | Enter a wrong code on a phone while the PCs are playing. | The phone stays at sign-in and both PCs retain control. |
 | Open /kevin and /helen on separate PCs and walk toward each other, reverse and stop. | Each remote walker, label and shadow move smoothly together and stop without drifting. Settings shows Shared village. |
 | Stop, wait one second, then open /kevin on a phone. | Kevin resumes at his last safe position. His PC reports another device took control. Helen can still walk. |
-| Repeat with /helen on another phone. Reload Kevin on his PC. | Each transfer affects only the named walker. |
+| Repeat with /helen on another phone. Reload Kevin on his PC without entering the PIN again. | Each transfer affects only the named walker. |
 | Open Paths as Kevin, select Erase and close it. Helen opens Paths, selects Paint and closes it. Reopen Paths as Kevin. | Helen sees Erase and Kevin sees Paint. Neither gets a stale-save warning. |

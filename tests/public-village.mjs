@@ -40,9 +40,23 @@ await new Promise(resolve=>pinHost.listen(0,'127.0.0.1',resolve))
 try {
   url='http://127.0.0.1:'+pinHost.address().port
   await post('/kevin',{},'123',401)
-  const k=await post('/kevin',{},'0123',200)
+  const request=ticket=>fetch(url+'/kevin',{method:'POST',headers:{'Content-Type':'application/json',
+    ...(ticket?{'x-village-ticket':ticket}:{Authorization:'Bearer 0123'})},body:'{}'})
+  const ticket=(await request()).headers.get('x-village-ticket')
+  assert.ok(ticket)
+  assert.equal((await request(ticket+'x')).status,401)
+  const resumed=await request(ticket)
+  assert.equal(resumed.status,200)
+  const k=await resumed.json()
+  const clock=Date.now
+  try {
+    Date.now=()=>clock()+181*86400000
+    assert.equal((await request(ticket)).status,401)
+  } finally { Date.now=clock }
   for(let i=0;i<5;i++) await post('/helen',{},'9999',401)
   await post('/kevin',{},'0123',429)
+  const login=await fetch(url+'/helen',{method:'POST',headers:{'Content-Type':'application/json','x-village-ticket':ticket},body:'{}'})
+  assert.equal(login.status,401)
   await post('/kevin',{token:k.token},null,200)
   console.log('PIN, shared cooldown and active session passed')
 } finally {

@@ -39,3 +39,8 @@ Release v2.2.0 supersedes the trial-only restriction. The unprotected server ori
 
 - [x] Keep the deployed PIN in the owner-only host file. Preserve leading zeros and existing long codes.
 - [x] The short-code test failed before the change. PIN, shared cooldown, active sessions, takeover, relay and motion checks passed afterward. Five wrong attempts can delay both players for five minutes. Rotate back to a random long code and restart to roll back.
+
+## Remember each browser
+
+- [x] Verify role-specific browser credentials, expiry, takeover and PIN fallback. Keep the PIN out of storage. Rotate the host key to revoke all remembered devices.
+- [ ] Ship the host, relay and client together and verify live PC and phone handoffs.

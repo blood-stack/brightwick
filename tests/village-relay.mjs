@@ -25,3 +25,16 @@ await relay(req,res)
 assert.equal(res.statusCode,401)
 assert.equal(calls,1)
 console.log('Role links and restricted relay passed')
+let cookie
+res.setHeader=(key,value)=>{if(key==='Set-Cookie')cookie=value}
+globalThis.fetch=async()=>new Response('{}',{headers:{'x-village-ticket':'123.abc'}})
+await relay(req,res)
+assert.match(cookie,/^bw-kevin=123\.abc;.*HttpOnly.*Secure.*SameSite=Strict/)
+req.cookies={'bw-kevin':'123.abc'}
+delete req.headers.authorization
+globalThis.fetch=async(url,options)=>{
+  assert.equal(options.headers['x-village-ticket'],'123.abc')
+  return new Response('{}')
+}
+await relay(req,res)
+assert.equal(res.statusCode,200)
