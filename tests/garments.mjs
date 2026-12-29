@@ -3,11 +3,14 @@ import {atlas} from '../web/atlas.js'
 
 // Trace pattern coverage without a browser or a native Canvas dependency.
 function paint(){
-  const cells=[], labels=[], stack=[]
+  const cells=[], eyes=[], labels=[], stack=[]
   let x=0,y=0,curves=0
   globalThis.Path2D=class {}
   globalThis.document={createElement(){
     const ctx=new Proxy({
+      ellipse(cx,cy,rx,ry){
+        if(x===1792 && y===768) eyes.push([rx,ry,this.fillStyle])
+      },
       save(){stack.push([x,y])},
       restore(){[x,y]=stack.pop()},
       translate(dx,dy){x+=dx;y+=dy},
@@ -29,6 +32,7 @@ function paint(){
   const canvas=atlas()
   assert.deepEqual([canvas.width,canvas.height],[2048,1024])
   assert.deepEqual(labels,['THE','POETS','BUILD-A-BEAR','EST. 1997'])
+  assert.deepEqual(eyes,[[16,13,'#09090b'],[16,13,'#09090b']])
   assert.equal(stack.length,0)
   return cells
 }

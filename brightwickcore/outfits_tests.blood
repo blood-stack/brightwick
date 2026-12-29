@@ -21,7 +21,7 @@ test "wardrobe preserves the default, faces, hands and worst-case courtyard budg
                 if unchanged { assert outfit.vertices.len() == start + base.vertices.len() }
                 for i in 0..base.vertices.len() {
                     let v = base.vertices[i]
-                    if unchanged || (joint >= 2 && (v.rgba == 0x99c3ff || v.rgba == 0x273353 || v.rgba == 0xedf9ff)) {
+                    if unchanged || (joint >= 2 && (v.rgba == 0x99c3ff || v.rgba == 0x273353 || v.rgba == 0xf0f8e8)) {
                         let w = outfit.vertices[start+i]
                         assert v.rgba == w.rgba && v.x == w.x && v.y == w.y && v.z == w.z
                     }

@@ -207,8 +207,48 @@ test "Filippe has a plain bucket hat and shirt without a hanging scarf" {
         character(mut m, 2, joint)
         for v in m.vertices {
             assert v.rgba != 0x29198d && v.rgba != 0x32aef0
-            if joint == 0 { assert v.z < 0.23 }
+            if joint == 0 {
+                assert v.z < 0.23
+                if v.rgba == 0xf0f8e8 && v.y > 0.16 && v.z > 0.0 {
+                    // Keep the belly inside the shirt between the hem and shoulders.
+                    let r = 0.96 - (v.y - 0.141) * 1.1
+                    assert v.x * v.x / 0.067081 + v.z * v.z / 0.051529 < r * r
+                }
+            }
         }
+    }
+}
+
+test "Filippe has full lower cheeks and a flat bucket crown" {
+    let m = mesh()
+    character(mut m, 2, 1)
+    let cheek = false
+    let crown = false
+    for v in m.vertices {
+        if v.rgba >> 24 == 10 {
+            if v.y < 0.5 && v.x.abs() > 0.237 { cheek = true }
+            if v.y > 0.64 { assert v.x.abs() < 0.224 }
+        }
+        if v.y > 0.874 && v.x.abs() > 0.10 { crown = true }
+    }
+    assert cheek && crown
+}
+
+test "Filippe has two white stripes from each shoulder to the cuff" {
+    for joint in [2i32, 3i32] {
+        let m = mesh()
+        character(mut m, 2, joint)
+        let top = false
+        let bottom = false
+        let tracks: u64 = 0
+        for v in m.vertices {
+            if v.rgba == 0xffffff {
+                if v.y > 0.38 { top = true }
+                if v.y < 0.26 { bottom = true }
+                tracks += 1
+            }
+        }
+        assert top && bottom && tracks == 48
     }
 }
 
