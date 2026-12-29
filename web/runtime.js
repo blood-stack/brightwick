@@ -39,13 +39,13 @@ export async function owner(bytes) {
   const header = new Uint32Array(e.memory.buffer,base,16).slice()
   const [version,input,actor,camera,vertex,nv,index,ni,scene,groups,instances,capacity] = header
   if (version !== 1 || groups !== 32 || !nv || !ni || ni%3) throw Error('Invalid courtyard layout')
-  let tracks, room=0, player=0, revision=0
+  let tracks, room=0, player=0, revision=0, wardrobe=0
   const props = base + e.capacity() - 160*20
   function allowed(place,x,z) {
     return Number.isInteger(x) && Number.isInteger(z) && Math.abs(x)<=11 && Math.abs(z)<=11 &&
       Boolean(e.placeable(place,x,z))
   }
-  function arrange(place, items) {
+  function arrange(place, items, wear) {
     if (![0,1,2].includes(place)) throw Error('Unknown village room')
     const rows = new Int32Array(e.memory.buffer,props,160*5)
     let n=0
@@ -54,7 +54,11 @@ export async function owner(bytes) {
       rows.set([kinds.indexOf(kind),x,z,turn,color],n*5)
       if (++n===160) break
     }
-    e.arrange(base,place,n)
+    if (wear) {
+      if (wear.length!==4 || !wear.every(id=>[0,1,2].includes(id))) throw Error('Unknown outfit')
+      wardrobe=wear.reduce((code,id,i)=>code | (id << (i*2)),0)
+    }
+    e.arrange(base,place,n,wardrobe)
     if (room!==place) tracks=undefined
     room=place
     revision++
@@ -65,7 +69,7 @@ export async function owner(bytes) {
     if (used > capacity) throw Error('Instance count exceeds allocation')
     const [path,count] = new Uint32Array(b,base+224,2)
     const counts = new Uint32Array(b,base+20,3)
-    return {room,player,revision,snowTrail:new Float32Array(b,path,count*3), actors:new Float32Array(b,actor,16), camera:new Float32Array(b,camera,16),
+    return {room,player,revision,wardrobe,snowTrail:new Float32Array(b,path,count*3), actors:new Float32Array(b,actor,16), camera:new Float32Array(b,camera,16),
       vertices:new Uint8Array(b,vertex,counts[0]*36), indices:new Uint32Array(b,index,counts[2]),
       scene:new Uint32Array(b,scene,groups*4), instances:new Float32Array(b,instances,used*16)}
   }

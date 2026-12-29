@@ -36,28 +36,56 @@ priv fn ptr<T>(base: u32, offset: u32) -> std.ffi.MutPtr<T> needs { std.Unsafe }
     }
 }
 
+// The first eight groups never move. Refit all four walkers together so the
+// last 24 groups still share one indexed draw, even with different hems.
+priv fn wardrobe(base: u32, looks: i32) needs { std.Unsafe } {
+    let scene = ptr<u32>(base,SCENE)
+    let nv = ptr<u32>(base,244).read()
+    let ni = scene.read_at(32)
+    let m = brightwickcore.mesh()
+    let packed = looks
+    for id in 0i32..4i32 {
+        for joint in 0i32..6i32 {
+            let first = m.indices.len()
+            brightwickcore.dressed(mut m,id,joint,packed%4)
+            let row = (8+id*6+joint).to_u64()*4
+            scene.write_at(row, ni+first.to_u32())
+            scene.write_at(row+1, (m.indices.len()-first).to_u32())
+        }
+        packed = packed/4
+    }
+    assert m.vertices.len()+nv.to_u64() <= 250000 && m.indices.len()+ni.to_u64() <= 600000
+    let vertices = ptr<brightwickcore.Vertex>(base,VERTICES)
+    let indices = ptr<u32>(base,INDICES)
+    for i in 0u64..m.vertices.len() { vertices.write_at(nv.to_u64()+i,m.vertices[i]) }
+    for i in 0u64..m.indices.len() { indices.write_at(ni.to_u64()+i,nv+m.indices[i]) }
+    ptr<u32>(base,232).write(nv+m.vertices.len().to_u32())
+    ptr<u32>(base,236).write(ni+m.indices.len().to_u32())
+    ptr<i32>(base,248).write(looks)
+}
+
 @export("init") pub fn init(base: u32) -> u32 {
     provide { std.Unsafe } {
         assert std.mem.size_of<brightwickcore.Game>() <= (TRAIL-STATE).to_u64()
         let m = brightwickcore.mesh()
         let scene = ptr<u32>(base, SCENE)
-        for group in 0i32..32i32 {
+        for group in 0i32..8i32 {
             let first = m.indices.len()
-            if group < 8 { brightwickcore.world(mut m, group) }
-            else { brightwickcore.character(mut m, (group-8)/6, (group-8)%6) }
+            brightwickcore.world(mut m, group)
             scene.write_at(group.to_u64()*4, first.to_u32())
             scene.write_at(group.to_u64()*4+1, (m.indices.len()-first).to_u32())
         }
         assert m.vertices.len() <= 250000 && m.indices.len() <= 600000
-        ptr<u32>(base,232).write(m.vertices.len().to_u32())
-        ptr<u32>(base,236).write(m.indices.len().to_u32())
+        ptr<u32>(base,244).write(m.vertices.len().to_u32())
+        scene.write_at(32,m.indices.len().to_u32())
+        wardrobe(base,0)
         ptr<u32>(base,240).write(scene.read_at(1))
         let vertices = ptr<brightwickcore.Vertex>(base, VERTICES)
         for i in 0u64..m.vertices.len() { vertices.write_at(i, m.vertices[i]) }
         let indices = ptr<u32>(base, INDICES)
         for i in 0u64..m.indices.len() { indices.write_at(i, m.indices[i]) }
-        let header = [1u32,base+64,base+96,base+160,base+VERTICES,m.vertices.len().to_u32(),
-            base+INDICES,m.indices.len().to_u32(),base+SCENE,32u32,base+INSTANCES,LIMIT,base+MATERIAL,MATERIAL_COUNT,0u32,0u32]
+        let header = [1u32,base+64,base+96,base+160,base+VERTICES,ptr<u32>(base,232).read(),
+            base+INDICES,ptr<u32>(base,236).read(),base+SCENE,32u32,base+INSTANCES,LIMIT,base+MATERIAL,MATERIAL_COUNT,0u32,0u32]
         for i in 0u64..16u64 { ptr<u32>(base, 0).write_at(i, header[i]) }
         for i in 0u64..MATERIAL_COUNT.to_u64() { ptr<u32>(base, MATERIAL).write_at(i, i.to_u32()) }
         ptr<brightwickcore.Game>(base, STATE).write(brightwickcore.start())
@@ -70,11 +98,12 @@ priv fn ptr<T>(base: u32, offset: u32) -> std.ffi.MutPtr<T> needs { std.Unsafe }
     if brightwickcore.placeable(room,x,z) { 1 } else { 0 }
 }
 
-@export("arrange") pub fn arrange(base: u32, room: i32, count: i32) {
+@export("arrange") pub fn arrange(base: u32, room: i32, count: i32, looks: i32) {
     assert count >= 0 && count <= 160
     provide { std.Unsafe } {
         let state = ptr<brightwickcore.Game>(base,STATE)
         let g = state.read()
+        if ptr<i32>(base,248).read() != looks { wardrobe(base,looks) }
         brightwickcore.set_room(mut g,room)
         let props = ptr<[i32;5]>(base,PROPS)
         let m = brightwickcore.mesh()

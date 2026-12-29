@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import {createHash} from 'node:crypto'
 import {readFileSync} from 'node:fs'
 import {owner,nearbySpeaker} from '../web/runtime.js'
 
@@ -54,3 +55,43 @@ assert.ok(engine.frame(idle,0,1).scene[1]>outdoors)
 engine.arrange(0,[{kind:'path',x:0,z:-5}])
 assert.equal(engine.frame(idle,0,1).scene[1],outdoors,'ignore protected saved tiles')
 console.log('Room transitions, collision and editable scenery passed')
+
+// A fitting may shift every later index. Compare the drawn vertex bytes,
+// independent of where each walker lands in the shared buffer.
+function wardrobe(looks,tiles=[]) {
+  engine.arrange(0,tiles,looks)
+  const {vertices,indices,scene}=engine.frame([0,0,0,1,16/9,2.55,0],0,1)
+  let triangles=0
+  for(let row=0;row<scene.length;row+=4) triangles+=scene[row+1]*scene[row+3]/3
+  assert.ok(triangles<=99796,'full courtyard with fitted outfits stays in budget')
+  return Array.from({length:4},(_,id)=>{
+    const row=32+24*id, start=scene[row], end=scene[row+20]+scene[row+21]
+    const hash=createHash('sha256')
+    for(const v of indices.subarray(start,end)) {
+      assert.ok(v<vertices.length/36)
+      hash.update(vertices.subarray(v*36,(v+1)*36))
+    }
+    return hash.digest('hex')
+  })
+}
+const originals=wardrobe([0,0,0,0])
+const looks=[0,0,0,0]
+for(let actor=0;actor<4;actor++) {
+  const variants=new Set([originals[actor]])
+  for(const look of [1,2]) {
+    looks[actor]=look
+    const dressed=wardrobe(looks)
+    variants.add(dressed[actor])
+    dressed[actor]=originals[actor]
+    assert.deepEqual(dressed,originals,'a fitting must leave companions untouched')
+  }
+  assert.equal(variants.size,3,'each walker has three distinct fitted models')
+  looks[actor]=0
+}
+const paths=[]
+for(let x=-11;x<=11;x++) for(let z=-11;z<=11;z++)
+  if(engine.allowed(0,x,z) && paths.length<160) paths.push({x,z,kind:'path',turn:3})
+assert.equal(paths.length,160)
+wardrobe([0,2,1,2],paths)
+assert.deepEqual(wardrobe([0,0,0,0]),originals,'undress restores every original joint')
+console.log('Twelve wearable models, independent rigs and full courtyard budget passed')

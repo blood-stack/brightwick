@@ -38,11 +38,11 @@ pub fn character(mut m: Mesh, id: i32, joint: i32) {
     let x = anchor[0] * 1000.0
     let y = anchor[1] * 1000.0
     let s: f32 = if x < 0.0 { -1.0 } else { 1.0 }
-    if id == 2 { seal(mut m, joint, s) }
-    else if id == 3 { bear(mut m, joint, s) }
+    if id == 2 { seal(mut m, joint, s, 0x241f23) }
+    else if id == 3 { bear(mut m, joint, s, 0xf9e6cb, 0xe7ccad) }
     else if joint == 0 { sweater(mut m, id) }
     else if joint == 1 { portrait(mut m, id) }
-    else if joint < 4 { sleeve(mut m, id, x, y, s) }
+    else if joint < 4 { sleeve(mut m, id, x, y, s, if id == 1 { 0x5989ba } else { 0x191921 }, if id == 1 { 0x7098bd } else { 0x111116 }) }
     else { trousers(mut m, id, x, y, s) }
 }
 
@@ -95,10 +95,8 @@ priv fn sweater(mut m: Mesh, id: i32) {
     }
 }
 
-priv fn sleeve(mut m: Mesh, id: i32, x: f32, y: f32, s: f32) {
+priv fn sleeve(mut m: Mesh, id: i32, x: f32, y: f32, s: f32, wool: u32, trim: u32) {
     let blue = id == 1
-    let trim: u32 = if blue { 0x7098bd } else { 0x111116 }
-    let wool: u32 = if blue { 0x5989ba } else { 0x191921 }
     let wave = blue && s > 0.0
     oval(mut m, x, y, 0.0, 148.0, 143.0, 158.0, wool)
     shape(mut m, 2, x + s * 38.0, y - 89.0, 0.0, 142.0, 196.0, 153.0, 0.0, s * 0.37, wool, 0)

@@ -358,19 +358,25 @@ export function renderer(gl, data, profile = false) {
   gl.vertexAttribPointer(2, 2, gl.FLOAT, false, 36, 24)
   gl.vertexAttribPointer(3, 4, gl.UNSIGNED_BYTE, true, 36, 32)
   // Zero keeps the instanced world transform. Characters have one rigid joint per vertex.
-  const jointIds = new Uint8Array(data.vertices.byteLength/36)
-  for (let group=8; group<32; group++) {
-    const start = data.scene[group*4], end = start + data.scene[group*4+1]
-    for (let i=start; i<end; i++) jointIds[data.indices[i]] = group-7
+  let actorStart, actorCount, cast, wardrobe, jointIds
+  function rig(data) {
+    wardrobe=data.wardrobe
+    jointIds=new Uint8Array(data.vertices.byteLength/36)
+    for (let group=8;group<32;group++) {
+      const start=data.scene[group*4], end=start+data.scene[group*4+1]
+      for (let i=start;i<end;i++) jointIds[data.indices[i]]=group-7
+    }
+    actorStart=data.scene[32]
+    actorCount=data.scene[124]+data.scene[125]-actorStart
+    cast=Array.from({length:4},(_,id)=>{
+      const row=32+id*24, start=data.scene[row]
+      return {start,count:data.scene[row+20]+data.scene[row+21]-start}
+    })
   }
+  rig(data)
   const jointBuffer = upload(gl.ARRAY_BUFFER,jointIds,gl.STATIC_DRAW)
   gl.enableVertexAttribArray(8)
   gl.vertexAttribIPointer(8,1,gl.UNSIGNED_BYTE,0,0)
-  const actorStart = data.scene[32], actorCount = data.scene[124]+data.scene[125]-actorStart
-  const cast=Array.from({length:4},(_,id)=>{
-    const row=32+id*24, start=data.scene[row]
-    return {start,count:data.scene[row+20]+data.scene[row+21]-start}
-  })
   const instances = upload(gl.ARRAY_BUFFER, 2048*64, gl.DYNAMIC_DRAW)
   for (let i = 4; i < 8; i++) gl.vertexAttribDivisor(i, 1)
   function offset(first) {
@@ -433,7 +439,8 @@ export function renderer(gl, data, profile = false) {
   let revision = data.revision
   const scenery = { scene: data.scene.slice(0, 20), instances: data.instances.slice(0, data.scene[22]*16) }
   function refresh(data) {
-    // Edits replace group zero and its shadow. Actor ranges never move.
+    // An outfit can move all later ranges, including cached wheel portraits.
+    if (wardrobe!==data.wardrobe) rig(data)
     gl.bindBuffer(gl.ARRAY_BUFFER,vertices)
     gl.bufferData(gl.ARRAY_BUFFER,data.vertices,gl.STATIC_DRAW)
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,indices)
@@ -500,8 +507,8 @@ export function renderer(gl, data, profile = false) {
   // One neutral pose from the same six joint ranges, shader, atlas and vertex
   // buffers as a walking actor. Draw before the world clears the back buffer.
   const portraits=new Map()
-  function portrait(id,target) {
-    portraits.set(target,id)
+  function portrait(id,target,angle=0) {
+    portraits.set(target,{id,angle})
   }
   function drawPortraits(data) {
     const size=Math.min(384,gl.drawingBufferWidth,gl.drawingBufferHeight)
@@ -510,29 +517,33 @@ export function renderer(gl, data, profile = false) {
     gl.useProgram(main)
     gl.uniformMatrix4fv(joints,false,rest)
     gl.uniform1i(room,-1)
-    gl.uniform3f(eye,0,.16,.987)
     gl.viewport(0,0,size,size)
     gl.enable(gl.SCISSOR_TEST)
     gl.scissor(0,0,size,size)
     gl.clearColor(1,.98,.91,1)
     const xyz=new Float32Array(data.vertices.buffer,data.vertices.byteOffset,data.vertices.length/4)
-    for(const [target,id] of portraits){
+    for(const [target,{id,angle}] of portraits){
       if(!target.isConnected) continue
       const actor=cast[id]
-      if(!actor.image){
+      if(!actor.image || actor.angle!==angle || actor.image.width!==size){
+        const c=Math.cos(angle), s=Math.sin(angle)
+        gl.uniform3f(eye,-s*.987,.16,c*.987)
         let high=-Infinity,low=Infinity,half=0
         for(let i=actor.start;i<actor.start+actor.count;i++){
           const v=data.indices[i]*9
-          const y=.987*xyz[v+1]-.16*xyz[v+2]
+          const y=.987*xyz[v+1]-.16*(c*xyz[v+2]-s*xyz[v])
           high=Math.max(high,y)
           low=Math.min(low,y)
-          half=Math.max(half,Math.abs(xyz[v]))
+          half=Math.max(half,Math.abs(c*xyz[v]+s*xyz[v+2]))
         }
         const scale=.89/Math.max(half,(high-low)/2)
-        gl.uniformMatrix4fv(camera,false,[scale,0,0,0,0,.987*scale,-.016,0,0,-.16*scale,-.0987,0,0,-(high+low)*scale/2,0,1])
+        gl.uniformMatrix4fv(camera,false,[
+          c*scale,.16*s*scale,.0987*s,0, 0,.987*scale,-.016,0,
+          s*scale,-.16*c*scale,-.0987*c,0, 0,-(high+low)*scale/2,0,1])
         gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
         gl.drawElements(gl.TRIANGLES,actor.count,gl.UNSIGNED_INT,actor.start*4)
-        actor.image=document.createElement('canvas')
+        actor.angle=angle
+        actor.image??=document.createElement('canvas')
         actor.image.width=actor.image.height=size
         actor.image.getContext('2d').drawImage(gl.canvas,0,gl.drawingBufferHeight-size,size,size,0,0,size,size)
       }

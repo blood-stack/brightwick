@@ -14,6 +14,10 @@ Build a playable winter village in Blood, WebAssembly and WebGL2. Choose any of 
 
 The coordinator owns all shared files and production delivery. Use the seven named worktrees only. Push every working feature for a verified Vercel branch preview. Keep production delivery separate. Before creating any texture or model, look up open-source options, check the license and assess visual and performance fit. Document each chosen asset. Keep the cast and world original. No copied games, new engine, account or server-side save. No changes to the separate 0.0.26 migration. Use the pinned 0.0.25 toolchain throughout.
 
+## Play and menu review
+
+The user wants each pass to improve the fun, aesthetics, menu copy and controls. Judge a second run as well as the first. Record the choice or moment worth replaying, check what happens after a mistake, and trim text that competes with the action. Test one-handed touch, keyboard focus, reduced motion and small screens in the real scene. Keep the joy and visual scores independent.
+
 ## Shared contracts
 
 Each MVP card owns `web/<worker>.js`, `web/<worker>.css` and `tests/<worker>.mjs`. The model pass also owns the named Blood file and its focused tests. Coordinate release fingerprints and plan notes before pushing. Each card depends only on these interfaces and the existing game style. The coordinator integrates modules as ES namespaces and links the stylesheets. No dependencies. No module-load DOM access.
@@ -56,12 +60,14 @@ Each row defines the sole value of `{{worker}}`, the branch, worktree, preview p
 
    Turnaround on d21f09c layered Helen’s hair over her knit, ribbed Kevin’s collar and removed snowflake bleed, draped Filippe’s scarf and shaped Harry’s hood and tail. Checked [Quaternius](https://quaternius.com/packs/universalbasecharacters.html) and [Poly Haven](https://polyhaven.com/license) CC0 assets. Kept the original six-joint meshes and atlas. Hair and scarf assertions failed first. Blood check, 100 release tests, Wasm refresh, Node suite and Vercel dry run passed. Chrome showed all four walking and turning at play scale and in static closeups. Courtyard measured 95,492 triangles (+144) across 32 groups.
 
+   Wardrobe pass on c7513bf added eight fitted looks to `dressed`. [Quaternius fantasy outfits](https://quaternius.com/packs/modularcharacteroutfitsfantasy.html) are CC0 but use another humanoid rig. Original shapes keep all six pivots and require no new atlas tiles. The default-only stub failed the wardrobe test. Blood check, 105 release tests, Wasm refresh, Node suite and Vercel dry run passed. Chrome showed both sets from three angles in disposable builds. The largest mixed set adds 504 triangles across four walkers. The host still needs to route wardrobe choices to the new entry point.
+
 7. **boutique** — The user added an Astra low worker for a clothing shop in the right cottage. Own the boutique module, CSS, tests, `brightwickcore/boutique.blood` and its tests. Research open assets before modeling. Build a walkable fitting room with a rear display and side racks. Offer an original and two fitted alternatives per walker. Arrow keys, number keys and touch preview the actual 3D actor. Wear commits one choice, cancel restores the previous one. Test individual fits, invalid saves and reversal. Confirm a complete visit with all four walkers.
 
 ### Clothing contract
 
 - [ ] Boutique exports `restore(raw)` with a four-element `wear` array of integer look IDs 0–2, and `open(ctx)`. Use `ctx.tryOn(look)`, then `ctx.portrait(ctx.actor,canvas)` for each preview. Only a confirmed choice updates `ctx.state.wear[ctx.actor]`. The host restores the saved outfit on close. Keep the room free to visit and all outfits available.
-- [ ] The character worker owns `brightwickcore/outfits.blood`, its tests and any necessary character mesh changes. Export `dressed(mut m, id, joint, look)`. Look zero is the original character. The other looks vary garment shape, surface and silhouette while following each actor’s existing joints. Preserve the original faces. Keep the courtyard under budget even with four dressed actors and 160 path tiles.
+- [x] The character worker owns `brightwickcore/outfits.blood`, its tests and any necessary character mesh changes. Export `dressed(mut m, id, joint, look)`. Look zero is the original character. The other looks vary garment shape, surface and silhouette while following each actor’s existing joints. Preserve the original faces. Keep the courtyard under budget even with four dressed actors and 160 path tiles.
 - [ ] The coordinator connects the right door at (7, −5) to room 3, adds collision and prompts, and wires saved wardrobe changes to the same geometry in the world, conversation, shop and character wheel. Check walking, reload, cancellation and restoration of a previous outfit, as well as the untouched wardrobe of each companion.
 
 | Walker | Original | Look 1 | Look 2 |
@@ -171,3 +177,5 @@ Cooking 0aa0567 (9/9/9/9/9 = 45) passed making Snowberry Honey Cakes twice throu
 Walkers 298a0f0 (9/9/9/9/10 = 46) passed the wheel, four unique avatars, movement and reload across all three Chrome layouts. The rear and profile review showed Helen’s layered hair, Kevin’s collar, Filippe’s scarf and Harry’s hood and tail with 144 extra triangles. The same mesh powers the selector and village. The updated Wasm and selector modules matched Vercel.
 
 Interior framing (9/9/9/9/9 = 45) now includes walls, cabinets and steps beside the live editor. The full-room test initially projected the desktop corner at −41 px. Native coverage exercises 16 angles and 4 aspect ratios per room. Both the walking and editor projections passed on the three Chrome layouts. Entering a room keeps the exterior zoom for the return. The wider view revealed that paving patterns were affecting rotated rug motifs. Restricting patterns to stone restored an unbroken star. Blood check, all 106 release tests, Wasm refresh, Node checks and the deployment dry run passed.
+
+Fitted rigs d9e2da6. The first Wasm test saw one model instead of three. After fitting, per-vertex checks distinguish all twelve, preserve every companion and restore the originals. The heaviest combination with 160 path tiles is below 99,796 triangles. All 107 native tests and the wheel checks on three Chrome layouts passed. Review of front, side, rear and motion captures shows the original faces and pivots. Score the playable fitting once the shop is connected.
