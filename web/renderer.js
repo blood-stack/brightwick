@@ -710,8 +710,9 @@ export function renderer(gl, data, profile = false) {
     }
     if(multisample) gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE)
     gl.uniformMatrix4fv(joints, false, data.instances, jointOffset, 24*16)
-    const first = data.room ? cast[data.player].start : actorStart
-    const count = data.room ? cast[data.player].count : actorCount
+    const solo = data.room && !data.ensemble
+    const first = solo ? cast[data.player].start : actorStart
+    const count = solo ? cast[data.player].count : actorCount
     gl.drawElements(gl.TRIANGLES,count,gl.UNSIGNED_INT,first*4)
     stats.calls++
     stats.triangles += count/3

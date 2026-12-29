@@ -13,10 +13,16 @@ You can play for a few minutes on a phone or settle in at a keyboard. Everyone s
 ## Your first five minutes
 
 1. **Pick a friend.** Tap your name or press **C**. Drag the stick or use **WASD** to walk. Push the stick to its rim or hold **Shift** to jog.
-2. **Follow the gold arrow.** Tap the quest or press **N** to see where to go. Moving skips the preview. At the door, tap the prompt or press **F**.
+2. **Follow the compass.** The arrow turns with your camera. Tap it or press **N** for a quick look. Walk to skip. A heart means you’ve arrived. Try the glowing button. For Kevin’s first stone, choose **Menu → Paths** and tap the snow.
 3. **Grow your first Frostbell.** Enter the glass greenhouse on the left. Walk to the pots. Choose a seed, tap an empty pot and tap again to water. Come back in eight seconds of play to pick the bloom.
 4. **Make tea.** Leave with **Exit** or **G**. In the middle cottage, approach the stove. Deselect the snowberry and choose a petal and honey. Tap the pot, then stir as the marker crosses gold. A miss costs no ingredients.
 5. **Find your first star.** Open **Menu → ★** or press **J**. Each of the five activities has three goals. Three more span the village. Every star lights an ornament on the tree.
+
+## Join the Snow Ball
+
+Open **Menu → Snow Ball** or press **Y** for the invitation. Help the friends in any order, as any walker. Kevin needs a path stone or a piece of furniture. Helen wants a flower. Filippe needs a fish to teach a dance, and Harry needs a meal. Pick a name for a hint, or walk away to skip a scene.
+
+Each favor lights a dot on the compass. With four lights, follow the arrow to the big tree and tap **Snow Ball**. Everyone dances, including the guest. Tap the camera or press **V** for a group picture. Your friends keep their outfits, and you can dance again whenever you visit the tree.
 
 ## What to try next
 
@@ -53,6 +59,7 @@ The game saves automatically in this browser on this web address. **Menu → Set
 | Frame a photo | Right drag or Shift + drag to orbit, Home to reset | Tap Rotate for one-finger orbit |
 | Photo | G for grid, H hides controls, Space saves a PNG | Tap the eye to hide the controls, tap the scene to bring them back |
 | Achievements | J | Menu → gold star |
+| Snow Ball | Y, then 1–4 for a friend | Menu → Snow Ball |
 | Activity | F near a door, pot, stove or the pond | Tap the prompt |
 | Tend a planter | Click the pot or select it with arrows and Enter | Pick a seed, tap the 3D pot and water it |
 | Cook at the stove | Click plates, then the pot. Stir with Space on gold | Tap up to three plates, start at the pot and tap again on gold |

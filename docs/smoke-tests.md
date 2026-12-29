@@ -102,3 +102,7 @@ Walk into the right cottage. Choose Try on outfits. Drag on the stitched carpet,
 ### Cooking at the stove
 
 Activate the stove in the back left of the house. Pick the honey jar beside the berries. Tap the pot, watch the wooden spoon and tap the pot again when the marker is in the gold band. The table should show a stack of honey cakes. Repeat from the small red book, then choose a guest at the top of the screen and complete that order. Check that Step away and Escape both keep your ingredients. On a short screen the action should stay reachable beside the kitchen. Check mouse, touch and Space.
+
+### Snow Ball
+
+Run `node scripts/village-chrome.cjs URL story` and repeat with `SMALL=1`. Check four requests, skipping, return to a room, a returning save and a saved group picture. Run `node scripts/village-chrome.cjs URL guide` for the compass and action cues. Combine `paving greenhouse cooking decorating fishing` to earn all four favors by playing and dance under the tree. Inspect the guest and each friend above the controls on a short phone.

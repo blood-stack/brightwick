@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Brightwick 1.6.0 · Winter Village</title>
+<title>Brightwick 1.7.0 · Winter Village</title>
 <meta name="description" content="Play a cozy 3D village game in your browser. Grow flowers, cook for friends, fish through winter and dance in the snow.">
 <link rel="canonical" href="https://bloodstack.dev/brightwick/">
 <meta property="og:type" content="website">
@@ -18,6 +18,7 @@
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="village.css">
+<link rel="stylesheet" href="party.css">
 <link rel="stylesheet" href="achievements.css">
 <link rel="stylesheet" href="characters.css">
 <link rel="stylesheet" href="emotes.css">
@@ -49,7 +50,10 @@
     <div id="fps" hidden></div>
   </nav>
   <div id="pack" popover aria-label="Village menu">
-    <h1><img src="brightwick.svg" alt="Brightwick" width="330" height="96"></h1>
+    <h1><button id="story" aria-label="The Snow Ball story" title="The Snow Ball (Y)" aria-haspopup="dialog" aria-keyshortcuts="Y">
+      <svg viewBox="0 0 40 36" aria-hidden="true"><path fill="#fff8dc" d="M2 9 20 1 38 9v24H2Z"/><path fill="#ffd071" d="m2 9 18 12L38 9v24H2Z"/><path d="m2 33 14-14m22 14L24 19"/><circle cx="20" cy="21" r="5" fill="#c44739"/></svg>
+      <small><img src="brightwick.svg" alt="Brightwick" width="330" height="96">Snow Ball <strong>0/4</strong></small>
+    </button></h1>
     <button id="unpack" popovertarget="pack" popovertargetaction="hide" aria-label="Close menu">×</button>
     <div class="activities">
       <button id="stars" title="Achievements (J)" aria-label="Achievements" aria-haspopup="dialog" aria-keyshortcuts="J">
@@ -104,7 +108,7 @@
   <button id="keep-village" autofocus>Cancel — keep my village</button>
   <button id="start-fresh">Erase and start fresh</button>
 </dialog>
-<section id="controls" hidden><div class="touch"><b>Quest</b> Tap the arrow<br><b>Menu</b> Tap ☰<br><b>Walkers</b> Tap your name<br><b>Activity</b> Tap the prompt<br><b>Walk</b> Drag the pad<br><b>Jog</b> Push to the rim<br><b>Talk</b> Tap the chat button<br><b>Turn</b> Swipe or twist<br><b>Tilt</b> Slide two fingers<br><b>Zoom</b> Pinch</div><div class="keyboard"><b>Quest</b> N<br><b>Menu</b> M<br><b>Photo</b> V<br><b>Dance</b> B<br><b>Stars</b> J<br><b>Walkers</b> C<br><b>Activity</b> F<br><b>Edit</b> P<br><b>Exit</b> G<br><b>Walk</b> WASD or arrows<br><b>Jog</b> Shift<br><b>Talk</b> Tap E<br><b>Orbit</b> Q / E or drag<br><b>Tilt</b> Page Up / Down<br><b>Center</b> Home<br><b>Zoom</b> Wheel ↓ in, ↑ out or + / −<br><b>Names</b> L<br><b>Reset</b> R<br><b>Settings</b> Esc</div></section>
+<section id="controls" hidden><div class="touch"><b>Quest</b> Tap the arrow<br><b>Menu</b> Tap ☰<br><b>Walkers</b> Tap your name<br><b>Activity</b> Tap the prompt<br><b>Walk</b> Drag the pad<br><b>Jog</b> Push to the rim<br><b>Talk</b> Tap the chat button<br><b>Turn</b> Swipe or twist<br><b>Tilt</b> Slide two fingers<br><b>Zoom</b> Pinch</div><div class="keyboard"><b>Quest</b> N<br><b>Story</b> Y<br><b>Menu</b> M<br><b>Photo</b> V<br><b>Dance</b> B<br><b>Stars</b> J<br><b>Walkers</b> C<br><b>Activity</b> F<br><b>Edit</b> P<br><b>Exit</b> G<br><b>Walk</b> WASD or arrows<br><b>Jog</b> Shift<br><b>Talk</b> Tap E<br><b>Orbit</b> Q / E or drag<br><b>Tilt</b> Page Up / Down<br><b>Center</b> Home<br><b>Zoom</b> Wheel ↓ in, ↑ out or + / −<br><b>Names</b> L<br><b>Reset</b> R<br><b>Settings</b> Esc</div></section>
 <div id="tools">
   <button id="switch" title="Choose a walker (C)" aria-haspopup="dialog" aria-keyshortcuts="C">
     <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="10" r="5"/><path d="M7 27v-3a9 8 0 0 1 18 0v3ZM5 8a4 4 0 0 0 0 8m22-8a4 4 0 0 1 0 8M2 24q0-5 5-5m23 5q0-5-5-5"/></svg>

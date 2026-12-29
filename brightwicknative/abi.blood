@@ -279,7 +279,8 @@ priv fn visible(v: [f32; 16], t: [f32; 16]) -> bool {
         let state = ptr<brightwickcore.Game>(base, STATE)
         let g = state.read()
         let portrait = ptr<i32>(base, 92).read()
-        if portrait == 6 { assert ticks == 0 }
+        let ensemble = portrait == 10
+        if portrait == 6 || ensemble { assert ticks == 0 }
         assert ticks >= 0 && ticks <= 6
         for _ in 0i32..ticks {
             brightwickcore.tick(mut g, input.read_at(0), input.read_at(1), input.read_at(2)>0.5, input.read_at(3))
@@ -306,7 +307,15 @@ priv fn visible(v: [f32; 16], t: [f32; 16]) -> bool {
         let actors = ptr<[f32; 4]>(base, 96)
         for id in 0i32..4i32 {
             let p = brightwickcore.pose(g, id, if chat { 1.0 } else { alpha })
-            if portrait == 6 {
+            if ensemble {
+                // A story tableau uses the current wardrobe without changing the walk.
+                let facing = if g.room == 0 { -1.0f32 } else { 1.0f32 }
+                p.x = (id.to_f32()-1.5)*1.20*facing
+                p.z = (if g.room == 0 { 7.22f32 } else { 2.28f32 }) +
+                      (if id < 2 { -0.22f32 } else { 0.12f32 })*facing
+                p.yaw = if g.room == 0 { 3.14159265 } else { 0.0 }
+                p.swing = 0.0
+            } else if portrait == 6 {
                 if id == g.player {
                     p = brightwickcore.Pose { x:input.read_at(0),z:input.read_at(1),yaw:input.read_at(3),swing:input.read_at(2) }
                 }
@@ -333,14 +342,18 @@ priv fn visible(v: [f32; 16], t: [f32; 16]) -> bool {
         let n = 0u64
         let first_frame = ptr<u32>(base, 56).read() == 0
         let ball = brightwickcore.snowball_matrix(g, alpha)
+        if ensemble {
+            let z = if g.room == 0 { 6.36f32 } else { 3.14f32 }
+            ball = [1.25,0.0,0.0,0.0, 0.0,1.25,0.0,0.0, 0.0,0.0,1.25,0.0, 0.0,0.4,z,1.0]
+        }
         for group in 0i32..32i32 {
             let first = n
             if group < 8 {
                 for i in 0i32..brightwickcore.count(group) {
-                    if g.room != 0 && group != 0 { break }
-                    if group == 5 && !walking && !first_frame { continue }
+                    if g.room != 0 && group != 0 && !(ensemble && group == 5) { break }
+                    if group == 5 && !walking && !ensemble && !first_frame { continue }
                     let t = if group == 5 { ball } else { brightwickcore.placement(group, i) }
-                    if !first_frame && !photo && group != 0 && group != 5 && !visible(camera, t) { continue }
+                    if !first_frame && !photo && !ensemble && group != 0 && group != 5 && !visible(camera, t) { continue }
                     // Leave a clear sight line through the camera-facing forest edge.
                     let forest = group == 4 || (group == 1 && i < brightwickcore.BORDER_PINES)
                     if !first_frame && forest && camera[2]*t[12]+camera[10]*t[14] < -0.23 { continue }
@@ -351,14 +364,14 @@ priv fn visible(v: [f32; 16], t: [f32; 16]) -> bool {
                 }
                 if group == 6 {
                     for id in 0i32..4i32 {
-                        if g.room != 0 && id != g.player { continue }
+                        if g.room != 0 && !ensemble && id != g.player { continue }
                         let p = actors.read_at(id.to_u64())
                         let r = if id < 2 { 0.92f32 } else { 0.72f32 }
                         assert n < LIMIT.to_u64()
                         matrices.write_at(n,[r,0.0,0.0,0.0, 0.0,1.0,0.0,0.0, 0.0,0.0,r,0.0, p[0],0.0,p[1],1.0])
                         n += 1
                     }
-                    if g.room == 0 && (walking || first_frame) {
+                    if ensemble || (g.room == 0 && (walking || first_frame)) {
                         assert n < LIMIT.to_u64()
                         let r = ball[13]*0.85/0.32
                         matrices.write_at(n,[r,0.0,0.0,0.0, 0.0,1.0,0.0,0.0, 0.0,0.0,r,0.0, ball[12],0.0,ball[14],1.0])

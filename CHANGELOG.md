@@ -1,5 +1,11 @@
 # Brightwick changelog
 
+## v1.7.0
+
+- Follow a little compass and one softly lit control. Four gold lights mark favors, and the needle becomes a heart when you arrive.
+- Help each friend prepare for the Snow Ball in any order. Read or skip their invitations, then see the whole group dance at the tree with their round guest.
+- Take a group photo in any outfit. Turning the camera keeps the group centered, and closing the scene returns you to your own spot.
+
 ## v1.6.0
 
 - Explore a 36-metre village. Wide stone lanes reach all three doors from a new green and gold compass mosaic. Jog behind the houses and roll a full-sized snowball around the perimeter.

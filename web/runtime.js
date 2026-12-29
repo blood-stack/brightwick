@@ -127,8 +127,9 @@ export async function owner(bytes) {
       new Int32Array(e.memory.buffer,base+60,1)[0] = values[8] ?? 0
       e.frame(base,ticks,alpha)
       const data = views()
-      data.staged=values[7]>0 && values[7]<=6
-      if (values[7]===5 || values[7]===6) return data // Staging leaves tracks intact.
+      data.ensemble=values[7]===10
+      data.staged=data.ensemble || (values[7]>0 && values[7]<=6)
+      if (data.ensemble || values[7]===5 || values[7]===6) return data // Staging leaves tracks intact.
       if (room || (values[7] > 0 && values[7] <= 4)) tracks = undefined
       else if (values[7] < 0) return data
       else data.footprints = (tracks ??= footprints())(data.actors,ticks)

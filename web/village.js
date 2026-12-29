@@ -1,4 +1,6 @@
 import {progress,saveKey,groundCell,activityAt} from './village-state.js'
+import * as story from './snow-ball.js'
+import * as party from './party.js'
 import {guide} from './guide.js'
 import * as greenhouse from './greenhouse.js'
 import * as photo from './photo.js'
@@ -12,13 +14,13 @@ import * as achievements from './achievements.js'
 import * as boutique from './boutique.js'
 import * as characters from './characters.js'
 
-const modules = {greenhouse,cooking,fishing,decorating,paving,characters,boutique,achievements}
+const modules = {story,greenhouse,cooking,fishing,decorating,paving,characters,boutique,achievements}
 const titles = {
-  photo:'Camera',emotes:'Dance',achievements:'Village stars',boutique:'Snowdrop Tailors',greenhouse:'Winter blooms',cooking:'Hearth kitchen',fishing:'Lily pond',
+  story:'The Snow Ball',photo:'Camera',emotes:'Dance',achievements:'Village stars',boutique:'Snowdrop Tailors',greenhouse:'Winter blooms',cooking:'Hearth kitchen',fishing:'Lily pond',
   decorating:'Furnish the house',paving:'Lay a path',characters:'Choose a walker'
 }
 const verbs = {
-  'enter-boutique':'Enter clothing shop',boutique:'Try on outfits',
+  party:'Start Snow Ball','enter-boutique':'Enter clothing shop',boutique:'Try on outfits',
   'enter-greenhouse':'Enter greenhouse','enter-house':'Enter house',
   greenhouse:'Tend flowers', cooking:'Cook a meal', fishing:'Go fishing',exit:'Go outside'
 }
@@ -34,7 +36,7 @@ export function village(names, pause, portrait, shutter) {
   const directions=guide(data,pause)
   let game, session, room=0, action, scene, camera, prop, x=0, z=3, lastGrowthSave=0
   let fitting, dock, sx=1, sy=1, portraits=false
-  let rewardTimer, dancing, heldDance, ready=false, moving=false, lastWalkSave=0
+  let rewardTimer, dancing, heldDance, heldScene, ready=false, moving=false, lastWalkSave=0
   const status=$('#save-status'), unsaved=$('#unsaved')
   function persist() {
     if(!ready) return
@@ -56,6 +58,10 @@ export function village(names, pause, portrait, shutter) {
   }
   const pending=[]
   function countStars() {
+    const total=story.update(data).done.length
+    const invitation=$('#story')
+    invitation.querySelector('strong').textContent=total+'/4'
+    invitation.setAttribute('aria-label','The Snow Ball story, '+total+' of 4 favors')
     const count=data.achievements.earned.length
     stars.querySelector('strong').textContent=count+' / 18'
     stars.setAttribute('aria-label','Achievements, '+count+' of 18 stars')
@@ -98,8 +104,8 @@ export function village(names, pause, portrait, shutter) {
 
   function save() {
     const gained=achievements.update(data)
+    countStars()
     if(gained.length) {
-      countStars()
       pending.push(...gained)
       announce()
     }
@@ -128,7 +134,7 @@ export function village(names, pause, portrait, shutter) {
     const prior=session
     session=undefined
     prior?.dispose?.()
-    heldDance=undefined
+    heldScene=heldDance=undefined
     shutter.finish(false)
     if (fitting) {
       fitting=undefined
@@ -164,14 +170,14 @@ export function village(names, pause, portrait, shutter) {
     persist()
   }
 
-  function open(id) {
-    const feature=id==='photo' ? photo : id==='emotes' ? emotes : modules[id]
+  function open(id,finale=false) {
+    const feature=id==='story'?party:id==='photo' ? photo : id==='emotes' ? emotes : modules[id]
     if (!game || session || !feature?.open) return
     if(id==='photo') heldDance=dancing
     pause()
     toast.hidden=true
     dialog.dataset.feature=id
-    dialog.classList.toggle('in-world',['greenhouse','boutique','cooking','emotes','fishing','photo'].includes(id))
+    dialog.classList.toggle('in-world',['greenhouse','boutique','cooking','emotes','fishing','photo','story'].includes(id))
     dialog.classList.toggle('editor',id==='paving'||id==='decorating')
     $('#activity-title').textContent=titles[id]
     dialog.showModal()
@@ -180,6 +186,17 @@ export function village(names, pause, portrait, shutter) {
     session=feature.open({
       root,state:data[id],bag:data.bag,actor,position:game.position(),save,close,
       capture:shutter.capture,canCopy:shutter.canCopy,
+      village:data,finale,
+      follow(target) {
+        close()
+        if(target===action || (target==='paving' && !room) || (target==='decorating' && room===2)) open(target)
+        else directions.follow(target,room)
+      },
+      groupPhoto(pose) {
+        close()
+        open('photo')
+        heldScene=pose
+      },
       portrait(...args) { portraits=true; portrait(...args) },
       model:game.model, reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches,
       perform(index) {
@@ -211,13 +228,15 @@ export function village(names, pause, portrait, shutter) {
 
   function interact() {
     if (!action || !game) return
-    if (action==='exit') moveTo(0)
+    if (action==='party') open('story',true)
+    else if (action==='exit') moveTo(0)
     else if (action==='enter-greenhouse') moveTo(1)
     else if (action==='enter-house') moveTo(2)
     else if (action==='enter-boutique') moveTo(3)
     else open(action)
   }
 
+  $('#story').onclick=()=>open('story')
   $('#camera').onclick=()=>open('photo')
   $('#emote').onclick=()=>open('emotes')
   stars.onclick=()=>open('achievements')
@@ -286,6 +305,7 @@ export function village(names, pause, portrait, shutter) {
       if (e.code==='Escape' && directions.active) directions.stop()
       else if (e.code==='KeyN') $('#quest').click()
       else if (e.code==='Escape' && dancing) stopDance()
+      else if (e.code==='KeyY') $('#story').click()
       else if (e.code==='KeyV') $('#camera').click()
       else if (e.code==='KeyB') $('#emote').click()
       else if (e.code==='KeyJ') stars.click()
@@ -312,7 +332,8 @@ export function village(names, pause, portrait, shutter) {
         if(directions.active) directions.stop()
       }
       if(!session && !dancing) directions.stage(input,game)
-      if(this.photo) input[7]=heldDance?9:8
+      if(session?.tableau || heldScene) input[7]=10
+      else if(this.photo) input[7]=heldDance?9:8
       else if(dancing || (session && dialog.dataset.feature==='emotes')) input[7]=7
       if(!session?.pose) return
       const [px,pz,yaw,swing=0]=session.pose()
@@ -349,8 +370,9 @@ export function village(names, pause, portrait, shutter) {
         respond(frame,index,elapsed,reduced)
         emotes.focus(frame,innerWidth,innerHeight,elapsed,reduced)
       }
+      heldScene?.(frame,innerWidth,innerHeight)
       session?.view?.(frame,innerWidth,innerHeight)
-      if(session?.pose) return
+      if(session?.pose || frame.ensemble) return
       const px=x,pz=z
       x=frame.actors[data.actor*4]
       z=frame.actors[data.actor*4+1]
@@ -360,7 +382,7 @@ export function village(names, pause, portrait, shutter) {
         lastWalkSave=now
       }
       moving=walking
-      const next=activityAt(room,x,z)
+      const next=!room && story.ready(data) && Math.hypot(x,z-7.4)<1.2 ? 'party' : activityAt(room,x,z)
       if (action!==next) {
         action=next
         act.hidden=!next

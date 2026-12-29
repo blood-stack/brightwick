@@ -34,3 +34,9 @@ WebAssembly exports memory, version(), stride() and capacity(). After constructo
 Reset retains the selected player and places both camera samples at that player’s starting position. A regular character change keeps the eased follow.
 
 A camera session freezes ticks and scene time. Photo modes retain offscreen scenery while composing. The display uses a fresh orthographic camera per frame. Filters sample the opaque RGB color buffer after particles and before PNG encoding. Only the game canvas is exported. The browser download and the clipboard item share that encoder. Start [the clipboard write from the user gesture](https://webkit.org/blog/10855/async-clipboard-api/) with a promise for the next finished frame. Closing before that frame cancels capture.
+
+## Snow Ball and guidance
+
+The village save keeps ordered friend slugs in `story.done` and acknowledged scenes in `story.seen`. Restore validates both arrays. Each save credits new favors from activity progress before refreshing recommendations. The compass projects the destination through the display camera. The active control is outlined automatically and side quests remain available through the preview.
+
+Stage 10 is a render-only ensemble at zero simulation ticks. The four current outfits, joint transforms and a guest snowball are separate from the walking simulation. Party photos turn around the center of the cast. A walk or an explicit close ends the tableau without teleporting the player.

@@ -156,7 +156,12 @@ export function open({root,capture,canCopy=false}) {
       width=w
       height=h
       const {camera:m,actors,player}=frame
-      if(yaw || pitch) pitch=orbit(m,actors[player*4],player<2?.875:.52,actors[player*4+1],yaw,pitch)
+      if(yaw || pitch) {
+        if(frame.ensemble) {
+          pitch=orbit(m,0,.96,frame.room?2.28:7.22,yaw,pitch)
+          frame.staged=false
+        } else pitch=orbit(m,actors[player*4],player<2?.875:.52,actors[player*4+1],yaw,pitch)
+      }
       // Keep the walker above the two-row tray on narrow phones.
       if(w<=400 && w<h && !frame.room)m[13]+=.28
       for(let i=0;i<16;i+=4) { m[i]*=zoom; m[i+1]*=zoom }

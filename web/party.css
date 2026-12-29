@@ -1,0 +1,44 @@
+#pack h1{padding:0}
+#pack #story{
+  width:calc(100% - 55px);height:49px;display:flex;align-items:center;justify-content:center;
+  gap:9px;background:#fbe6b6;border:1px solid #d2ad6c;border-radius:14px;box-shadow:0 2px #cb9a65
+}
+#pack #story:hover{background:#ffda87}
+#pack #story svg{width:32px;stroke:#774829;flex:none}
+#story img{width:98px;display:block;filter:none}
+#story small{display:block;font:750 12px/1.2 system-ui}
+#story small strong{color:#1d6154}
+#activity[data-feature="story"] #story-photo{
+  position:fixed;right:max(70px,calc(env(safe-area-inset-right) + 70px));top:max(14px,env(safe-area-inset-top));
+  width:44px;height:44px;color:#195548;background:#fffae9;border:2px solid #815138;box-shadow:0 3px #613625
+}
+.ball-note{
+  position:absolute;bottom:max(15px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
+  width:min(540px,calc(100vw - 22px));padding:6px 12px 13px;
+  background:#fffae9;border:2px solid #78452e;border-radius:24px;box-shadow:0 4px #754130,0 7px 15px #41271944;
+  line-height:1.4;color:#44281e
+}
+.ball-friends{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;border-bottom:1px dashed #d6bb85;padding-bottom:4px}
+#activity .ball-friends button{
+  min-height:44px;box-shadow:none;border:none;background:none;font-size:14px;font-weight:720;color:#25584c;padding:0
+}
+#activity .ball-friends button[aria-pressed=true],#activity .ball-friends button:hover{background:#ffe1a0;color:#644128}
+.ball-caption{display:flex;gap:16px;align-items:center;margin:8px 4px 0;font:600 15px/1.33 system-ui}
+.ball-caption strong{font:bold 19px/1.3 Georgia;color:#246254}
+#activity #story-go{
+  flex:none;min-height:46px;color:#fff8dc;background:#21604f;box-shadow:0 3px #123c37;
+  border:2px solid #ffedb5;font:bold 14px system-ui;padding:0 14px
+}
+#activity #story-go:hover{background:#347969}
+@media(max-width:490px){
+  .ball-note{padding:5px 8px 10px}
+  #activity .ball-friends button{font-size:13px}
+  .ball-caption{display:block;margin:6px;font-size:14px}
+  #activity #story-go{margin-top:9px;width:100%}
+}
+@media(max-height:440px){
+  .ball-note{bottom:max(7px,env(safe-area-inset-bottom));padding:3px 10px 8px}
+  .ball-caption{margin-top:4px;font-size:13px;line-height:1.22}
+  .ball-caption strong{font-size:16px}
+  .ball-friends{padding:0}
+}

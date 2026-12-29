@@ -53,6 +53,14 @@ const applied=orbit(matrix,2,.875,3,.8,5)
 assert.ok(applied>0 && applied<1)
 assert.ok(project().every((v,i)=>Math.abs(v-before[i])<1e-6))
 key('KeyE')
+for(const room of [0,1]) {
+  const z=room?2.28:7.22
+  const camera=new Float32Array(16)
+  frameActivity(camera,640,400,[0,.96,z],[5.65,3.13],{yaw:room?0:Math.PI,tilt:.56})
+  session.view({camera,ensemble:true,actors:[2,z],room,player:0},640,400)
+  assert.ok(Math.abs(z*camera[8]+camera[12])<1e-6,'orbit around the group, regardless of walker')
+  assert.ok(Math.abs(.96*camera[5]+z*camera[9]+camera[13])<1e-6)
+}
 assert.notEqual(view().camera[8],0)
 assert.deepEqual(view(),view())
 key('KeyW')

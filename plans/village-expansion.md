@@ -302,3 +302,5 @@ The expanded map keeps 1,296 square metres inside the fence. The two original si
 Next, guide each story activity with the existing compass and one unmistakable next action. Show a steady highlight with reduced motion. Match the target after camera turns and indoor transitions. Festival and trinkets own the large structures and smaller outdoor decorations respectively. Validate selection and placement in the integrated game.
 
 v1.6.0 · Room to roam and paving 9c576b4 (10/9/10/10/10 = 49). A 36 m square, four-stone lanes, clear corners and a green and gold plaza make the approaches readable. Visiting friends yield without clipping. All 135 native checks, 56 continuous routes and 1,225 grid comparisons passed. Five Chrome sizes passed immediate reset, camera and paving checks. Fully dressed scene with 160 paths and 18 stars uses 95,356 triangles.
+
+v1.7.0 · The Snow Ball. Enjoyment 9, visuals 9, clarity 9, response 9, integration 10 (46/50). One glowing step, skippable favors and a group dance with a camera that frames all five guests. Checked all five layouts and a fresh five-activity run through the tree finale.

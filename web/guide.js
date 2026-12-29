@@ -1,8 +1,10 @@
+import {storyCompass,storyQuests} from './story-compass.js'
 import {recommend} from './quests.js'
 import {frameActivity,modelAt} from './scene.js'
 import {groundPoint} from './village-state.js'
 
 const doors={greenhouse:'enter-greenhouse',boutique:'enter-boutique',cooking:'enter-house',decorating:'enter-house'}
+const controls={paving:'edit',decorating:'edit',characters:'switch',party:'story',exit:'leave'}
 const entrance={greenhouse:'Walk to the glasshouse',boutique:'Head to the tailor’s',cooking:'Enter the middle cottage',decorating:'Enter the middle cottage'}
 const clamp=n=>Math.max(0,Math.min(1,n))
 
@@ -23,11 +25,13 @@ function showPlace(m,w,h,q,t) {
 
 export function guide(data,pause) {
   const box=document.querySelector('#guide'),quest=box.querySelector('#quest')
-  const arrow=quest.querySelector('svg'), next=box.querySelector('#another')
+  const compass=storyCompass(quest,data), next=box.querySelector('#another')
   const tip=box.querySelector('#quest-tip'), label=quest.querySelector('strong')
   const reduced=matchMedia('(prefers-reduced-motion: reduce)')
-  let list=[],current,star,start,showStar=false,arrival=false,until=0,chosen
+  let list=[],current,star,start,showStar=false,arrival=false,until=0,chosen,preferred
   function select(q) {
+    box.dataset.cue=''
+    box.dataset.feature=q?.feature??''
     current=q
     box.hidden=!q
     arrival=false
@@ -35,7 +39,6 @@ export function guide(data,pause) {
     if(!q) return
     label.textContent=q.label
     quest.title='Show me (N) · '+q.tip
-    quest.setAttribute('aria-label',q.label+' · Show me')
   }
   function stop() {
     start=undefined
@@ -44,6 +47,7 @@ export function guide(data,pause) {
   }
   function show() {
     if(!current) return
+    box.dataset.cue=''
     pause()
     start=performance.now()
     showStar=true
@@ -61,11 +65,16 @@ export function guide(data,pause) {
   return {
     get active(){return start!=null},
     stop,
+    follow(feature,room) {
+      preferred=['paving','greenhouse','fishing','cooking'].indexOf(feature)
+      this.refresh(room,true)
+      show()
+    },
     refresh(room,reset=false) {
-      list=recommend(data,room)
+      list=storyQuests(data,room,recommend(data,room),preferred)
       if(reset || !list.some(q=>q.id===chosen)) chosen=undefined
       const q=list.find(q=>q.id===chosen)??list[0]
-      if(reset || current?.id!==q?.id) {
+      if(reset || current?.id!==q?.id || current?.room!==q?.room || current?.tip!==q?.tip) {
         stop()
         showStar=false
         select(q)
@@ -78,13 +87,18 @@ export function guide(data,pause) {
     view(frame,action,x,z) {
       if(!current) return
       const now=performance.now(), q=current, m=frame.camera
-      const near=action===(q.room?q.feature:doors[q.feature]??q.feature)
+      const target=q.room?q.feature:doors[q.feature]??q.feature
+      const control=controls[target]
+      const match=action===target
+      const near=match || Boolean(control && target!=='exit' && Math.hypot(q.x-x,q.z-z)<1.2)
+      const cue=start!=null?'':match?'action':control??''
+      if(box.dataset.cue!==cue) box.dataset.cue=cue
       if(near!==arrival) {
         arrival=near
         box.classList.toggle('arrived',near)
         if(near && start==null) {
           showStar=false
-          tip.textContent=q.room || !doors[q.feature]?q.tip:'Go through the door'
+          tip.textContent=!q.room && doors[q.feature]?'Go through the door':q.tip
           tip.hidden=false
           until=now+3000
         } else if(start==null) tip.hidden=true
@@ -95,12 +109,7 @@ export function guide(data,pause) {
         if(!reduced.matches && f>0) showPlace(m,innerWidth,innerHeight,q,f*f*(3-2*f))
         if(elapsed>=2500) stop()
       } else if(now>=until && !tip.hidden) tip.hidden=true
-      const dx=q.x-x,dz=q.z-z
-      const u=(m[0]*dx+m[8]*dz)*innerWidth
-      const v=(m[1]*dx+m[9]*dz)*innerHeight
-      const heading=near?0:Math.round(Math.atan2(u,v)*180/Math.PI)
-      const angle=heading+'deg'
-      if(arrow.style.rotate!==angle) arrow.style.rotate=angle
+      compass(q,m,x,z,near)
       if(near && start==null) showStar=false
       if(!showStar || !star) return
       const bob=reduced.matches?0:Math.sin(now*.0035)*.085

@@ -115,13 +115,19 @@ async function play(page, name) {
   }
   const walker=Number(process.env.WALKER??0)
   assert.ok([0,1,2,3].includes(walker))
+  if(features.has('story')) await require('./story-chrome.cjs')({page,name,tap,use,key,dialog,snap,save,frame,walk,door})
   if(features.has('saves')) await require('./save-chrome.cjs')({page,name,use,key,frame,snap,walk,door,choose,save})
   if(features.has('guide')) {
-    if(walker) {
-      await choose(walker)
-      await use('#reset')
-      await frame()
-    }
+    await choose(0)
+    await use('#reset')
+    await frame()
+    assert.equal(await page.locator('#quest strong').textContent(),'Lay a stone')
+    await use('#edit')
+    await key('Enter')
+    await key('z')
+    await key('Escape')
+    await frame()
+    assert.deepEqual((await save()).story.done,['kevin'])
     const quest=page.locator('#quest')
     const read=()=>page.evaluate(()=>Array.from(brightwick.camera))
     const pose=()=>page.evaluate(()=>Array.from(brightwick.actors.slice(brightwick.player*4,brightwick.player*4+2)))
@@ -189,6 +195,7 @@ async function play(page, name) {
     await page.reload()
     await page.waitForFunction(()=>window.brightwick?.ready)
     assert.equal(await quest.locator('strong').textContent(),'Water a seed')
+    if(walker) await choose(walker)
     console.log(name,'minimal HUD, menu targets, quest preview, skip, movement, planting and reload')
   }
   if(features.has('atlas')) {
@@ -880,6 +887,18 @@ async function play(page, name) {
     await page.waitForFunction(()=>window.brightwick?.ready)
     assert.equal((await save()).fishing.total,1)
     console.log(name,'cast, cancelled, hooked, eased, landed, recast and reloaded')
+  }
+  if(['paving','greenhouse','fishing','cooking'].every(run)) {
+    assert.deepEqual((await save()).story.done.slice().sort(),['filippe','harry','helen','kevin'])
+    assert.equal(await page.locator('#quest strong').textContent(),'Snow Ball')
+    await use('#reset')
+    await walk(page,[0,7.3])
+    await frame()
+    await use('#action')
+    assert.match(await page.locator('.ball-line').textContent(),/dance|squeeze/)
+    await use('#story-go')
+    assert.ok((await save()).story.seen.includes('party'))
+    console.log(name,'earned four favors in play and danced at the tree')
   }
   await checkGL(name+' completed activities')
   assert.deepEqual(errors,[])

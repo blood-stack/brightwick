@@ -307,3 +307,9 @@ A desktop orbit run left the house, pressed R and opened Paths before the next a
 ### Walking and painting verification
 
 The native benchmark and Wasm agree over 30,000 ticks. All four walkers completed 56 actual routes, including the original three stalls. Actual shoulder clearance remains in force. Nearby plush companions step back during a close pass. A new image from (−16,−16) shows Kevin's original colors. The editor now looks for a legal initial plot and reads the authoritative walk checkpoint when opening. The combined quest run passed at five sizes. Reset and open in a single browser turn initially yielded z = −3 instead of 3. The fixed version passed together with orbit, occlusion, indoor return and paving at all five sizes.
+
+### Missing guest in the invitation
+
+The Chrome story actions passed, but the rendered invitation showed the central roof covering the snowball and most of Filippe. The stage faces south and a shallow viewpoint looks back across the full courtyard. A camera-frustum assertion alone did not catch this. No prior memory entry matched. Project the actual cottage vertices relative to the guest and inspect desktop and phone photos after changing the outdoor shot.
+
+The new geometry assertion failed on the original projection and now passes with a higher outdoor angle. Short landscape also reproduced a photo tray crossing the guest’s feet. Reserving space for the tray cleared the entire group at all five viewport sizes. The picture can be turned around the group and saved as a PNG.

@@ -1,3 +1,4 @@
+@import './story-compass.css';
 #guide{display:flex;gap:6px;position:relative;align-items:center}
 #guide[hidden],#another[hidden],#quest-tip[hidden],
 body:has(#activity[open],#greeting:not([hidden]),#graphics:not([hidden]),#controls:not([hidden])) #guide,
@@ -6,7 +7,6 @@ body:has(#pack:popover-open) #guide,body[data-dancing] #guide{display:none}
   border:2px solid #ffedc3;background:#23574df2;color:#fff5d9;display:flex;gap:6px;width:auto;
   padding:0 14px 0 8px;font:700 14px system-ui;box-shadow:0 2px #153f35,0 4px 9px #24314335
 }
-#quest svg{width:25px;stroke:#81432b;stroke-width:1.6px}
 #quest:hover,#quest[aria-pressed=true]{background:#327764}
 #guide.arrived #quest{border-color:#ffcd66}
 #another{font:700 31px/1 Georgia;padding:0 0 6px 2px}
@@ -18,8 +18,27 @@ body:has(#pack:popover-open) #guide,body[data-dancing] #guide{display:none}
 #quest:focus-visible,#another:focus-visible{outline:3px solid #ffed98;outline-offset:3px}
 @media(max-width:365px){
   #quest{font-size:12px;max-width:calc(100vw - 130px);padding-right:10px}
-  #quest svg{flex:none}
 }
 
 body:has(#quest[aria-pressed=true]) :is(#tools,#action,#labels,#talk){visibility:hidden}
 body:has(#quest[aria-pressed=true]) #stick{opacity:.35}
+
+/* Hand the cue to the matching item when the village menu opens. */
+@media(prefers-reduced-motion:no-preference){
+  body{--guide-glow:guide-glow 2.4s ease-in-out infinite}
+}
+@keyframes guide-glow{50%{outline-color:#fff9cb;outline-offset:4px}}
+body:not([data-dancing]):not(:has(#activity[open],#greeting:not([hidden]),#controls:not([hidden]),#graphics:not([hidden]))) {
+  &:not(:has(#pack:popover-open)):has(#guide[data-cue="action"]) #action,
+  &:not(:has(#pack:popover-open)):has(#guide[data-cue="leave"]) #leave,
+  &:not(:has(#pack:popover-open)):has(#guide[data-cue="switch"]) #switch,
+  &:not(:has(#pack:popover-open)):has(#guide:is([data-cue="edit"],[data-cue="story"])) #menu,
+  #guide[data-cue="edit"] ~ #pack:popover-open #edit,
+  #guide[data-feature="party"] ~ #pack:popover-open #story {
+    box-shadow:0 0 0 6px #216653,0 3px 12px #24413855;
+    &:not(:focus-visible){
+      outline:3px solid #ffe599;outline-offset:2px;
+      animation:var(--guide-glow,none)
+    }
+  }
+}
