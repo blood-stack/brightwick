@@ -372,4 +372,45 @@ for (let actor = 0; actor < 4; actor++) {
   assert.equal(ctx.state.recipes.length, 24)
 }
 
-console.log('Cooking timings, baskets, saves and all four walkers passed')
+
+
+// Keep the 24-meal history, but collect each combination once in any order.
+{
+  const state = restore({meals: 2, recipes: [
+    {name: 'Old tart', ingredients: ['honey', 'snowberry'], stars: 1},
+    {name: 'Older tart', ingredients: ['snowberry', 'honey'], stars: 3},
+  ]})
+  assert.deepEqual(state.best, {'honey,snowberry': 3})
+  const {root, handle, doc, ctx} = host({state})
+  find(root, 'cook-chip-honey').dispatch('click')
+  assert.match(find(root, 'cook-dish-name').textContent, /Snowberry Honey Cakes/)
+  start(handle)
+  const time = clock()
+  handle.frame(time.tick())
+  doc.hidden = true
+  for (let i = 0; i < 10; i++) assert.equal(handle.frame(time.tick()).elapsed, 0)
+  doc.hidden = false
+  let ticks = 0
+  for (let i = 0; i < 100; i++) {
+    handle.frame(time.tick())
+    if (find(root, 'is-hot')) ticks++
+  }
+  assert.ok(ticks >= 20, 'at least 400ms to serve')
+  for (let i = 0; i < 100 && !find(root, 'is-hot'); i++) handle.frame(time.tick())
+  find(root, 'cook-action').dispatch('click')
+  assert.equal(ctx.state.recipes[0].stars, 1)
+  assert.equal(restore(ctx.state).best['honey,snowberry'], 3)
+  assert.equal(find(root, 'cook-recipes').children.length, 1)
+}
+{
+  const {root, ctx, handle} = host({bag: {fish: 1, vegetable: 1, meal: 0}})
+  for (const id of ['snowberry', 'fish', 'vegetable']) find(root, 'cook-chip-' + id).dispatch('click')
+  start(handle)
+  inZone(handle, clock())
+  find(root, 'cook-action').dispatch('click')
+  assert.equal(ctx.state.recipes[0].name, 'Squash & Trout Chowder')
+  assert.deepEqual(ctx.bag, {fish: 0, vegetable: 0, meal: 1})
+  assert.match(find(root, 'cook-recipe-fixings').textContent, /Gather/)
+}
+assert.deepEqual(restore({best: {'fish,fish': 3, bogus: 1, pine: -1}}), fresh)
+console.log('Cooking timings, combinations, best ratings, baskets, saves and all four walkers passed')
