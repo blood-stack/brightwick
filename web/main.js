@@ -1,3 +1,4 @@
+import {connect} from './multiplayer.js'
 import {thoughtUI} from './thoughts.js'
 import {greeting as familyGreeting} from './characters.js'
 import {menuTime} from './daylight.js'
@@ -36,7 +37,8 @@ if (bench) window.brightwick=metrics
 const talk = $('#talk'), greeting = $('#greeting')
 const names = ['Kevin', 'Helen', 'Filippe', 'Harry']
 const shot=shutter(canvas)
-const world = village(names,clear,(id,target,angle)=>gpu.portrait(id,target,angle),shot)
+const network=await connect()
+const world = village(names,clear,(id,target,angle)=>gpu.portrait(id,target,angle),shot,network)
 let sceneTime=0
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
 let chatStart, target = -1, greeted = 0, orbitTimer
@@ -295,11 +297,11 @@ stick.onlostpointercapture=e=>{
   stickId=undefined
   $('#stick i').style.transform=''
 }
-function place({camera:m,actors:a,riders}) {
+function place({camera:m,actors:a,riders,peer}) {
   for(let i=0;i<4;i++){
     const x=a[i*4],z=a[i*4+1],y=[1.86,1.76,.98,.98][i]
     const w=m[3]*x+m[7]*y+m[11]*z+m[15]
-    labels.children[i].hidden=(world.room!==0 && world.room<4 && i!==world.actor) || (i>=2 && riders.includes(i))
+    labels.children[i].hidden=(x===10000 || world.room!==0 && world.room<4 && i!==world.actor && i!==peer) || (i>=2 && riders.includes(i))
     const style=labels.children[i].style
     style.left=(1+(m[0]*x+m[4]*y+m[8]*z+m[12])/w)*50+'%'
     style.top=(1-(m[1]*x+m[5]*y+m[9]*z+m[13])/w)*50+'%'
@@ -307,6 +309,7 @@ function place({camera:m,actors:a,riders}) {
 }
 const held=(a,b)=>Number(keys.has(a)||keys.has(b))
 function loop(now) {
+  if(network?.stopped) return
   if(document.hidden){raf=requestAnimationFrame(loop);return}
   try {
     const begin=performance.now()
@@ -391,6 +394,7 @@ function loop(now) {
         m[13]+=-.42*remaining+.18*Math.sin(t*Math.PI)
       }
     }
+    network?.draw(data)
     const stats=gpu.draw(data,sceneTime,level,canScale && adapt.probeGPU)
     shot.finish(data.photo)
     gpuMs=stats.gpuMs
