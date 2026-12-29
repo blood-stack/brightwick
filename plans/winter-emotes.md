@@ -23,3 +23,10 @@ The six original SVG silhouettes and timed shoulder, hip, neck and foot movement
 - [x] Reuse the original raised-paw pose for a short reply. End before the initial plush walkers depart. Recheck the focused modules and full suite.
 
 Call respond(frame,index,elapsedMs,reducedMotion) after dance on every fresh frame. The nearest still friend within 2.7 metres answers from 450 to 1450 ms. Motion ends the reply without handing it to another friend. Tests failed first on the missing module. Both emote test files and pnpm test passed, including a real 120-tick courtyard sequence and a zero-swing stride.
+
+## Dance until another action
+
+- [x] Test long playback, repeat boundaries, steady framing, a held reduced-motion pose and a single friend reply.
+- [x] Use elapsed time for the entrance only. Repeat the four-beat choreography and keep the camera fixed until the host interrupts.
+
+The previous timer failed the 1,000-cycle check. Both emote suites and pnpm test passed after removing the timeout and camera pullback. Camera matrices match across 3199, 3200 and 3201 ms and one hour. Keep total elapsed time for the host and friend. Only dance phase wraps. The camera API comes from preview/village, which also supplies plush camera yaw in scene.js.
