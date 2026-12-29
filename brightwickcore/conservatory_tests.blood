@@ -29,3 +29,19 @@ test "six marked planters leave their planting centers open" {
     }
     assert m.indices.len()/3 < 7000
 }
+
+test "ripe greenhouse crops have distinct silhouettes inside their pots" {
+    let last: f32 = 0.0
+    for color in [0x6f9b78u32,0xff942e,0xec5573,0x66bcec,0xb979f4] {
+        let m = mesh()
+        let kind: i32 = if color == 0x6f9b78 { 2 } else if color == 0xff942e { 4 } else { 3 }
+        furniture(mut m,kind,0.0,0.0,0,color)
+        let top: f32 = 0.0
+        for v in m.vertices {
+            if v.y > top { top = v.y }
+            assert v.x.abs() < 0.52 && v.z.abs() < 0.52
+        }
+        assert top > last+0.05
+        last = top
+    }
+}

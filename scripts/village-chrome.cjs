@@ -218,8 +218,16 @@ async function play(page, name) {
     await snap('aurora')
     await use(nextPot(2))
     assert.deepEqual((await save()).greenhouse.picked,['frostbell','rose','aurora'])
-    await use(pot)
+    for (const [i,id] of ['rose','aurora','turnip','frostbell','rose','aurora'].entries()) {
+      await seed(id)
+      await use(nextPot(i))
+      await use(nextPot(i))
+    }
     await use('#cancel')
+    await page.waitForFunction(()=>JSON.parse(localStorage.getItem('brightwick.village'))
+      .greenhouse.pots.every(p=>p?.stage==='ready'),null,{timeout:15000})
+    await checkGL('six grown plants in 3D')
+    await snap('garden')
     await use('#leave')
     await page.waitForFunction(()=>brightwick.room===0)
     console.log(name,'entered conservatory, grew, reopened, picked, replanted and left')

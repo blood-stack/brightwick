@@ -6,8 +6,7 @@ pub fn furniture(mut m: Mesh, kind: i32, x: f32, z: f32, turn: i32, color: u32) 
     if kind == 1 {
         part(mut m,9,x,0.015,z,0.97,0.022,0.97,0.0,angle,0.0,color,22)
     } else if kind >= 2 && kind <= 4 {
-        blossom(mut m,x,0.63,z,color,kind != 2)
-        if kind == 4 { part(mut m,5,x,0.71,z,0.55,0.42,0.51,0.0,0.0,0.0,color,0) }
+        greenhouse_crop(mut m,kind,x,z,angle,color)
     } else if kind == 5 {
         // The rear legs continue through the seat as the back posts.
         for side in [-0.31f32,0.31] {
