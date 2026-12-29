@@ -125,7 +125,7 @@ export function atlas() {
   label('POETS', '#bba688', 261, 39, 80)
   knit(20, '#fff0da16', '#100a0a33')
   c.translate(512, 0)
-  rect('#241f23', 0, 0, 512, 512)
+  rect('#202022', 0, 0, 512, 512)
   knit(80, '#fff0da0c', '#100a0a22')
   c.translate(-1536, 512)
   rect('#f9e6cb', 0, 0, 512, 512)
@@ -210,16 +210,17 @@ export function atlas() {
     c.restore()
   }
   c.translate(512,0)
-  rect('#fffaf1',0,0,512,512)
+  rect('#e8f8f0',0,0,512,512)
   for (const side of [-1,1]) {
     c.save()
     c.translate(256,256)
     c.scale(side,1)
-    ellipse(63,-8,18,34,'#211c24')
-    ellipse(60,-23,6,9,'#fffef5')
-    stroke('M0 20 Q14 47 32 28 M87 25 L116 20 M88 36 L109 45','#221b23',6)
+    ellipse(63,-8,16,13,'#09090b')
+    stroke('M0 12 Q23 27 36 10','#09090b',5)
+    stroke('M91 23 L128 31 M94 33 L115 45','#09090b',7)
     c.restore()
   }
-  ellipse(256,272,11,9,'#241d25')
+  c.fillStyle = '#09090b'
+  c.fill(new Path2D('M247 258 Q247 254 256 254 Q265 254 265 258 Q264 266 256 270 Q248 266 247 258 Z'))
   return canvas
 }

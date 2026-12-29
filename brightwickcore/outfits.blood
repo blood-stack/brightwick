@@ -19,8 +19,7 @@ pub fn dressed(mut m: Mesh, id: i32, joint: i32, look: i32) {
     }
     let s: f32 = if joint == 2 { -1.0 } else { 1.0 }
     if id == 2 {
-        seal(mut m, joint, s, wool)
-        shape(mut m, 2, s * 240.0, 334.0, 0.0, 143.0, 20.0, 151.0, 0.0, s * 0.74, trim, 0)
+        seal_sleeve(mut m, s, wool, trim)
     } else if id == 3 {
         bear(mut m, joint, s, wool, trim)
     } else {
@@ -84,8 +83,8 @@ priv fn jewel(mut m: Mesh, y: f32, z: f32) {
 }
 
 priv fn parade(mut m: Mesh, first: bool, wool: u32, trim: u32) {
-    oval(mut m, 0.0, 85.0, -173.0, 245.0, 160.0, 264.0, 0xfff9ed)
-    shape(mut m, 7, 0.0, 193.0, 0.0, 460.0, 386.0, 409.0, 0.0, 0.0, 0xfff9ed, 0)
+    oval(mut m, 0.0, 85.0, -173.0, 245.0, 160.0, 264.0, 0xe8f8f0)
+    shape(mut m, 7, 0.0, 193.0, 0.0, 460.0, 386.0, 409.0, 0.0, 0.0, 0xe8f8f0, 0)
     let hem: f32 = if first { 185.0 } else { 146.0 }
     shape(mut m, 4, 0.0, (hem + 451.0) * 0.5, 0.0, 537.0, 451.0 - hem, 496.0, 0.0, 0.0, wool, 0)
     band(mut m, 0.0, hem, 0.0, 542.0, 28.0, 499.0, trim)
