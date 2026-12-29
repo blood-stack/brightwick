@@ -68,7 +68,8 @@ module.exports=async({page,name,tap,use,key,snap,frame,save,door})=>{
       }))
     }
     console.log('day and night cost',JSON.stringify(draws))
-    assert.ok(draws[1].calls<=draws[0].calls+1,'one batched glow pass')
+    assert.equal(draws[1].calls,draws[0].calls,'the lights share the snow and smoke draw')
+    assert.ok(draws.every(d=>d.calls<=10),'ten steady courtyard draws')
     assert.ok(draws.every(d=>d.triangles<99796))
   }
   await set(175)

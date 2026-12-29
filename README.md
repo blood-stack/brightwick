@@ -1,14 +1,27 @@
 # Brightwick
 
-[**Play Brightwick**](https://bloodstack.dev/brightwick/) · A cozy 3D winter village for your browser.
+[**Play Brightwick**](https://bloodstack.dev/brightwick/) · A cozy 3D winter village for phones and keyboards · [What’s new in 2.0](CHANGELOG.md#v200)
 
 [![Four friends in Brightwick’s snowy plaza, with three cottages and a fishing pond](assets/courtyard.jpg)](https://bloodstack.dev/brightwick/)
 
-Help Kevin, Helen, Filippe and Harry get ready for the Snow Ball. One round guest has taken the invitation quite literally. Give the snowball a nudge on the way to the pond, grow something for supper or dress up for a dance under the tree.
+Someone sent a snowball an invitation to the Snow Ball. It’s already rolling toward the party, and nobody has set the table. Help Kevin, Helen, Filippe and Harry grow flowers, catch supper and make room for one very round guest under the Christmas tree.
 
-You can play for a few minutes on a phone or settle in at a keyboard. Everyone shares the same garden, kitchen and bag, so you can pick a flower as Helen and put it in a vase as Kevin.
+Tap your name to choose a friend. Walk with the stick or **WASD** and tap the glowing action when you get close. Everyone shares the garden, kitchen and bag, so you can pick a flower as Helen and put it in a vase as Kevin. Take your time. Nothing closes at night.
 
-[First steps](#your-first-five-minutes) · [Controls](#controls) · [Saving](#saving-your-village) · [Run locally](#local-setup) · [Verify](#verification-commands) · [Version history](#version-history)
+[First steps](#your-first-five-minutes) · [Snow Market](#decorate-the-village) · [Controls](#controls) · [Saving](#saving-your-village) · [Run locally](#local-setup) · [Verify](#verification-commands) · [Version history](#version-history)
+
+<details>
+<summary>How the 3D village runs in your browser</summary>
+
+## Tech Stack and Why It Was Chosen
+
+- [Blood](https://github.com/anomalyco/blood) generates the village meshes and runs the simulation at 60 Hz. The [same core](brightwickcore/) runs in native tests and in the browser.
+- [WebAssembly](docs/contract.md) exposes one allocation so the renderer can read actor poses and mesh data directly.
+- [WebGL2](web/renderer.js) draws repeated geometry in batches. [JavaScript](web/main.js) handles input, camera controls and frame timing independently of the simulation.
+
+The kitchen and tailor shop use [Wood Table 001](https://polyhaven.com/a/wood_table_001) from Poly Haven, photographed by Dimitrios Savva and processed by Rico Cilliers, under [CC0](https://polyhaven.com/license). The game loads the local 1K diffuse JPEG on first entry to the house. Its red channel adds grain to the floorboards and cabinetry. A solid tint keeps the room playable if the file is unavailable.
+
+</details>
 
 ## Your first five minutes
 
@@ -20,9 +33,19 @@ You can play for a few minutes on a phone or settle in at a keyboard. Everyone s
 
 ## Join the Snow Ball
 
-Open **Menu → Snow Ball** or press **Y** for the invitation. Help the friends in any order, as any walker. Kevin needs a path stone or a piece of furniture. Helen wants a flower. Filippe needs a fish to teach a dance, and Harry needs a meal. Pick a name for a hint, or walk away to skip a scene.
+Open **Menu → Snow Ball** or press **Y** for the invitation. Help the friends in any order, as any walker. Kevin needs a path stone, a piece of furniture or a decoration from Snow Market. Helen wants a flower. Filippe needs a fish to teach a dance, and Harry needs a meal. Pick a name for a hint, or walk away to skip a scene.
 
 Each favor lights a dot on the compass. With four lights, follow the arrow to the big tree and tap **Snow Ball**. Everyone dances, including the guest. Tap the camera or press **V** for a group picture. Your friends keep their outfits, and you can dance again whenever you visit the tree.
+
+## Decorate the village
+
+Walk to the striped stall below the bench or use **Menu → Snow Market** outdoors. Everything is free.
+
+1. Browse with the arrows. Tap the item’s name to switch between five structures and eight small decorations. Try a garland arch in Pine or a swing in Berry.
+2. Tap **Map**, then tap open snow to zoom in. Change the paint, tap **Turn** and choose **Place · Free**. **Find space** suggests an open spot. You still choose whether to place it.
+3. Walk up to your new decoration for a surprise. Light the arch, check the mailbox or sit on a toadstool for a photo. Choose **Move** to edit it. **Return** puts it back in the shop. **Undo** brings it back.
+
+You can have 24 outdoor decorations and 160 path tiles. Draw a trail with **Menu → Paths**. Drag across the snow and lift your finger. One **Undo** removes the whole stroke. Inside the middle cottage, **Menu → Decorate** lets you arrange furniture and choose a wall finish. Room exits and the main paths stay open.
 
 ## A day in Brightwick
 
@@ -34,14 +57,14 @@ A day lasts five minutes. Open **Menu** to see the village clock. Try the pond i
 
 | Where | Try this |
 | --- | --- |
-| Pond on the right | Tap the water, wait for a splash and hook the fish. Hold to reel and release before the line turns red. Try both the landing and the reeds. |
-| Greenhouse | Pick a Rose and a Frostbell to unlock Aurora. Plant a turnip for the kitchen. |
+| Pond on the right | Tap the water, wait for a splash and hook the fish. Hold to reel and release before the line turns red. Aim for the moving shoal to add 200 g. Try both the landing and the reeds. |
+| Greenhouse | Pick a Rose and a Frostbell to unlock Aurora. Grow Aurora beside another flower. Pick the one marked **×2** first for double the harvest. |
 | Middle cottage | Tap the guest portrait to pick a recipe. Open **Menu → Decorate** away from the stove to place a chair, turn a table or fill a vase. |
 | Snowdrop Tailors on the right | Try a swatch, turn your walker in the mirror and choose **Wear**. Each friend keeps their own outfit. |
 | Snowmen | Walk up to either snowman. Choose **Play catch** and tap when the button turns gold. Can you return three throws in a row? |
 | Bench on the left | Choose **Sit together**. Tap the name to invite a different friend. Use the camera for a portrait. |
 | Snowy firs | Shake the branches for a shower of snow. Visit the big tree to make a wish. |
-| Plaza | Open **Menu → Paths** to lay a trail. Switch materials, turn a stone or undo a placement. |
+| Snow Market | Pick a pavilion, find a patch of open snow, then walk up to it for pancakes. |
 
 Press **B** and hover, drag or use the arrow keys to try a dance on your walker. Choose a move, then press **V** to freeze the pose for a photo. On a phone, both actions live in **Menu**. Hide the controls and save a postcard.
 
@@ -51,7 +74,7 @@ Updates keep your progress. Starting with v1.7.1, compatible builds carry newer 
 
 The game saves automatically in this browser on this web address. **Menu → Settings** shows **Saved locally** when it works. Open the same link in the same browser to come back. Local, Wi-Fi, Tailscale and public links keep separate saves.
 
-- Your walker, outfits, bag, garden, recipes, catches, decorations, paths and stars stay with you. You return to your last safe spot. If something blocks it, you start at a safe entry.
+- Your walker, outfits, bag, garden, recipes, catches, decorations, paths, story and stars stay with you. You return to your last safe spot. If something blocks it, you start at a safe entry.
 - **Home** centers the camera. **R** or the circular arrow brings you back to the plaza with your progress intact.
 - **Settings → Start over…** opens a warning. The large red **Cancel — keep my village** button, Escape and a tap outside all go back safely. **Erase and start fresh** clears only this village and keeps graphics settings.
 - If saving is blocked, you can still play. A stale tab cannot overwrite a newer save. Reload that tab to pick up changes.
@@ -75,9 +98,10 @@ The game saves automatically in this browser on this web address. **Menu → Set
 | Tend a planter | Click the pot or select it with arrows and Enter | Pick a seed, tap the 3D pot and water it |
 | Cook at the stove | Click plates, then the pot. Stir with Space on gold | Tap up to three plates, start at the pot and tap again on gold |
 | Fish at the pond | Click the water or press Space. Hold to reel, release to ease | Tap the water to cast, tap at the splash and lift your finger before the line turns red |
-| Paths or furniture | P | Menu → Paths or Decorate |
+| Snow Market | O outdoors. Q / E browse, M opens the map, R turns, F places, Z undoes | Menu → Snow Market or visit the stall |
+| Paths or furniture | P. Arrows move the preview. R turns furniture. Z undoes a path stroke | Menu → Paths or Decorate |
 | Try on clothes | F inside the tailor shop, 1–3 to preview, Q / E to turn, Enter to wear | Tap Try on outfits, pick a swatch, drag the walker or mirror and tap Wear |
-| Leave a room | G or walk back through the door | Tap Exit |
+| Leave a room | G or F at the exit | Tap Exit or the prompt at the door |
 | Talk | Tap E within 2.5 m of a companion | Tap on or just outside the round chat button |
 | Orbit | Drag the scene, hold Q / E to turn or use Page Up / Down to tilt | Swipe to turn, twist with two fingers, or slide both fingers to tilt |
 | Center camera | Home | Tap the crosshair after changing the view |
@@ -102,19 +126,11 @@ The pond has two fishing spots. Cast toward the landing or try the reeds on the 
 
 Start at the green and gold compass in the plaza. The three stone paths lead to the greenhouse, kitchen and clothes shop. Walk anywhere on the snow, take a shortcut across the square or try a lap behind the cottages. Friends give you room to pass. The bench sits west of the pond and a snowman watches each side path.
 
-Try leaving a colored trail around the 36-metre village. Open **Menu → Paths** or press **P**, pick a color and tap the ground. You can lay up to 160 tiles. If you saved paths before the village grew, stones displaced by scenery move to nearby open ground.
+If you return to an older village, path stones under new scenery move to nearby open ground. Your other paths stay in place.
 
 The holiday tree stands at the south end, below the plaza. If a roof, branch or wall hides the walker it turns translucent. Step clear to restore it. The camera reset keeps your position, and R resets movement without deleting progress.
 
 Open the star book outdoors to gather all four walkers for a moment.
-
-## Tech Stack and Why It Was Chosen
-
-- [Blood](https://github.com/anomalyco/blood) generates the village meshes and runs the simulation at 60 Hz. The [same core](brightwickcore/) runs in native tests and in the browser.
-- [WebAssembly](docs/contract.md) exposes one allocation so the renderer can read actor poses and mesh data directly.
-- [WebGL2](web/renderer.js) draws repeated geometry in batches. [JavaScript](web/main.js) handles input, camera controls and frame timing independently of the simulation.
-
-The kitchen and tailor shop use [Wood Table 001](https://polyhaven.com/a/wood_table_001) from Poly Haven, photographed by Dimitrios Savva and processed by Rico Cilliers, under [CC0](https://polyhaven.com/license). The game loads the local 1K diffuse JPEG on first entry to the house. Its red channel adds grain to the floorboards and cabinetry. A solid tint keeps the room playable if the file is unavailable.
 
 ## Local Setup
 
@@ -134,7 +150,7 @@ Run `blood check`, `blood test --release`, `pnpm build` and `pnpm test` in order
 
 For optional browser checks, make playwright-core available to Node and install Google Chrome. Run `node scripts/chrome.cjs http://127.0.0.1:3002` with your printed port. Append `--measure` to run three two-minute 1440p samples. Keep Chrome visible and in the foreground during measurements.
 
-Run `node scripts/village-chrome.cjs http://127.0.0.1:3002` for all five activities, the camera, fitting room and both wheels in desktop, portrait and landscape Chrome. Append `saves` to test returning to a room, cancelling a restart, a rejected write and two tabs sharing a save in a disposable profile. Append `orbit` for a full turn, combined gestures, camera reset, and visibility through a tree, roof and indoor wall. Set `NO_MSAA=1` to test the single-sample graphics path. Append `guide` for the quiet HUD, menu, quest tips, skipping and persistence checks. Append `atlas portrait-quality boutique` to check repeated graphics loads and compare all four graphics levels, twelve looks and saved wheel images. Set `SMALL=1` to run at 320 × 568 and 568 × 320. Append `greenhouse` to check planting, watering, harvesting and growth while walking. Set `REDUCED=1` to skip the moving can and drops. Choose one size with `SCREEN=portrait` and one active walker with `WALKER=2` (Filippe). Watered plants grow during play. Hidden tabs pause growth. Screenshots and raw metrics go to the ignored captures/ directory. See the [manual checks](docs/smoke-tests.md), [ABI](docs/contract.md) and [village plan](plans/village-expansion.md).
+Run `node scripts/village-chrome.cjs http://127.0.0.1:3002` for all five activities, the camera, fitting room and both wheels in desktop, portrait and landscape Chrome. Use `market market-walk market-all market-saves` for the stall, catalog, placement, interaction and save checks. Append `saves` to test returning to a room, cancelling a restart, a rejected write and two tabs sharing a save in a disposable profile. Append `orbit` for a full turn, combined gestures, camera reset, and visibility through a tree, roof and indoor wall. Set `NO_MSAA=1` to test the single-sample graphics path. Append `guide` for the quiet HUD, menu, quest tips, skipping and persistence checks. Append `atlas portrait-quality boutique` to check repeated graphics loads and compare all four graphics levels, twelve looks and saved wheel images. Set `SMALL=1` to run at 320 × 568 and 568 × 320. Append `greenhouse` to check planting, watering, harvesting and growth while walking. Set `REDUCED=1` to skip the moving can and drops. Choose one size with `SCREEN=portrait` and one active walker with `WALKER=2` (Filippe). Watered plants grow during play. Hidden tabs pause growth. Screenshots and raw metrics go to the ignored captures/ directory. See the [manual checks](docs/smoke-tests.md), [ABI](docs/contract.md) and [village plan](plans/village-expansion.md).
 
 The [performance record](docs/performance.md) covers the GTX 1070 trial, frame pacing and the limits of the measurements.
 
@@ -150,7 +166,7 @@ Append `--mobile` to the Chrome check for the touch layouts. This exercises a de
 
 The Vercel project `brightwick-hp` publishes `web/` from `blood-stack/brightwick` on `main`. Run `pnpm refresh-wasm` after changing Blood sources, workspace files or package.json. Commit both files in `deploy/` with the change. The Vercel build verifies the source and module fingerprints before copying the module into the site.
 
-Run `node scripts/prepare.mjs --vercel --dry-run` to verify the release locally and `node tests/preview.mjs` to check for stale releases. After deployment, run `node scripts/verify-live.mjs v1.5.0` with the new tag. It compares the bytes served at both public addresses with the tagged files.
+Run `node scripts/prepare.mjs --vercel --dry-run` to verify the release locally and `node tests/preview.mjs` to check for stale releases. After deployment, run `node scripts/verify-live.mjs v2.0.0` for this release. The [release handoff](docs/handoffs/brightwick-2.0.md) covers the acceptance and recovery steps. It compares the bytes served at both public addresses with the tagged files.
 
 To refresh the public images, start the local game, then run `node scripts/social-preview.cjs http://127.0.0.1:3002/` with the printed port. It opens a clean Google Chrome profile, captures the courtyard and greeting and uses a real group portrait for the link preview. Review the three images under `assets/`. The next build copies the card to the site. GitHub’s own social preview is a separate repository setting.
 

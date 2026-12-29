@@ -1,4 +1,5 @@
 import {frameActivity} from './scene.js'
+import {edge} from './landmarks.js'
 
 // IDs persist across wording changes. Each set of three lights one tree tier.
 const pages=[
@@ -38,13 +39,14 @@ export function mask({achievements}) {
 }
 
 function longestPath(tiles) {
-  const key=(x,z)=>(x+11)*32+z+11
+  const stride=2*edge
+  const key=(x,z)=>x*stride+z
   const remaining=new Set(tiles.map(({x,z})=>key(x,z)))
   let best=0
   for (const start of remaining) {
     const group=[start]
     remaining.delete(start)
-    for(const tile of group) for(const step of [1,-1,32,-32]) {
+    for(const tile of group) for(const step of [1,-1,stride,-stride]) {
       if(remaining.delete(tile+step)) group.push(tile+step)
     }
     best=Math.max(best,group.length)

@@ -104,7 +104,7 @@ export function village(names, pause, portrait, shutter) {
   function arrange() {
     const id=['paving','greenhouse','decorating'][room]
     const next=id ? modules[id].scenery(data[id]) : []
-    if(!room)next.unshift(...market.scenery(data.market))
+    if(!room)next.unshift(...market.scenery(data.market,prop?.replace))
     const wear=fitting??data.boutique.wear
     const awards=room?0:achievements.mask(data)
     const variant=room===2?decorating.finish(data.decorating):Number(dialog.open && dialog.dataset.feature==='fishing')
@@ -141,7 +141,9 @@ export function village(names, pause, portrait, shutter) {
   let previewOf, ghost, unbind
   function showCursor(next) {
     if(prop!==next) ghost=previewOf?.(next)
+    const changed=prop?.replace!==next?.replace
     prop=next
+    if(changed) arrange()
     preview.toggleAttribute('hidden',!next)
     preview.classList.toggle('ghost',Boolean(ghost))
     if (!prop || !camera) return
@@ -223,6 +225,7 @@ export function village(names, pause, portrait, shutter) {
       root,state:data[id],bag:data.bag,actor,position:game.position(),save,close,
       capture:shutter.capture,canCopy:shutter.canCopy,
       village:data,finale,landmark,dock:()=>dock,
+      occupants:id==='market'?game.occupants():undefined,
       moveDecoration(){close();open('market')},
       follow(target) {
         close()

@@ -14,6 +14,10 @@ const store={getItem(){return this.value},setItem(key,value){this.value=value}}
 const read=()=>progress(store,modules)
 const {update,book,mask}=achievements
 let data=read()
+const strip=(x,z)=>Array.from({length:4},(_,i)=>({x,z:z+i}))
+data.paving.tiles=[...strip(12,-17),...strip(11,11)]
+assert.equal(book(data)[4].goals[1].count,4,'opposite ends of the village stay disconnected')
+data.paving.tiles=[]
 assert.equal(book(data).length,7)
 assert.ok(book(data).every(page=>page.goals.length===3))
 assert.equal(mask(data),0)

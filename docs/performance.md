@@ -92,3 +92,17 @@ An updated ten-second orbit check recorded 578 callbacks in headless Chrome with
 ## Window light in v1.8.0
 
 Chrome on the GTX 1070, zoomed-out 1366 × 768 courtyard. The daylight check sampled 180 animation callbacks per view and dropped the first 30. Median callback interval was 16.7 ms at 9 AM and 11 PM. Median GPU time rose from 0.47 to 0.92 ms with 8 and 9 draws respectively. The same 95,356-triangle upper bound on all scenery and outfits still passes. This comparison covers this desktop and view only.
+
+## Outdoor market and 2.0 release checks
+
+The v1.9.4 integrated preview ran three two-minute 2560 × 1440 headless Chrome samples on the GTX 1070 with `scripts/chrome.cjs --headless --measure` and the local game URL as the first argument. Each scene peaked at 77,118 measured triangles and 11 draws in this route. The extra pass relative to the ten-draw courtyard budget includes the lit village. This is a local result for the preview. The 2.0 candidate changed editor occupancy, saves and the catch panel afterward.
+
+| Run | Animation callbacks per second | p99 interval | p95 GPU | Dropped trace events |
+| --- | ---: | ---: | ---: | ---: |
+| 1 | 59.99 | 16.8 ms | 1.69 ms | 2 |
+| 2 | 59.99 | 16.8 ms | 1.96 ms | 2 |
+| 3 | 60.00 | 16.8 ms | 1.99 ms | 1 |
+
+The 2.0 WebAssembly stress scene reached 98,388 triangles with 160 path tiles, 24 of the most expensive arches, 21 ornaments and the high-cost outfits. This separate geometry check covers the 99,796-triangle cap. It does not measure frame pacing in a full yard. The release candidate also completed an unaccelerated 300.014 s daylight cycle and held the light while taking a photo.
+
+The release candidate then combined the night lights with the snow and chimney smoke point draw. The same 1366 × 768 evening view that had taken nine calls uses eight, matching morning. Median GPU time was 0.45 ms by day and 0.89 ms at night. The daylight check now requires the two views to have equal draw counts and stay within the ten-call limit.

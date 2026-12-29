@@ -6,6 +6,18 @@ import {progress} from '../web/village-state.js'
 import * as market from '../web/market.js'
 import {stall} from '../web/landmarks.js'
 const game=await owner(readFileSync('web/brightwick.wasm'))
+const well={kind:'well',turn:0,x:13,z:13,color:0xb33552}
+assert.equal(game.resume({room:0,x:13,z:13,yaw:0}),true)
+game.select(1)
+const parked=[{x:13,z:13},game.position()]
+assert.ok(!canPlace(well,[],parked),'another walker is parked under the well')
+const crowd=game.occupants()
+assert.equal(crowd.length,5)
+assert.ok(!canPlace(well,[],crowd))
+assert.ok(canPlace(nearest(well,[],crowd),[],crowd))
+assert.ok(crowd[4].radius>0)
+assert.ok(!canPlace(well,[],[{x:14.8,z:13,radius:.92}]),'allow for a growing snowball')
+game.reset()
 assert.equal(items.length,13)
 assert.equal(visit([],stall.x,stall.z+1.8).kind,'market')
 assert.deepEqual(restore({pieces:[null,{},true,{kind:'unsafe',x:4,z:5}]}).pieces,[])
@@ -19,7 +31,7 @@ for(const item of items){
   assert.ok(piece,'available '+item.kind)
   assert.ok(game.allowed(0,piece.x,piece.z))
   assert.ok(canPlace(piece,all))
-  assert.equal(canPlace(piece,all,{x:piece.x,z:piece.z}),false)
+  assert.equal(canPlace(piece,all,[{x:piece.x,z:piece.z}]),false)
   assert.ok(visit([piece],piece.x,piece.z+1)?.verb)
   assert.ok(marketSpot(piece,piece.x,piece.z))
   assert.equal(canPlace({...piece},[piece]),false)
@@ -42,6 +54,10 @@ loaded.market.pieces.pop()
 loaded.market.pieces[0].turn=2
 assert.ok(loaded.save())
 assert.deepEqual(JSON.parse(storage.raw).market.pieces,[{...all[0],turn:2,ribbon:'holly'}])
+loaded.market.pieces[0].x=13
+loaded.market.pieces[0].z=13
+assert.ok(loaded.save())
+assert.equal(JSON.parse(storage.raw).market.pieces[0].ribbon,'holly')
 console.log('Thirteen usable objects, open lanes, 24 plots and forward-compatible market saves passed')
 
 import {placement} from '../web/placement.js'
@@ -84,3 +100,48 @@ for(const kind of ['lantern','mill']) for(let turn=0;turn<4;turn++) for(let side
   const m=f.camera
   assert.ok(Math.abs(dx*m[0]+dz*m[8])>Math.hypot(m[0],m[8]),'show walker beside '+kind)
 }
+
+// Painting a well from its prompt must not try to relocate it.
+const shelf=new Map()
+const root={querySelector(id){
+  if(!shelf.has(id))shelf.set(id,{style:{setProperty(){}},dataset:{},setAttribute(){}})
+  return shelf.get(id)
+}}
+const state=restore({pieces:[{...well,ribbon:'holly'}]})
+const position={x:13,z:14.4}
+let preview
+const editor=market.open({root,state,position,occupants:[position],landmark:{piece:state.pieces[0]},
+  preview:value=>preview=value,save(){}})
+root.querySelector('#stock-color').onclick()
+assert.equal(root.querySelector('#stock-apply').textContent,'Repaint')
+assert.deepEqual(scenery(state,preview.replace),[],'only the painted model is visible')
+root.querySelector('#stock-apply').onclick()
+assert.deepEqual(state.pieces,[{...well,color:0x217568}])
+assert.deepEqual(scenery(state,preview.replace),state.pieces)
+root.querySelector('#stock-back').onclick()
+assert.deepEqual(state.pieces,[well])
+editor.dispose()
+
+// Flood the actual walkable half-metre grid from the plaza after filling the yard.
+const {activityAt}=await import('../web/village-state.js')
+const {nearby}=await import('../web/landmarks.js')
+for(let id=0;id<4;id++){
+  game.select(id)
+  game.reset()
+  game.arrange(0,all)
+  const queue=[[0,5]],seen=new Set(),actions=new Set(),visited=new Set()
+  for(const [x,z] of queue){
+    const key=x+','+z
+    if(seen.has(key))continue
+    seen.add(key)
+    if(!game.resume({room:0,x,z,yaw:0}))continue
+    const prop=nearby(x,z)??visit(all,x,z)
+    if(prop?.piece)visited.add(prop.piece)
+    actions.add(activityAt(0,x,z,prop))
+    queue.push([x-.5,z],[x+.5,z],[x,z-.5],[x,z+.5])
+  }
+  assert.equal(visited.size,24,'every decoration has a reachable action for walker '+id)
+  for(const name of ['market','enter-greenhouse','enter-house','enter-boutique','fishing','snowplay','bench','wish','fir'])
+    assert.ok(actions.has(name),'reachable '+name+' for walker '+id)
+}
+console.log('All four walkers can reach the doors, pond, landmarks, stall and 24 placed pieces')

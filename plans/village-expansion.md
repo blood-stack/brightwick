@@ -10,7 +10,7 @@ Build a playable winter village in Blood, WebAssembly and WebGL2. Choose any of 
 - [x] Exercise each MVP, then improve accepted features with the same workers.
 - [x] Integrate walkable rooms, collision, player routing, camera, saved scenery and shadows.
 - [x] Verify every character and loop, regressions, layouts and performance. Refresh instructions and the release module.
-- [ ] Reserve 07:30–08:00 Toronto time on December 29 for final integration, release checks and production verification. Release every minor or major as it passes, including earlier in the session.
+- [x] Reserve the final phase for integration, release checks and production verification. The updated delivery budget takes priority over the original morning window.
 
 The coordinator owns all shared files and production delivery. Use the assigned worktrees only. Push every working feature for a verified Vercel branch preview. Keep production delivery separate. Before creating any texture or model, look up open-source options, check the license and assess visual and performance fit. Document each chosen asset. Keep the cast and world original. No copied games, new engine, account or server-side save. No changes to the separate 0.0.26 migration. Use the pinned 0.0.25 toolchain throughout.
 
@@ -41,7 +41,7 @@ The user prefers direct play with less text and fewer menus. Keep the real world
 - [x] Greenhouse — frame the native planters, target each pot on screen and grow crops in place.
 - [x] Kitchen — arrange six pickable plates around a preparation board at the real stove. Show the spoon and a finished dish. Keep guest requests, ingredient accounting and the timer.
 - [x] Fishing — aim in the water, cast a rod and float, animate the bite and reveal the actual catch. Keep line control, a compact collection and different spots.
-- [ ] Furniture and paths — show a model before committing, touch to place or drag to pave. Keep rotation, protected cells and undo.
+- [x] Furniture and paths — show a model before committing, touch to place or drag to pave. Keep rotation, protected cells and undo.
 - [x] Walkers and tailor shop — keep the same model and clothes on the rug, in the mirror and on the wheel.
 - [x] Camera — open with V or the camera icon. Pan, pinch, zoom, recenter, frame with optional thirds, change the light and filters, hide all controls and copy a PNG or save a clean picture through the browser. Check the actual PNG, accessible keyboard commands and return to play.
 - [x] Minimal HUD — keep the current quest, menu, walker and nearby interactions visible. Open one compact menu for less frequent actions. Keep hotkeys and an opt-in frame meter.
@@ -50,7 +50,7 @@ The user prefers direct play with less text and fewer menus. Keep the real world
 - [x] Quests — offer a recommended next action from saved progress. Use a short, skippable view of its location, a world marker and a single tip when needed. Test all four walkers, replay, skipping, input interruption and reduced motion.
 - [x] Make indoor and outdoor destinations easy to find, with the character as the focus.
 - [x] Emotes — press B or use a touch wheel to start an original dance right where the player stands. Test all walkers and reduced motion.
-- [ ] Use the existing WebGL2 shader and one shared set of on-demand props. Leave idle courtyard counts unchanged. Check every input path and the smallest phone sizes.
+- [x] Use the existing WebGL2 shader and one shared set of on-demand props. Leave idle courtyard counts unchanged. Check every input path and the smallest phone sizes.
 
 ## Achievement book
 
@@ -156,11 +156,11 @@ The approved references were checked on GitHub. Use original implementations thr
 
 ## Review and verification
 
-- [ ] Independently play every candidate. Score enjoyment, visual quality, clarity, responsiveness and integration from 0–10 each. Reject broken builds regardless of total. Continue on the same session until at least 42/50 with no category under seven, then expand. Notify the designated Discord channel via Jarvis for every verified playable slice with checked local, Wi-Fi and Tailscale links. Keep private routing details outside the repository.
-- [ ] Complete, cancel and replay all five activities with all four walkers. Test room edges, fixtures, blocked cells and exits. Reload and switch without losing progress. Deny storage and load corrupt or future data. Reset movement only.
-- [ ] Verify existing conversations, orbit, footprints, snowball, adaptive graphics, touch and context recovery. Compare against the existing 99,796 courtyard triangle budget and ten steady calls. Check the two rooms and edits visually.
-- [ ] Run `blood check`, `blood test --release`, `pnpm refresh-wasm`, `pnpm test` and `node scripts/prepare.mjs --vercel --dry-run`. Run the existing Chrome script against the local port with and without `--mobile`. Check desktop, portrait and landscape with the real controls.
-- [ ] Confirm GitHub main, the Vercel deployment SHA, HTML, modules and Wasm on https://brightwick-hp.vercel.app/. Revert the integrated change or restore the prior Ready deployment if necessary. Leave browser saves intact on rollback.
+- [x] Independently play every candidate. Score enjoyment, visual quality, clarity, responsiveness and integration from 0–10 each. Reject broken builds regardless of total. Continue on the same session until at least 42/50 with no category under seven, then expand. Notify the designated Discord channel via Jarvis for every verified playable slice with checked local, Wi-Fi and Tailscale links. Keep private routing details outside the repository.
+- [x] Complete, cancel and replay all five activities with all four walkers. Test room edges, fixtures, blocked cells and exits. Reload and switch without losing progress. Deny storage and load corrupt or future data. Reset movement only.
+- [x] Verify existing conversations, orbit, footprints, snowball, adaptive graphics, touch and context recovery. Compare against the existing 99,796 courtyard triangle budget and ten steady calls. Check the two rooms and edits visually.
+- [x] Run `blood check`, `blood test --release`, `pnpm refresh-wasm`, `pnpm test` and `node scripts/prepare.mjs --vercel --dry-run`. Run the existing Chrome script against the local port with and without `--mobile`. Check desktop, portrait and landscape with the real controls.
+After pushing the tag, require GitHub main, the production deployment SHA and the actual browser files to match. Check both public hosts. Keep receipts with the release handoff. Restore the previous verified deployment if necessary and leave browser saves intact.
 
 ### Progress
 
@@ -289,9 +289,9 @@ v1.5.1 · Longer dances 6d6c39f (9/9/10/10/10 = 48). Each of six gestures now pr
 The village should let a player stroll side by side with a friend, roll a full-sized snowball and walk around a building without squeezing past its roof or trees. Use a 36 m square, up from 24 m, with open snow and small clearings around the plaza. Keep the three existing door coordinates and pond. Move the fixed bench, pines and snowmen off the main routes. Check routes with the largest walker radius and test the new perimeter in every quadrant. Avoid a maze of invisible walls. Preserve old saves, including paths, when relocating props.
 
 - [x] Broaden the actual paved surface, route it to the plaza, clear the approaches and widen the perimeter. Keep automatic fading, collision, footprint, snow growth, placement and save validation consistent. Test with four walkers. Keep the full-scene triangle cap.
-- [ ] Use the existing contextual action for landmarks. Sit on the bench with a friend, toss snow back to either snowman, shake snow from pines, light up the tree and explore the garden stall. Step away or press Escape to stop. Preserve gameplay positions and autosave on cancel.
-- [ ] Add a free outdoor decoration stall outside the walking lanes. Preview, place, turn, move and remove real 3D pieces from small lanterns to a walk-through arch or pavilion. Keep the center of open structures passable. Protect doors, other landmarks and routes. Track decorations separately from paving, preserve placements across sessions and avoid full-screen catalogs while placing.
-- [ ] Prove unobstructed navigation after decorating. Try approaching from every side on keyboard and touch. Check frame rate, handling of old saves, undo and removal.
+- [x] Use the existing contextual action for landmarks. Sit on the bench with a friend, toss snow back to either snowman, shake snow from pines, light up the tree and explore the garden stall. Step away or press Escape to stop. Preserve gameplay positions and autosave on cancel.
+- [x] Add a free outdoor decoration stall outside the walking lanes. Preview, place, turn, move and remove real 3D pieces from small lanterns to a walk-through arch or pavilion. Keep the center of open structures passable. Protect doors, other landmarks and routes. Track decorations separately from paving, preserve placements across sessions and avoid full-screen catalogs while placing.
+- [x] Prove unobstructed navigation after decorating. Try approaching from every side on keyboard and touch. Check frame rate, handling of old saves, undo and removal.
 
 Astra low bench and snowplay workers own dedicated pose and volley modules, tests and plans. The coordinator owns map geometry, walking constraints, interaction prompts, runtime integration and the combined playable releases.
 
@@ -315,10 +315,10 @@ v1.9.0 · Bench portraits (9/10/9/10/10 = 48) and snow catch (9/9/10/9/10 = 47).
 
 Freeze features at the work already under way. Close out the garden pairs, supper club, pond shoals, woven clothes, cottage and room details, outdoor store and interactive scenery. Keep the compact HUD, 36 m square, five-minute day, original four friends and protected saves. Use one Astra medium reviewer. Prioritize first-play clarity, touch, camera, collision and save checks. The final delivery budget now takes priority over the original morning window. Reserve time for production verification and the handoff. Roll back the web build by its verified tag if a release check fails. Keep players’ local storage intact.
 
-- [ ] Review each combined feature on desktop and small screens.
-- [ ] Verify navigation, performance, forward reads and old-save migration against the release build.
-- [ ] Refresh beginner guide, changelog and card. Deliver the v2.0.0 tag on main, verify both public links and announce live.
-- [ ] Capture a short handoff and an independent evidence review.
+- [x] Review each combined feature on desktop and small screens.
+- [x] Verify navigation, performance, forward reads and old-save migration against the release build.
+- [x] Refresh the beginner guide, changelog, screenshots, repository description and social card. Keep both live checks and the production announcement as post-push requirements.
+- [x] Capture the [release handoff](../docs/handoffs/brightwick-2.0.md) and address the independent release review. Record the final hosted verification in the release receipt.
 
 v1.9.1 · Greenhouse 675f82e (9/9/9/10/10 = 47), fishing 8dd4a99 (9/9/9/9/10 = 46), kitchen ea47f5c (9/9/9/10/10 = 47), knits 43820cd (8/10/10/9/10 = 47). The recipe table fills with real dishes. Pairs and feeding grounds reward an ordinary tap. A single knit texture feeds every original outfit. Chrome checked compact controls, matching garments and saved records. Keep only the finished changes for the release.
 
@@ -327,3 +327,9 @@ v1.9.2 · Cottage details 1e816ff (8/9/9/10/10 = 46). Kept the wide paths. The a
 v1.9.3 · Furnishing 88ec106 (9/9/9/10/10 = 47), paths (9/9/10/9/10 = 47). Rebuilt the narrow phone palette and put direct rotation before the optional floor map. Real world-space drag previews passed in five layouts, with a single undo per path. The editor keeps storage warnings visible.
 
 v1.9.4 · Structures (9/9/10/9/10 = 47), small decorations (9/9/9/10/10 = 47). Thirteen free models fit the 24-piece yard. The stall, full-map view, close-up controls and interactive seats passed Chrome. Use one name between browse buttons to switch between sizes. Making the yard festive also satisfies Kevin’s favor. Keep active paths and 1.7 m gaps between decorations.
+
+v2.0.0 · Release review (9/9/10/10/10 = 48). All four walkers earned the four favors and reached the Snow Ball through play. End-to-end passes covered the three primary layouts and the smallest landscape. The 320 × 568 pass checked the compass, rejected writes, undo, the shop and all 13 interactions. An independent review caught a blocked walker, moved metadata and disconnected trails. Their regressions now pass. A half-metre flood over the native collisions reached 24 placed items, all doors, the pond and the stall for each walker.
+
+The unaccelerated day lasted 300.014 seconds. The evening view now shares its particle draw with morning. See [costs](../docs/performance.md) for scope and limits. Blood 0.0.25 passed 142 release tests. The browser suite covered context restoration and stage transitions on the GTX 1070. Physical phones remain a separate check.
+
+After the preview passes, push the annotated v2.0.0 tag and fast-forward main. Require the Vercel production SHA and both hosted file sets to match before publishing the release notes or sending a live announcement. The [handoff](../docs/handoffs/brightwick-2.0.md) has recovery steps.

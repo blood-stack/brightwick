@@ -1,4 +1,4 @@
-import {winterLight,glowPass} from './winter-light.js'
+import {winterLight,winterParticles} from './winter-light.js'
 import {daylight} from './daylight.js'
 import {sightlines} from './sightlines.js'
 import {photoPass} from './photo-renderer.js'
@@ -299,44 +299,6 @@ void main() {
 }
 `
 
-const particleVertex = attributes + `
-uniform float time, pixels;
-uniform int flakes;
-out vec4 fog;
-float hash(float n) { return fract(sin(n*73.69+4.8)*4123.57); }
-void main() {
-  float id = float(gl_VertexID);
-  float size;
-  vec3 p;
-  if(gl_VertexID >= flakes){
-    id -= float(flakes);
-    float age = fract(hash(id+42.) + time*.24 + float(gl_InstanceID)*.35);
-    p = model[3].xyz + vec3(age*.95+.13*sin(age*8.),age*2.4,.09*cos(id));
-    size = .25+age*.95;
-    fog = vec4(.99,.96,.94,.21*(1.-age));
-  } else {
-    id += float(gl_InstanceID*flakes);
-    p = vec3(hash(id),fract(hash(id+117.)-time*(.085+.05*hash(id+82.))),hash(id+61.));
-    p *= vec3(26.,9.,26.);
-    p.xz += vec2(-13.) + .48*sin(time*.7+id+p.y*.62);
-    size = .018+.046*hash(id+95.);
-    fog = vec4(1.,1.,1.,.48+.4*hash(id+12.));
-  }
-  gl_Position = camera*vec4(p,1.);
-  gl_PointSize = clamp(pixels*size/max(.1,gl_Position.w),1.3,180.);
-}
-`
-
-const particleFragment = `#version 300 es
-precision mediump float;
-in vec4 fog;
-out vec4 color;
-void main(){
-  vec2 d = gl_PointCoord*2.-1.;
-  color = vec4(fog.rgb,fog.a*(1.-smoothstep(.04,1.,dot(d,d))));
-}
-`
-
 function program(gl, vs, fs) {
   const p = gl.createProgram()
   for (const [type, source] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) {
@@ -376,17 +338,12 @@ export function renderer(gl, data, profile = false) {
   const printCamera = gl.getUniformLocation(prints, 'camera')
   const trail = gl.getUniformLocation(prints, 'trail')
   const marks = gl.getUniformLocation(prints, 'marks')
-  const particles = program(gl, particleVertex, particleFragment)
   const camera = gl.getUniformLocation(main, 'camera')
   const joints = gl.getUniformLocation(main, 'joints[0]')
   const eye = gl.getUniformLocation(main, 'eyeDir')
   const time = gl.getUniformLocation(main, 'time')
   const quality = gl.getUniformLocation(main, 'quality')
   const room = gl.getUniformLocation(main, 'room')
-  const particleCamera = gl.getUniformLocation(particles, 'camera')
-  const particleTime = gl.getUniformLocation(particles, 'time')
-  const pixels = gl.getUniformLocation(particles, 'pixels')
-  const flakes = gl.getUniformLocation(particles, 'flakes')
 
   const vao = gl.createVertexArray()
   gl.bindVertexArray(vao)
@@ -673,7 +630,8 @@ export function renderer(gl, data, profile = false) {
     portraits.clear()
   }
 
-  let lens,glow
+  const weather=winterParticles(gl,program,instances,preset(0))
+  let lens
   function draw(data, seconds, level, probeGPU = false) {
     if (data.room>=2 && !plank) loadWood()
     stats.gpuMs = null
@@ -765,24 +723,8 @@ export function renderer(gl, data, profile = false) {
     batch(scene, 6)
     if(!multisample && visible.groups) blendFront(data,visible.groups)
     if (!data.room) {
-      gl.useProgram(particles)
-      gl.uniformMatrix4fv(particleCamera, false, m)
-      gl.uniform1f(particleTime, seconds)
-      const scale=gl.drawingBufferHeight*.5*Math.hypot(m[1],m[5],m[9])
-      gl.uniform1f(pixels,scale)
-      // Split the snow across visible chimneys and append smoke to each instance.
-      const chimneys = Math.max(1, scene[31])
-      const snow = Math.ceil(settings.flakes / chimneys)
-      const puffs = scene[31] ? settings.smoke : 0
-      gl.uniform1i(flakes, snow)
-      offset(scene[30])
-      gl.drawArraysInstanced(gl.POINTS, 0, snow+puffs, chimneys)
+      weather.draw(data,seconds,settings,night+sunset>.01?night+.28*sunset:0)
       stats.calls++
-      if(night+sunset>.01) {
-        glow??=glowPass(gl,program)
-        glow.draw(data,night+.28*sunset,scale)
-        stats.calls++
-      }
     }
     gl.disable(gl.BLEND)
     gl.depthMask(true)
@@ -802,10 +744,10 @@ export function renderer(gl, data, profile = false) {
 
   function dispose() {
     lens?.dispose()
-    glow?.dispose()
+    weather.dispose()
     releaseModels()
     for (const q of queries) gl.deleteQuery(q)
-    for (const p of [main, pines, ball, shadow, particles, prints]) gl.deleteProgram(p)
+    for (const p of [main, pines, ball, shadow, prints]) gl.deleteProgram(p)
     for (const buffer of [vertices, indices, jointBuffer, instances]) gl.deleteBuffer(buffer)
     gl.deleteVertexArray(vao)
     gl.deleteFramebuffer(framebuffer)

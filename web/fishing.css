@@ -60,6 +60,12 @@
     .fw-meters{display:grid;grid-template-columns:1fr;gap:4px}
     .fw-book[open]{max-height:calc(100dvh - 34px);width:min(304px,calc(100vw - 212px))}
   }
+  @media(max-height:390px) and (orientation:landscape){
+    [data-phase=landed] .fw-bar{gap:5px;padding:6px}
+    [data-phase=landed] .fw-status{font-size:16px;line-height:1.1}
+    [data-phase=landed] .fw-buttons{flex-direction:row;gap:4px}
+    [data-phase=landed] .fw-buttons button{min-width:44px;padding-inline:4px;font-size:14px}
+  }
 }
 #activity[data-feature="fishing"] .fw-shoal {
   position:absolute;translate:-50% -100%;pointer-events:none;

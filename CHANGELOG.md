@@ -1,5 +1,14 @@
 # Brightwick changelog
 
+## v2.0.0
+
+- Join the Snow Ball with four playable friends. Finish four favors in any order, follow the compass or skip ahead to your own plans. The village goes from morning sunshine to Christmas lights in five minutes.
+- Grow flowers, cook for neighbors, fish at two spots, paint paths, furnish a cottage and play catch. Collect 21 stars and see their ornaments on the tree.
+- Try fitted outfits and six looping dances. Turn the camera all the way around, pose for a group photo and copy or download the picture without the controls.
+- Browse 13 free decorations at Snow Market. Placement now protects every walker and the rolling snowball. Repaint in place, move or undo without losing compatible saved details.
+- Fix the Trail maker count across opposite edges of the village. Keep earlier unlocks and saved villages. The beginner guide now walks through the market, party and photo controls.
+- Keep the fish’s name and weight clear of Done in short landscape. Render the evening lights together with falling snow and chimney smoke.
+
 ## v1.9.4
 
 - Visit Snow Market or press O for five structures and eight smaller decorations. Pick a paint, turn the real model and place up to 24 free pieces. Tap the map to move one, return it or undo.

@@ -226,6 +226,13 @@ assert.deepEqual(restored.cooking.best,{pine:1,honey:2,almond:3})
 assert.deepEqual(restored.paving.tiles,[extensions.paving.tiles[1]])
 assert.equal(restored.decorating.pieces[0].trim,'gold')
 assert.equal(restored.decorating.pieces[0].turn,3)
+old.decorating=features.decorating.restore(old.decorating)
+old.decorating.pieces[0].x=-2
+assert.ok(old.save())
+assert.equal(JSON.parse(local[key]).decorating.pieces[0].trim,'gold','trim follows a moved chair')
+old.decorating.pieces=[{kind:'chair',x:-1,z:0,turn:0}]
+assert.ok(old.save())
+assert.equal(JSON.parse(local[key]).decorating.pieces[0].trim,undefined,'a new chair gets no old trim')
 const next=progress(local,{...features,sledding:{restore:r=>({score:r?.score,version:3})}})
 assert.equal(next.sledding.score,84)
 assert.ok(next.save())

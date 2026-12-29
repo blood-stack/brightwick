@@ -90,6 +90,11 @@ export async function owner(bytes) {
       const [x,z,yaw]=new Float32Array(e.memory.buffer,start,3)
       return {room,x,z,yaw}
     },
+    occupants() {
+      const start=e.position(base)
+      const values=new Float32Array(e.memory.buffer,start+12,15)
+      return Array.from({length:5},(_,i)=>({x:values[i*3],z:values[i*3+1],radius:values[i*3+2]}))
+    },
     resume(place) {
       return place?.room===room && [place.x,place.z,place.yaw].every(Number.isFinite)
         && Boolean(e.resume_walk(base,place.x,place.z,place.yaw))

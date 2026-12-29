@@ -50,6 +50,7 @@ module.exports=async function orbitChecks({page,name,key,use,frame,snap,walk,doo
   if(name!=='desktop') {
     await circle()
     await use('#recenter')
+    assert.equal(await saved(),save,'a pure twist and camera reset leave the save byte-identical')
     const stick=await page.locator('#stick').boundingBox()
     const finger={id:1,x:stick.x+stick.width/2,y:stick.y+stick.height*.79}
     for(let i=0;i<3;i++){
@@ -63,6 +64,11 @@ module.exports=async function orbitChecks({page,name,key,use,frame,snap,walk,doo
       await page.locator('#reset').tap()
       await frame()
     }
+    // The three stick drags above walk before Reset, advancing the saved sky.
+    const {daySeconds,...progress}=JSON.parse(await saved())
+    const {daySeconds:initial,...original}=JSON.parse(save)
+    assert.deepEqual(progress,original,'walking then resetting restores the original checkpoint')
+    assert.ok(daySeconds>=initial && daySeconds<=await page.evaluate(()=>brightwick.daySeconds))
     await key('PageUp')
     await frame()
   }
@@ -76,10 +82,11 @@ module.exports=async function orbitChecks({page,name,key,use,frame,snap,walk,doo
     assert.ok(yaw(turn)>.9 && pitch(turn)>pitch(start)+.15,'drag both axes')
   }
   assert.ok(await home.isVisible())
+  const beforeHome=name==='desktop'?save:await saved()
   await use('#recenter')
   assert.deepEqual(await camera(),start)
   assert.deepEqual(await pos(),before)
-  assert.equal(await saved(),save)
+  assert.equal(await saved(),beforeHome)
   assert.ok(await home.isHidden())
   await walk(page,[0,4.5])
   await key('PageUp')

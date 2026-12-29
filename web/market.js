@@ -3,6 +3,7 @@ import {freePlot} from './paving.js'
 import {actions as festival} from './festival-play.js'
 import {actions as trinkets} from './trinket-play.js'
 import {frameActivity} from './scene.js'
+import {keepPiece} from './save-compat.js'
 
 const names=['Garland arch','Pavilion','Wishing well','Swing','Windmill','Lantern','Parcels','Flower box','Toadstool','Mailbox','Birdhouse','Sleigh','Little fir']
 const paints=[['Berry',0xb33552],['Pine',0x217568],['Honey',0xeeae49],['Sky',0x5889c8],['Plum',0x88598e]]
@@ -37,12 +38,12 @@ export function visit(pieces,x,z) {
   if(nearest) return {kind:'yard',piece:nearest,verb:find(nearest.kind).verb,x:nearest.x,z:nearest.z}
 }
 
-export function canPlace(p,pieces,player) {
+export function canPlace(p,pieces,occupants=[]) {
   const {x,z}=p
   if(!Number.isInteger(x) || !Number.isInteger(z) || !find(p.kind))return false
   const [w,d]=size(p)
   if(Math.abs(x)+w>17.35 || Math.abs(z)+d>17.35) return false
-  if(player && marketSpot(p,player.x,player.z,.65)) return false
+  if(occupants.some(a=>marketSpot(p,a.x,a.z,a.radius??.65))) return false
   // Reserve the plaza, all three cottage approaches, both snowmen and the party.
   if(Math.abs(x)<3.6+w && z+d>-11 && z-d<8.3) return false
   if(Math.abs(x)<10.5+w && z+d>-6 && z-d<1.45) return false
@@ -56,13 +57,13 @@ export function canPlace(p,pieces,player) {
   })
 }
 
-export function nearest(p,pieces,player) {
+export function nearest(p,pieces,occupants) {
   let best, distance=Infinity
   for(let z=-17;z<=17;z++) for(let x=-17;x<=17;x++){
     const score=(p.x-x)**2+(p.z-z)**2
     if(score>=distance) continue
     const candidate={...p,x,z}
-    if(!canPlace(candidate,pieces,player)) continue
+    if(!canPlace(candidate,pieces,occupants)) continue
     best=candidate
     distance=score
   }
@@ -76,17 +77,17 @@ export function restore(raw) {
     const {x,z,kind}=item
     const color=Number.isInteger(item.color) && item.color>=0 && item.color<=0xffffff?item.color:paints[0][1]
     const piece={kind,x,z,turn:[0,1,2,3].includes(item.turn)?item.turn:0,color}
-    if(canPlace(piece,pieces)) pieces.push(piece)
+    if(canPlace(piece,pieces)) pieces.push(keepPiece(piece,item))
     if(pieces.length===24) break
   }
   return {version:1,pieces}
 }
 
-export const scenery=state=>state.pieces.slice()
+export const scenery=(state,replace)=>state.pieces.filter(piece=>piece!==replace)
 
 // The draft stays separate from the saved array until Place or Move.
 export function open(ctx){
-  const {root,state,position}=ctx
+  const {root,state,position,occupants}=ctx
   root.innerHTML=`
     <div class="market-row stock">
       <button id="stock-prev" aria-label="Previous decoration">‹</button>
@@ -108,10 +109,13 @@ export function open(ctx){
   const history=[]
   let current,draft,editing,center,overview=false
   function others(){return state.pieces.filter(piece=>piece!==editing)}
+  const inPlace=()=>editing && draft.x===editing.x && draft.z===editing.z
+  const repaint=()=>inPlace() && draft.turn===editing.turn
+  const allowed=()=>repaint() || canPlace(draft,others(),occupants)
   function refresh(message){
-    const same=editing && ['x','z','turn','color'].every(k=>draft[k]===editing[k])
+    const same=repaint() && draft.color===editing.color
     const full=!editing && state.pieces.length>=24
-    const valid=same || (!full && canPlace(draft,others(),position))
+    const valid=!full && allowed()
     const selected=paints.find(([_,c])=>c===draft.color)
     $('item').textContent=current.name
     $('item').setAttribute('aria-label',current.name+'. Show '+(current.family==='festival'?'small decorations':'structures'))
@@ -125,9 +129,11 @@ export function open(ctx){
     $('back').disabled=!history.length
     $('remove').hidden=!editing
     $('apply').disabled=Boolean(same||full)
-    $('apply').textContent=same?'Placed ✓':full?'Full':!valid?'Find space':editing?'Move here':'Place · Free'
+    const apply=repaint()?'Repaint':inPlace()?'Turn here':editing?'Move here':'Place · Free'
+    $('apply').textContent=same?'Placed ✓':full?'Full':!valid?'Find space':apply
     $('tip').textContent=message || (overview?'Tap the map to zoom in':full?'Tap a decoration to return it':!valid?'Leave room to walk':same?'Tap a spot to move it':'Tap snow to choose a spot')
-    ctx.preview({...draft,family:current.family,id:current.id,footprint:size(draft),invalid:!valid,occupied:same})
+    const replace=valid && !same && inPlace()?editing:undefined
+    ctx.preview({...draft,family:current.family,id:current.id,footprint:size(draft),invalid:!valid,occupied:same,replace})
   }
   function focus(p){center={x:p.x,z:p.z};overview=false}
   function select(p){
@@ -141,7 +147,7 @@ export function open(ctx){
     current=items[(index+items.length)%items.length]
     const p={kind:current.kind,x:Math.round(origin.x),z:Math.round(origin.z),turn:0,color:origin.color??paints[0][1]}
     editing=null
-    draft=nearest(p,state.pieces,position)??p
+    draft=nearest(p,state.pieces,occupants)??p
     focus(draft)
     refresh()
   }
@@ -161,14 +167,14 @@ export function open(ctx){
   $('turn').onclick=()=>{draft.turn=(draft.turn+1)%4;refresh()}
   $('apply').onclick=()=>{
     if($('apply').disabled) return
-    if(!canPlace(draft,others(),position)){
-      const free=nearest(draft,others(),position)
+    if(!allowed()){
+      const free=nearest(draft,others(),occupants)
       if(free){draft=free;focus(draft)}
       refresh(free?'Try this open spot':'Return a decoration first')
       return
     }
     remember()
-    const next={...draft}
+    const next=keepPiece({...draft},editing)
     if(editing) state.pieces[state.pieces.indexOf(editing)]=next
     else state.pieces.push(next)
     ctx.save()

@@ -21,3 +21,6 @@
 - Stress glancing contact at different tick counts. Stepping along a blocked snowball can keep the lane open when neither axis alone is legal.
 - For atlas consistency test fresh page contexts as well as repeated canvas builds. Seeded grain can still differ by one colour step between rendering paths.
 - Preserve merge topology when rebasing a feature built from the integrated preview. Flattening the earlier feature merges can replay generated Wasm inputs against the wrong sources.
+- After a village expansion, derive path adjacency from the world edge with a gap between rows. Test disconnected strips near both ends of the map.
+- Before placing solid scenery, check every simulation position, including parked walkers and the current snowball radius. A staged camera can display different poses.
+- Treat compatible item metadata as belonging to the actual saved piece. Follow it through moves and Undo without giving it to another object on the same square.

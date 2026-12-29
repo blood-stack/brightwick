@@ -385,3 +385,25 @@ The 44 px close button and a front approach relative to the piece passed Chrome.
 The market overview originally submitted zero of 48 fence sections. Applying the existing photo visibility pass restores all 48 and the six pines. A stage flag protects the two open seats, then free photo orbit re-enables occlusion. Side-by-side inspection of lantern and mailbox revealed the walker still hiding the small prop during a front approach. Terminal projection memory does not apply. Check the horizontal separation of both subjects for each turn and approach.
 
 The first relative-angle assertion reproduced a hidden lantern. Frame the camera from the closer side of the painted front and shift the target toward the walker. All 64 angle checks and desktop and touch captures now separate the player and the small props.
+
+### 2.0 release review
+
+The independent reviewer reproduced three defects in e1f7d9e. With Kevin parked at (13,13), Helen could drop a well on him, leaving all four directions blocked. A well moved to a new square lost a compatible ribbon field. Two runs of four path tiles at opposite ends of the enlarged map incorrectly joined for the eight-stone award. The grid-image memory does not apply. Reproduce each case directly and retain the regressions. Check the growing snowball in addition to all four friends.
+
+The local README wrapper still looks for the former skill by default. Use its README_SKILL_DIR override with gh-publish, whose references include the contract. The missing-wrapper fallback remains unnecessary.
+
+A repaint from the well prompt showed Find space even though no solid geometry had moved. The direct editor test reproduced this at 1.4 m. The terminal color-loader memory is unrelated. Skip relocation checks for paint-only edits, and withhold the old mesh during an in-place preview so two coats cannot overlap.
+
+The combined phone playthroughs for Helen and Filippe failed the orbit test's byte comparison. The active position stayed still, but the snapshot advanced around 2.5 seconds after a switch. The GTK memory does not apply. Inspect all changed fields and the pending save source before altering either runtime or test.
+
+The 568×320 Harry run reached a real catch, then failed the control clearance check on landing. The PDF modal memory does not apply. Inspect the final-favor Done footprint and the expanded fish record before resizing anything.
+
+The release performance trace stayed near 60 Hz, but the night glow brought the walking route to 11 draw calls. The original target is ten. A spreadsheet pacing memory does not apply. Reproduce the count at a fixed evening phase and check that the glow, flakes and chimney smoke survive batching.
+
+Snapshotting all four positions and the snowball before placement prevents the trap. A placement test parked Kevin and asked Helen to move a well. Chrome suggested a clear square, kept the saved ribbon through Undo and let Kevin walk out. Preserving extra fields by piece identity prevents leakage to replacement furniture. A stride derived from the world edge keeps path groups distinct. The focused regressions passed before the four complete runs.
+
+A trace of the phone test showed three real stick movements and resets between the camera checks. The saved positions moved and returned, advancing only the daylight checkpoint. A pure turn still has to preserve all bytes. Mixed walking must return identical progress with a bounded, monotonic clock. The reruns passed on portrait and landscape.
+
+At 568 × 320 the two vertically stacked buttons had pushed a fish label behind Done. With a single row for those two actions the result starts at y=75, below the close control. The same Harry run displayed 633 g, reopened the journal, recast and returned to the finale.
+
+For evening light the stationary comparison first failed at 9 calls versus 8. One premultiplied point draw now covers flakes, smoke and additive glow. Both times of day use 8 calls. Window and tree colors, photo overrides, the warm room and the return to morning passed in three Chrome layouts.

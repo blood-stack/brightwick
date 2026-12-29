@@ -1,12 +1,18 @@
 const assert=require('node:assert/strict')
 const {project}=require('./placement-chrome.cjs')
 
-module.exports=async({page,name,features,use,frame,snap,key,walk,save,dialog})=>{
+module.exports=async({page,name,features,use,frame,snap,key,walk,save,dialog,choose})=>{
   const {items}=await import('../web/market.js')
   const item=page.locator('#stock-item')
   async function reload(){
     await page.reload()
     await page.waitForFunction(()=>window.brightwick?.ready)
+    await frame()
+  }
+  async function point(x,z){
+    await frame()
+    const p=await project(page,x,z)
+    await (name==='desktop'?page.mouse.click(p.x,p.y):page.touchscreen.tap(p.x,p.y))
     await frame()
   }
   async function controls(){
@@ -34,9 +40,7 @@ module.exports=async({page,name,features,use,frame,snap,key,walk,save,dialog})=>
     await frame()
     await snap('market-map')
     assert.equal(await page.evaluate(()=>brightwick.fences),48,'map includes the entire fence beyond the walker’s view')
-    const p=await project(page,-13,-13)
-    await (name==='desktop'?page.mouse.click(p.x,p.y):page.touchscreen.tap(p.x,p.y))
-    await frame()
+    await point(-13,-13)
     await use('#stock-turn')
     await use('#stock-color')
     await use('#stock-apply')
@@ -67,6 +71,33 @@ module.exports=async({page,name,features,use,frame,snap,key,walk,save,dialog})=>
     await item.waitFor()
     await use('#cancel')
     console.log(name,'walked to Snow Market')
+  }
+  if(features.has('market-saves')){
+    const piece={x:-13,z:-13,kind:'well',turn:0,color:0xb33552,ribbon:'holly'}
+    await page.evaluate(data=>localStorage.setItem('brightwick.village',JSON.stringify(data)),
+      {version:1,layout:4,actor:0,place:{room:0,x:13,z:13,yaw:0},market:{version:1,pieces:[piece]}})
+    await reload()
+    await choose(1)
+    await key('o')
+    await use('#stock-map')
+    await point(-13,-13)
+    assert.equal(await item.getAttribute('data-kind'),'well')
+    await use('#stock-map')
+    await point(13,13)
+    assert.equal(await page.locator('#stock-apply').textContent(),'Find space')
+    await use('#stock-apply')
+    assert.deepEqual((await save()).market.pieces,[piece],'a walker is still on the requested plot')
+    await use('#stock-apply')
+    const [moved]=(await save()).market.pieces
+    assert.equal(moved.ribbon,piece.ribbon)
+    assert.notEqual(moved.x,piece.x)
+    assert.ok(Math.hypot(moved.x-13,moved.z-13)>1.6)
+    await use('#stock-back')
+    assert.deepEqual((await save()).market.pieces,[piece],'undo keeps the original ribbon')
+    await use('#cancel')
+    await choose(0)
+    await walk(page,[13,14])
+    console.log(name,'protected parked walker and moved compatible saved details')
   }
   if(features.has('market-all')){
     for(const [i,{kind,verb}] of items.entries()){

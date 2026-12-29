@@ -24,57 +24,103 @@ vec3 winter(vec3 rgb,vec3 p,float sun) {
 }
 `
 
-// One soft, depth-tested point per real light. A bulb hidden by a roof does
-// not paint the roof or appear in front of a nearby walker.
-export function glowPass(gl,program) {
+// One depth-tested point batch for the village. The first instance carries
+// the bulbs. Each chimney supplies its own smoke and a share of the snow.
+export function winterParticles(gl,program,instances,maximum) {
   const shader=program(gl,`#version 300 es
 layout(location=0) in vec3 place;
 layout(location=1) in vec4 source;
+layout(location=2) in vec3 chimney;
 uniform mat4 camera;
-uniform float pixels,brightness;
-out vec4 tint;
+uniform float time, pixels, brightness;
+uniform int lights, flakes;
+out vec4 fog;
+float hash(float n) { return fract(sin(n*73.69+4.8)*4123.57); }
 void main(){
-  gl_Position=camera*vec4(place,1.);
-  gl_Position.z-=.004*source.w;
-  gl_PointSize=clamp(source.w*pixels,1.,260.);
-  tint=vec4(mix(source.rgb,vec3(1.,.73,.27),.23),brightness*(source.w>2.?.28:.66));
+  int index=gl_VertexID-lights;
+  if(index<0){
+    gl_Position=gl_InstanceID==0?camera*vec4(place,1.):vec4(0.,0.,2.,1.);
+    gl_Position.z-=.004*source.w;
+    gl_PointSize=clamp(source.w*pixels,1.,260.);
+    fog=vec4(mix(source.rgb,vec3(1.,.73,.27),.23),-brightness*(source.w>2.?.28:.66));
+    return;
+  }
+  float id=float(index);
+  float size;
+  vec3 p;
+  if(index >= flakes){
+    id -= float(flakes);
+    float age = fract(hash(id+42.) + time*.24 + float(gl_InstanceID)*.35);
+    p = chimney + vec3(age*.95+.13*sin(age*8.),age*2.4,.09*cos(id));
+    size = .25+age*.95;
+    fog = vec4(.99,.96,.94,.21*(1.-age));
+  } else {
+    id += float(gl_InstanceID*flakes);
+    p = vec3(hash(id),fract(hash(id+117.)-time*(.085+.05*hash(id+82.))),hash(id+61.));
+    p *= vec3(26.,9.,26.);
+    p.xz += vec2(-13.) + .48*sin(time*.7+id+p.y*.62);
+    size = .018+.046*hash(id+95.);
+    fog = vec4(1.,1.,1.,.48+.4*hash(id+12.));
+  }
+  gl_Position = camera*vec4(p,1.);
+  gl_PointSize = clamp(pixels*size/max(.1,gl_Position.w),1.3,180.);
 }`,`#version 300 es
 precision highp float;
-in vec4 tint;
+in vec4 fog;
 out vec4 color;
 void main(){
-  float d=length(gl_PointCoord*2.-1.);
-  float a=1.-smoothstep(0.,1.,d);
-  color=vec4(tint.rgb,tint.a*(a*a*.67+.33*max(0.,1.-d*4.)));
+  vec2 p=gl_PointCoord*2.-1.;
+  if(fog.a<0.){
+    // Zero coverage adds radiance without dimming the surface behind it.
+    float d=length(p);
+    float a=1.-smoothstep(0.,1.,d);
+    color=vec4(fog.rgb*(-fog.a)*(a*a*.67+.33*max(0.,1.-d*4.)),0.);
+  } else {
+    float a=fog.a*(1.-smoothstep(.04,1.,dot(p,p)));
+    color=vec4(fog.rgb*a,a);
+  }
 }`)
-  const camera=gl.getUniformLocation(shader,'camera')
-  const pixels=gl.getUniformLocation(shader,'pixels')
-  const brightness=gl.getUniformLocation(shader,'brightness')
+  const uniform=name=>gl.getUniformLocation(shader,name)
+  const camera=uniform('camera'),pixels=uniform('pixels'),time=uniform('time')
+  const brightness=uniform('brightness'),flakes=uniform('flakes'),lights=uniform('lights')
   const array=gl.createVertexArray(),buffer=gl.createBuffer()
   gl.bindVertexArray(array)
   gl.bindBuffer(gl.ARRAY_BUFFER,buffer)
+  // WebGL checks attribute bounds even for procedurally generated points.
+  const padding=28*(maximum.flakes+maximum.smoke)
+  gl.bufferData(gl.ARRAY_BUFFER,padding,gl.STATIC_DRAW)
   gl.enableVertexAttribArray(0)
   gl.vertexAttribPointer(0,3,gl.FLOAT,false,28,0)
   gl.enableVertexAttribArray(1)
   gl.vertexAttribPointer(1,4,gl.FLOAT,false,28,12)
+  gl.enableVertexAttribArray(2)
+  gl.vertexAttribDivisor(2,1)
   let revision,count
   return {
-    draw(data,light,scale) {
+    draw(data,seconds,settings,light) {
       gl.bindVertexArray(array)
-      if(revision!==data.revision || count===undefined) {
+      if(light && (revision!==data.revision || count===undefined)) {
         const points=bulbs(data)
         gl.bindBuffer(gl.ARRAY_BUFFER,buffer)
-        gl.bufferData(gl.ARRAY_BUFFER,points,gl.STATIC_DRAW)
+        gl.bufferData(gl.ARRAY_BUFFER,points.byteLength+padding,gl.STATIC_DRAW)
+        gl.bufferSubData(gl.ARRAY_BUFFER,0,points)
         count=points.length/7
         revision=data.revision
       }
+      const {scene,camera:m}=data
+      const n=light?count:0, chimneys=Math.max(1,scene[31])
+      const snow=Math.ceil(settings.flakes/chimneys), puffs=scene[31]?settings.smoke:0
+      gl.bindBuffer(gl.ARRAY_BUFFER,instances)
+      gl.vertexAttribPointer(2,3,gl.FLOAT,false,64,scene[30]*64+48)
       gl.useProgram(shader)
-      gl.uniformMatrix4fv(camera,false,data.camera)
-      gl.uniform1f(pixels,scale)
+      gl.uniformMatrix4fv(camera,false,m)
+      gl.uniform1f(pixels,gl.drawingBufferHeight*.5*Math.hypot(m[1],m[5],m[9]))
+      gl.uniform1f(time,seconds)
       gl.uniform1f(brightness,light)
-      gl.blendFunc(gl.SRC_ALPHA,gl.ONE)
-      gl.drawArrays(gl.POINTS,0,count)
-      gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA)
+      gl.uniform1i(lights,n)
+      gl.uniform1i(flakes,snow)
+      gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA)
+      gl.drawArraysInstanced(gl.POINTS,0,n+snow+puffs,chimneys)
     },
     dispose(){
       gl.deleteProgram(shader)

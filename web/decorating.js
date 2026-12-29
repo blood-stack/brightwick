@@ -1,3 +1,5 @@
+import {keepPiece} from './save-compat.js'
+
 const version = 1
 const cap = 24
 const kinds = ['chair', 'table', 'lamp', 'vase']
@@ -54,7 +56,7 @@ export function restore(raw) {
     const key = keyOf(piece.x, piece.z)
     if (used.has(key)) continue
     used.add(key)
-    pieces.push(piece)
+    pieces.push(keepPiece(piece,source[i]))
   }
   return {version, pieces, theme: themeOf(raw?.theme)}
 }
