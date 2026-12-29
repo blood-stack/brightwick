@@ -1,5 +1,4 @@
-import {gather} from './emote-friends.js'
-import {orbit,twist} from './twist.js'
+import {framing} from './framing.js'
 
 const icons={
   rotate:'M4 8C7 3 17 3 20 8l-5-1m5 1-1-5M20 16c-3 5-13 5-16 0l5 1m-5-1 1 5M9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0',
@@ -43,40 +42,11 @@ export function open({root,capture,canCopy=false,reducedMotion=false}) {
   const get=id=>root.querySelector('#photo-'+id)
   const scene=root.querySelector('.photo-scene'), status=root.querySelector('.photo-status')
   const light=get('light'), filter=get('filter'), exposure=get('exposure'), shot=get('shot')
-  let x=0,y=0,zoom=1,width=1,height=1,hidden=false,grid=false,busy=false,disposed=false
-  const clamp=n=>Math.max(-1.5,Math.min(1.5,n))
-  function pan(dx,dy) {
-    x=clamp(x+dx)
-    y=clamp(y+dy)
-  }
-  function scale(factor) {
-    const next=Math.max(.65,Math.min(4,zoom*factor))
-    pan(x*(next/zoom-1),y*(next/zoom-1))
-    zoom=next
-  }
-  let yaw=0,pitch=0,rotating=false,dragOrbit=false
-  function reset() { x=y=yaw=pitch=0; zoom=1 }
-  const group=get('group')
-  let prior,started,now=0
-  group.onclick=()=>{
-    if(prior){
-      [x,y,zoom,yaw,pitch]=prior
-      prior=undefined
-    }else{
-      prior=[x,y,zoom,yaw,pitch]
-      started=now
-      x=y=pitch=0
-      zoom=1
-    }
-    group.setAttribute('aria-pressed',String(!!prior))
-  }
-  const rotate=get('rotate')
-  rotate.setAttribute('aria-pressed','false')
-  rotate.onclick=()=>{
-    rotating=!rotating
-    rotate.setAttribute('aria-pressed',String(rotating))
-  }
-  scene.oncontextmenu=e=>e.preventDefault()
+  let hidden=false,grid=false,busy=false,disposed=false
+  const camera=framing({root,scene,group:get('group'),rotate:get('rotate'),reducedMotion,
+    reveal(){if(!hidden) return false; toggle(); return true}
+  })
+  const {reset,scale}=camera
   function toggle() {
     hidden=!hidden
     dialog.classList.toggle('photo-hidden',hidden)
@@ -118,79 +88,11 @@ export function open({root,capture,canCopy=false,reducedMotion=false}) {
   get('out').onclick=()=>scale(1/1.2)
   if(copy)copy.onclick=()=>save('copy')
   shot.onclick=()=>save()
-  scene.onwheel=e=>{
-    e.preventDefault()
-    scale(Math.exp(-Math.sign(e.deltaY)*.12))
-  }
-
-  const pointers=new Map()
-  const distance=(a,b)=>Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)
-  let tap,lastTap
-  // The scene owns panning. A native fling can swallow the next button tap.
-  scene.ontouchstart=e=>e.preventDefault()
-  scene.onpointerdown=e=>{
-    if((e.button!==0 && e.button!==2) || pointers.size>=2) return
-    if(!pointers.size) dragOrbit=rotating || e.button===2 || e.shiftKey
-    scene.setPointerCapture(e.pointerId)
-    pointers.set(e.pointerId,e)
-    tap=pointers.size===1 ? e : undefined
-    root.focus({preventScroll:true})
-  }
-  scene.onpointermove=e=>{
-    const previous=pointers.get(e.pointerId)
-    if(!previous) return
-    if(tap && distance(tap,e)<5) return
-    tap=lastTap=undefined
-    if(pointers.size===2) {
-      const [a,b]=pointers.values()
-      const delta=twist(a,b,a===previous?e:a,b===previous?e:b)
-      scale(delta.scale)
-      yaw+=delta.yaw
-      pitch+=delta.pitch
-    } else if(dragOrbit) {
-      yaw+=(e.clientX-previous.clientX)*.009
-      pitch+=(e.clientY-previous.clientY)*.006
-    } else {
-      pan(2*(e.clientX-previous.clientX)/width,2*(previous.clientY-e.clientY)/height)
-    }
-    pointers.set(e.pointerId,e)
-  }
-  scene.onpointerup=e=>{
-    if(!pointers.delete(e.pointerId)) return
-    if(!tap) return
-    if(hidden) toggle()
-    else if(lastTap && e.timeStamp-lastTap.timeStamp<350 && distance(lastTap,e)<30) reset()
-    lastTap=e
-    tap=undefined
-  }
-  scene.onpointercancel=scene.onlostpointercapture=e=>{
-    if(pointers.delete(e.pointerId)) tap=lastTap=undefined
-  }
-
   return {
-    get grouping(){return !!prior},
-    frame(time){now=time},
+    get grouping(){return camera.grouping},
+    frame:camera.frame,
     view(frame,w,h) {
-      width=w
-      height=h
-      const {camera:m,actors,player}=frame
-      if(prior){
-        gather(frame,reducedMotion?3000:now-started,w,h,undefined,yaw)
-        pitch=orbit(m,...frame.photoCenter,0,pitch)
-      } else if(yaw || pitch) {
-        if(frame.photoCenter) {
-          pitch=orbit(m,...frame.photoCenter,yaw,pitch)
-          frame.staged=false
-        } else if(frame.ensemble) {
-          pitch=orbit(m,0,.96,frame.room?2.28:7.22,yaw,pitch)
-          frame.staged=false
-        } else pitch=orbit(m,actors[player*4],player<2?.875:.52,actors[player*4+1],yaw,pitch)
-      }
-      // Keep the walker above the two-row tray on narrow phones.
-      if(w<=400 && w<h && !frame.room)m[13]+=.28
-      for(let i=0;i<16;i+=4) { m[i]*=zoom; m[i+1]*=zoom }
-      m[12]+=x
-      m[13]+=y
+      camera.view(frame,w,h)
       frame.photo={light:+light.value,filter:+filter.value,exposure:+exposure.value}
     },
     key(e) {
@@ -201,18 +103,8 @@ export function open({root,capture,canCopy=false,reducedMotion=false}) {
         return true
       }
       if(e.target?.matches('input,select') && (e.code.startsWith('Arrow') || e.code==='Home' || e.code==='End')) return false
+      if(camera.key(e)) return true
       switch(e.code) {
-        case 'KeyQ': yaw-=.12; break
-        case 'KeyE': yaw+=.12; break
-        case 'KeyW': pitch+=.08; break
-        case 'KeyS': pitch-=.08; break
-        case 'ArrowLeft': pan(.08,0); break
-        case 'ArrowRight': pan(-.08,0); break
-        case 'ArrowUp': pan(0,-.08); break
-        case 'ArrowDown': pan(0,.08); break
-        case 'Equal': case 'NumpadAdd': scale(1.2); break
-        case 'Minus': case 'NumpadSubtract': scale(1/1.2); break
-        case 'Home': reset(); break
         case 'KeyG': if(!e.repeat) thirds(); break
         case 'KeyH': if(!e.repeat) toggle(); break
         case 'Space': if(!e.repeat) save(); break
@@ -224,7 +116,7 @@ export function open({root,capture,canCopy=false,reducedMotion=false}) {
       disposed=true
       clearTimeout(feedback)
       dialog.classList.remove('photo-hidden')
-      pointers.clear()
+      camera.clear()
     }
   }
 }

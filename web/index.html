@@ -32,6 +32,7 @@
 <link rel="stylesheet" href="decorating.css">
 <link rel="stylesheet" href="guide.css">
 <canvas aria-label="Brightwick winter village" tabindex="0"></canvas>
+<div id="dance-view" tabindex="-1"></div>
 <header>
   <div id="guide" hidden>
     <button id="quest" aria-keyshortcuts="N" aria-controls="quest-tip">
@@ -42,6 +43,9 @@
     <div id="quest-tip" role="status" hidden></div>
   </div>
   <nav aria-label="Village">
+    <button id="stop-dance" title="Stop dancing (Esc)" aria-label="Stop dancing" aria-keyshortcuts="Escape">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>
+    </button>
     <button id="recenter" title="Reset camera (Home)" aria-label="Reset camera" aria-keyshortcuts="Home" hidden>
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 1v6m0 10v6M1 12h6m10 0h6"/><circle cx="12" cy="12" r="1"/></svg>
     </button>

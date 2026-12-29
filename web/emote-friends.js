@@ -69,9 +69,8 @@ export function gather(frame,elapsed,width,height,index,heading=0){
     }
   }
   frame.groupActors=actors
-  const pull=ease(Math.min(1,elapsed/800))
-  const offset=side*gap*.5*pull
-  frame.photoCenter=[x+c*offset,portrait?.85:.95,z-s*offset-(portrait?0:.32*pull)]
-  frameActivity(camera,width,height,frame.photoCenter,portrait?[4.8,3.05]:[4.5+1.6*pull,3.6],
+  const offset=side*gap*.5*ease(Math.min(1,elapsed/800))
+  frame.photoCenter=portrait?[x+c*offset,.85,z-s*offset]:[x,player<2?.875:.52,z]
+  frameActivity(camera,width,height,frame.photoCenter,portrait?[4.8,3.05]:[7.3,3.6],
     {tilt:frame.room?.26:portrait?.57:.8,yaw:portrait?heading:-side*.18})
 }

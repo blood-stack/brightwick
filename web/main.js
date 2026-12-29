@@ -118,11 +118,16 @@ pack.addEventListener('beforetoggle',e=>{
 pack.addEventListener('click',e=>{
   const button=e.target.closest('button')
   if(!button) return
-  if(['in','out','names','help'].includes(button.id)) world.cancelView()
+  if(['names','help'].includes(button.id)) world.cancelView()
   if(!['in','out','unpack'].includes(button.id)) pack.hidePopover()
 },true)
-$('#in').onclick=()=>camera.magnify(.8)
-$('#out').onclick=()=>camera.magnify(1.25)
+function magnify(factor) {
+  if(world.dance>=0) return world.zoomDance(1/factor)
+  world.cancelView()
+  camera.magnify(factor)
+}
+$('#in').onclick=()=>magnify(.8)
+$('#out').onclick=()=>magnify(1.25)
 $('#names').onclick=()=>$('#names').setAttribute('aria-pressed',String(!(labels.hidden=!labels.hidden)))
 $('#help').onclick=()=>$('#help').setAttribute('aria-expanded',String(!(controls.hidden=!controls.hidden)))
 function settings(open) {

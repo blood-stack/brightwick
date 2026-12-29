@@ -1,3 +1,4 @@
+import './dance-camera.mjs'
 import assert from 'node:assert/strict'
 import {twist,orbit} from '../web/twist.js'
 import {frameActivity} from '../web/scene.js'

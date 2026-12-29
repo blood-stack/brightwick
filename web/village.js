@@ -6,6 +6,7 @@ import * as party from './party.js'
 import * as playground from './playground.js'
 import {guide} from './guide.js'
 import * as greenhouse from './greenhouse.js'
+import {framing} from './framing.js'
 import * as photo from './photo.js'
 import * as emotes from './emotes.js'
 import {respond} from './emote-friends.js'
@@ -62,8 +63,12 @@ export function village(names, pause, portrait, shutter) {
   addEventListener('pagehide',persist)
   addEventListener('storage',e=>{if(e.key===saveKey || e.key===null) persist()})
   document.addEventListener('visibilitychange',()=>{if(document.hidden) persist()})
+  const floor=$('#dance-view')
+  const danceCamera=framing({root:floor,scene:floor,limit:.55})
+  $('#stop-dance').onclick=stopDance
   function stopDance() {
     if(!dancing) return
+    danceCamera.clear()
     dancing=undefined
     document.body.removeAttribute('data-dancing')
   }
@@ -241,6 +246,7 @@ export function village(names, pause, portrait, shutter) {
       model:game.model, reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches,
       perform(index) {
         close()
+        danceCamera.reset()
         dancing={index,elapsed:0,reduced:matchMedia('(prefers-reduced-motion: reduce)').matches}
         document.body.setAttribute('data-dancing','')
       },
@@ -294,6 +300,7 @@ export function village(names, pause, portrait, shutter) {
   return {
     get lineup(){return !room && session?.lineup},
     get actor(){return data.actor},
+    zoomDance(factor){danceCamera.scale(factor)},
     get dance(){return dancing?.index??-1},
     cancelView(keepDance=false){
       if(!keepDance) stopDance()
@@ -335,6 +342,10 @@ export function village(names, pause, portrait, shutter) {
         if (e.code==='Escape') { e.preventDefault();close() }
         else if (e.code==='Enter' && e.target.closest('button')) return true
         else if (session.key?.(e)) e.preventDefault()
+        return true
+      }
+      if(dancing && danceCamera.key(e)){
+        e.preventDefault()
         return true
       }
       if (e.repeat) return false
@@ -410,6 +421,7 @@ export function village(names, pause, portrait, shutter) {
         if(!respond(frame,index,elapsed,reduced,innerWidth,innerHeight)){
           emotes.focus(frame,innerWidth,innerHeight,elapsed,reduced)
         }
+        danceCamera.view(frame,innerWidth,innerHeight)
       }
       if(!session?.grouping) heldScene?.view(frame,innerWidth,innerHeight)
       session?.view?.(frame,innerWidth,innerHeight)

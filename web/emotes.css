@@ -1,4 +1,7 @@
 body[data-dancing] :is(#talk,#action,#tools,#labels){display:none}
+body:not([data-dancing]) :is(#dance-view,#stop-dance){display:none}
+#dance-view{position:fixed;inset:0;cursor:grab;outline:none}
+#dance-view:active{cursor:grabbing}
 #emote{padding:0}
 #emote svg{width:30px;stroke:#69361e;stroke-width:2.2}
 #activity[data-feature="emotes"] #activity-body{
