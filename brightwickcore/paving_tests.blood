@@ -1,0 +1,18 @@
+namespace brightwickcore
+
+test "courtyard stones have a crown, clipped corners and upward faces" {
+    let m = mesh()
+    part(mut m,9,0.0,0.015,0.0,0.97,0.022,0.97,0.0,0.0,0.0,0x123456,22)
+    assert m.vertices.len() == 9 && m.indices.len() == 24
+    let top = m.vertices[0]
+    for v in m.vertices {
+        assert v.rgba == 0x16563412 && v.ny > 0.9
+        assert v.x.abs() < 0.5 && v.z.abs() < 0.5 && v.x.abs()+v.z.abs() < 0.92
+    }
+    for i in 0..8 {
+        let a = m.vertices[m.indices[i*3+1].to_u64()]
+        let b = m.vertices[m.indices[i*3+2].to_u64()]
+        assert m.indices[i*3] == 0 && a.y < top.y && a.y > 0.015
+        assert a.z*b.x-a.x*b.z > 0.0
+    }
+}
