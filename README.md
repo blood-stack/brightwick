@@ -2,11 +2,11 @@
 
 [**Play Brightwick**](https://bloodstack.dev/brightwick/) · A cozy 3D winter village for phones and keyboards · [What’s new in 2.0](CHANGELOG.md#v200)
 
-[![Four friends in Brightwick’s snowy plaza, with three cottages and a fishing pond](assets/courtyard.jpg)](https://bloodstack.dev/brightwick/)
+[![The family in Brightwick’s snowy plaza, with three cottages and a fishing pond](assets/courtyard.jpg)](https://bloodstack.dev/brightwick/)
 
-Someone sent a snowball an invitation to the Snow Ball. It’s already rolling toward the party, and nobody has set the table. Help Kevin, Helen, Filippe and Harry grow flowers, catch supper and make room for one very round guest under the Christmas tree.
+Three-year-old Harry Pawter has invited a snowball to the Snow Ball. His big brother Filippe, four, spots a problem. How do you dance without feet? Dad (Kevin) starts planning a path. Mom (Helen) picks out a flower. Filippe heads to the pond to ask an expert.
 
-Tap your name to choose a friend. Walk with the stick or **WASD** and tap the glowing action when you get close. Everyone shares the garden, kitchen and bag, so you can pick a flower as Helen and put it in a vase as Kevin. Take your time. Nothing closes at night.
+Tap your name to choose a family member. Walk with the stick or **WASD** and tap the glowing action when you get close. Everyone shares the garden, kitchen and bag, so you can pick a flower as Helen and put it in a vase as Kevin. Take your time. Nothing closes at night.
 
 [First steps](#your-first-five-minutes) · [Snow Market](#decorate-the-village) · [Controls](#controls) · [Saving](#saving-your-village) · [Run locally](#local-setup) · [Verify](#verification-commands) · [Version history](#version-history)
 
@@ -25,17 +25,19 @@ The kitchen and tailor shop use [Wood Table 001](https://polyhaven.com/a/wood_ta
 
 ## Your first five minutes
 
-1. **Pick a friend.** Tap your name or press **C**. Drag the stick or use **WASD** to walk. Push the stick to its rim or hold **Shift** to jog.
+1. **Pick a family member.** Tap your name or press **C**. Drag the stick or use **WASD** to walk. Push the stick to its rim or hold **Shift** to jog.
 2. **Follow the compass.** The arrow turns with your camera. Tap it or press **N** for a quick look. Walk to skip. A heart means you’ve arrived. Try the glowing button. For Kevin’s first stone, choose **Menu → Paths**, tap the snow and choose **Done**.
 3. **Grow your first Frostbell.** Enter the glass greenhouse on the left. Walk to the pots. Choose a seed, tap an empty pot and tap again to water. Come back in eight seconds of play to pick the bloom.
 4. **Make tea.** Leave with **Exit** or **G**. In the middle cottage, approach the stove. Deselect the snowberry and choose a petal and honey. Tap the pot, then stir as the marker crosses gold. A miss costs no ingredients.
 5. **Find your first star.** Open **Menu → ★** or press **J**. Grow flowers, cook, fish, decorate, pave or play catch. Each activity has three goals, with three more for the village. Collect all 21. Every star lights an ornament on the tree.
 
-## Join the Snow Ball
+## Chapter 1 · Join the Snow Ball
 
-Open **Menu → Snow Ball** or press **Y** for the invitation. Help the friends in any order, as any walker. Kevin needs a path stone, a piece of furniture or a decoration from Snow Market. Helen wants a flower. Filippe needs a fish to teach a dance, and Harry needs a meal. Pick a name for a hint, or walk away to skip a scene.
+Open **Menu → Snow Ball** or press **Y** for the invitation. Help the family in any order, as any walker. Kevin needs a path stone, a piece of furniture or a decoration from Snow Market. Helen wants a flower. Filippe needs a fish to teach a dance, and Harry needs a meal. Pick a name for a hint, or walk away to skip a scene.
 
-Each favor lights a dot on the compass. With four lights, follow the arrow to the big tree and tap **Snow Ball**. Everyone dances, including the guest. Tap the camera or press **V** for a group picture. Your friends keep their outfits, and you can dance again whenever you visit the tree.
+Each favor lights a dot on the compass. With four lights, follow the arrow to the big tree and tap **Snow Ball**. Tap **Next** or press **Enter** to hear what Harry whispers. Choose **Invite** to replay the opening. Walk away to skip, or come back to dance again.
+
+For your first family album picture, tap the camera or press **V** during the finale, then **Save**. The PNG downloads to your device. Brightwick keeps a small copy of that first photo in your local village save when storage is available. Reopen **Snow Ball → Album** to see it. Later downloads leave it in place. Restarting the village clears the album.
 
 ## Decorate the village
 
@@ -49,7 +51,7 @@ You can have 24 outdoor decorations and 160 path tiles. Draw a trail with **Menu
 
 ## A day in Brightwick
 
-A day lasts five minutes. Open **Menu** to see the village clock. Try the pond in the morning, the snowy paths in the golden afternoon and the lit tree at night. Shops stay open, friends stay available and every favor can wait.
+A day lasts five minutes. Open **Menu** to see the village clock. Try the pond in the morning, the snowy paths in the golden afternoon and the lit tree at night. Shops stay open, your family stays nearby and every favor can wait.
 
 **Menu → Photo** holds the light while you frame the shot. Keep **Village** for the current sky or pick **Daylight**, **Sunset** or **Moonlight**. Save a picture even if the sun has already set outside.
 
@@ -60,9 +62,9 @@ A day lasts five minutes. Open **Menu** to see the village clock. Try the pond i
 | Pond on the right | Tap the water, wait for a splash and hook the fish. Hold to reel and release before the line turns red. Aim for the moving shoal to add 200 g. Try both the landing and the reeds. |
 | Greenhouse | Pick a Rose and a Frostbell to unlock Aurora. Grow Aurora beside another flower. Pick the one marked **×2** first for double the harvest. |
 | Middle cottage | Tap the guest portrait to pick a recipe. Open **Menu → Decorate** away from the stove to place a chair, turn a table or fill a vase. |
-| Snowdrop Tailors on the right | Try a swatch, turn your walker in the mirror and choose **Wear**. Each friend keeps their own outfit. |
+| Snowdrop Tailors on the right | Try a swatch, turn your walker in the mirror and choose **Wear**. Each family member keeps their own outfit. |
 | Snowmen | Walk up to either snowman. Choose **Play catch** and tap when the button turns gold. Can you return three throws in a row? |
-| Bench on the left | Choose **Sit together**. Tap the name to invite a different friend. Use the camera for a portrait. |
+| Bench on the left | Choose **Sit together**. Tap the name to invite someone else. Use the camera for a portrait. |
 | Snowy firs | Shake the branches for a shower of snow. Visit the big tree to make a wish. |
 | Snow Market | Pick a pavilion, find a patch of open snow, then walk up to it for pancakes. |
 
@@ -93,7 +95,7 @@ The game saves automatically in this browser on this web address. **Menu → Set
 | Frame a photo | Right drag or Shift + drag to orbit, Home to reset | Tap Rotate for one-finger orbit |
 | Photo | G for grid, H hides controls, Space saves a PNG | Tap the eye to hide the controls, tap the scene to bring them back |
 | Achievements | J | Menu → gold star |
-| Snow Ball | Y, then 1–4 for a friend | Menu → Snow Ball |
+| Snow Ball | Y, then 1–4 for a family member | Menu → Snow Ball |
 | Activity | F near a door, pot, stove or the pond | Tap the prompt |
 | Tend a planter | Click the pot or select it with arrows and Enter | Pick a seed, tap the 3D pot and water it |
 | Cook at the stove | Click plates, then the pot. Stir with Space on gold | Tap up to three plates, start at the pot and tap again on gold |
@@ -122,7 +124,7 @@ The compass points to a suggested activity. Tap it to see the location for a mom
 
 While dancing, drag or use the arrow keys to pan. Pinch or scroll to zoom. Twist, right-drag or use **Q / E** to turn around your walker. Double-tap or press **Home** to recenter. Tap **×**, press **Escape** or walk with **WASD** to stop.
 
-Dances loop until you stop or interact. Outdoors, all three friends hurry over, face your way and join the same beat. Stop dancing to return everyone to their previous spots. With reduced motion on, the walker holds a gentle pose. Open Menu → Photo or press V during a dance to freeze the pose. Choose **Group Photo** in Camera to call everyone over for a smile. Rotate to choose the background. Tap **Group Photo** again to restore your framing. With reduced motion on, everyone poses immediately. Try Sunset or Moonlight, adjust the sun slider and choose a filter. **Save** starts a PNG download in your browser. **Copy** writes an image to the clipboard on [supported secure pages](https://developer.mozilla.org/en-US/docs/Web/API/Clipboard/write), including localhost and HTTPS. Use Save on an HTTP phone link. Controls, names and framing lines stay out of the image. The game never uploads pictures.
+Dances loop until you stop or interact. Outdoors, the rest of the family hurries over, faces your way and joins the same beat. Stop dancing to return everyone to their previous spots. With reduced motion on, the walker holds a gentle pose. Open Menu → Photo or press V during a dance to freeze the pose. Choose **Group Photo** in Camera to call everyone over for a smile. Rotate to choose the background. Tap **Group Photo** again to restore your framing. With reduced motion on, everyone poses immediately. Try Sunset or Moonlight, adjust the sun slider and choose a filter. **Save** starts a PNG download in your browser. **Copy** writes an image to the clipboard on [supported secure pages](https://developer.mozilla.org/en-US/docs/Web/API/Clipboard/write), including localhost and HTTPS. Use Save on an HTTP phone link. Controls, names and framing lines stay out of the image. The game never uploads pictures.
 
 The pond has two fishing spots. Cast toward the landing or try the reeds on the right. Bread attracts a bite faster. The gold lure raises the rare catch chance from 10% to 25%. The catch stays on display until your next cast. Open the fish journal for each species’ best weight.
 

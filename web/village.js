@@ -22,7 +22,7 @@ import * as characters from './characters.js'
 const modules = {market,playground,story,greenhouse,cooking,fishing,decorating,paving,characters,boutique,achievements}
 const titles = {
   market:'Snow Market',playground:'Winter play',story:'The Snow Ball',photo:'Camera',emotes:'Dance',achievements:'Village stars',boutique:'Snowdrop Tailors',greenhouse:'Winter blooms',cooking:'Hearth kitchen',fishing:'Lily pond',
-  decorating:'Furnish',paving:'Lay a path',characters:'Choose a walker'
+  decorating:'Furnish',paving:'Lay a path',characters:'Choose a family member'
 }
 const verbs = {
   party:'Start Snow Ball','enter-boutique':'Enter clothing shop',boutique:'Try on outfits',
@@ -102,7 +102,7 @@ export function village(names, pause, portrait, shutter) {
 
   function identify() {
     switcher.querySelector('strong').textContent=names[data.actor]
-    switcher.setAttribute('aria-label','Choose a walker, currently '+names[data.actor])
+    switcher.setAttribute('aria-label','Choose a family member, currently '+names[data.actor])
     $('#stick').setAttribute('aria-label','Move '+names[data.actor]+'. Push to the rim to jog.')
   }
 
@@ -228,7 +228,15 @@ export function village(names, pause, portrait, shutter) {
     const actor=data.actor
     session=feature.open({
       root,state:data[id],bag:data.bag,actor,position:game.position(),save,close,
-      capture:shutter.capture,canCopy:shutter.canCopy,
+      async capture(action){
+        const first=heldScene?.finalePhoto && !session?.grouping && !data.story.photo && action==='save'
+        const photo=await shutter.capture(action,first)
+        if(photo && !data.story.photo){
+          data.story.photo=photo
+          if(!data.save()) delete data.story.photo
+        }
+      },
+      canCopy:shutter.canCopy,
       village:data,finale,landmark,dock:()=>dock,
       occupants:id==='market'?game.occupants():undefined,
       moveDecoration(){close();open('market')},
@@ -237,10 +245,10 @@ export function village(names, pause, portrait, shutter) {
         if(target===action || (target==='paving' && !room) || (target==='decorating' && room===2)) open(target)
         else directions.follow(target,room)
       },
-      groupPhoto(view,stage=10) {
+      groupPhoto(view,stage=10,finalePhoto=false) {
         close()
         open('photo')
-        heldScene={view,stage}
+        heldScene={view,stage,finalePhoto}
       },
       portrait(...args) { portraits=true; portrait(...args) },
       model:game.model, reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches,
@@ -300,6 +308,7 @@ export function village(names, pause, portrait, shutter) {
   return {
     get lineup(){return !room && session?.lineup},
     get actor(){return data.actor},
+    get bag(){return data.bag},
     zoomDance(factor){danceCamera.scale(factor)},
     get dance(){return dancing?.index??-1},
     cancelView(keepDance=false){

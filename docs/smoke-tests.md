@@ -110,7 +110,7 @@ Activate the stove in the back left of the house. Pick the honey jar beside the 
 
 ### Snow Ball
 
-Run `node scripts/village-chrome.cjs URL story` and repeat with `SMALL=1`. Check four requests, skipping, return to a room, a returning save and a saved group picture. Run `node scripts/village-chrome.cjs URL guide` for the compass and action cues. Combine `paving greenhouse cooking decorating fishing` to earn all four favors by playing and dance under the tree. Inspect the guest and each friend above the controls on a short phone.
+Run `node scripts/village-chrome.cjs URL story` and repeat with `SMALL=1`. Check four requests, skipping, return to a room, a returning save and a saved group picture that reopens from Album after reload. Run `node scripts/village-chrome.cjs URL guide` for the compass and action cues. Combine `paving greenhouse cooking decorating fishing` to earn all four favors by playing and dance under the tree. Inspect the guest and each family member above the controls on a short phone.
 
 ### Village lighting
 

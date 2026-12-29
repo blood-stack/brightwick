@@ -20,6 +20,10 @@ module.exports=async({page,name,tap,use,key,dialog,snap,save,frame,walk,door})=>
   assert.ok(await story())
   assert.match(await line(),/guest of honor/i)
   await snap('invite')
+  await tap('#story-go')
+  assert.match(await line(),/feet/)
+  await tap('#story-go')
+  assert.match(await line(),/roll/)
   await key('Escape')
   await frame()
   assert.equal(await story(),false)
@@ -83,6 +87,10 @@ module.exports=async({page,name,tap,use,key,dialog,snap,save,frame,walk,door})=>
   assert.match(await line(),/dance|squeeze/i)
   await frame()
   await snap('party')
+  for(const word of ['spins','tell','family','fish']){
+    await tap('#story-go')
+    assert.ok((await line()).includes(word))
+  }
   const poses=()=>page.evaluate(()=>Array.from(brightwick.actors))
   assert.equal((await poses()).length,16)
   await page.waitForTimeout(490)
@@ -107,6 +115,7 @@ module.exports=async({page,name,tap,use,key,dialog,snap,save,frame,walk,door})=>
   const picture=await download
   assert.match(picture.suggestedFilename(),/^brightwick-.*\.png$/i)
   assert.equal(await picture.failure(),null)
+  await page.waitForFunction(()=>JSON.parse(localStorage.getItem('brightwick.village')).story.photo)
   await key('e')
   await frame()
   await key('Home')
@@ -119,5 +128,15 @@ module.exports=async({page,name,tap,use,key,dialog,snap,save,frame,walk,door})=>
   assert.notEqual(await title(),'Snow Ball')
   assert.equal(await page.locator('#action strong').textContent(),'Dance again')
   assert.ok(!still || await page.locator('#quest').isVisible())
+  const keepsake=(await save()).story.photo
+  await page.reload()
+  await page.waitForFunction(()=>window.brightwick?.ready)
+  await key('y')
+  await tap('#story-album')
+  assert.equal(await page.locator('#family-photo').getAttribute('src'),keepsake)
+  await page.locator('#family-photo').evaluate(img=>img.decode())
+  await visible('#family-photo')
+  await tap('#story-album')
+  await key('Escape')
   console.log(name,'compass, favors, story choices, skip, party, group photo and safe return')
 }

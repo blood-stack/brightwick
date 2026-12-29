@@ -299,7 +299,7 @@ for(const [id,item] of ['vegetable','flower','fish','meal'].entries()){
   const listener=(id+1)%4
   const bag={[item]:1}
   const line=greeting(id,listener,bag)
-  assert.ok(line.includes(cast[listener].name))
+  assert.ok(line.startsWith((id===3?'Dad':cast[listener].name)+','))
   assert.notEqual(line,greeting(id,listener,{}))
   assert.ok(line.length<=70)
   const wheel=mount({actor:listener,bag})
@@ -310,3 +310,8 @@ for(const [id,item] of ['vegetable','flower','fish','meal'].entries()){
 }
 
 console.log('Character selection and greetings passed for Kevin, Helen, Filippe and Harry')
+assert.deepEqual(cast.map(c=>c.role),['Dad','Mom','Big brother · 4','Little brother · 3'])
+for(const boy of [2,3]){
+  assert.match(greeting(boy,0,{}),/^Dad,/)
+  assert.match(greeting(boy,1,{}),/^Mom,/)
+}

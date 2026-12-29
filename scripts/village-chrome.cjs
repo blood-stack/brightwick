@@ -1005,6 +1005,7 @@ async function play(page, name) {
     await frame()
     await use('#action')
     assert.match(await page.locator('.ball-line').textContent(),/dance|squeeze/)
+    for(let i=0;i<4;i++) await use('#story-go')
     await use('#story-go')
     assert.ok((await save()).story.seen.includes('party'))
     console.log(name,'earned four favors in play and danced at the tree')

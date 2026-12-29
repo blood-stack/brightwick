@@ -1,12 +1,12 @@
-import {cast} from './characters.js'
+import {cast,address} from './characters.js'
 
 const friends=cast.map(c=>c.slug)
 const requests={
-  paving:['Lay a stone','Can you lay a stone? Our guest keeps rolling past the party.'],
-  decorating:['Place furniture','Put out some furniture? I need a spot for our guest’s invisible coat.'],
-  greenhouse:['Pick a flower','Pick a flower for our guest? I’ll find an ear to tuck it behind.'],
-  fishing:['Catch a fish','Catch me a dance teacher? Fish do a lovely little wiggle.'],
-  cooking:['Cook a meal','Cook us supper? I’ll set five places. One well away from the stove.']
+  paving:['Lay a stone','Make Way!','let’s lay a stone so Snowball can find the tree.'],
+  decorating:['Place furniture','Make Way!','let’s put a chair by the door for Snowball.'],
+  greenhouse:['Pick a flower','A Flower in Winter','pick a flower for Snowball. Harry says he likes white.'],
+  fishing:['Catch a fish','The No-Feet Dance','catch a fish! I need a dance teacher with no feet.'],
+  cooking:['Cook a meal','One More for Supper','can we make supper? Snowball’s tummy is rumbling.']
 }
 
 export function restore(raw) {
@@ -15,7 +15,11 @@ export function restore(raw) {
   const done=valid(raw?.done,friends)
   const unlocked=['intro',...done]
   if(done.length===friends.length) unlocked.push('party')
-  return {done,seen:valid(raw?.seen,unlocked)}
+  const story={done,seen:valid(raw?.seen,unlocked)}
+  const photo=raw?.photo
+  if(unlocked.includes('party') && typeof photo==='string' && photo.length<=64000 &&
+     /^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]+=*$/.test(photo)) story.photo=photo
+  return story
 }
 
 export function update(data) {
@@ -40,8 +44,11 @@ export function ready(data) {
 export function favor(data,actorId,location) {
   if(!Number.isInteger(actorId) || !cast[actorId] || data.story.done.includes(friends[actorId])) return null
   const feature=[location==='decorating'?'decorating':'paving','greenhouse','fishing','cooking'][actorId]
-  const [label,text]=requests[feature]
-  return {feature,label,text}
+  const [label,title,line]=requests[feature]
+  const self=['I’ve got a plan!','I know!','I’m four!','I know!'][actorId]
+  const text=actorId===data.actor ? self+' '+line[0].toUpperCase()+line.slice(1)
+    : address(actorId,data.actor)+', '+line
+  return {feature,label,title,text}
 }
 
 export function recommendFavor(data,preferredActorId) {
@@ -54,29 +61,33 @@ export function recommendFavor(data,preferredActorId) {
 
 export function scene(data,id) {
   const {done}=data.story
-  const narration=text=>({id,speaker:-1,feature:'characters',text})
-  if(id==='intro') return narration('“Come to the Snow Ball!” A snowball misread the invitation. Now it’s the guest of honor.')
-  if(id==='party' && ready(data)) {
-    const first=cast[friends.indexOf(done[0])].name
-    return narration(data.boutique.wear.some(Boolean)
-      ? 'Four friends in their party best. One guest in fresh powder. Everyone squeeze in for a photo!'
-      : first+' takes the first dance. The snowball spins all four friends into one big group hug!')
-  }
+  const narration=(text,...pages)=>({id,speaker:-1,feature:'characters',text,pages})
+  if(id==='intro') return narration('Harry Pawter, 3, invites Snowball to the Snow Ball. Mom makes him guest of honor!',
+    'His big brother Filippe, 4, frowns. “Harry. He doesn’t have feet.”',
+    'Harry: “He can roll.”',
+    'Dad: “Well, we’d better make him a path.”')
+  if(id==='party' && ready(data)) return narration(data.boutique.wear.some(Boolean)
+    ? 'All dressed up for the dance, Filippe wiggles. Snowball stays still.'
+    : 'Filippe does his fish dance. Snowball doesn’t move.',
+    'Harry whispers. Snowball spins! Dad wiggles. Mom laughs. Harry falls over giggling.',
+    'Mom: “What did you tell him?”',
+    'Harry: “I told him he was family.”',
+    'Filippe: “Can we invite the fish next year?”')
   if(!done.includes(id)) return null
-  const reply=(feature,text)=>({id,speaker:friends.indexOf(id),feature,text})
+  const reply=(feature,text)=>({id,speaker:friends.indexOf(id),feature,title:requests[feature]?.[1]??'Make Way!',text})
   if(id==='kevin') {
     if(data.market?.pieces.length || (!data.paving.tiles.length && !data.decorating.pieces.length &&
         !data.achievements.earned.includes('stone') && !data.achievements.earned.includes('nest')))
-      return reply('market','I dressed up the yard. Our guest rolled a full lap to see it from every side!')
+      return reply('market','Harry asked for one decoration. I had plans for a whole parade.')
     if(data.decorating.pieces.length || (!data.paving.tiles.length && data.achievements.earned.includes('nest')))
-      return reply('decorating','I offered our guest a seat. It sat on my feet. I’m the chair now.')
-    return reply('paving','I marked the way in stones. Our guest followed me home. Twice.')
+      return reply('decorating','Harry gave Snowball my seat. Now Harry’s on my knees. I’m the chair!')
+    return reply('paving','Snowball followed me home. Twice. Harry wants a round front door now.')
   }
   if(id==='helen') return reply('greenhouse',data.decorating.pieces.some(p=>p.bouquet)
-    ? 'I put the flowers in a vase. Our guest has been bowing to it all morning.'
-    : 'No ears. I tucked the flower on top. Now I can tell when our guest is upside down!')
-  if(id==='filippe') return reply('fishing','The fish taught me a wiggle. Our guest tried it and rolled straight into my arms.')
-  return reply('cooking','I set out five spoons. Our guest borrowed one to check its reflection.')
+    ? 'Harry says the vase needs a scarf. We can’t have chilly flowers, can we?'
+    : 'Harry helped me put the flower on top. Now we’ll know if Snowball’s upside down!')
+  if(id==='filippe') return reply('fishing','Dad asked what the fish taught me. Wiggle! Now Dad’s doing it too.')
+  return reply('cooking','I got five spoons! Mom says Snowball can sit by me. Far away from the stove.')
 }
 
 export function next(data,feature) {

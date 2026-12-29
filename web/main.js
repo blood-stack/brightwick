@@ -1,3 +1,4 @@
+import {greeting as familyGreeting} from './characters.js'
 import {menuTime} from './daylight.js'
 import {owner,clock,cameraZoom,stickVector,nearbySpeaker} from './runtime.js'
 import {graphicsSettings,qualityControl,renderRatio} from './graphics.js'
@@ -53,7 +54,7 @@ function interact() {
     return
   }
   greeting.querySelector('strong').textContent = names[target]
-  greeting.querySelector('em').textContent = "Hi, I'm " + names[target] + "!"
+  greeting.querySelector('em').textContent = familyGreeting(target,world.actor,world.bag)
   if (stickId !== undefined && stick.hasPointerCapture(stickId)) {
     stick.releasePointerCapture(stickId)
     dx=dz=0

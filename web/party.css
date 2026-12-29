@@ -42,3 +42,12 @@
   .ball-caption strong{font-size:16px}
   .ball-friends{padding:0}
 }
+#activity #story-invite,#activity #story-album{
+  position:fixed;top:max(14px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));
+  min-height:44px;padding:0 9px;font:bold 14px system-ui;color:#195548;background:#fffae9;border:2px solid #815138
+}
+#activity #story-album{left:calc(max(12px,env(safe-area-inset-left)) + 68px)}
+#family-photo{
+  position:fixed;top:64px;left:50%;transform:translateX(-50%);max-width:85vw;max-height:calc(100% - 78px);
+  border:7px solid #fffae9;box-shadow:0 3px 18px #39251488;z-index:2
+}

@@ -170,3 +170,16 @@ assert.deepEqual(yard.story.done,['kevin'])
 assert.equal(story.scene(yard,'kevin').feature,'market')
 yard.market.pieces=[]
 assert.deepEqual(load(yard).story.done,['kevin'])
+
+const family=load()
+assert.match(story.scene(family,'intro').text,/Harry.*Snowball/)
+assert.match(story.scene(family,'intro').pages.join(' '),/feet.*roll/)
+for(const actor of [0,1,2,3]){
+  family.actor=actor
+  assert.match(story.favor(family,2).text,new RegExp(['Dad','Mom','I’m four','Harry'][actor]))
+}
+assert.match(story.scene(legacy,'party').pages.join(' '),/family.*fish/)
+assert.equal(story.restore({...legacy.story,photo:'invalid'}).photo,undefined)
+const photo='data:image/jpeg;base64,/9j/AA=='
+assert.equal(story.restore({...legacy.story,photo}).photo,photo)
+assert.equal(story.restore({photo}).photo,undefined)

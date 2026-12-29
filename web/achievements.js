@@ -19,7 +19,7 @@ const pages=[
     ['stone','Lay a stone',1,'First stone'],['trail','Join eight stones',8,'Trail maker'],['mosaic','Use all four patterns',4,'Mosaic artist']
   ]],
   ['village','Village',[
-    ['friends','Choose every walker',4,'Four friends'],['tailor','Dress all four friends',4,'Winter parade'],['winter','Star all five activities',5,'Around Brightwick']
+    ['friends','Choose every walker',4,'Family outing'],['tailor','Dress the whole family',4,'Winter parade'],['winter','Star all five activities',5,'Around Brightwick']
   ]],
   ['playground','Snow catch',[
     ['snowball','Catch a snowball',1,'Mittens up'],['rally','Catch three in a row',3,'Snow pro'],['twins','Play with both snowmen',2,'Snow twins']

@@ -72,7 +72,7 @@ async function greetings(page, touch) {
     await box.waitFor({state:'visible'})
     await page.waitForFunction(()=>Math.abs(Math.abs(brightwick.actors[2])-.48)<.001)
     assert.equal(await prompt.getAttribute('aria-label'),'Close greeting')
-    assert.equal(await box.locator('em').textContent(), "Hi, I'm " + name + "!")
+    assert.match(await box.locator('em').textContent(),name==='Helen'?/^Kevin,/:/^Dad,/)
     const rect = await box.boundingBox()
     const {width,height} = page.viewportSize()
     assert.ok(rect.x >= 0 && rect.y >= 0 && rect.x+rect.width <= width && rect.y+rect.height <= height)

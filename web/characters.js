@@ -3,27 +3,33 @@
 const names=['Kevin','Helen','Filippe','Harry']
 const slugs=['kevin','helen','filippe','harry']
 const favorites=['vegetable','flower','fish','meal']
+const roles=['Dad','Mom','Big brother · 4','Little brother · 3']
 const blurbs=[
-  'Let’s pick something for the soup pot.',
-  'Come see what’s blooming in the snow.',
-  'Race you to the pond! I get to slide.',
-  'Follow my nose. I smell supper!'
+  'we only need one stone. Maybe a bridge, too.',
+  'shall we grow a buttonhole for Snowball?',
+  'I’m four. I can teach you the fish wiggle!',
+  'Snowball’s hungry. Can he have my soup?'
 ]
 const replies=[
-  'That’ll go nicely in our soup. I’ll chop!',
-  'A flower! Can I tuck it behind my ear?',
-  'What a catch! Did it put up a fight?',
-  'You cooked! I’ll find us two spoons.'
+  'I’ll chop. Save a carrot for Snowball’s nose!',
+  'a flower! Shall we let Snowball wear it?',
+  'look! No feet and he can still dance!',
+  'one spoon for me. One for Snowball.'
 ]
+
+export function address(speaker,listener){
+  return speaker>=2 && listener<2 ? roles[listener] : names[listener]
+}
 
 export function greeting(speaker,listener,bag){
   const line=bag?.[favorites[speaker]]>0?replies[speaker]:blurbs[speaker]
-  return speaker!==listener&&names[listener] ? names[listener]+', '+line[0].toLowerCase()+line.slice(1) : line
+  return speaker!==listener && names[listener] ? address(speaker,listener)+', '+line
+    : line[0].toUpperCase()+line.slice(1)
 }
 
 const limit=9999
 
-export const cast=Object.freeze(names.map((name,id)=>Object.freeze({id,slug:slugs[id],name,blurb:blurbs[id]})))
+export const cast=Object.freeze(names.map((name,id)=>Object.freeze({id,slug:slugs[id],name,role:roles[id],blurb:blurbs[id]})))
 
 // Keep only bounded walk counts from a genuine array; drop anything else the save may contain.
 export function restore(raw){
@@ -70,7 +76,7 @@ export function open(ctx){
 
   const ring=studio('div','ring')
   ring.setAttribute('role','group')
-  ring.setAttribute('aria-label','Choose a walker')
+  ring.setAttribute('aria-label','Choose a family member')
   const beacon=studio('div','beacon')
   beacon.setAttribute('aria-hidden','true')
   ring.append(beacon)
@@ -120,7 +126,8 @@ export function open(ctx){
   const walk=studio('button','walk')
   walk.type='button'
   listen(walk,'click',()=>commit(focus))
-  preview.append(name,blurb,status,walk)
+  const role=studio('small','role')
+  preview.append(name,role,blurb,status,walk)
 
   const hint=studio('div','hint')
   hint.innerHTML='Pick with <kbd>1</kbd>–<kbd>4</kbd>, arrows or a tap. <kbd>Enter</kbd> walks.'
@@ -142,6 +149,7 @@ export function open(ctx){
     const character=cast[focus]
     ctx.portrait(focus,large)
     name.textContent=character.name
+    role.textContent=character.role
     blurb.textContent=greeting(focus,actor,ctx.bag)
     if(!reduced && !settled) large.animate?.(
       [{transform:'translateY(3%) scale(.96)'},{transform:'translateY(-2%)'},{transform:'none'}],
