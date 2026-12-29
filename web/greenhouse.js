@@ -183,10 +183,14 @@ function stageAt(state, index) {
 function label(state, index) {
   const stage = stageAt(state, index)
   const timer = stage === 'grow'
-    ? `, ${secondsLeft(state.pots[index])} seconds left` : ''
+    ? `, ${amount(secondsLeft(state.pots[index]), 'second')} left` : ''
   const pot = state.pots[index]
   const words = stage === 'ready' && pot.seed === 'turnip' ? 'ripe' : WORDS[stage].toLowerCase()
   return `${NAMES[index]} pot, ${pot ? crop(pot) + ', ' : ''}${words}${timer}. ${ACTION[stage]}`
+}
+
+function amount(count, noun) {
+  return `${count} ${noun}${count === 1 ? '' : 's'}`
 }
 
 function secondsLeft(pot) {
@@ -269,7 +273,7 @@ export function open(ctx) {
   }
 
   function updateBag() {
-    bagCount.textContent = `${bag.flower ?? 0} flowers · ${bag.vegetable ?? 0} vegetables`
+    bagCount.textContent = `${amount(bag.flower ?? 0, 'flower')} · ${amount(bag.vegetable ?? 0, 'vegetable')}`
     for (const button of tray.children) {
       const seed = button.dataset.seed
       button.disabled = seed === 'aurora' && !crossed(state)
@@ -328,7 +332,7 @@ export function open(ctx) {
       changed = harvest(state, index, bag)
       say(changed ? `${name} added to your bag.` : 'This bloom is already gathered.')
     } else {
-      say(`${secondsLeft(state.pots[index])} seconds until harvest.`)
+      say(`${amount(secondsLeft(state.pots[index]), 'second')} until harvest.`)
     }
     if (changed) {
       try { ctx.save() } catch { /* keep playing in memory */ }
