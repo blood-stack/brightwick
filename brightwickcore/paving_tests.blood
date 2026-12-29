@@ -16,3 +16,17 @@ test "courtyard stones have a crown, clipped corners and upward faces" {
         assert a.z*b.x-a.x*b.z > 0.0
     }
 }
+
+test "round cobbles and paired pavers keep snow seams and triangle budget" {
+    for turn in 1..4 {
+        let m = mesh()
+        part(mut m,9,0.0,0.015,0.0,0.97,0.022,0.97,0.0,turn.to_f32()*1.57079633,0.0,0x123456,22)
+        assert m.indices.len() == 24
+        for v in m.vertices {
+            assert v.x.abs() < 0.5 && v.z.abs() < 0.5
+            if turn == 1 { assert v.x.abs()+v.z.abs() < 0.72 }
+            if turn == 2 { assert v.x.abs() > 0.01 }
+            if turn == 3 { assert v.z.abs() > 0.01 }
+        }
+    }
+}

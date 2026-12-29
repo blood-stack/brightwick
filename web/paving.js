@@ -3,6 +3,12 @@
 // ctx.save, ctx.preview, ctx.allowed and the world renderer.
 
 const LIMIT = 160
+const PATTERNS = ['Stone', 'Round', 'Columns', 'Rows']
+
+function pattern(tile) {
+  return Number.isInteger(tile?.turn) && tile.turn > 0 && tile.turn < PATTERNS.length ? tile.turn : 0
+}
+
 const MIN = -11
 const MAX = 11
 
@@ -98,8 +104,10 @@ export function restore(raw) {
   for (const tile of saved) {
     if (!usableTile(tile)) continue
     const at = state.tiles.findIndex(item => item.x === tile.x && item.z === tile.z)
-    if (at >= 0) state.tiles[at].color = tile.color
-    else if (state.tiles.length < LIMIT) state.tiles.push({x: tile.x, z: tile.z, color: tile.color})
+    const clean = {x: tile.x, z: tile.z, color: tile.color}
+    if (pattern(tile)) clean.turn = tile.turn
+    if (at >= 0) state.tiles[at] = clean
+    else if (state.tiles.length < LIMIT) state.tiles.push(clean)
   }
   return state
 }
@@ -113,7 +121,7 @@ export function scenery(state) {
     const cell = tile.x + ',' + tile.z
     if (seen.has(cell)) continue
     seen.add(cell)
-    result.push({kind: 'path', x: tile.x, z: tile.z, turn: 0, color: tile.color})
+    result.push({kind: 'path', x: tile.x, z: tile.z, turn: pattern(tile), color: tile.color})
   }
   return result
 }
@@ -128,6 +136,8 @@ export function open(ctx) {
   if (state.tool !== 'erase') state.tool = 'paint'
 
   const history = []
+  let turn = 0
+  let stroke = null
   let active = true
   let clearArmed = false
   let mounted
@@ -160,13 +170,15 @@ export function open(ctx) {
 
   function update() {
     if (!mounted) return
+    mounted.shape.textContent = PATTERNS[turn] + ' ↻'
+    mounted.shape.setAttribute('aria-label', 'Change pattern, currently ' + PATTERNS[turn])
     mounted.undo.disabled = history.length === 0
     mounted.paint.setAttribute('aria-pressed', String(state.tool === 'paint'))
     mounted.erase.setAttribute('aria-pressed', String(state.tool === 'erase'))
     for (const entry of mounted.colors) {
       entry.button.setAttribute('aria-pressed', String(entry.value === state.color))
     }
-    mounted.count.textContent = `${state.tiles.length} / ${LIMIT} tiles`
+    mounted.count.textContent = `${state.tiles.length} / ${LIMIT}`
     mounted.clear.textContent = clearArmed ? 'Tap again to clear' : 'Clear paths'
     mounted.clear.setAttribute('aria-label', clearArmed ? 'Tap again to clear' : 'Clear paths')
     mounted.clear.setAttribute('data-armed', String(clearArmed))
@@ -181,7 +193,7 @@ export function open(ctx) {
       kind: 'path',
       x: cursor.x,
       z: cursor.z,
-      turn: 0,
+      turn: state.tool === 'erase' ? pattern(state.tiles[index]) : turn,
       color: state.tool === 'erase' ? (state.tiles[index]?.color ?? state.color) : state.color
     }
     if (!valid) prop.invalid = true
@@ -230,13 +242,24 @@ export function open(ctx) {
     return finishEdit()
   }
 
+  function beginStroke() {
+    stroke = {recorded: false}
+  }
+
+  function endStroke() {
+    stroke = null
+  }
+
   function remember() {
+    if (stroke?.recorded) return
+    if (stroke) stroke.recorded = true
     if (history.length === LIMIT) history.shift()
     history.push(state.tiles.slice())
   }
 
   function undoEdit() {
     if (!active || !history.length) return false
+    endStroke()
     state.tiles = history.pop()
     return finishEdit()
   }
@@ -253,12 +276,16 @@ export function open(ctx) {
     const erase = action === 'erase'
     if (erase ? !canErase(x, z) : !canPaint(x, z)) return false
     const at = find(x, z)
-    if (!erase && state.tiles[at]?.color === state.color) return true
+    if (!erase && state.tiles[at]?.color === state.color && pattern(state.tiles[at]) === turn) return true
     remember()
     // Replace the tile so earlier snapshots keep their original colour.
     if (erase) state.tiles.splice(at, 1)
-    else if (at >= 0) state.tiles[at] = {x, z, color: state.color}
-    else state.tiles.push({x, z, color: state.color})
+    else {
+      const tile = {x, z, color: state.color}
+      if (turn) tile.turn = turn
+      if (at >= 0) state.tiles[at] = tile
+      else state.tiles.push(tile)
+    }
     return finishEdit()
   }
 
@@ -376,17 +403,24 @@ export function open(ctx) {
     const clear = button('Clear paths', 'Clear paths')
     clear.className += ' pp-clear'
     clear.addEventListener('click', clearPaths)
-    footer.append(count, clear)
+    const shape = button('Change pattern', '')
+    shape.className += ' pp-pattern'
+    shape.addEventListener('click', () => {
+      turn = (turn + 1) % PATTERNS.length
+      clearArmed = false
+      setTool('paint')
+    })
+    footer.append(shape, count, clear)
 
     const help = element('div', 'pp-help', 'Tap a courtyard tile, or use the arrow keys and Enter. Z undoes an edit.')
 
     wrap.append(who, tools, palette, footer, help)
     ctx.root.replaceChildren(wrap)
-    mounted = {paint, erase, undo, colors, count, clear}
+    mounted = {paint, erase, undo, colors, count, clear, shape}
   }
 
   update()
   showPreview()
 
-  return {key, point, dispose}
+  return {key, point, beginStroke, endStroke, dispose}
 }

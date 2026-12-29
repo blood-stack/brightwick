@@ -163,6 +163,13 @@ async function play(page, name) {
     if (name==='desktop') await page.mouse.click(px,py)
     else await page.touchscreen.tap(px,py)
     assert.equal((await save()).paving.tiles.length,1,'pointer placement')
+    for (const turn of [1,2,3]) {
+      await use('.pp-pattern')
+      if(name==='desktop') await page.mouse.click(px,py)
+      else await page.touchscreen.tap(px,py)
+      assert.equal((await save()).paving.tiles[0].turn,turn)
+    }
+    await snap('patterns')
     await page.locator('#cancel').click()
     console.log(name,'placed, replaced, reloaded, erased and closed')
   }
