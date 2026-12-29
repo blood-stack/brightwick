@@ -31,11 +31,51 @@ function pause(reason){
     if(!['Enter','Tab','Space'].includes(e.code)) e.stopImmediatePropagation()
   },true)
 }
+async function signIn(actor,exchange){
+  const dialog=document.createElement('dialog')
+  dialog.id='village-login'
+  dialog.setAttribute('aria-labelledby','walker-name')
+  dialog.innerHTML=`<form>
+    <img src="brightwick.svg" alt="Brightwick">
+    <h2 id="walker-name">Play as ${actor?'Helen':'Kevin'}</h2>
+    <label>Private access code<input type="password" autocomplete="current-password" required maxlength="64" autofocus></label>
+    <p role="alert"></p><button>Join village</button>
+  </form>`
+  document.body.append(dialog)
+  dialog.oncancel=e=>e.preventDefault()
+  dialog.showModal()
+  const form=dialog.querySelector('form'),input=form.querySelector('input')
+  const button=form.querySelector('button'),error=form.querySelector('p')
+  return new Promise(resolve=>{
+    form.onsubmit=async e=>{
+      e.preventDefault()
+      if(button.disabled) return
+      button.disabled=true
+      error.textContent=''
+      try {
+        const first=await exchange({},input.value.trim())
+        dialog.close()
+        dialog.remove()
+        resolve(first)
+      } catch(err){
+        error.textContent=err.message==='401'?'Incorrect code. Try again.':'Village unavailable. Try again shortly.'
+        button.disabled=false
+        input.select()
+      }
+    }
+  })
+}
+
 export async function connect(){
-  const actor=['/kevin','/helen'].indexOf(location.pathname.toLowerCase())
+  const role=location.pathname.toLowerCase().replace(/^\/brightwick\//,'/').slice(1)
+  const actor=['kevin','helen'].indexOf(role)
   if(actor<0) return
-  async function exchange(body){
-    const response=await fetch(location.pathname,{method:'POST',headers:{'Content-Type':'application/json'},
+  const hosted=location.protocol==='https:'
+  const url=hosted?'api/village?role='+role:location.pathname
+  async function exchange(body,code){
+    const headers={'Content-Type':'application/json'}
+    if(code) headers.Authorization='Bearer '+code
+    const response=await fetch(url,{method:'POST',headers,redirect:'error',
       body:JSON.stringify(body),signal:AbortSignal.timeout(8000)})
     if(!response.ok) throw Error(response.status)
     return response.json()
@@ -45,7 +85,11 @@ export async function connect(){
       'Both players edited the same activity. The first save was kept.':'Connection lost. Recent changes may be missing.')
   }
   let first
-  try { first=await exchange({}) } catch(error){ failed(error); throw error }
+  if(hosted) first=await signIn(actor,exchange)
+  else try { first=await exchange({}) } catch(error){
+    if(error.message!=='401'){ failed(error); throw error }
+    first=await signIn(actor,exchange)
+  }
   let base=first.save,peer=first.peer,pose,stopped=false
   let from,received=performance.now(),duration=0
   function displayed(now){

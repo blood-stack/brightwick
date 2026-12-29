@@ -109,3 +109,11 @@ body:has(#activity[data-feature="photo"][open]) #unsaved{display:none}
   #activity.editor .activity-head{padding:4px 0}
   #activity.editor h2{font-size:20px}
 }
+
+#village-login{width:min(350px,92vw);padding:26px;border:2px solid #815138;border-radius:24px;background:#fff7e4;color:#41291d;box-shadow:0 5px #613625}
+#village-login::backdrop{background:#c2daec url(social-preview.png) center/cover;filter:brightness(.65)}
+#village-login img{display:block;width:75%;margin:auto}
+#village-login h2{text-align:center;font:700 24px Georgia}
+#village-login input{display:block;margin-top:6px;width:100%;padding:12px;font:16px system-ui;border:1px solid #815138;border-radius:12px;user-select:text;touch-action:auto}
+#village-login p{font-size:14px;color:#913023}
+#village-login button{width:100%;font:700 17px system-ui;background:#236451;color:#fff9ea;border-color:#184b40;box-shadow:0 3px #133d35}

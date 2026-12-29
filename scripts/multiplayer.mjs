@@ -1,6 +1,6 @@
 import {createServer} from 'node:http'
 import {existsSync,mkdirSync,readFileSync,renameSync,writeFileSync} from 'node:fs'
-import {randomUUID} from 'node:crypto'
+import {randomUUID,timingSafeEqual} from 'node:crypto'
 import {isDeepStrictEqual as same} from 'node:util'
 import {homedir} from 'node:os'
 import {pathToFileURL} from 'node:url'
@@ -18,7 +18,9 @@ function valid(p){
   return p && [0,1,2,3,4,5].includes(p.room) && [p.x,p.z,p.yaw].every(Number.isFinite)
     && Math.max(Math.abs(p.x),Math.abs(p.z))<=32 && Math.abs(p.yaw)<=3.142
 }
-export function host(dir){
+export function host(dir,code){
+  if(code!==undefined && !/^[a-zA-Z0-9_-]{22,64}$/.test(code)) throw Error('Invalid village access code')
+  const expected=code && Buffer.from('Bearer '+code)
   mkdirSync(dir,{recursive:true,mode:0o700})
   const file=dir+'/village.json'
   let state=existsSync(file)?JSON.parse(readFileSync(file,'utf8')):{save:restore(null),places:[null,null]}
@@ -54,7 +56,13 @@ export function host(dir){
       const msg=JSON.parse(body)
       if(!msg || typeof msg!=='object'||Array.isArray(msg)) return send(400)
       const {token,place,pose,changes={}}=msg
-      if(!Object.keys(msg).length) tokens[id]=randomUUID()
+      if(!Object.keys(msg).length){
+        if(expected){
+          const auth=Buffer.from(req.headers.authorization || '')
+          if(auth.length!==expected.length || !timingSafeEqual(auth,expected)) return send(401)
+        }
+        tokens[id]=randomUUID()
+      }
       else if(!token || token!==tokens[id]) return send(403)
       if(place!==undefined && !valid(place)) return send(400)
       if(pose && (!Array.isArray(pose)||pose.length!==116||!pose.every(n=>Number.isFinite(n)&&Math.abs(n)<1000))) return send(400)
@@ -85,5 +93,12 @@ export function host(dir){
 }
 if(import.meta.url===pathToFileURL(process.argv[1]).href){
   const dir=process.env.VILLAGE_DIR || homedir()+'/.local/share/brightwick/multiplayer'
-  host(dir).listen(Number(process.env.PORT||4317),process.env.HOST||'127.0.0.1')
+  const file=dir+'/access-code'
+  const code=existsSync(file)?readFileSync(file,'utf8').trim():undefined
+  const server=host(dir,code)
+  server.listen(Number(process.env.PORT||4317),process.env.HOST||'127.0.0.1')
+  if(code) createServer((req,res)=>{
+    if(req.method!=='POST') return res.writeHead(404).end()
+    server.emit('request',req,res)
+  }).listen(4318,'127.0.0.1')
 }

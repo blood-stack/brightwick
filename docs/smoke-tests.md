@@ -132,10 +132,11 @@ Run `node scripts/thoughts-chrome.cjs URL` with Google Chrome and playwright-cor
 
 ## Private multiplayer preview
 
-Use the private Node host with a fresh test village. Connect all four devices to the same tailnet.
+Use the [Kevin](https://bloodstack.dev/brightwick/kevin) and [Helen](https://bloodstack.dev/brightwick/helen) links on two PCs and two phones. Turn off Wi-Fi on one phone and disable client VPNs. Enter the shared code on each device. Run editing checks only in a disposable village.
 
 | Action | Expected |
 |---|---|
+| Enter a wrong code on a phone while the PCs are playing. | The phone stays at sign-in and both PCs retain control. |
 | Open /kevin and /helen on separate PCs and walk toward each other, reverse and stop. | Each remote walker, label and shadow move smoothly together and stop without drifting. Settings shows Shared village. |
 | Stop, wait one second, then open /kevin on a phone. | Kevin resumes at his last safe position. His PC reports another device took control. Helen can still walk. |
 | Repeat with /helen on another phone. Reload Kevin on his PC. | Each transfer affects only the named walker. |

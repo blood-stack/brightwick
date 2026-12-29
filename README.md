@@ -1,6 +1,6 @@
 # Brightwick
 
-[**Play Brightwick**](https://bloodstack.dev/brightwick/) · A cozy 3D winter village for phones and keyboards · [What’s new in 2.1](CHANGELOG.md#v210)
+[**Play Brightwick**](https://bloodstack.dev/brightwick/) · A cozy 3D winter village for phones and keyboards · [What’s new in 2.2](CHANGELOG.md#v220)
 
 [![The family in Brightwick’s snowy plaza, with three cottages and a fishing pond](assets/courtyard.jpg)](https://bloodstack.dev/brightwick/)
 
@@ -89,15 +89,21 @@ A day lasts five minutes. Open **Menu** to see the village clock. Try the pond i
 
 Press **B** and hover, drag or use the arrow keys to try a dance on your walker. Choose a move, then press **V** to freeze the pose for a photo. On a phone, both actions live in **Menu**. Hide the controls and save a postcard.
 
-## Private multiplayer trial
+## Play together
 
-Use the multiplayer branch based on v2.1.0 to share a fresh village across devices. Run `node scripts/prepare.mjs --vercel` and then `HOST=(tailscale ip -4) node scripts/multiplayer.mjs` in Fish. Open port 4317 at that Tailscale address with **/kevin** or **/helen**. Anyone with network access can take either role. Keep the host private and running.
+Open [Kevin](https://bloodstack.dev/brightwick/kevin) or [Helen](https://bloodstack.dev/brightwick/helen) on a computer or phone. Enter the shared private code and choose **Join village**. Wi-Fi and mobile data both work without a VPN. The [regular game](https://bloodstack.dev/brightwick/) keeps using its own browser save.
 
-Opening a role again transfers control to the new device. Wait a moment after walking for the server to receive your position. The old screen pauses. Reload to reclaim control. The host saves to `~/.local/share/brightwick/multiplayer/village.json`. Local villages stay separate. The root page still uses browser storage.
+Each walker has one active device. Stop walking for a second before joining as the same person elsewhere. The old screen pauses and the other walker can continue. Reload and enter the code to take control again. Anyone with the code can play either role and change the village. Keep it private.
 
-The trial shares saved activities and walker poses. Close an activity to receive the other player's edits. If both edit the same activity at once, the first save wins. A lost connection requires a reload. Minigames, conversations, companions and collision physics still simulate locally. The tent uses its entry point on return.
+### Hosting the shared village
 
-Remote walking blends between updates for up to 200 ms. Room changes and large jumps appear immediately. Run `node tests/peer-motion.mjs` for movement and `node tests/multiplayer.mjs` for server checks. With Playwright and Chrome available, run `node tests/multiplayer-browser.mjs` for four isolated sessions. See [the phone handoff steps](docs/smoke-tests.md#private-multiplayer-preview).
+Run `node scripts/prepare.mjs --vercel` and `node scripts/multiplayer.mjs` on the persistent host. Without a code file only the local trial runs on port 4317. The save lives in `~/.local/share/brightwick/multiplayer/village.json`. For public access, place a randomly generated 16-byte base64url code in `access-code` beside the save, readable only by the owner. Restart the host after setting or rotating the code. This also enables the POST-only listener on loopback port 4318.
+
+Forward only that listener through HTTPS using Funnel on port 8443. Set the Brightwick Vercel production variable `VILLAGE_HOST` to that HTTPS origin including the port, without a trailing slash, then deploy. The host must stay online. Turn off the dedicated 8443 Funnel to withdraw public access. Never put the code in a URL or a tracked file.
+
+The village shares saved activities and walker poses. Close an activity to receive the other player's edits. If both edit the same activity at once, the first save wins. A lost connection requires a reload. Minigames, conversations, companions and collision physics still simulate locally. The tent uses its entry point on return.
+
+Remote walking blends between updates for up to 200 ms. Room changes and large jumps appear immediately. Run `node tests/public-village.mjs` and `node tests/village-relay.mjs` for access checks, `node tests/peer-motion.mjs` for movement and `node tests/multiplayer.mjs` for server checks. With Playwright and Chrome available, run `node tests/multiplayer-browser.mjs` for four isolated sessions. See [the phone handoff steps](docs/smoke-tests.md#private-multiplayer-preview).
 
 ## Saving your village
 
@@ -207,7 +213,7 @@ Append `--mobile` to the Chrome check for the touch layouts. This exercises a de
 
 The Vercel project `brightwick-hp` publishes `web/` from `blood-stack/brightwick` on `main`. Run `pnpm refresh-wasm` after changing Blood sources, workspace files or package.json. Commit both files in `deploy/` with the change. The Vercel build verifies the source and module fingerprints before copying the module into the site.
 
-Run `node scripts/prepare.mjs --vercel --dry-run` to verify the release locally and `node tests/preview.mjs` to check for stale releases. After deployment, run `node scripts/verify-live.mjs v2.1.0` for this release. The [release handoff](docs/handoffs/brightwick-2.0.md) covers the acceptance and recovery steps. It compares the bytes served at both public addresses with the tagged files.
+Run `node scripts/prepare.mjs --vercel --dry-run` to verify the release locally and `node tests/preview.mjs` to check for stale releases. After deployment, run `node scripts/verify-live.mjs v2.2.0` for this release. The [release handoff](docs/handoffs/brightwick-2.0.md) covers the acceptance and recovery steps. It compares the bytes served at both public addresses with the tagged files.
 
 To refresh the public images, start the local game, then run `node scripts/social-preview.cjs http://127.0.0.1:3002/` with the printed port. It opens a clean Google Chrome profile, captures the courtyard and greeting and uses a real group portrait for the link preview. Review the three images under `assets/`. The next build copies the card to the site. GitHub’s own social preview is a separate repository setting.
 
