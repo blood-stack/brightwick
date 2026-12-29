@@ -4,6 +4,8 @@ Build the module, open the preview in Chrome and check the game before collectin
 
 | Action | Expected |
 |---|---|
+| Tap the camera or press V while walking or dancing. Drag, pinch, use the wheel, try Home and change lighting. | The village pauses. Framing resets without changing light. Tap the eye or press H to hide all controls. Tap the scene to show them again. |
+| Save a photo with the grid on. Copy one on localhost or HTTPS and paste into an image editor. | Both images match the view without controls or grid. Save also works over an ordinary HTTP phone link. Closing restores play. |
 | Stand by the pond and tap a point on the water. Stop, pick a lure and cast again. | The walker stands on the dock. Just one rod and float appear. A tap near the east bank selects the reeds. Cancel restores the original pose and display rod. |
 | Hook at the splash, alternate reeling and easing, then inspect the journal. | The hook cue stays visible. The line connects to the float. The catch stays in 3D until the next cast. Confirm one new kitchen fish after reload. |
 | Open the smile or press B and choose Snow hop. Move the stick, switch walkers and try again. | The selected walker and outfit stay on the ground between jumps. Walking or Escape ends the gesture. With reduced motion the walker waves gently. Positions and footprints survive. |

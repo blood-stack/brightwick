@@ -1,3 +1,4 @@
+import {photoPass} from './photo-renderer.js'
 import {preset} from './graphics.js'
 import {printVertex, printFragment} from './footprints.js'
 import { atlas } from './atlas.js'
@@ -594,6 +595,7 @@ export function renderer(gl, data, profile = false) {
     portraits.clear()
   }
 
+  let lens
   function draw(data, seconds, level, probeGPU = false) {
     if (data.room>=2 && !plank) loadWood()
     stats.gpuMs = null
@@ -688,11 +690,22 @@ export function renderer(gl, data, profile = false) {
     }
     gl.disable(gl.BLEND)
     gl.depthMask(true)
+    const photo=data.photo
+    if(photo && (photo.light || photo.filter || photo.exposure!==1)) {
+      lens??=photoPass(gl,program)
+      lens.draw(photo)
+      stats.calls++
+      stats.triangles++
+    } else if(!photo && lens){
+      lens.dispose()
+      lens=undefined
+    }
     if (timing) gl.endQuery(ext.TIME_ELAPSED_EXT)
     return stats
   }
 
   function dispose() {
+    lens?.dispose()
     releaseModels()
     for (const q of queries) gl.deleteQuery(q)
     for (const p of [main, pines, ball, shadow, particles, prints]) gl.deleteProgram(p)

@@ -187,3 +187,17 @@ assert.equal(reset.revision,plaza.revision,'outdoor reset should reuse the exist
 assert.equal(reset.scene[1],drawn,'outdoor reset should preserve the path and ornaments')
 assert.equal(reset.wardrobe,plaza.wardrobe)
 console.log('Movement reset preserves outdoor geometry and shadows')
+
+// The full frame is needed when photo panning reveals scenery that the
+// ordinary close-up would cull. A camera session must preserve all poses.
+engine.arrange(0,[])
+engine.select(0)
+engine.reset()
+const lens=[0,0,0,0,.46,.3,0]
+const normal=engine.frame(lens,0,1)
+const poses=normal.actors.slice(), trees=normal.scene[7]
+const shot=engine.frame([...lens,8],0,1)
+assert.deepEqual(shot.actors,poses,'a photo keeps the actual village poses')
+assert.ok(shot.scene[7]>trees,'retain trees when panning beyond the narrow original frame')
+assert.deepEqual(engine.frame(lens,0,1).actors,poses,'return without moving any walker')
+console.log('Full scenery present for photo composition')

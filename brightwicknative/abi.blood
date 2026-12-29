@@ -246,7 +246,8 @@ priv fn visible(v: [f32; 16], t: [f32; 16]) -> bool {
         }
         state.write(g)
         let chat = portrait < 0 && portrait >= -4
-        let walking = portrait == 0 || portrait == 7
+        let photo = portrait == 8 || portrait == 9
+        let walking = portrait == 0 || portrait == 7 || photo
         ptr<u32>(base,224).write(base+TRAIL)
         ptr<u32>(base,228).write(if walking && g.room == 0 { g.picked.to_u32() } else { 0 })
         let trail = ptr<[f32;3]>(base,TRAIL)
@@ -269,12 +270,12 @@ priv fn visible(v: [f32; 16], t: [f32; 16]) -> bool {
                 if id == g.player {
                     p = brightwickcore.Pose { x:input.read_at(0),z:input.read_at(1),yaw:input.read_at(3),swing:input.read_at(2) }
                 }
-            } else if portrait == 7 {
+            } else if portrait == 7 || portrait == 9 {
                 if id == g.player {
                     p.yaw = 0.0
                     p.swing = 0.0
                 }
-            } else if portrait > 0 {
+            } else if portrait > 0 && !photo {
                 p.x = (id.to_f32()-1.5)*0.86
                 p.z = 3.0
                 p.yaw = ((portrait-1)%4).to_f32()*1.57079633
@@ -294,7 +295,7 @@ priv fn visible(v: [f32; 16], t: [f32; 16]) -> bool {
                     if g.room != 0 && group != 0 { break }
                     if group == 5 && !walking && !first_frame { continue }
                     let t = if group == 5 { ball } else { brightwickcore.placement(group, i) }
-                    if !first_frame && group != 0 && group != 5 && !visible(camera, t) { continue }
+                    if !first_frame && !photo && group != 0 && group != 5 && !visible(camera, t) { continue }
                     // Leave a clear sight line through the camera-facing forest edge.
                     let forest = group == 4 || (group == 1 && i < brightwickcore.BORDER_PINES)
                     if !first_frame && forest && camera[2]*t[12]+camera[10]*t[14] < -0.23 { continue }

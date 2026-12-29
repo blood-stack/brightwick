@@ -246,6 +246,7 @@ async function play(page, name) {
   const walker=Number(process.env.WALKER??0)
   assert.ok([0,1,2,3].includes(walker))
   if(walker) await choose(walker)
+  if(run('photo')) await require('./photo-chrome.cjs')({page,name,use,key,frame,snap,folder,dialog})
   if(run('emotes')){
     const current=()=>page.evaluate(()=>brightwick.dance)
     const wait=i=>page.waitForFunction(i=>brightwick.dance===i,i,{timeout:5500})

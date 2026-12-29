@@ -173,3 +173,15 @@ The first 3D cast left the static dock rod visible under the live one. Chrome sh
 The Chrome event trace on the short screen showed pointer down and up on Cast at y=273, followed by a click on Stop at the very same coordinate. Putting Stop above the persistent Cast button keeps the action under the finger. The native courtyard omits the displayed rod just during fishing, including when earning a new ornament. The regression tests passed at all five sizes. A subsequent 568 × 320 test exposed that a persistent catch view also kept both bait choices hidden. Keep the controls available for another round. The memory search found no related incident.
 
 The landing view now keeps both selectors and shows the catch clear of the lantern. The new Chrome check changes bait after landing without closing the activity. It passed on all five layouts.
+
+## Photo zoom after dragging
+
+Both compact phone layouts displayed the camera and accepted a pan, but a tap on zoom-in did not increase the measured scale on the immediately following frame. The controls remained fully visible in both screenshots. Check pointer events and the next few camera samples before changing gesture handling. No matching memory entry. At 320 × 568 the settings tray also covers the walker's feet. Refine the initial framing to keep the subject clear.
+
+The narrow-screen trace recorded pointer down and up on the plus icon, with no click even after 350 ms. Ordinary taps worked. Preventing the browser’s native touch gesture on the draggable viewfinder preserved pointer tracking and restored all four test taps. It no longer competes with a native fling. The portrait frame now raises the walker above the control tray.
+
+## Blank filtered photos
+
+The first desktop and narrow phone exports used the right dimensions but the monochrome file failed the nonblank check. Chrome reported GL_INVALID_OPERATION copying an opaque default framebuffer to an RGBA texture. The final image matched the broken preview, so agreement alone was insufficient. The memory search found no matching graphics issue. Align the texture format with the RGB canvas and check both distinct colors and local contrast for every download.
+
+Changing the temporary image format to RGB8 restored all four exported images with no GL errors. The camera regression samples downloaded PNG colors against the final WebGL buffer and requires a minimum contrast range. It checks warm sunset, blue moonlight and a neutral monochrome image across all five sizes. The actual Chrome clipboard also contained a matching PNG. HTTP Wi-Fi and Tailscale sessions offered the local download and passed all four image checks.

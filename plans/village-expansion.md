@@ -27,7 +27,8 @@ The user prefers direct play with less text and fewer menus. Keep the real world
 - [x] Fishing — aim in the water, cast a rod and float, animate the bite and reveal the actual catch. Keep line control, a compact collection and different spots.
 - [ ] Furniture and paths — show a model before committing, touch to place or drag to pave. Keep rotation, protected cells and undo.
 - [x] Walkers and tailor shop — keep the same model and clothes on the rug, in the mirror and on the wheel.
-- [ ] Camera — open with V or the camera icon. Pan, pinch, zoom, recenter, frame with optional thirds, change the light and filters, hide all controls and save a clean local picture. Check the actual PNG, accessible keyboard commands and return to play.
+- [x] Camera — open with V or the camera icon. Pan, pinch, zoom, recenter, frame with optional thirds, change the light and filters, hide all controls and copy a PNG or save a clean picture through the browser. Check the actual PNG, accessible keyboard commands and return to play.
+- [ ] Quests — offer a recommended next action from saved progress. Use a short, skippable view of its location, a world marker and a single tip when needed. Test all four walkers, replay, skipping, input interruption and reduced motion.
 - [ ] Make indoor and outdoor destinations easy to find, with the character as the focus.
 - [x] Emotes — press B or use a touch wheel to start an original dance right where the player stands. Test all walkers and reduced motion.
 - [ ] Use the existing WebGL2 shader and one shared set of on-demand props. Leave idle courtyard counts unchanged. Check every input path and the smallest phone sizes.
@@ -64,6 +65,7 @@ Each row defines the sole value of `{{worker}}`, the branch, worktree, preview p
 | boutique | swarm/boutique | .worktrees/boutique | 3429 | node tests/boutique.mjs |
 | emotes | swarm/emotes | .worktrees/emotes | 3431 | node tests/emotes.mjs |
 | photo | swarm/photo | .worktrees/photo | 3432 | node tests/photo.mjs |
+| quests | swarm/quests | .worktrees/quests | 3433 | node tests/quests.mjs |
 
 1. **greenhouse** — Plant, water, grow and harvest flowers from six pots. Show distinct stages, add one flower once, then allow replanting. Test no dry harvest, reload during growth, completed harvest, invalid saves and replay. Use scenery kinds sprout, bloom or vegetable. Commit `feat: grow flowers in the greenhouse`. Next consider breeding, rare flowers, vegetables and winter arrangements.
    The snow-capped porch, citrus trees, trailing baskets, seedling flats and garden tools replace the repeated display. Six labeled planters keep the original centers clear. Both mesh tests failed on the original model, then all 91 release tests passed. The rebuilt Wasm passed the Node suite and Vercel dry run. The outdoor scene grew from 95,792 to 96,248 triangles (+456).
@@ -235,3 +237,5 @@ Winter emotes 9be61db (9/9/10/10/10 = 48). The smile and B open the same radial 
 The fishing pass checked the [Animated Fish Pack](https://quaternius.com/packs/animatedfish.html) and [Fishing Rod](https://poly.pizza/m/lDlWQjn9Zg), both CC0. The six native models match the saved species and the native cane has a fixed line anchor, so the activity needs no external scene loader or animation skeleton.
 
 On the dock d4015db (9/9/9/9/10 = 46). Tap near the landing or the reeds. The real float arcs out, a fish approaches and a splash marks the bite. Land the fish, change bait and recast without leaving the dock. The two compact phone runs and the three standard layouts passed tap, stop, gold lure, hook, release, landing, bait change, recast and reload. The reduced-motion run also landed a fish with Filippe. Native checks passed all 124 tests and the Node suite tested both line anchors and exact cast positions for all four walkers. The active rod replaces its parked counterpart until close.
+
+Camera 0121e54 (9/9/9/10/10 = 47). Dragging, pinch, wheel, recentering, thirds, freezing a dance and a clean view support quick picture taking. The 124 native tests and Node suite passed. Chrome checked controls, all filters and twenty PNG downloads over five viewport sizes. Pixel comparisons also passed for image clipboard copies and for direct downloads on the two HTTP phone hosts. Vercel rate limited the standalone camera worker and the previous integrated pond commit. The standalone quest worker 0fa537e deployed and the Wasm and JavaScript bytes matched.

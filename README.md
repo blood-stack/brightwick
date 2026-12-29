@@ -38,6 +38,8 @@ The server listens on all interfaces by default. Use the Wi-Fi link on the same 
 | Jog | Hold Shift | Push to the outer edge |
 | Swap walker | C | Tap your name |
 | Dance | B, then 1–6 or arrows and Enter | Tap the smile and choose a gesture, or drag from the center |
+| Camera | V, arrows to pan, + / − or scroll to zoom, Home to reset | Tap the camera, drag to pan, pinch to zoom, double tap to reset |
+| Photo | G for grid, H hides controls, Space saves a PNG | Tap the eye to hide the controls, tap the scene to bring them back |
 | Achievements | J | Tap the gold star |
 | Activity | F near a door, pot, stove or the pond | Tap the prompt |
 | Tend a planter | Click the pot or select it with arrows and Enter | Pick a seed, tap the 3D pot and water it |
@@ -61,6 +63,8 @@ Walk diagonally down and right from spawn with S + D or the stick to push the sn
 
 ![Filippe greets Kevin beside the presents under the tree](assets/filippe.jpg)
 
+Open the camera during a dance to freeze a pose. Try Sunset or Moonlight, adjust the sun slider and choose a filter. **Save** starts a PNG download in your browser. **Copy** writes an image to the clipboard on [supported secure pages](https://developer.mozilla.org/en-US/docs/Web/API/Clipboard/write), including localhost and HTTPS. Use Save on an HTTP phone link. Controls, names and framing lines stay out of the image. The game never uploads pictures.
+
 The pond has two fishing spots. Cast toward the landing or try the reeds on the right. Bread attracts a bite faster. The gold lure raises the rare catch chance from 10% to 25%. The catch stays on display until your next cast. Open the fish journal for each species’ best weight.
 
 Earn 18 stars to decorate the village tree. Each game has three goals. Try picking every flower, serving a perfect dish, finding all six fish, arranging a vase or joining eight stones. Choose all four walkers, dress them and earn a star in every activity for the three village goals. Opening the stars outdoors gathers the whole group for a moment.
@@ -73,7 +77,7 @@ Run `blood check`, `blood test --release`, `pnpm build` and `pnpm test` in order
 
 For optional browser checks, make playwright-core available to Node and install Google Chrome. Run `node scripts/chrome.cjs http://127.0.0.1:3002` with your printed port. Append `--measure` to run three two-minute 1440p samples. Keep Chrome visible and in the foreground during measurements.
 
-Run `node scripts/village-chrome.cjs http://127.0.0.1:3002` for all five activities, the fitting room and both wheels in desktop, portrait and landscape Chrome. Append `atlas portrait-quality boutique` to check repeated graphics loads and compare all four graphics levels, twelve looks and saved wheel images. Set `SMALL=1` to run at 320 × 568 and 568 × 320. Append `greenhouse` to check planting, watering, harvesting and growth while walking. Set `REDUCED=1` to skip the moving can and drops. Choose one size with `SCREEN=portrait` and one active walker with `WALKER=2` (Filippe). Watered plants grow during play. Hidden tabs pause growth. Screenshots and raw metrics go to the ignored captures/ directory. See the [manual checks](docs/smoke-tests.md), [ABI](docs/contract.md) and [village plan](plans/village-expansion.md).
+Run `node scripts/village-chrome.cjs http://127.0.0.1:3002` for all five activities, the camera, fitting room and both wheels in desktop, portrait and landscape Chrome. Append `atlas portrait-quality boutique` to check repeated graphics loads and compare all four graphics levels, twelve looks and saved wheel images. Set `SMALL=1` to run at 320 × 568 and 568 × 320. Append `greenhouse` to check planting, watering, harvesting and growth while walking. Set `REDUCED=1` to skip the moving can and drops. Choose one size with `SCREEN=portrait` and one active walker with `WALKER=2` (Filippe). Watered plants grow during play. Hidden tabs pause growth. Screenshots and raw metrics go to the ignored captures/ directory. See the [manual checks](docs/smoke-tests.md), [ABI](docs/contract.md) and [village plan](plans/village-expansion.md).
 
 The [performance record](docs/performance.md) covers the GTX 1070 trial, frame pacing and the limits of the measurements.
 

@@ -1,6 +1,7 @@
 import {owner,clock,cameraZoom,stickVector,nearbySpeaker} from './runtime.js'
 import {graphicsSettings,qualityControl,renderRatio} from './graphics.js'
 import {renderer} from './renderer.js'
+import {shutter} from './shutter.js'
 import {village} from './village.js'
 
 const $ = selector => document.querySelector(selector)
@@ -28,7 +29,9 @@ if (bench) window.brightwick=metrics
 
 const talk = $('#talk'), greeting = $('#greeting')
 const names = ['Kevin', 'Helen', 'Filippe', 'Harry']
-const world = village(names,clear,(id,target,angle)=>gpu.portrait(id,target,angle))
+const shot=shutter(canvas)
+const world = village(names,clear,(id,target,angle)=>gpu.portrait(id,target,angle),shot)
+let sceneTime=0
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
 let chatStart, target = -1, greeted = 0, orbitTimer
 function describeTalk() {
@@ -112,6 +115,10 @@ addEventListener('pointerdown',e=>{
 })
 $('#reset').onclick=()=>{ clear(); outsideCamera=undefined; camera=cameraZoom(); if(game) try {world.reset()} catch(error){recover(error)} }
 addEventListener('keydown',e=>{
+  if(world.photo && (e.ctrlKey || e.metaKey) && !e.altKey && ['KeyC','KeyS'].includes(e.code)) {
+    world.key(e)
+    return
+  }
   if(e.ctrlKey||e.metaKey||e.altKey) return
   if(panel.hidden && world.key(e)) return
   if(e.repeat) return
@@ -196,8 +203,8 @@ function loop(now) {
     const ms=now-(previous??now)
     previous=now
     const forced=bench && metrics.quality!=null
-    const level=forced ? metrics.quality : adapt.step(ms,graphics.mode,gpuMs,canScale)
-    const over=forced || lowPower ? 1 : adapt.overscale
+    const level=world.photo ? 0 : forced ? metrics.quality : adapt.step(ms,graphics.mode,gpuMs,canScale)
+    const over=world.photo ? 1.5 : forced || lowPower ? 1 : adapt.overscale
     // Matched benchmarks use native resolution at quality zero.
     const sceneRatio=forced && level===0 && !touch.matches ? Math.min(devicePixelRatio,2)
       : renderRatio(innerWidth,innerHeight,devicePixelRatio,touch.matches,level,over)
@@ -245,7 +252,9 @@ function loop(now) {
       world.update(data)
     }
     const simulated=performance.now()
-    const stats=gpu.draw(data,now*.001,level,canScale && adapt.probeGPU)
+    if(!data.photo)sceneTime=now*.001
+    const stats=gpu.draw(data,sceneTime,level,canScale && adapt.probeGPU)
+    shot.finish(data.photo)
     gpuMs=stats.gpuMs
     graphics.sample(ms,level)
     if(!labels.hidden) place(data)

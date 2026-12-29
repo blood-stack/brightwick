@@ -106,7 +106,7 @@ export async function owner(bytes) {
       e.frame(base,ticks,alpha)
       const data = views()
       if (values[7]===5 || values[7]===6) return data // Staging leaves tracks intact.
-      if (room || (values[7] > 0 && values[7] !== 7)) tracks = undefined
+      if (room || (values[7] > 0 && values[7] <= 4)) tracks = undefined
       else if (values[7] < 0) return data
       else data.footprints = (tracks ??= footprints())(data.actors,ticks)
       return data
