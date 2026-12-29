@@ -1,0 +1,117 @@
+namespace brightwickcore
+
+priv const VELVET: u32 = 0x963d59
+priv const WOOL: u32 = 0xffefcc
+
+pub fn boutique_front(mut m: Mesh,x: f32,z: f32) {
+    // A scalloped awning clears the arched door. The old round window lights the sweater sign.
+    for i in 0..9 {
+        let dx = x+(i.to_f32()-4.0)*0.45
+        let tint = if i%2 == 0 { VELVET } else { WOOL }
+        part(mut m,0,dx,2.56,z+2.26,0.45,0.07,0.94,0.36,0.0,0.0,tint,0)
+        board(mut m,dx,2.32,z+2.69,0.45,if i%2 == 0 { 0.24 } else { 0.19 },0.075,tint)
+    }
+    let face = z+2.22
+    board(mut m,x,3.32,face,1.32,0.99,0.09,BRASS)
+    board(mut m,x,3.32,face+0.05,1.23,0.9,0.05,MOSS)
+    board(mut m,x,3.31,face+0.1,0.54,0.63,0.06,WOOL)
+    for s in [-1.0f32,1.0] {
+        part(mut m,0,x+s*0.36,3.4,face+0.1,0.2,0.48,0.07,0.0,0.0,s*0.55,WOOL,0)
+    }
+    board(mut m,x,3.61,face+0.12,0.26,0.09,0.065,VELVET)
+    part(mut m,0,x,3.33,face+0.15,0.2,0.2,0.04,0.0,0.0,0.785,VELVET,0)
+}
+
+priv fn fitting_mirror(mut m: Mesh) {
+    // Nested oval frames, two streaks of reflected winter sky and gathered velvet folds.
+    board(mut m,0.0,0.13,-3.2,2.94,0.26,1.22,TIMBER)
+    board(mut m,0.0,0.27,-3.2,2.88,0.07,1.18,BRASS)
+    part(mut m,2,0.0,1.62,-3.57,1.86,0.19,2.7,1.571,0.0,0.0,TIMBER,0)
+    part(mut m,2,0.0,1.62,-3.46,1.76,0.06,2.6,1.571,0.0,0.0,BRASS,0)
+    part(mut m,2,0.0,1.62,-3.41,1.57,0.06,2.42,1.571,0.0,0.0,0x99d7df,0)
+    for s in [-1.0f32,1.0] {
+        part(mut m,0,s*0.2,1.68,-3.36,0.07,if s < 0.0 { 1.2 } else { 0.68 },0.02,0.0,0.0,-0.58,0xe0ffff,0)
+        for j in 0..4 {
+            let x = s*(0.74+j.to_f32()*0.18)
+            let z = -3.15+j.to_f32()*0.053
+            let tint: u32 = if j%2 == 0 { VELVET } else { 0xc95268 }
+            part(mut m,4,x,2.28,z,0.33,1.58,0.32,3.142,0.0,s*0.26,tint,0)
+            part(mut m,4,x+0.11*s,0.93,z,0.32,1.18,0.33,0.0,0.0,-s*0.17,tint,0)
+        }
+        part(mut m,2,1.21*s,1.53,-3.06,0.89,0.15,0.54,0.0,0.0,0.0,BRASS,0)
+        part(mut m,5,0.88*s,1.38,-2.87,0.15,0.32,0.15,0.0,0.0,0.0,BRASS,0)
+        part(mut m,5,0.69*s,2.96,-3.05,1.6,0.5,0.41,0.0,0.0,s*0.14,VELVET,0)
+    }
+    part(mut m,0,0.0,3.01,-2.87,0.32,0.32,0.09,0.0,0.0,0.785,BRASS,0)
+}
+
+priv fn hanging_knit(mut m: Mesh,x: f32,tint: u32,band: u32,diamond: bool) {
+    board(mut m,x,2.27,-3.23,0.05,0.23,0.06,BRASS)
+    for s in [-1.0f32,1.0] {
+        part(mut m,0,x+s*0.19,2.08,-3.23,0.49,0.07,0.08,0.0,0.0,-s*0.46,CEDAR,17)
+        part(mut m,4,x+s*0.45,1.62,-3.23,0.27,0.73,0.3,3.142,0.0,s*0.38,tint,0)
+        part(mut m,2,x+s*0.58,1.3,-3.23,0.25,0.12,0.29,0.0,0.0,s*0.38,band,0)
+    }
+    part(mut m,2,x,1.55,-3.23,0.79,0.88,0.42,0.0,0.0,0.0,tint,0)
+    part(mut m,2,x,2.01,-3.23,0.44,0.12,0.38,0.0,0.0,0.0,band,0)
+    part(mut m,2,x,1.12,-3.23,0.78,0.11,0.43,0.0,0.0,0.0,band,0)
+    if diamond {
+        for offset in [-0.22f32,0.0,0.22] {
+            part(mut m,0,x+offset,1.61,-3.03,0.148,0.148,0.08,0.0,0.0,0.785,band,0)
+        }
+    } else {
+        for y in [1.48f32,1.68] {
+            part(mut m,2,x,y,-3.23,0.81,0.1,0.44,0.0,0.0,0.0,band,0)
+        }
+    }
+}
+
+priv fn tailor_table(mut m: Mesh,s: f32,tint: u32) {
+    let x = 4.15*s
+    board(mut m,x,0.38,-0.3,1.18,0.76,2.8,MOSS)
+    board(mut m,x,0.8,-0.3,1.33,0.12,2.96,CEDAR)
+    for i in 0..3 {
+        let z = -1.2+i.to_f32()*0.9
+        board(mut m,3.54*s,0.43,z,0.06,0.47,0.78,TIMBER)
+        board(mut m,3.49*s,0.49,z,0.08,0.065,0.22,BRASS)
+    }
+    // Bell skirt, cinched waist and linen neck of a tailor's dress form.
+    part(mut m,2,x,0.92,-1.07,0.72,0.12,0.72,0.0,0.0,0.0,TIMBER,0)
+    part(mut m,2,x,1.56,-1.07,0.08,1.32,0.08,0.0,0.0,0.0,BRASS,0)
+    part(mut m,4,x,1.52,-1.07,1.04,0.72,0.98,0.0,0.0,0.0,tint,0)
+    part(mut m,2,x,1.21,-1.07,1.05,0.095,0.99,0.0,0.0,0.0,WOOL,0)
+    part(mut m,4,x,2.07,-1.07,0.87,0.51,0.54,3.142,0.0,0.0,tint,0)
+    part(mut m,2,x,1.87,-1.07,0.76,0.11,0.74,0.0,0.0,0.0,BRASS,0)
+    part(mut m,2,x,2.38,-1.07,0.29,0.18,0.29,0.0,0.0,0.0,WOOL,0)
+    part(mut m,5,x,2.51,-1.07,0.22,0.17,0.22,0.0,0.0,0.0,BRASS,0)
+    for j in 0..2 {
+        let z = -0.1+j.to_f32()*0.77
+        for k in 0..(3+j) {
+            let fabric = if k%2 == 0 { tint } else { WOOL }
+            let y = 0.935+k.to_f32()*0.15
+            part(mut m,0,x,y,z,0.87,0.145,0.64,0.0,k.to_f32()*0.042,0.0,fabric,0)
+            part(mut m,2,x-s*0.425,y,z,0.15,0.61,0.15,1.571,0.0,0.0,fabric,0)
+        }
+    }
+}
+
+pub fn boutique(mut m: Mesh) {
+    fitting_mirror(mut m)
+    for s in [-1.0f32,1.0] {
+        let tint: u32 = if s < 0.0 { 0x327872 } else { VELVET }
+        board(mut m,3.12*s,0.44,-3.22,3.14,0.88,1.14,TIMBER)
+        board(mut m,3.12*s,0.92,-3.22,3.2,0.09,1.24,CEDAR)
+        board(mut m,3.12*s,2.36,-3.23,3.16,0.07,0.08,BRASS)
+        for dx in [1.64f32,4.6] {
+            board(mut m,dx*s,1.68,-3.23,0.09,1.54,0.09,TIMBER)
+            part(mut m,5,dx*s,2.47,-3.23,0.18,0.18,0.18,0.0,0.0,0.0,BRASS,0)
+        }
+        for dx in [2.4f32,3.85] {
+            board(mut m,dx*s,0.46,-2.63,1.31,0.64,0.08,tint)
+            board(mut m,dx*s,0.54,-2.57,0.34,0.075,0.04,BRASS)
+        }
+        hanging_knit(mut m,2.4*s,tint,WOOL,s < 0.0)
+        hanging_knit(mut m,3.85*s,if s < 0.0 { BRASS } else { WOOL },if s < 0.0 { VELVET } else { MOSS },s > 0.0)
+        tailor_table(mut m,s,tint)
+    }
+}
