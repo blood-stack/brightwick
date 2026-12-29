@@ -52,6 +52,8 @@ Each row defines the sole value of `{{worker}}`, the branch, worktree, preview p
 
    Second pass on 029a8a9 refined cuffs, fingers, laces, Helen’s flower, Filippe’s pin and Harry’s expression. The wheel now uses greeting(speaker, listener, bag) with numeric IDs and reacts to vegetables, flowers, fish and meals. New greeting and wrist checks failed first. Blood check, 95 release tests, Wasm refresh, Node suite and Vercel dry run passed. Chrome switched all walkers on desktop and touch, including 320×568 with reduced motion and no scrolling. Courtyard measured 95,960 triangles (+24) across 32 groups.
 
+   Turnaround on d21f09c layered Helen’s hair over her knit, ribbed Kevin’s collar and removed snowflake bleed, draped Filippe’s scarf and shaped Harry’s hood and tail. Checked [Quaternius](https://quaternius.com/packs/universalbasecharacters.html) and [Poly Haven](https://polyhaven.com/license) CC0 assets. Kept the original six-joint meshes and atlas. Hair and scarf assertions failed first. Blood check, 100 release tests, Wasm refresh, Node suite and Vercel dry run passed. Chrome showed all four walking and turning at play scale and in static closeups. Courtyard measured 95,492 triangles (+144) across 32 groups.
+
 ### Worker prompt
 
 **Target.** A bounded feature for the active Astra low model. The raw inputs are the gameplay contract above and web/style.css. Test real state transitions, including cancellation and malformed saves. Chrome play and the focused test judge completion.
