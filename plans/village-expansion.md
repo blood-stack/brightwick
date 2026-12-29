@@ -31,9 +31,9 @@ The user prefers direct play with less text and fewer menus. Keep the real world
 
 ## Achievement book
 
-- [ ] Add an achievement book with shared village goals and a page for each of the five minigames. Give each goal a short, specific instruction, visible progress and a lasting award. Include the new tailoring activity in the shared goals.
-- [ ] Restore credit from trusted progress in existing saves. A fitting preview, cancelled action or replay must not produce false unlocks. Keep older saves and unreadable future versions safe.
-- [ ] Check the first celebration, recognition of prior progress, replay, reload, controller focus, reduced motion and small phone layouts. Keep notices clear of gameplay and time-sensitive controls.
+- [x] Add an achievement book with shared village goals and a page for each of the five minigames. Give each goal a short, specific instruction, visible progress and a lasting award. Include the new tailoring activity in the shared goals.
+- [x] Restore credit from trusted progress in existing saves. A fitting preview, cancelled action or replay must not produce false unlocks. Keep older saves and unreadable future versions safe.
+- [x] Check the first celebration, recognition of prior progress, replay, reload, controller focus, reduced motion and small phone layouts. Keep notices clear of gameplay and time-sensitive controls.
 
 ## Shared contracts
 
@@ -203,3 +203,9 @@ Snowdrop Tailors ab0b646 and fitted clothes d9e2da6 (9/9/9/9/10 = 46). Every wal
 Hearth requests 432c701 (9/9/9/9/9 = 45). After making two batches of honey cakes, Kevin served breakfast buns to Harry and saw his personal reply. The initial compact check hid the stove below the basket. The two-column layout keeps it visible, including 568 × 320. Chrome passed the request, repeat and cancel paths at all five sizes. All 111 native tests passed. The next pass puts these choices onto the actual stove.
 
 Greenhouse 42e2b73 (9/9/10/9/10 = 47). A touch at the projected rim initially missed the separate pot menu. The six 3D models now carry their own touch targets and harvest indicators. All five screen sizes passed planting, growth in and out of the activity, harvest and replanting. Filippe also grew a double-yield turnip, harvested two vegetables and went on to cook. The native suite passed 112 tests. Checked the [CC0 clay planter](https://polyhaven.com/a/planter_pot_clay) and [license](https://polyhaven.com/license). The existing faceted pots preserve the six rim heights, distinct glazes and mobile budget.
+
+### Village stars
+
+The village and five games each have three stars. The first tests could not load the awards module or the native ornament. A full receipt initially added zero tree indices. Rechecking after the new native call shows 18 folded paper ornaments, 32 triangles each. The full, unculled courtyard with 160 path tiles and the most expensive outfits has 98,364 triangles. The [CC0 star coin](https://poly.pizza/m/n5nJIQAozN) is a round collectible. The custom two-sided paper stars share Brightwick’s existing luminous material and hang between the baubles.
+
+Village stars (9/9/9/10/10 = 47). A recovered save lights all 18 ornaments and does not replay announcements. A newly placed stone triggers one celebration, even after reloading. The first tree close-up cropped the party’s feet. The final group pose is temporary, uses the current outfits and fits the same five desktop and phone sizes. All 113 release tests, the full Node suite and the Vercel dry run passed. Use the star or J. The game keeps playing with no required journal visits.

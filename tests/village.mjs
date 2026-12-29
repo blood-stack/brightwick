@@ -96,3 +96,25 @@ assert.equal(paths.length,160)
 wardrobe([0,2,1,2],paths)
 assert.deepEqual(wardrobe([0,0,0,0]),originals,'undress restores every original joint')
 console.log('Twelve wearable models, independent rigs and full courtyard budget passed')
+
+// Use the very first frame so the renderer cannot cull a single courtyard asset.
+const decorated=await owner(readFileSync('web/brightwick.wasm'))
+decorated.arrange(0,paths,[0,2,1,2],(1<<18)-1)
+const complete=decorated.frame([0,0,0,0,16/9,2.55,0],0,1)
+const total=complete.scene.reduce((t,n,i)=>i%4===1?t+n*complete.scene[i+2]/3:t,0)
+assert.ok(total<=99796,'outfits, 160 paths and every achievement fit the original budget')
+const withStars=complete.scene[1]
+decorated.arrange(0,paths,[0,2,1,2],0)
+const bare=decorated.frame(idle,0,1).scene[1]
+assert.equal(withStars-bare,18*32*3,'18 folded 3D star ornaments')
+decorated.arrange(0,[],[0,0,0,0],1)
+assert.equal(decorated.frame(idle,0,1).scene[1],outdoors+32*3)
+console.log('Complete village with awards and outfits',total,'triangles')
+
+const beforePhoto=decorated.frame(idle,0,1).actors.slice()
+const party=decorated.frame([...idle,5],0,1).actors.slice()
+for(let id=0;id<4;id++){
+  assert.ok(Math.abs(party[id*4]-(id-1.5)*.86)<.001)
+  assert.deepEqual([...party.slice(id*4+1,id*4+4)],[3,0,0])
+}
+assert.deepEqual(decorated.frame(idle,0,1).actors,beforePhoto,'group picture does not move the actors')

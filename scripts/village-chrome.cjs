@@ -108,6 +108,68 @@ async function play(page, name) {
     assert.equal((await save()).actor,id)
     assert.equal(await dialog.isVisible(),false)
   }
+  if(run('achievements')){
+    const count=page.locator('#stars strong')
+    assert.equal(await count.textContent(),'0 / 18')
+    await use('#stars')
+    await frame()
+    assert.equal(await dialog.getAttribute('data-feature'),'achievements')
+    assert.equal(await page.locator('.star-tabs button').count(),6)
+    await snap('stars')
+    for(const id of ['village','greenhouse','cooking','fishing','decorating','paving']) {
+      await use('.star-tabs [data-page="'+id+'"]')
+      assert.equal(await page.locator('.star-goal').count(),3)
+      const fits=await dialog.evaluate(d=>[d.scrollWidth-d.clientWidth,d.scrollHeight-d.clientHeight])
+      assert.ok(fits[0]<=1 && fits[1]<=1,name+' goal list overflow '+fits)
+    }
+    await key('ArrowRight')
+    assert.equal(await page.locator('.star-page h3').textContent(),'Village')
+    await key('Escape')
+    // Focused checks exercise a pre-achievement save and the actual first award.
+    if(features.size===1) {
+      await key('p')
+      await key('ArrowDown')
+      await key('Enter')
+      await key('Escape')
+      assert.equal(await count.textContent(),'1 / 18')
+      assert.ok(await page.locator('#star-toast').isVisible())
+      await page.waitForFunction(()=>document.querySelector('#star-toast').getAnimations().length===0)
+      await snap('earned')
+      await page.reload()
+      await page.waitForFunction(()=>window.brightwick?.ready)
+      assert.equal(await count.textContent(),'1 / 18')
+      assert.ok(!await page.locator('#star-toast').isVisible())
+      await page.evaluate(()=>{
+        const pots=Array.from({length:6},()=>({stage:'ready',seed:'rose'}))
+        const pieces=['chair','lamp','table','vase'].map((kind,i)=>({x:i+1,z:0,kind,bouquet:kind==='vase'}))
+        const tiles=Array.from({length:8},(_,i)=>({x:i-4,z:7,color:0xd9a45f,turn:i%4}))
+        localStorage.setItem('brightwick.village',JSON.stringify({version:1,
+          fishing:{total:9,records:[1,2,3,4,5,6]},cooking:{meals:3,best:{pine:2,snowberry:3,honey:1}},
+          greenhouse:{picked:['frostbell','rose','aurora'],pots},characters:{walks:[1,1,1,1]},
+          decorating:{pieces},paving:{tiles},boutique:{wear:[1,2,1,2]}}))
+      })
+      await page.reload()
+      await page.waitForFunction(()=>window.brightwick?.ready)
+      assert.equal(await count.textContent(),'18 / 18')
+      assert.equal((await save()).achievements.earned.length,18)
+      await key('j')
+      await frame()
+      const feet=await page.evaluate(()=>{
+        const m=brightwick.camera
+        const top=document.querySelector('#activity').getBoundingClientRect().top
+        return {y:(1-m[9]*3-m[13])*innerHeight*.5,max:innerWidth>innerHeight?innerHeight:top}
+      })
+      assert.ok(feet.y<feet.max-3,name+' keeps the winter party in frame')
+      assert.ok(await page.evaluate(()=>[0,1,2,3].every(i=>
+        Math.abs(brightwick.actors[4*i]-(i-1.5)*.86)<.01 && brightwick.actors[4*i+1]===3)))
+
+      await snap('allstars')
+      assert.equal(await dialog.locator('[data-earned=true]').count(),3)
+      await use('#cancel')
+      await checkGL('achievement stars')
+      console.log(name,'earned, saved and restored all 18 stars')
+    }
+  }
   if(run('characters')){
     await key('c')
     await dialog.waitFor({state:'visible'})

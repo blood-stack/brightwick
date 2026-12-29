@@ -217,7 +217,7 @@ function loop(now) {
     input[8]=Number(!world.room && touch.matches && width > height)
     world.layout(input,touch.matches)
     input[6]=level
-    input[7]=0
+    input[7]=world.lineup?5:0
     if(bench && metrics.control) metrics.control(input,now)
     if(input[0] || input[1] || input[3]) {
       greeted=0

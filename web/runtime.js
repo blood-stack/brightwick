@@ -45,7 +45,7 @@ export async function owner(bytes) {
     return Number.isInteger(x) && Number.isInteger(z) && Math.abs(x)<=11 && Math.abs(z)<=11 &&
       Boolean(e.placeable(place,x,z))
   }
-  function arrange(place, items, wear) {
+  function arrange(place, items, wear, stars=0) {
     if (![0,1,2,3].includes(place)) throw Error('Unknown village room')
     const rows = new Int32Array(e.memory.buffer,props,160*5)
     let n=0
@@ -58,7 +58,7 @@ export async function owner(bytes) {
       if (wear.length!==4 || !wear.every(id=>[0,1,2].includes(id))) throw Error('Unknown outfit')
       wardrobe=wear.reduce((code,id,i)=>code | (id << (i*2)),0)
     }
-    e.arrange(base,place,n,wardrobe)
+    e.arrange(base,place,n,wardrobe,stars & 0x3ffff)
     if (room!==place) tracks=undefined
     room=place
     revision++
@@ -88,6 +88,7 @@ export async function owner(bytes) {
       new Int32Array(e.memory.buffer,base+60,1)[0] = values[8] ?? 0
       e.frame(base,ticks,alpha)
       const data = views()
+      if (values[7]===5) return data // An achievement group photo leaves tracks intact.
       if (room || values[7] > 0) tracks = undefined
       else if (values[7] < 0) return data
       else data.footprints = (tracks ??= footprints())(data.actors,ticks)

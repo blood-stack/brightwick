@@ -1,0 +1,41 @@
+namespace brightwickcore
+
+// A folded paper star. Two fans share a ten-point silhouette, with alternating
+// facets that catch the light even when the camera faces the tree straight on.
+priv fn folded_star(mut m: Mesh, x: f32, y: f32, z: f32, radius: f32, tint: u32) {
+    for side in [-1.0f32,1.0] {
+        let base = m.vertices.len().to_u32()
+        m.vertices.push(Vertex { x:x, y:y, z:z+side*0.052, nx:0.0,ny:0.0,nz:side,
+            u:0.5,v:0.5,rgba:0x069cffff })
+        for j in 0i32..10i32 {
+            let a = j.to_f32()*0.62831853
+            let r = if j%2 == 0 { radius } else { radius*0.50 }
+            let dx = -side*std.f32.sin(a)
+            let dy = std.f32.cos(a)
+            let color = if j%2 == 0 { 0x06308efcu32 } else { tint }
+            m.vertices.push(Vertex { x:x+r*dx,y:y+r*dy,z:z,nx:0.0,ny:0.0,nz:side,
+                u:dx*0.5+0.5,v:dy*0.5+0.5,rgba:color })
+            m.indices.push(base)
+            m.indices.push(base+1+j.to_u32())
+            m.indices.push(base+1+((j+1)%10).to_u32())
+        }
+    }
+    part(mut m,0,x,y+radius+0.034,z,0.018,0.09,0.018,0.0,0.0,0.0,0xd69a41,0)
+}
+
+pub fn award_stars(mut m: Mesh, earned: i32) {
+    let bits = earned
+    for tier in 0i32..6i32 {
+        let row = tier.to_f32()
+        let r = (1.46-row*0.196)*1.05
+        for j in -1i32..2i32 {
+            if bits%2 == 1 {
+                let a = j.to_f32()*(0.52+0.036*row)
+                let z = -2.0+r*std.f32.cos(a)
+                folded_star(mut m,r*std.f32.sin(a),1.03+row*0.58,z,0.17-row*0.010,
+                    if tier == 5 { 0x062c5bc9 } else { 0x06178cdf })
+            }
+            bits = bits/2
+        }
+    }
+}

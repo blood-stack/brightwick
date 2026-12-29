@@ -37,6 +37,7 @@ The server listens on all interfaces by default. Use the Wi-Fi link on the same 
 | Move | WASD or arrows | Drag the stick |
 | Jog | Hold Shift | Push to the outer edge |
 | Swap walker | C | Tap your name |
+| Achievements | J | Tap the gold star |
 | Activity | F near a door, pot, stove or the pond | Tap the prompt |
 | Tend a planter | Click the pot or select it with arrows and Enter | Pick a seed, tap the 3D pot and water it |
 | Paths or furniture | P | Tap Paths or Decorate |
@@ -57,7 +58,9 @@ Walk diagonally down and right from spawn with S + D or the stick to push the sn
 
 ![Filippe greets Kevin beside the presents under the tree](assets/filippe.jpg)
 
-A versioned save in browser storage keeps the chosen walker, each walker’s confirmed outfit, the shared flower, vegetable, fish and meal bag, the greenhouse pots, the recipes, the house furniture and the courtyard paths. Corrupt, partial or future saves fall back to safe defaults, and the game keeps playing in memory when storage is unavailable. Switching tabs clears input but not progress. A graphics reset or WebAssembly trap starts a fresh village.
+Earn 18 stars to decorate the village tree. Each game has three goals. Try picking every flower, serving a perfect dish, finding all six fish, arranging a vase or joining eight stones. Choose all four walkers, dress them and earn a star in every activity for the three village goals. Opening the stars outdoors gathers the whole group for a moment.
+
+A versioned save in browser storage keeps the chosen walker, each walker’s confirmed outfit, earned stars, the shared flower, vegetable, fish and meal bag, the greenhouse pots, the recipes, the house furniture and the courtyard paths. Corrupt, partial or future saves fall back to safe defaults, and the game keeps playing in memory when storage is unavailable. Switching tabs clears input but not progress. A graphics reset or WebAssembly trap starts a fresh village.
 
 ## Verify
 

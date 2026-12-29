@@ -1,0 +1,16 @@
+namespace brightwickcore
+
+test "each village achievement hangs one distinct low cost star on the tree" {
+    let m = mesh()
+    award_stars(mut m,0)
+    assert m.indices.len() == 0
+    award_stars(mut m,1)
+    let count = m.indices.len()
+    assert count >= 60 && count <= 144
+    let full = mesh()
+    award_stars(mut full,262143)
+    assert full.indices.len() == count*18
+    for v in full.vertices {
+        assert v.x.abs() < 1.65 && v.y > 0.68 && v.y < 4.65 && v.z > -2.0 && v.z < 0.1
+    }
+}

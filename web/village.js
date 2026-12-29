@@ -4,12 +4,13 @@ import * as cooking from './cooking.js'
 import * as fishing from './fishing.js'
 import * as decorating from './decorating.js'
 import * as paving from './paving.js'
+import * as achievements from './achievements.js'
 import * as boutique from './boutique.js'
 import * as characters from './characters.js'
 
-const modules = {greenhouse,cooking,fishing,decorating,paving,characters,boutique}
+const modules = {greenhouse,cooking,fishing,decorating,paving,characters,boutique,achievements}
 const titles = {
-  boutique:'Snowdrop Tailors',greenhouse:'Winter blooms',cooking:'Hearth kitchen',fishing:'Lily pond',
+  achievements:'Village stars',boutique:'Snowdrop Tailors',greenhouse:'Winter blooms',cooking:'Hearth kitchen',fishing:'Lily pond',
   decorating:'Furnish the house',paving:'Lay a path',characters:'Choose a walker'
 }
 const verbs = {
@@ -22,11 +23,31 @@ export function village(names, pause, portrait) {
   const $ = selector=>document.querySelector(selector)
   const dialog=$('#activity'), root=$('#activity-body'), act=$('#action'), edit=$('#edit')
   const switcher=$('#switch'), leave=$('#leave'), preview=$('#preview')
+  const stars=$('#stars'), toast=$('#star-toast')
   let storage
   try { storage=window.localStorage } catch { /* Play in memory. */ }
   const data=progress(storage,modules)
   let game, session, room=0, action, scene, camera, prop, x=0, z=3, lastGrowthSave=0
   let fitting, dock, sx=1, sy=1
+  let rewardTimer
+  const pending=[]
+  function countStars() {
+    const count=data.achievements.earned.length
+    stars.querySelector('strong').textContent=count+' / 18'
+    stars.setAttribute('aria-label','Achievements, '+count+' of 18 stars')
+  }
+  function announce() {
+    if(dialog.open || !pending.length) return
+    toast.textContent='★ '+pending[0].name+(pending.length>1?'  +'+(pending.length-1):'')
+    pending.length=0
+    toast.hidden=false
+    clearTimeout(rewardTimer)
+    rewardTimer=setTimeout(()=>{toast.hidden=true},2600)
+  }
+  // Older saves receive credit silently. Awards are permanent, even if a
+  // player later picks the flowers or changes the layout.
+  if(achievements.update(data).length && !data.save()) $('#unsaved').hidden=false
+  countStars()
   function measure() {
     dock=dialog.open && dialog.classList.contains('editor') ? dialog.getBoundingClientRect() : null
   }
@@ -43,13 +64,20 @@ export function village(names, pause, portrait) {
     const id=['paving','greenhouse','decorating'][room]
     const next=id ? modules[id].scenery(data[id]) : []
     const wear=fitting??data.boutique.wear
-    const signature=room+JSON.stringify([next,wear])
+    const awards=room?0:achievements.mask(data)
+    const signature=room+JSON.stringify([next,wear,awards])
     if (scene===signature) return
-    game.arrange(room,next,wear)
+    game.arrange(room,next,wear,awards)
     scene=signature
   }
 
   function save() {
+    const gained=achievements.update(data)
+    if(gained.length) {
+      countStars()
+      pending.push(...gained)
+      announce()
+    }
     if (!data.save()) $('#unsaved').hidden=false
     arrange()
   }
@@ -81,6 +109,7 @@ export function village(names, pause, portrait) {
     showCursor(null)
     dock=null
     if (dialog.open) dialog.close()
+    announce()
     root.replaceChildren()
     root.className=''
     root.removeAttribute('style')
@@ -104,6 +133,7 @@ export function village(names, pause, portrait) {
   function open(id) {
     if (!game || session || !modules[id]?.open) return
     pause()
+    toast.hidden=true
     dialog.dataset.feature=id
     dialog.classList.toggle('in-world',id==='greenhouse')
     dialog.classList.toggle('editor',id==='paving'||id==='decorating')
@@ -112,6 +142,7 @@ export function village(names, pause, portrait) {
     const actor=data.actor
     session=modules[id].open({
       root,portrait,state:data[id],bag:data.bag,actor,position:{x,z},save,close,
+      journal:()=>achievements.book(data),
       tryOn(look) {
         fitting=data.boutique.wear.slice()
         fitting[actor]=look
@@ -142,6 +173,7 @@ export function village(names, pause, portrait) {
     else open(action)
   }
 
+  stars.onclick=()=>open('achievements')
   switcher.onclick=()=>open('characters')
   edit.onclick=()=>open(room===2?'decorating':'paving')
   leave.onclick=()=>moveTo(0)
@@ -159,6 +191,7 @@ export function village(names, pause, portrait) {
   dialog.onclick=e=>{ if(e.target===dialog) pick(e,true) }
   identify()
   return {
+    get lineup(){return !room && session?.lineup},
     get actor(){return data.actor},
     get room(){return room},
     get active(){return Boolean(session)},
@@ -181,7 +214,8 @@ export function village(names, pause, portrait) {
         return true
       }
       if (e.repeat) return false
-      if (e.code==='KeyC') switcher.click()
+      if (e.code==='KeyJ') stars.click()
+      else if (e.code==='KeyC') switcher.click()
       else if (e.code==='KeyP' && !edit.hidden) edit.click()
       else if (e.code==='KeyF') interact()
       else if (e.code==='KeyG' && room) leave.click()

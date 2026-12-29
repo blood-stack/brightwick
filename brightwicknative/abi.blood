@@ -98,7 +98,7 @@ priv fn wardrobe(base: u32, looks: i32) needs { std.Unsafe } {
     if brightwickcore.placeable(room,x,z) { 1 } else { 0 }
 }
 
-@export("arrange") pub fn arrange(base: u32, room: i32, count: i32, looks: i32) {
+@export("arrange") pub fn arrange(base: u32, room: i32, count: i32, looks: i32, stars: i32) {
     assert count >= 0 && count <= 160
     provide { std.Unsafe } {
         let state = ptr<brightwickcore.Game>(base,STATE)
@@ -126,6 +126,10 @@ priv fn wardrobe(base: u32, looks: i32) needs { std.Unsafe } {
                 }
             }
             brightwickcore.furniture(mut m,k,x.to_f32(),z.to_f32(),item[3]%4,item[4].to_u32() & 0xffffff)
+        }
+        if room == 0 && stars > 0 {
+            if m.indices.len() == 0 { brightwickcore.world(mut m,0) }
+            brightwickcore.award_stars(mut m,stars)
         }
         state.write(g)
         let nv = ptr<u32>(base,232).read()
@@ -216,7 +220,7 @@ priv fn visible(v: [f32; 16], t: [f32; 16]) -> bool {
             if portrait > 0 {
                 p.x = (id.to_f32()-1.5)*0.86
                 p.z = 3.0
-                p.yaw = (portrait-1).to_f32()*1.57079633
+                p.yaw = ((portrait-1)%4).to_f32()*1.57079633
                 p.swing = 0.0
             }
             actors.write_at(id.to_u64(), [p.x,p.z,p.yaw,p.swing])

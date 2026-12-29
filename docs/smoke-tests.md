@@ -71,3 +71,7 @@ Use the hardware matrix and thresholds in the plan. Keep benchmark quality at ze
 ### Direct greenhouse play
 
 Enter the glasshouse, walk forward and choose Tend flowers. Tap each 3D planter at its rim. Plant with the plus, use the water drop and wait for the harvest check. The marker should stay on the same pot when the screen rotates. Pick Frostbell and Rose, then Aurora. Grow a turnip in a row between two flowers and pick it first for two vegetables. Arrow keys and Enter provide the same actions.
+
+### Village stars
+
+Lay one stone. Close the editor, verify one First stone celebration and reopen the game. Press J or the star. Check each of six tabs. The first path award stays filled after erasing the stone. Outdoors, the four walkers pose together before the tree. Close the view and check that they have not moved. Run the focused `achievements` Chrome check to exercise migration from a save that predates awards.
