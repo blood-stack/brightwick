@@ -6,8 +6,8 @@ const INGREDIENTS = [
   {id: 'pine', label: 'pine nut', blurb: 'always in the pantry'},
   {id: 'honey', label: 'honey', blurb: 'always in the pantry'},
   {id: 'flower', label: 'frost petal', blurb: 'from the greenhouse'},
-  {id: 'vegetable', label: 'winter squash', blurb: 'from the greenhouse'},
-  {id: 'fish', label: 'pond trout', blurb: 'from the pond'},
+  {id: 'vegetable', label: 'turnip', blurb: 'from the greenhouse'},
+  {id: 'fish', label: 'pond fish', blurb: 'from the pond'},
 ]
 
 const IDS = INGREDIENTS.map(item => item.id)
@@ -15,8 +15,8 @@ const FREE = new Set(['snowberry', 'pine', 'honey'])
 const BASKET = {flower: 'flower', vegetable: 'vegetable', fish: 'fish'}
 const LABELS = Object.fromEntries(INGREDIENTS.map(item => [item.id, item.label]))
 const DISHES = {
-  fish: 'Pond Trout Stew',
-  vegetable: 'Winter Squash Potage',
+  fish: 'Pond Fish Stew',
+  vegetable: 'Turnip Potage',
   flower: 'Frost Petal Tart',
   honey: 'Honeycomb Dumplings',
   pine: 'Pine Nut Porridge',
@@ -28,12 +28,12 @@ const SPECIALS = {
   'honey,pine': 'Pine Nut Brittle',
   'honey,pine,snowberry': 'Snowcap Breakfast Buns',
   'flower,honey': 'Frost Blossom Tea',
-  'honey,vegetable': 'Honey Roasted Squash',
-  'pine,vegetable': 'Stuffed Winter Squash',
-  'fish,pine': 'Nut-Crusted Trout',
-  'fish,vegetable': 'Squash & Trout Chowder',
-  'fish,honey,vegetable': 'Honey-Glazed Trout Bake',
-  'fish,snowberry,vegetable': 'Snowberry Pond Trout Stew',
+  'honey,vegetable': 'Honey Roasted Turnip',
+  'pine,vegetable': 'Stuffed Turnip',
+  'fish,pine': 'Nut-Crusted Fish',
+  'fish,vegetable': 'Turnip & Fish Chowder',
+  'fish,honey,vegetable': 'Honey-Glazed Fish Bake',
+  'fish,snowberry,vegetable': 'Snowberry Pond Fish Stew',
 }
 const recipeKey = ids => [...ids].sort().join(',')
 const LEAD = ['fish', 'vegetable', 'flower', 'honey', 'pine', 'snowberry']
@@ -96,7 +96,7 @@ function figure(id) {
     pine: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 16 9l2 5-6 6.5-6-6.5 2-5Z" fill="#b07a43"/><path d="m12 4.5 3.4 4.8L12 14l-3.4-4.7Z" fill="#815138"/><path d="M7 14.5 12 20l5-5.5" stroke="#5d3a24" stroke-width="1.2" fill="none"/></svg>',
     honey: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 9h8l1.4 9.5c-1.6 1.5-9 1.5-10.8 0Z" fill="#e8a63a" stroke="#815138" stroke-width="1.4"/><path d="M8.2 12.5c2.4 1.6 5.2 1.6 7.6 0" stroke="#fff7e4" stroke-width="1.2" fill="none"/><path d="M7.4 8.4h9.2L19 6.5" stroke="#246654" stroke-width="1.6" fill="none"/><ellipse cx="19.4" cy="6.2" rx="1.6" ry="1" fill="#c98a2c"/></svg>',
     flower: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11c-3.2-1-3.5-5 0-5.8 3.5.8 3.2 4.8 0 5.8Zm0 0c1 3.2 5 3.5 5.8 0-.8-3.5-4.8-3.2-5.8 0Zm0 0c3.2 1 3.5 5 0 5.8-3.5-.8-3.2-4.8 0-5.8Zm0 0c-1-3.2-5-3.5-5.8 0 .8 3.5 4.8 3.2 5.8 0Z" fill="#9fc7dd"/><circle cx="12" cy="11" r="2.2" fill="#fff7e4" stroke="#815138" stroke-width="1"/></svg>',
-    vegetable: '<svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="15" rx="6.6" ry="5" fill="#e7a85d"/><path d="M7.5 13.6c2 1.6 7 1.6 9 0M8 16.5c1.8 1.1 6 1.1 8 0" stroke="#b07a43" stroke-width="1" fill="none"/><path d="M12 10V4.4" stroke="#246654" stroke-width="2"/><path d="M11 7.5c-3 0-4-1.5-4-3 2 0 3.4.9 4 3Zm2 0c3 0 4-1.5 4-3-2 0-3.4.9-4 3Z" fill="#64a06d"/></svg>',
+    vegetable: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13C5 5 19 5 19 13Q19 17 12 22Q5 17 5 13" fill="#ffebbf" stroke="#815138"/><path d="M5 13C5 5 19 5 19 13Q12 16 5 13" fill="#d16b84"/><path d="M12 10Q4 9 5 3Q10 2 12 8Q14 1 19 2Q20 8 12 10" fill="#438346"/></svg>',
     fish: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12c3-4 8-5.5 12.6-2.6L20 6l.6 6-.6 6-3.4-3.4C12 17.5 7 16 4 12Z" fill="#8fc4c0" stroke="#815138" stroke-width="1.2"/><circle cx="8.2" cy="11" r="1" fill="#41291d"/><path d="M10 14.6c1.4.8 3 .8 4.4 0" stroke="#246654" stroke-width="1" fill="none"/></svg>',
   }[id] ?? ''
 }
@@ -279,7 +279,18 @@ export function open(ctx) {
       const stars = make('small', 'cook-recipe-stars', STARS[best[key]])
       stars.setAttribute('aria-label', `${best[key]} of 3 stars`)
       const extras = make('small', 'cook-recipe-fixings', ids.map(id => LABELS[id]).join(' + ') + (missing.length ? ' · Gather ' + missing.map(id => LABELS[id]).join(' and ') : ''))
-      row.append(title, stars, extras)
+      const repeat = make('button', 'cook-repeat', missing.length ? 'Missing ingredients' : 'Cook again')
+      repeat.type = 'button'
+      repeat.disabled = missing.length > 0
+      repeat.setAttribute('aria-label', `${repeat.textContent} · ${title.textContent}`)
+      repeat.addEventListener('click', () => {
+        if (disposed || phase === 'cooking' || !ids.every(available)) return
+        picks.clear()
+        for (const id of ids) picks.add(id)
+        start()
+        action.focus?.()
+      })
+      row.append(title, stars, extras, repeat)
       recipes.append(row)
     }
     // Hiding or emptying a control that had focus must not drop the keyboard.

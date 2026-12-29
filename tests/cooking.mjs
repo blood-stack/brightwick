@@ -291,7 +291,7 @@ assert.equal(restore({meals: 50000}).meals, 9999)
   assert.equal(ctx.bag.fish, 0)
   assert.equal(ctx.bag.flower, 1)
   assert.deepEqual(ctx.state.recipes[0].ingredients.sort(), ['fish', 'snowberry', 'vegetable'])
-  assert.match(ctx.state.recipes[0].name, /Pond Trout Stew/)
+  assert.match(ctx.state.recipes[0].name, /Pond Fish Stew/)
   assert.equal(ctx.state.recipes.length, 2)
   assert.equal(find(root, 'cook-chip-fish').disabled, true, 'an empty fixing cannot be picked again')
 }
@@ -408,9 +408,26 @@ for (let actor = 0; actor < 4; actor++) {
   start(handle)
   inZone(handle, clock())
   find(root, 'cook-action').dispatch('click')
-  assert.equal(ctx.state.recipes[0].name, 'Squash & Trout Chowder')
+  assert.equal(ctx.state.recipes[0].name, 'Turnip & Fish Chowder')
   assert.deepEqual(ctx.bag, {fish: 0, vegetable: 0, meal: 1})
   assert.match(find(root, 'cook-recipe-fixings').textContent, /Gather/)
 }
 assert.deepEqual(restore({best: {'fish,fish': 3, bogus: 1, pine: -1}}), fresh)
+
+{
+  const legacy = {recipes: [{name: 'Squash & Trout Chowder', ingredients: ['fish','vegetable'], stars: 2}]}
+  const {root, handle, ctx} = host({state: legacy, bag: {fish: 1, vegetable: 1, meal: 0}})
+  const repeat = find(root, 'cook-repeat')
+  assert.ok(repeat && !repeat.disabled)
+  repeat.dispatch('click')
+  assert.deepEqual(handle.frame(0).picks, ['fish', 'vegetable'])
+  assert.equal(handle.frame(0).phase, 'cooking')
+  inZone(handle, clock())
+  find(root, 'cook-action').dispatch('click')
+  assert.equal(ctx.state.recipes[0].name, 'Turnip & Fish Chowder')
+  assert.equal(ctx.state.recipes[1].name, 'Squash & Trout Chowder')
+  assert.equal(find(root, 'cook-repeat').disabled, true)
+  assert.match(find(root, 'cook-recipe-fixings').textContent, /pond fish and turnip/)
+  assert.deepEqual(handle.frame(0).picks, ['snowberry'])
+}
 console.log('Cooking timings, combinations, best ratings, baskets, saves and all four walkers passed')

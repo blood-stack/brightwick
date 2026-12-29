@@ -13,3 +13,15 @@ test "kitchen keeps the floor clear and puts a hood over the cooking spot" {
     interior(mut room,2)
     assert room.indices.len() < 45000
 }
+
+test "green turnip leaves sit on the stove prep board" {
+    let m = mesh()
+    hearth(mut m)
+    let leafy = false
+    for v in m.vertices {
+        if v.x > -2.4 && v.x < -1.5 && v.z > -3.5 && v.y > 1.4 && v.y < 1.8 {
+            if (v.rgba >> 8 & 255) > (v.rgba & 255) { leafy = true }
+        }
+    }
+    assert leafy
+}
