@@ -33,7 +33,7 @@ body:has(#activity[open]) :is(header,#tools,#stick,#talk,#action,#labels,#contro
 #activity button:disabled{cursor:default}
 #activity .activity-head{display:flex;align-items:center;gap:8px;justify-content:space-between;padding:10px 0;position:sticky;top:0;z-index:3;background:#fffaeb}
 #activity h2{font:bold 24px/1.15 Georgia;margin:0;color:#573423}
-#activity #cancel{border:0;box-shadow:none;font:600 30px/1 system-ui;color:#6c422a;background:#f5e4c6;flex:0 0 43px;min-height:43px}
+#activity #cancel{border:0;box-shadow:none;font:600 30px/1 system-ui;color:#6c422a;background:#f5e4c6;flex:0 0 44px;min-height:44px}
 #activity #cancel:hover{background:#ffd986}
 #activity-body{outline:none}
 #activity :focus-visible:not(#activity-body),#tools :focus-visible,#action:focus-visible{outline:3px solid #197364;outline-offset:3px}

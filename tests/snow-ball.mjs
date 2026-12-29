@@ -3,7 +3,7 @@ import {progress} from '../web/village-state.js'
 import * as story from '../web/snow-ball.js'
 
 const modules={story}
-for(const id of ['greenhouse','cooking','fishing','decorating','paving','boutique','achievements'])
+for(const id of ['greenhouse','cooking','fishing','decorating','paving','boutique','achievements','market'])
   modules[id]=await import('../web/'+id+'.js')
 function load(raw) {
   const data=progress({getItem:()=>JSON.stringify({version:1,...raw})},modules)
@@ -164,3 +164,9 @@ story.update(bad)
 assert.equal(story.recommendFavor(bad,0).actorId,1)
 assert.equal(story.recommendFavor(legacy,0),null)
 console.log('Snow Ball actions, recommendations, old saves, skip and replay passed')
+
+const yard=load({market:{version:1,pieces:[{kind:'lantern',x:-13,z:-13}]}})
+assert.deepEqual(yard.story.done,['kevin'])
+assert.equal(story.scene(yard,'kevin').feature,'market')
+yard.market.pieces=[]
+assert.deepEqual(load(yard).story.done,['kevin'])

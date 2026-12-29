@@ -1,0 +1,22 @@
+namespace brightwickcore
+
+test "village trinkets rest on snow, take paint and stay inside placement bounds" {
+    for id in 0i32..8i32 {
+        let m = mesh()
+        trinket(mut m,id,0x123456)
+        assert m.indices.len() > 0 && m.indices.len() <= 720
+        let painted = false
+        let low = 1.0f32
+        let high = 0.0f32
+        let width = if id == 2 { 0.725f32 } else { 0.5f32 }
+        let depth = if id == 6 { 0.725f32 } else { 0.5f32 }
+        for v in m.vertices {
+            if (v.rgba & 0xffffff) == 0x563412 { painted = true }
+            if v.y < low { low = v.y }
+            if v.y > high { high = v.y }
+            assert v.x >= -width && v.x <= width && v.z >= -depth && v.z <= depth
+        }
+        assert painted && low >= -0.0001 && low < 0.001
+        if id == 3 { assert high >= 0.65 && high < 0.67 }
+    }
+}

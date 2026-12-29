@@ -371,3 +371,17 @@ The short landscape capture showed the six paint swatches touching each other an
 The compact paint test measured 29 px wide buttons with off-center chips. The old editor also hid the newer-save warning. Keeping the same warning in the active modal fixed the standalone 320×568 probe. A proposed compact floor control suppressed keyboard focus. A wrapper input memory does not apply here. Keep arrow navigation opening the map and place the optional map below the direct actions.
 
 All five layouts passed the continuous five-cell stroke, one undo, turn and drop checks. The compact tests also covered cancellation and a future feature version in the editor. Restoring the keyboard map opening fixed the focus assertion and keeping the draft orientation separate kept existing tests green.
+
+### Winter market integration
+
+The new collision tests passed, but putting the market after the snow surface broke the native ground-last assertion. It observed a 9.705 m offset in the final vertices instead of the 40 m edge. The console memory does not apply. Draw the shop before the snow and retain two distinct fade ranges.
+
+The 24-model budget test drew only 22. A direct engine query confirmed the proposed (-8,12) and (-8,13) plots were both under the new stall. The frozen research budget memory did not apply. Generate 24 distinct free sites and retain the full geometry equality assertion.
+
+Chrome rejected the market close target at both 1366×768 and 320×568. The fourth rotated visit also missed the swing prompt in landscape. The returned trading memory is unrelated. Measure the button's true footprint and compare the restored approach with physical clearance for each orientation before retesting.
+
+The 44 px close button and a front approach relative to the piece passed Chrome. Inspection of the map shows six shadows without trees. A swing fades during a staged seat even when its front is open. The PDF dialog memory is unrelated. Compare the group ranges, the yard test frame and the real obscuration pass.
+
+The market overview originally submitted zero of 48 fence sections. Applying the existing photo visibility pass restores all 48 and the six pines. A stage flag protects the two open seats, then free photo orbit re-enables occlusion. Side-by-side inspection of lantern and mailbox revealed the walker still hiding the small prop during a front approach. Terminal projection memory does not apply. Check the horizontal separation of both subjects for each turn and approach.
+
+The first relative-angle assertion reproduced a hidden lantern. Frame the camera from the closer side of the painted front and shift the target toward the walker. All 64 angle checks and desktop and touch captures now separate the player and the small props.

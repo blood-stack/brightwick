@@ -352,6 +352,7 @@ function loop(now) {
       metrics.player=world.actor
       metrics.dance=world.dance
       metrics.props=data.parts?.length??0
+      metrics.fences=data.scene[11]
       metrics.ready=true
       if(metrics.record) metrics.frames.push([ms,simulated-begin,performance.now()-simulated,stats.gpuMs,stats.calls,stats.triangles,width,height,level])
     }

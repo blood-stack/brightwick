@@ -115,3 +115,7 @@ Run `node scripts/village-chrome.cjs URL story` and repeat with `SMALL=1`. Check
 ### Village lighting
 
 Run `node scripts/village-chrome.cjs URL daylight` on desktop, portrait and landscape, then with `SMALL=1`. Look for blue-white snow in the morning, peach sunlight late in the day, golden windows at night, a readable walker and warm interiors. Use `SCREEN=desktop node scripts/village-chrome.cjs URL whole-day` for a complete unaccelerated five-minute cycle and photo pause. Use `saves` for two-tab protection. The clock only appears in Menu.
+
+### Snow Market
+
+Run `node scripts/village-chrome.cjs URL market market-walk market-all` and repeat with `SMALL=1`. These cases visit the striped stall, rotate and paint an arch, use the map, move, return, undo and reload. Inspect the interaction images for 13 shapes. A swing or toadstool stays opaque while seated. Test a side approach to the mailbox and a photo from the swing. The overview must show the trees, fences and exits. Use `node tests/yard.mjs` for the 24-piece plus 160-path stress case.

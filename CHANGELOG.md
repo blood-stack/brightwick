@@ -1,5 +1,11 @@
 # Brightwick changelog
 
+## v1.9.4
+
+- Visit Snow Market or press O for five structures and eight smaller decorations. Pick a paint, turn the real model and place up to 24 free pieces. Tap the map to move one, return it or undo.
+- Walk up to any piece to play. Ride the swing, light an arch, water a flower box or set out pancakes. Dressing the yard counts for Kevin’s Snow Ball favor.
+- Keep open paths through the village and underneath the arch and pavilion. Existing paths under the new stall move to nearby open squares. Older builds leave the new layout alone.
+
 ## v1.9.3
 
 - Turn a chair before setting it down. Drag furniture onto the floor to preview it and release to place. Pine, Cranberry and Moonlit now change the walls and lanterns too.

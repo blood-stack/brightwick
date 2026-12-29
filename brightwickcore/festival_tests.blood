@@ -1,0 +1,32 @@
+namespace brightwickcore
+
+test "festival structures fit their plots and leave the paths open" {
+    for id in [0i32,1,2,3,4,5] {
+        let m = mesh()
+        festival(mut m,id,0x123456)
+        let ground = false
+        let tall = false
+        let paint = false
+        let seat = false
+        for v in m.vertices {
+            assert v.y >= -0.001 && v.y <= 4.6
+            if id == 0 {
+                assert v.x >= -1.901 && v.x <= 1.901 && v.z >= -0.801 && v.z <= 0.801
+            } else {
+                assert v.x >= -1.75 && v.x <= 1.75 && v.z >= -1.75 && v.z <= 1.75
+            }
+            if id == 1 && v.y < 2.0 { assert v.x < -0.86 || v.x > 0.86 }
+            if id == 2 && v.y < 2.0 {
+                assert (v.x < -0.95 || v.x > 0.95) && (v.z < -0.95 || v.z > 0.95)
+            }
+            if v.y < 0.001 { ground = true }
+            if v.y > 2.3 { tall = true }
+            if (v.rgba & 0xffffff) == 0x563412 { paint = true }
+            if v.y > 0.649 && v.y < 0.651 && v.z > 0.25 && v.x > 0.9 { seat = true }
+        }
+        assert tall && ground && paint
+        if id == 4 { assert seat }
+        if id == 0 { assert m.indices.len() <= 2850 }
+        else { assert m.indices.len() <= 1680 }
+    }
+}

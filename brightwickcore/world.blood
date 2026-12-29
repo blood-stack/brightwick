@@ -37,7 +37,7 @@ priv fn pile(i: u64) -> math.Vec2 {
 }
 
 pub fn count(group: i32) -> i32 {
-    let counts: [i32;8] = [1, BORDER_PINES+6, 48, 30, 112, 1, 13, 3]
+    let counts: [i32;8] = [1, BORDER_PINES+6, 48, 30, 64, 1, 13, 3]
     counts[group.to_u64()]
 }
 
@@ -119,7 +119,10 @@ pub fn courtyard(mut m: Mesh, parked: bool, stars: i32) {
     end_object(mut m)
     plaza(mut m)
     end_object(mut m)
+    yard_mesh(mut m,8,-10.0,12.0,0,0xb13557)
+    end_object(mut m)
     block_world(mut m,0.0,-0.26,0.0,80.0,0.5,80.0,0xdceaf7)
+    end_object(mut m)
 }
 
 pub fn world(mut m: Mesh, group: i32) {
@@ -129,7 +132,7 @@ pub fn world(mut m: Mesh, group: i32) {
         pine_trunk(mut m,group == 1)
         for j in 0..3 {
             let k = j.to_f32()
-            let steps: u64 = if group == 4 { 6 } else { 14-2*j }
+            let steps: u64 = if group == 4 { 6 } else { if j == 0 { 10 } else { 8 } }
             pine_layer(mut m,steps,1.43+k*0.92,1.64-k*0.32,k*1.17,j == 2)
         }
     } else if group == 2 {
@@ -143,14 +146,14 @@ pub fn world(mut m: Mesh, group: i32) {
         }
         block_world(mut m,0.0,0.83,0.0,3.0,0.05,0.12,0xf6fbff)
     } else if group == 3 {
-        for j in 0..5 {
+        for j in 0..3 {
             let k = j.to_f32()
-            let x = 0.6*std.f32.sin(k*2.5)
-            let z = 0.36*std.f32.cos(k*2.5)
+            let x = (k-1.0)*0.63
+            let z = if j == 1 { 0.22f32 } else { -0.12f32 }
             let y = 0.5-0.28*x.abs()
             part(mut m,5,x,y,z,1.1,0.96,1.0,0.0,k,0.0,0x39694d,0)
             part(mut m,5,x,y+0.29,z,1.08,0.53,0.97,0.0,k,0.0,0xf6fbff,0)
-            part(mut m,5,x,y+0.15,z+0.43,0.14,0.14,0.14,0.0,k,0.0,0xc52a42,0)
+            part(mut m,6,x,y+0.15,z+0.43,0.14,0.14,0.14,0.0,k,0.0,0xc52a42,0)
         }
     } else if group == 5 {
         let d = BALL_RADIUS*2.0

@@ -1,3 +1,4 @@
+import {yardView} from './yard-view.js'
 import {cast} from './characters.js'
 import {modelAt,frameActivity} from './scene.js'
 import {bench} from './landmarks.js'
@@ -69,6 +70,7 @@ export function open(ctx) {
   const {root,state,landmark:prop,actor,reducedMotion:still}=ctx
   const {kind,index,x,z}=prop
   const seated=kind==='bench', tossing=kind==='snowplay'
+  const yard=kind==='yard', resting=yard && ['swing','mushroom'].includes(prop.piece.kind)
   const star=ctx.model('guide',0)
   const makeRound=()=>volley(index,x,z,still)
   let round=tossing?makeRound():null
@@ -76,9 +78,16 @@ export function open(ctx) {
   root.innerHTML='<button id="play-photo" aria-label="Take a photo (V)" title="Photo (V)"></button><button id="play-next"></button>'
   const photo=root.querySelector('#play-photo'), button=root.querySelector('#play-next')
   photo.append(document.querySelector('#camera svg').cloneNode(true))
+  if(yard){
+    const edit=document.createElement('button')
+    edit.id='play-edit'
+    edit.textContent='Move'
+    edit.onclick=ctx.moveDecoration
+    root.append(edit)
+  }
   function label() {
     const ready=round?.label==='Catch!'
-    const text=seated?'With '+cast[friend].name+'  ↻':!tossing?prop.verb+'  ↻':
+    const text=resting?'Get up':seated?'With '+cast[friend].name+'  ↻':!tossing?prop.verb+'  ↻':
       round.finished?(round.score===3?'Perfect!':'Splat!')+'  ↻':round.label
     const message=text==='Get ready…'?'Tap on gold':text
     if(button.textContent!==message) button.textContent=message
@@ -89,6 +98,7 @@ export function open(ctx) {
       round?.finished?'Play again':message)
   }
   function act(){
+    if(resting) return ctx.close()
     if(seated) {
       do { friend=(friend+1)%4 } while(friend===actor)
     } else if(round) {
@@ -102,7 +112,9 @@ export function open(ctx) {
     label()
   }
   function view(frame,w,h){
-    if(seated) rest(frame,w,h,friend,ms,still)
+    if(yard){
+      if(yardView(frame,w,h,prop.piece,ms,still,ctx.model)) moveShadow(frame,actor)
+    } else if(seated) rest(frame,w,h,friend,ms,still)
     else if(round) {
       round.view(frame,w,h)
       moveShadow(frame,actor)

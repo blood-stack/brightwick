@@ -130,10 +130,10 @@ for(const place of [{room:1,x:3,z:null,yaw:1},{room:9,x:0,z:0,yaw:0},{room:1,x:1
 local[key]='{"version":3,"actor":1}'
 assert.equal(progress(local,modules).restart(),false)
 assert.equal(local[key],'{"version":3,"actor":1}')
-local[key]='{"version":1,"layout":4,"actor":1}'
+local[key]='{"version":1,"layout":5,"actor":1}'
 assert.equal(progress(local,modules).save(),false,'preserve a later layout')
 assert.equal(progress(local,modules).restart(),false)
-assert.equal(local[key],'{"version":1,"layout":4,"actor":1}')
+assert.equal(local[key],'{"version":1,"layout":5,"actor":1}')
 assert.equal(blocked.restart(),false)
 console.log('Autosave checkpoint, stale tab protection, restart isolation and blocked storage passed')
 
@@ -145,7 +145,7 @@ const displaced=[
 ]
 storage[key]=JSON.stringify({version:1,layout:2,paving:{tiles:displaced}})
 const village=progress(storage,{paving})
-assert.equal(village.layout,3)
+assert.equal(village.layout,4)
 assert.equal(village.paving.tiles.length,displaced.length)
 assert.ok(village.paving.tiles.some(t=>t.color===0xd9a45f && t.turn===3 && (t.x!==-10 || t.z!==4)))
 assert.deepEqual(village.paving.tiles.find(t=>t.color===0x8a5570),displaced.at(-1))
@@ -230,7 +230,7 @@ const next=progress(local,{...features,sledding:{restore:r=>({score:r?.score,ver
 assert.equal(next.sledding.score,84)
 assert.ok(next.save())
 assert.ok(next.restart())
-assert.deepEqual(JSON.parse(local[key]),{version:1,layout:3})
+assert.deepEqual(JSON.parse(local[key]),{version:1,layout:4})
 for(const future of [{version:5},{version:1,layout:12},{version:1,greenhouse:{version:2,pots:[]}},
   {version:1,story:{version:8,done:['kevin']}}]) {
   const original=local[key]=JSON.stringify(future)

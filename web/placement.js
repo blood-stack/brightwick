@@ -9,10 +9,11 @@ export function placement(model) {
   return prop=>{
     if(!prop || prop.invalid || prop.occupied) return null
     const {kind,x,z,turn=0,color}=prop
-    const id=kinds[kind]
-    if(!id) return null
-    const key=[id,turn,color].join()
-    if(!meshes.has(key)) meshes.set(key,model('decor',id,turn,color))
+    const family=prop.family??'decor'
+    const id=prop.id??kinds[kind]
+    if(id==null) return null
+    const key=[family,id,turn,color].join()
+    if(!meshes.has(key)) meshes.set(key,model(family,id,turn,color))
     return modelAt(meshes.get(key),x,kind==='path'?.045:.026,z)
   }
 }
@@ -44,7 +45,7 @@ export function bindPlacement(dialog,session,camera) {
     if(cell) {
       if(brush && pointer!=null) {
         for(const p of last?stroke(last,cell):[cell]) session.point(...p,true)
-      } else session.point(...cell,release)
+      } else session.point(...cell,release,pointer!=null)
     }
     last=cell
   }

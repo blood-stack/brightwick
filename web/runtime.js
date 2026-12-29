@@ -1,4 +1,4 @@
-import {edge} from './landmarks.js'
+import {edge,yardKinds} from './landmarks.js'
 import {footprints} from './footprints.js'
 
 // Round absolute timestamps once. A tick costs exactly one million scaled units.
@@ -33,8 +33,8 @@ export function cameraZoom() {
   }
 }
 
-const families = ['garden','kitchen','fish','tackle','guide','decor']
-const kinds = ['','path','sprout','bloom','vegetable','chair','table','lamp','vase']
+const families = ['garden','kitchen','fish','tackle','guide','decor','festival','trinkets']
+const kinds = ['','path','sprout','bloom','vegetable','chair','table','lamp','vase',...yardKinds]
 
 export async function owner(bytes) {
   const {instance:{exports:e}} = await WebAssembly.instantiate(bytes)
@@ -49,19 +49,19 @@ export async function owner(bytes) {
   // The original courtyard stays resident when an interior replaces group zero.
   const objects = scene+groups*16
   const original = new Uint32Array(e.memory.buffer,objects,40).slice()
-  const props = base + e.capacity() - 160*20
+  const props = base + e.capacity() - 184*20
   function allowed(place,x,z) {
     return Number.isInteger(x) && Number.isInteger(z) && Math.abs(x)<edge && Math.abs(z)<edge &&
       Boolean(e.placeable(place,x,z))
   }
   function arrange(place, items, wear, stars=0, variant=0) {
     if (![0,1,2,3].includes(place)) throw Error('Unknown village room')
-    const rows = new Int32Array(e.memory.buffer,props,160*5)
+    const rows = new Int32Array(e.memory.buffer,props,184*5)
     let n=0
     for (const {kind,x,z,turn=0,color=0xffffff} of items) {
       if (!Number.isInteger(x) || !Number.isInteger(z) || Math.abs(x)>=edge || Math.abs(z)>=edge) continue
       rows.set([kinds.indexOf(kind),x,z,turn,color],n*5)
-      if (++n===160) break
+      if (++n===184) break
     }
     if (wear) {
       if (wear.length!==4 || !wear.every(id=>[0,1,2].includes(id))) throw Error('Unknown outfit')

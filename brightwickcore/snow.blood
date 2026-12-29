@@ -15,7 +15,7 @@ struct Snowball {
 }
 
 fn snow_clear(g: Game, pusher: i32, p: math.Vec2) -> bool {
-    if !clear(p, g.snow.size) { return false }
+    if !clear(p, g.snow.size) || !yard_clear(g,p,g.snow.size) { return false }
     for i in 0i32..4i32 {
         let gap = g.snow.size + radius(i)
         if i != pusher && p.distance_sq(point(g.now[i.to_u64()])) < gap*gap { return false }

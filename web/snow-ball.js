@@ -21,7 +21,7 @@ export function restore(raw) {
 export function update(data) {
   const {bag,greenhouse,fishing,cooking,paving,decorating,achievements:{earned}}=data
   const evidence=[
-    paving.tiles.length || decorating.pieces.length || earned.includes('stone') || earned.includes('nest'),
+    paving.tiles.length || decorating.pieces.length || data.market?.pieces.length || earned.includes('stone') || earned.includes('nest'),
     greenhouse.picked.length || bag.flower || earned.includes('petal'),
     fishing.total || fishing.records.some(Boolean) || bag.fish || earned.includes('bite'),
     cooking.meals || Object.keys(cooking.best??{}).length || bag.meal || earned.includes('supper')
@@ -65,6 +65,9 @@ export function scene(data,id) {
   if(!done.includes(id)) return null
   const reply=(feature,text)=>({id,speaker:friends.indexOf(id),feature,text})
   if(id==='kevin') {
+    if(data.market?.pieces.length || (!data.paving.tiles.length && !data.decorating.pieces.length &&
+        !data.achievements.earned.includes('stone') && !data.achievements.earned.includes('nest')))
+      return reply('market','I dressed up the yard. Our guest rolled a full lap to see it from every side!')
     if(data.decorating.pieces.length || (!data.paving.tiles.length && data.achievements.earned.includes('nest')))
       return reply('decorating','I offered our guest a seat. It sat on my feet. I’m the chair now.')
     return reply('paving','I marked the way in stones. Our guest followed me home. Twice.')

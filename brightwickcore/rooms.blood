@@ -2,6 +2,7 @@ namespace brightwickcore
 
 pub fn set_room(mut g: Game, room: i32) {
     assert room >= 0 && room <= 3
+    g.plot_count = 0
     g.furniture = [false; 63]
     if room == g.room { return }
     let i = g.player.to_u64()

@@ -313,7 +313,7 @@ v1.9.0 · Bench portraits (9/10/9/10/10 = 48) and snow catch (9/9/10/9/10 = 47).
 
 ## Morning release
 
-Freeze features at the work already under way. Close out the garden pairs, supper club, pond shoals, woven clothes, cottage and room details, outdoor store and interactive scenery. Keep the compact HUD, 36 m square, five-minute day, original four friends and protected saves. Use one Astra medium reviewer. Spend the remaining time through 08:00 Toronto on first-play clarity, touch, camera, collision and save checks. Reserve 07:30–08:00 Toronto for final verification and release. Roll back the web build by its verified tag if a release check fails. Keep players’ local storage intact.
+Freeze features at the work already under way. Close out the garden pairs, supper club, pond shoals, woven clothes, cottage and room details, outdoor store and interactive scenery. Keep the compact HUD, 36 m square, five-minute day, original four friends and protected saves. Use one Astra medium reviewer. Prioritize first-play clarity, touch, camera, collision and save checks. The final delivery budget now takes priority over the original morning window. Reserve time for production verification and the handoff. Roll back the web build by its verified tag if a release check fails. Keep players’ local storage intact.
 
 - [ ] Review each combined feature on desktop and small screens.
 - [ ] Verify navigation, performance, forward reads and old-save migration against the release build.
@@ -325,3 +325,5 @@ v1.9.1 · Greenhouse 675f82e (9/9/9/10/10 = 47), fishing 8dd4a99 (9/9/9/9/10 = 4
 v1.9.2 · Cottage details 1e816ff (8/9/9/10/10 = 46). Kept the wide paths. The approach, room, exit and immediate return prompt passed at all three doors on desktop, small portrait and short landscape. Rebuilt native scenery with 240 fewer triangles than v1.9.1.
 
 v1.9.3 · Furnishing 88ec106 (9/9/9/10/10 = 47), paths (9/9/10/9/10 = 47). Rebuilt the narrow phone palette and put direct rotation before the optional floor map. Real world-space drag previews passed in five layouts, with a single undo per path. The editor keeps storage warnings visible.
+
+v1.9.4 · Structures (9/9/10/9/10 = 47), small decorations (9/9/9/10/10 = 47). Thirteen free models fit the 24-piece yard. The stall, full-map view, close-up controls and interactive seats passed Chrome. Use one name between browse buttons to switch between sizes. Making the yard festive also satisfies Kevin’s favor. Keep active paths and 1.7 m gaps between decorations.

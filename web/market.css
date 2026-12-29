@@ -1,0 +1,38 @@
+#pack .activities:has(#market:not([hidden])){grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#pack .activities:has(#market:not([hidden])) button{font-size:12px}
+#pack .activities #market{grid-column:span 2;background:#f9e3cf;color:#783927}
+#pack .activities #market svg{color:#9b344b}
+#activity[data-feature="market"]{padding-inline:12px;padding-bottom:12px}
+#activity[data-feature="market"] .activity-head{padding-block:5px}
+#activity[data-feature="market"] h2{font-size:21px}
+#activity[data-feature="market"] .market-row{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:7px
+}
+#activity[data-feature="market"] .stock{grid-template-columns:44px 1fr 44px}
+#activity[data-feature="market"] .buy{grid-template-columns:1fr 1.38fr 1fr}
+#activity[data-feature="market"] .buy:has([hidden]){grid-template-columns:1fr 2fr}
+#activity[data-feature="market"] .market-row button{
+  min-height:44px;height:auto;box-shadow:0 2px #855130;padding:3px;font:750 13px/1.08 system-ui;
+  border:1.5px solid #a56c44;background:#ffefd1;border-radius:13px
+}
+#activity[data-feature="market"] .market-row button[hidden]{display:none}
+#activity[data-feature="market"] .market-row button:disabled{opacity:.57;box-shadow:none}
+#activity[data-feature="market"] .market-row button:hover:not(:disabled){background:#ffd975}
+#activity[data-feature="market"] .stock button{font:bold 28px/1 Georgia}
+#activity[data-feature="market"] #stock-item{font:bold 16px/1 Georgia;color:#613920;background:#f9e0bd}
+#activity[data-feature="market"] #stock-apply:not(:hover),
+#activity[data-feature="market"] #stock-map[aria-pressed=true]{background:#20634e;color:#fff7e6;border-color:#123e35}
+#activity #stock-color::before{
+  content:"";display:inline-block;width:13px;height:13px;border-radius:50%;margin:0 3px -2px 0;
+  background:var(--paint);border:1px solid #6f482d52;box-shadow:inset 1px 2px 2px #ffffff50
+}
+#activity #stock-tip{color:#61422c;text-align:center;font:650 12px/1.32 system-ui}
+#activity #play-edit{
+  position:fixed;top:max(14px,env(safe-area-inset-top));right:max(125px,calc(env(safe-area-inset-right) + 125px));
+  min-height:44px;padding-inline:14px;background:#fff5da;font:750 14px system-ui
+}
+@media(max-height:440px){
+  #activity[data-feature="market"] h2{font-size:17px}
+  #activity[data-feature="market"] .market-row button{font-size:12px}
+  #activity[data-feature="market"] #stock-item{font-size:14px}
+}

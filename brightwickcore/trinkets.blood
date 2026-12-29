@@ -1,0 +1,154 @@
+namespace brightwickcore
+
+priv const TRINKET_SNOW: u32 = 0xfff7e7
+
+priv fn garden_post(mut m: Mesh, color: u32) {
+    board(mut m,0.0,0.5,0.0,0.14,1.0,0.14,color)
+    board(mut m,0.0,0.09,0.0,0.31,0.18,0.31,TIMBER)
+    board(mut m,0.0,0.2,0.0,0.23,0.06,0.23,BRASS)
+}
+
+priv fn garden_lantern(mut m: Mesh, color: u32) {
+    garden_post(mut m,color)
+    board(mut m,0.0,0.94,0.0,0.26,0.15,0.26,BRASS)
+    board(mut m,0.0,1.04,0.0,0.49,0.09,0.49,MOSS)
+    part(mut m,0,0.0,1.32,0.0,0.36,0.48,0.36,0.0,0.0,0.0,0xffdf7b,6)
+    for x in [-0.18f32,0.18] {
+        for z in [-0.18f32,0.18] {
+            board(mut m,x,1.32,z,0.05,0.49,0.05,MOSS)
+        }
+    }
+    board(mut m,0.0,1.43,0.0,0.39,0.035,0.39,BRASS)
+    board(mut m,0.0,1.58,0.0,0.56,0.06,0.56,BRASS)
+    part(mut m,6,0.0,1.78,0.0,0.86,0.35,0.86,0.0,0.7854,0.0,color,0)
+    part(mut m,6,0.0,1.85,0.0,0.61,0.24,0.61,0.0,0.7854,0.0,TRINKET_SNOW,0)
+    part(mut m,5,0.0,1.98,0.0,0.16,0.19,0.16,0.0,0.0,0.0,BRASS,0)
+}
+
+priv fn gift_box(mut m: Mesh, x: f32,z: f32,h: f32, paper: u32,ribbon: u32) {
+    board(mut m,x,h*0.5,z,0.42,h,0.42,paper)
+    board(mut m,x,h,z,0.45,0.09,0.45,paper)
+    board(mut m,x,h*0.5+0.025,z,0.085,h+0.05,0.46,ribbon)
+    board(mut m,x,h*0.5+0.026,z,0.46,h+0.052,0.085,ribbon)
+    for s in [-1.0f32,1.0] {
+        part(mut m,5,x+s*0.09,h+0.11,z,0.24,0.125,0.14,0.0,0.0,s*0.48,ribbon,0)
+    }
+    part(mut m,0,x,h+0.11,z,0.105,0.105,0.15,0.0,0.0,0.7854,BRASS,0)
+}
+
+priv fn winter_box(mut m: Mesh, color: u32) {
+    board(mut m,0.0,0.16,0.0,1.27,0.32,0.46,color)
+    board(mut m,0.0,0.315,0.0,1.36,0.08,0.52,CEDAR)
+    board(mut m,0.0,0.36,0.0,1.32,0.045,0.48,TRINKET_SNOW)
+    for s in [-1.0f32,1.0] {
+        board(mut m,s*0.5,0.15,0.0,0.065,0.3,0.48,BRASS)
+    }
+    for x in [-0.42f32,0.0,0.42] {
+        let y = if x == 0.0 { 0.77f32 } else { 0.63f32 }
+        let petal: u32 = if x == 0.0 { 0xffac44 } else { 0xf34c72 }
+        board(mut m,x,y*0.5+0.18,0.0,0.045,y-0.36,0.045,MOSS)
+        part(mut m,0,x+0.07,0.45,0.0,0.21,0.07,0.1,0.0,0.0,0.5,0x46ad79,0)
+        for a in [-0.7854f32,0.7854] {
+            part(mut m,0,x,y,0.0,0.34,0.126,0.12+a*0.004,0.0,0.0,a,petal,0)
+        }
+        board(mut m,x,y,0.0,0.13,0.13,0.16,0xffee9b)
+    }
+}
+
+priv fn toadstool(mut m: Mesh, color: u32) {
+    part(mut m,4,0.0,0.225,0.0,0.52,0.45,0.52,0.0,0.0,0.0,0xffdb9e,0)
+    part(mut m,2,0.0,0.38,0.0,0.74,0.1,0.74,0.0,0.0,0.0,color,0)
+    part(mut m,4,0.0,0.535,0.0,0.94,0.23,0.94,0.0,0.0,0.0,0xd93938,0)
+    for i in 0..6 {
+        let a = i.to_f32()*1.047198
+        part(mut m,9,0.24*std.f32.sin(a),0.649,0.24*std.f32.cos(a),0.13,0.023,0.13,0.0,0.0,0.0,TRINKET_SNOW,0)
+    }
+    for s in [-1.0f32,1.0] {
+        board(mut m,s*0.085,0.205,0.207,0.045,0.074,0.038,0x482340)
+        board(mut m,s*0.14,0.15,0.182,0.065,0.028,0.058,0xff8574)
+    }
+}
+
+priv fn post_box(mut m: Mesh, color: u32) {
+    garden_post(mut m,TIMBER)
+    board(mut m,0.0,1.0,0.0,0.64,0.09,0.79,BRASS)
+    board(mut m,0.0,1.24,0.0,0.56,0.43,0.72,color)
+    board(mut m,0.0,1.46,0.0,0.68,0.09,0.82,MOSS)
+    board(mut m,0.0,1.52,0.0,0.65,0.06,0.8,TRINKET_SNOW)
+    board(mut m,0.0,1.33,0.365,0.44,0.068,0.025,0x442437)
+    board(mut m,0.0,1.255,0.39,0.34,0.18,0.02,0xffe5aa)
+    for s in [-1.0f32,1.0] {
+        part(mut m,0,s*0.08,1.3,0.405,0.18,0.013,0.012,0.0,0.0,s*0.47,CEDAR,0)
+    }
+    part(mut m,0,0.0,1.26,0.42,0.064,0.064,0.02,0.0,0.0,0.7854,0xcf343b,0)
+    board(mut m,0.306,1.26,0.1,0.09,0.12,0.12,BRASS)
+    board(mut m,0.365,1.52,0.1,0.043,0.57,0.043,TIMBER)
+    board(mut m,0.365,1.72,-0.03,0.052,0.16,0.28,0xed3848)
+}
+
+priv fn bird_cottage(mut m: Mesh, color: u32) {
+    garden_post(mut m,CEDAR)
+    board(mut m,0.0,1.0,0.04,0.68,0.07,0.6,BRASS)
+    board(mut m,0.0,1.25,-0.06,0.5,0.45,0.42,color)
+    part(mut m,0,0.0,1.45,-0.06,0.35,0.35,0.4,0.0,0.0,0.7854,color,17)
+    for s in [-1.0f32,1.0] {
+        part(mut m,0,s*0.16,1.56,-0.06,0.5,0.085,0.57,0.0,0.0,-s*0.7854,MOSS,17)
+        part(mut m,0,s*0.16,1.614,-0.06,0.48,0.055,0.56,0.0,0.0,-s*0.7854,TRINKET_SNOW,0)
+    }
+    part(mut m,5,0.0,1.37,0.15,0.29,0.23,0.045,0.0,0.0,0.0,0x3c2030,0)
+    part(mut m,5,0.1,1.15,0.27,0.32,0.28,0.31,0.0,0.0,0.0,0xff853e,0)
+    part(mut m,5,0.1,1.24,0.3,0.26,0.23,0.26,0.0,0.0,0.0,0x385579,0)
+    for s in [-1.0f32,1.0] {
+        board(mut m,0.1+s*0.05,1.25,0.398,0.026,0.036,0.029,0x211830)
+    }
+    part(mut m,6,0.1,1.207,0.435,0.094,0.105,0.085,1.5708,0.0,0.0,BRASS,0)
+}
+
+priv fn toy_sleigh(mut m: Mesh, color: u32) {
+    for s in [-1.0f32,1.0] {
+        let x = s*0.305
+        board(mut m,x,0.043,0.0,0.079,0.086,1.22,BRASS)
+        part(mut m,0,x,0.126,0.622,0.08,0.085,0.23,-1.07,0.0,0.0,BRASS,0)
+        for z in [-0.34f32,0.34] {
+            board(mut m,x,0.17,z,0.095,0.19,0.11,TIMBER)
+        }
+        board(mut m,x,0.275,0.0,0.12,0.1,1.12,color)
+        part(mut m,0,x,0.49,-0.489,0.095,0.5,0.095,-0.27,0.0,0.0,color,17)
+    }
+    for i in 0..5 {
+        board(mut m,0.0,0.36,i.to_f32()*0.2-0.36,0.77,0.08,0.183,CEDAR)
+    }
+    board(mut m,0.0,0.614,-0.52,0.77,0.16,0.07,color)
+    board(mut m,0.0,0.714,-0.545,0.81,0.055,0.1,TRINKET_SNOW)
+    part(mut m,0,0.0,0.612,-0.48,0.107,0.107,0.035,0.0,0.0,0.7854,BRASS,0)
+}
+
+priv fn festive_fir(mut m: Mesh, color: u32) {
+    part(mut m,4,0.0,0.18,0.0,0.5,0.36,0.5,3.141593,0.0,0.0,color,0)
+    part(mut m,2,0.0,0.24,0.0,0.49,0.072,0.49,0.0,0.0,0.0,BRASS,0)
+    board(mut m,0.0,0.437,0.0,0.14,0.16,0.14,TIMBER)
+    for i in 0..3 {
+        let y = 0.795f32+i.to_f32()*0.26
+        let w = 0.98f32-i.to_f32()*0.2
+        part(mut m,3,0.0,y,0.0,w,0.62,w,0.0,0.0,0.0,if i == 1 { 0x278867 } else { MOSS },0)
+    }
+    part(mut m,3,0.0,1.47,0.0,0.36,0.36,0.36,0.0,0.0,0.0,TRINKET_SNOW,0)
+    for a in [-0.7854f32,0.7854] {
+        part(mut m,0,0.0,1.68,0.0,0.27,0.103,0.1+a*0.004,0.0,0.0,a,BRASS,6)
+    }
+}
+
+// Mesh-local origin sits on the ground. Front faces +Z.
+pub fn trinket(mut m: Mesh, id: i32, color: u32) {
+    if id == 0 { garden_lantern(mut m,color) }
+    else if id == 1 {
+        gift_box(mut m,-0.24,-0.09,0.57,color,0xffd36a)
+        gift_box(mut m,0.24,0.11,0.32,0xe95150,color)
+    }
+    else if id == 2 { winter_box(mut m,color) }
+    else if id == 3 { toadstool(mut m,color) }
+    else if id == 4 { post_box(mut m,color) }
+    else if id == 5 { bird_cottage(mut m,color) }
+    else if id == 6 { toy_sleigh(mut m,color) }
+    else if id == 7 { festive_fir(mut m,color) }
+}

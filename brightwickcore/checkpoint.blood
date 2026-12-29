@@ -15,7 +15,7 @@ pub fn resume_walk(mut g: Game, x: f32, z: f32, yaw: f32) -> bool {
     } else {
         let r = radius(g.player)
         let gap = r + g.snow.size
-        if !clear(p,r) || p.distance_sq(g.snow.center) < gap*gap { return false }
+        if !clear(p,r) || !yard_clear(g,p,r) || p.distance_sq(g.snow.center) < gap*gap { return false }
         for id in 0i32..4i32 {
             let spacing = r + radius(id)
             if id != g.player && p.distance_sq(point(g.now[id.to_u64()])) < spacing*spacing { return false }

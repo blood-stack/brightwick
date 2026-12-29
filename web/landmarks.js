@@ -1,6 +1,8 @@
 // Native world.blood positions for prompts and pre-Wasm validation.
 // The paving test compares every plot against the running engine.
 export const edge=18
+export const stall={x:-10,z:12,rx:1.78,rz:.76}
+export const yardKinds=['arch','pavilion','well','swing','mill','lantern','parcels','trough','mushroom','mailbox','birdhouse','sleigh','fir']
 export const bench={x:-9.5,z:4,rx:1.6,rz:.55}
 export const snowmen=[[-9.5,-1,.48],[9.5,-1,.48]]
 export const pines=[

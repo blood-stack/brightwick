@@ -1,4 +1,4 @@
-import {edge,bench,snowmen,pines} from './landmarks.js'
+import {edge,bench,snowmen,pines,stall} from './landmarks.js'
 
 // Brightwick courtyard paving editor.
 // Owns no DOM at module load and writes no storage directly; the host supplies
@@ -52,17 +52,19 @@ function winter(x,z) {
   return touches(x,z,bench) || WINTER.some(([a,b,r]) => (x-a)**2+(z-b)**2 < (r+CLEARANCE)**2)
 }
 
+export function freePlot(x,z) { return inside(x,z) && !blocked(x,z) }
+
 function blocked(x, z) {
   for (const door of [-7, 0, 7]) {
     if (Math.abs(x - door) < 1.5 && z >= -8 && z <= (door === 0 ? -4 : -3)) return true
   }
-  return FIXTURES.some(f => touches(x,z,f)) || winter(x,z) ||
+  return touches(x,z,stall) || FIXTURES.some(f => touches(x,z,f)) || winter(x,z) ||
     x*x+(z-10)**2 < (1.45+CLEARANCE)**2 || (x-6)**2+(z-3)**2 < (2.5+CLEARANCE)**2
 }
 
-function nearestPlot(point, allowed) {
+function nearestPlot(point, allowed, radius=4) {
   let nearest, best=Infinity
-  for(let dz=4;dz>=-4;dz--) for(let dx=-4;dx<=4;dx++) {
+  for(let dz=radius;dz>=-radius;dz--) for(let dx=-radius;dx<=radius;dx++) {
     const x=point.x+dx, z=point.z+dz, d=dx*dx+dz*dz
     if(d<best && inside(x,z) && !blocked(x,z) && allowed(x,z)) {
       nearest={x,z}
@@ -95,14 +97,15 @@ function usableTile(tile) {
 
 // Moving the bench and winter props can cover old paving. Reserve the
 // unchanged plots first, then shift only affected stones to free ground.
-export function movePaths(raw) {
+export function movePaths(raw, layout=2) {
   if (!Array.isArray(raw?.tiles)) return
   const saved = raw.tiles.slice(0,1024)
   const taken = new Set(saved.filter(usableTile).map(t => t.x+','+t.z))
   for (const t of saved) {
-    if (!t || !inside(t.x,t.z) || !safeColor(t.color) || !winter(t.x,t.z)) continue
-    if (Math.abs(t.x)>11 || Math.abs(t.z)>11) continue
-    const nearest=nearestPlot(t,(x,z)=>!taken.has(x+','+z))
+    if (!t || !inside(t.x,t.z) || !safeColor(t.color)) continue
+    const old=layout<3 && Math.abs(t.x)<=11 && Math.abs(t.z)<=11 && winter(t.x,t.z)
+    if(!old && !touches(t.x,t.z,stall)) continue
+    const nearest=nearestPlot(t,(x,z)=>!taken.has(x+','+z),edge*2)
     if(nearest) {
       Object.assign(t,nearest)
       taken.add(t.x+','+t.z)

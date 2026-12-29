@@ -10,8 +10,8 @@ export function progress(storage, modules) {
   try {
     snapshot=storage.getItem(key) ?? null
     raw = JSON.parse(snapshot ?? 'null')
-    if (raw?.version !== version || raw.layout>3) {
-      newer = raw?.version != null || raw?.layout>3
+    if (raw?.version !== version || raw.layout>4) {
+      newer = raw?.version != null || raw?.layout>4
       writable = !newer
       raw = null
     }
@@ -24,7 +24,7 @@ export function progress(storage, modules) {
       if(Number.isInteger(t?.x) && Math.abs(t.x)<=1 && Number.isInteger(t.z) && t.z>=9 && t.z<=11) t.z-=12
     }
   }
-  if((raw?.layout??1)<3) modules.paving?.movePaths?.(raw?.paving)
+  if((raw?.layout??1)<4) modules.paving?.movePaths?.(raw?.paving,raw?.layout??1)
   const bag = {flower:0,vegetable:0,fish:0,meal:0}
   for (const item of Object.keys(bag)) {
     const count = raw?.bag?.[item]
@@ -52,7 +52,7 @@ export function progress(storage, modules) {
     } catch { return false }
   }
   const data = {
-    version, layout:3, bag, actor: [0,1,2,3].includes(raw?.actor) ? raw.actor : 0,
+    version, layout:4, bag, actor: [0,1,2,3].includes(raw?.actor) ? raw.actor : 0,
     daySeconds:savedLight,
     place: [0,1,2,3].includes(place?.room) && [place.x,place.z,place.yaw].every(Number.isFinite)
       && Math.abs(place.x)<=bound && Math.abs(place.z)<=bound && Math.abs(place.yaw)<=Math.PI+.0001
@@ -61,7 +61,7 @@ export function progress(storage, modules) {
     newer() { return newer },
     stale() { return stale },
     restart() {
-      if(!write({version,layout:3})) return false
+      if(!write({version,layout:4})) return false
       writable=false
       return true
     }

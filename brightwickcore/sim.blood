@@ -23,6 +23,8 @@ pub struct Game {
     outdoor_angle: f32 = 0.0
     outdoor_tilt: f32 = 0.0
     tilt: f32 = 0.0
+    yard: [Plot;24] = [Plot {};24]
+    plot_count: u64 = 0
     furniture: [bool; 63] = [false; 63]
     waypoint: [i32; 2] = [4, 0]
     pause: [i32; 2] = [0, 0]
@@ -77,6 +79,7 @@ fn clear(p: math.Vec2, r: f32) -> bool {
     outside(p, r, -7.0, -7.0, 2.25, 2.0) &&
     outside(p, r, 0.0, -8.0, 2.25, 2.0) &&
     outside(p, r, 7.0, -7.0, 2.25, 2.0) &&
+    outside(p, r, -10.0, 12.0, 1.78, 0.76) &&
     winter_clear(p, r)
 }
 
@@ -90,7 +93,7 @@ fn stop(i: i32) -> math.Vec2 {
 priv fn legal(g: Game, id: i32, p: math.Vec2) -> bool {
     if g.room != 0 { return room_clear(g,p) }
     let r = radius(id)
-    if !clear(p, r) { return false }
+    if !clear(p, r) || !yard_clear(g,p,r) { return false }
     let i: i32 = 0
     while i < 4 {
         if i != id {

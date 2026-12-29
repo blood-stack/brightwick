@@ -17,7 +17,7 @@ priv const PROPS: u32 = MODEL + 384 * 1024
 
 @export("version") pub fn version() -> i32 { 1 }
 @export("stride") pub fn stride() -> i32 { std.mem.size_of<brightwickcore.Vertex>().to_i32() }
-@export("capacity") pub fn capacity() -> u32 { PROPS + 160 * 20 }
+@export("capacity") pub fn capacity() -> u32 { PROPS + 184 * 20 }
 
 priv fn ptr<T>(base: u32, offset: u32) -> std.ffi.MutPtr<T> needs { std.Unsafe } {
     std.ffi.MutPtr.from_raw<T>((base + offset).to_u64())
@@ -41,6 +41,10 @@ priv fn ptr<T>(base: u32, offset: u32) -> std.ffi.MutPtr<T> needs { std.Unsafe }
         brightwickcore.quest_star(mut m)
     } else if family == 5 && (kind == 1 || (kind >= 5 && kind <= 8)) {
         brightwickcore.furniture(mut m,kind,0.0,0.0,turn & 3,color & 0xffffff)
+    } else if family == 6 && kind >= 0 && kind <= 5 {
+        brightwickcore.yard_mesh(mut m,kind+8,0.0,0.0,turn,color & 0xffffff)
+    } else if family == 7 && kind >= 0 && kind < 8 {
+        brightwickcore.yard_mesh(mut m,kind+14,0.0,0.0,turn,color & 0xffffff)
     } else { return 0 }
     let nv = m.vertices.len().to_u32()
     let ni = m.indices.len().to_u32()
@@ -60,8 +64,9 @@ priv fn ptr<T>(base: u32, offset: u32) -> std.ffi.MutPtr<T> needs { std.Unsafe }
 @export("reset") pub fn reset(base: u32) {
     provide { std.Unsafe } {
         let state = ptr<brightwickcore.Game>(base, STATE)
-        let id = state.read().player
-        state.write(brightwickcore.start_as(id))
+        let g = state.read()
+        brightwickcore.restart_walk(mut g)
+        state.write(g)
     }
 }
 
@@ -174,7 +179,7 @@ priv fn write_objects(base: u32, m: brightwickcore.Mesh) needs { std.Unsafe } {
 }
 
 @export("arrange") pub fn arrange(base: u32, room: i32, count: i32, looks: i32, stars: i32, variant: i32) {
-    assert count >= 0 && count <= 160
+    assert count >= 0 && count <= 184
     provide { std.Unsafe } {
         let state = ptr<brightwickcore.Game>(base,STATE)
         let g = state.read()
@@ -184,6 +189,8 @@ priv fn write_objects(base: u32, m: brightwickcore.Mesh) needs { std.Unsafe } {
         let m = brightwickcore.mesh()
         if room != 0 { brightwickcore.finished_interior(mut m,room,variant) }
         else if variant == 1 || stars > 0 { brightwickcore.courtyard(mut m,variant != 1,stars) }
+        let plots: i32 = 0
+        let paths: i32 = 0
         for i in 0i32..count {
             let item = props.read_at(i.to_u64())
             let k = item[0]
@@ -194,7 +201,16 @@ priv fn write_objects(base: u32, m: brightwickcore.Mesh) needs { std.Unsafe } {
             } else {
                 if !brightwickcore.placeable(room,x,z) { continue }
                 if room == 0 {
-                    if k != 1 { continue }
+                    if k >= 9 && k <= 21 && plots < 24 {
+                        if m.indices.len() == 0 { brightwickcore.world(mut m,0) }
+                        brightwickcore.stock(mut g,k,x,z,item[3])
+                        brightwickcore.yard_mesh(mut m,k,x.to_f32(),z.to_f32(),item[3],item[4].to_u32() & 0xffffff)
+                        brightwickcore.end_object(mut m)
+                        plots += 1
+                        continue
+                    }
+                    if k != 1 || paths >= 160 { continue }
+                    paths += 1
                     if m.indices.len() == 0 { brightwickcore.world(mut m,0) }
                 } else {
                     if i >= 24 || k < 5 || k > 8 { continue }

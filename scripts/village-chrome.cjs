@@ -148,6 +148,7 @@ async function play(page, name) {
     console.log(name,'walked to all three fronts, entered, left and found each door again')
   }
   if(features.has('placement')) await require('./placement-chrome.cjs').test({page,name,frame,snap,key,use,save,door})
+  if([...features].some(id=>id.startsWith('market'))) await require('./market-chrome.cjs')({page,name,features,use,frame,snap,key,walk,save,dialog})
   if(features.has('playground')) await require('./playground-chrome.cjs')({page,name,use,key,frame,snap,save,walk,dialog,choose,walker})
   if(features.has('daylight')) await require('./daylight-chrome.cjs')({page,name,tap,use,key,snap,frame,save,door})
   if(features.has('story')) await require('./story-chrome.cjs')({page,name,tap,use,key,dialog,snap,save,frame,walk,door})

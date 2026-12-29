@@ -12,14 +12,15 @@ import {respond} from './emote-friends.js'
 import * as cooking from './cooking.js'
 import * as fishing from './fishing.js'
 import * as decorating from './decorating.js'
+import * as market from './market.js'
 import * as paving from './paving.js'
 import * as achievements from './achievements.js'
 import * as boutique from './boutique.js'
 import * as characters from './characters.js'
 
-const modules = {playground,story,greenhouse,cooking,fishing,decorating,paving,characters,boutique,achievements}
+const modules = {market,playground,story,greenhouse,cooking,fishing,decorating,paving,characters,boutique,achievements}
 const titles = {
-  playground:'Winter play',story:'The Snow Ball',photo:'Camera',emotes:'Dance',achievements:'Village stars',boutique:'Snowdrop Tailors',greenhouse:'Winter blooms',cooking:'Hearth kitchen',fishing:'Lily pond',
+  market:'Snow Market',playground:'Winter play',story:'The Snow Ball',photo:'Camera',emotes:'Dance',achievements:'Village stars',boutique:'Snowdrop Tailors',greenhouse:'Winter blooms',cooking:'Hearth kitchen',fishing:'Lily pond',
   decorating:'Furnish',paving:'Lay a path',characters:'Choose a walker'
 }
 const verbs = {
@@ -103,6 +104,7 @@ export function village(names, pause, portrait, shutter) {
   function arrange() {
     const id=['paving','greenhouse','decorating'][room]
     const next=id ? modules[id].scenery(data[id]) : []
+    if(!room)next.unshift(...market.scenery(data.market))
     const wear=fitting??data.boutique.wear
     const awards=room?0:achievements.mask(data)
     const variant=room===2?decorating.finish(data.decorating):Number(dialog.open && dialog.dataset.feature==='fishing')
@@ -146,7 +148,8 @@ export function village(names, pause, portrait, shutter) {
     const m=camera
     const points=[]
     for(const [dx,dz] of [[-1,-1],[1,-1],[1,1],[-1,1]]) {
-      const px=prop.x+.48*dx, pz=prop.z+.48*dz
+      const [w,d]=prop.footprint??[.48,.48]
+      const px=prop.x+w*dx, pz=prop.z+d*dz
       points.push((1+m[0]*px+m[8]*pz+m[12])*50+','+(1-m[1]*px-m[5]*.06-m[9]*pz-m[13])*50)
     }
     const shape=preview.querySelector('polygon')
@@ -191,6 +194,7 @@ export function village(names, pause, portrait, shutter) {
     action=null
     act.hidden=true
     leave.hidden=room===0
+    $('#market').hidden=room!==0
     edit.hidden=room===1 || room===3
     edit.querySelector('strong').textContent=room===2?'Decorate':'Paths'
     edit.title=room===2?'Decorate (P)':'Lay paths (P)'
@@ -207,7 +211,7 @@ export function village(names, pause, portrait, shutter) {
     toast.hidden=true
     dialog.dataset.feature=id
     dialog.classList.toggle('in-world',['greenhouse','boutique','cooking','emotes','fishing','photo','story','playground'].includes(id))
-    dialog.classList.toggle('editor',id==='paving'||id==='decorating')
+    dialog.classList.toggle('editor',id==='paving'||id==='decorating'||id==='market')
     finishCue(false)
     heading.textContent=id==='paving' && !data.story.done.includes('kevin')?'Tap the snow':titles[id]
     if(dialog.classList.contains('editor')) previewOf=placement(game.model)
@@ -218,7 +222,8 @@ export function village(names, pause, portrait, shutter) {
     session=feature.open({
       root,state:data[id],bag:data.bag,actor,position:game.position(),save,close,
       capture:shutter.capture,canCopy:shutter.canCopy,
-      village:data,finale,landmark,
+      village:data,finale,landmark,dock:()=>dock,
+      moveDecoration(){close();open('market')},
       follow(target) {
         close()
         if(target===action || (target==='paving' && !room) || (target==='decorating' && room===2)) open(target)
@@ -262,6 +267,7 @@ export function village(names, pause, portrait, shutter) {
   function interact() {
     if (!action || !game) return
     if (action==='party') open('story',true)
+    else if (action==='market') open('market')
     else if (landmark) open('playground')
     else if (action==='exit') moveTo(0)
     else if (action==='enter-greenhouse') moveTo(1)
@@ -275,6 +281,7 @@ export function village(names, pause, portrait, shutter) {
   $('#emote').onclick=()=>open('emotes')
   stars.onclick=()=>open('achievements')
   switcher.onclick=()=>open('characters')
+  $('#market').onclick=()=>open('market')
   edit.onclick=()=>open(room===2?'decorating':'paving')
   leave.onclick=()=>moveTo(0)
   act.onclick=interact
@@ -336,6 +343,7 @@ export function village(names, pause, portrait, shutter) {
       else if (e.code==='KeyB') $('#emote').click()
       else if (e.code==='KeyJ') stars.click()
       else if (e.code==='KeyC') switcher.click()
+      else if (e.code==='KeyO' && !room) open('market')
       else if (e.code==='KeyP' && !edit.hidden) edit.click()
       else if (e.code==='KeyF') interact()
       else if (e.code==='KeyG' && room) leave.click()
@@ -360,7 +368,8 @@ export function village(names, pause, portrait, shutter) {
       }
       if(!session && !dancing) directions.stage(input,game)
       if(session?.tableau || heldScene) input[7]=session?.tableau??heldScene.stage
-      else if(this.photo) input[7]=heldDance?9:8
+      // Both cameras can look far beyond the native walking frustum.
+      else if(this.photo || (session && dialog.dataset.feature==='market')) input[7]=heldDance?9:8
       else if(dancing || (session && dialog.dataset.feature==='emotes')) input[7]=7
       if(!session?.pose) return
       const [px,pz,yaw,swing=0]=session.pose()
@@ -410,9 +419,10 @@ export function village(names, pause, portrait, shutter) {
       }
       moving=walking
       const partyHere=!room && story.ready(data) && Math.hypot(x,z-7.4)<1.2
-      landmark=room || partyHere ? null : playground.nearby(x,z)
+      const prior=landmark
+      landmark=room || partyHere ? null : playground.nearby(x,z)??market.visit(data.market.pieces,x,z)
       const next=partyHere?'party':activityAt(room,x,z,landmark??null)
-      if (action!==next) {
+      if (action!==next || prior?.verb!==landmark?.verb) {
         action=next
         act.hidden=!next
         leave.hidden=!room || next==='exit'

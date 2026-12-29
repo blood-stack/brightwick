@@ -1,0 +1,24 @@
+namespace brightwickcore
+
+test "stall and outdoor fixtures leave walkable openings and block solid supports" {
+    let g = start()
+    assert !clear(math.Vec2.new(-10.0,12.0),0.35)
+    assert !placeable(0,-10,12)
+    assert clear(math.Vec2.new(-10.0,13.5),0.35)
+    for turn in 0i32..4i32 {
+        set_room(mut g,0)
+        stock(mut g,9,10,11,turn)
+        let c = math.Vec2.new(10.0,11.0)
+        assert yard_clear(g,c,0.35)
+        let post = if turn%2 == 0 { math.Vec2.new(11.18,11.0) } else { math.Vec2.new(10.0,12.18) }
+        assert !yard_clear(g,post,0.35)
+        assert !snow_clear(g,-1,post)
+        assert !resume_walk(mut g,post.x,post.y,0.0)
+        assert resume_walk(mut g,c.x,c.y,0.0)
+        stock(mut g,10,-12,-12,turn)
+        assert yard_clear(g,math.Vec2.new(-12.0,-12.0),0.35)
+        assert !yard_clear(g,math.Vec2.new(-13.25,-13.25),0.35)
+        stock(mut g,11,12,-12,turn)
+        assert !yard_clear(g,math.Vec2.new(12.0,-12.0),0.35)
+    }
+}
