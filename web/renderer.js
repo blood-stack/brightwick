@@ -122,7 +122,7 @@ vec3 cottage() {
     float powder = .66*noiseAt(p*3.) + .34*noiseAt(p*22.);
     return shade - vec3(.14,.095,.045)*(1.-powder);
   }
-  if(room==2 && tile==17) {
+  if(room>=2 && tile==17) {
     // Cut adjacent floorboards from different parts of the same grain.
     vec2 st = cloth.yx*vec2(.38,1.);
     float bevel = 0.;
@@ -201,7 +201,7 @@ void main() {
   if(room>0) {
     vec2 fromLamp = world.xz-vec2(-3.,-3.1);
     float warmth = 1./(1.+dot(fromLamp,fromLamp)*.4);
-    rgb *= room==2 ? vec3(1.08,1.,.93)+vec3(.35,.16,.04)*warmth : vec3(.99,1.045,.985);
+    rgb *= room==3 ? vec3(1.07,1.,.98) : room==2 ? vec3(1.08,1.,.93)+vec3(.35,.16,.04)*warmth : vec3(.99,1.045,.985);
   }
   // Compress bright snow without losing the warm window colors.
   rgb = min(rgb,vec3(.82)) + .18*(1.-exp(-max(vec3(0.),rgb-.82)*5.));
@@ -555,7 +555,7 @@ export function renderer(gl, data, profile = false) {
   }
 
   function draw(data, seconds, level, probeGPU = false) {
-    if (data.room===2 && !plank) loadWood()
+    if (data.room>=2 && !plank) loadWood()
     stats.gpuMs = null
     const timing = (profile || probeGPU) && startTimer()
     const settings = preset(level)

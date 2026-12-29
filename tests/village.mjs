@@ -28,7 +28,7 @@ engine.reset()
 const outdoors=engine.frame(idle,0,1).scene[1]
 assert.ok(!engine.allowed(0,-7,-4) && !engine.allowed(0,0,-5))
 assert.ok(engine.allowed(2,2,1) && !engine.allowed(2,0,1))
-for(const room of [1,2]) {
+for(const room of [1,2,3]) {
   engine.arrange(room,[])
   const visit=engine.frame(idle,1,1)
   const start=visit.actors.slice(0,2)
@@ -41,7 +41,8 @@ for(const room of [1,2]) {
   const prop={kind:room===1?'bloom':'chair', x:2,z:0,turn:1,color:0xffa34b}
   engine.arrange(room,[prop])
   const edit=engine.frame(idle,0,1)
-  assert.ok(edit.scene[1]>geometry)
+  if(room===3) assert.equal(edit.scene[1],geometry,'the shop accepts no placed furniture')
+  else assert.ok(edit.scene[1]>geometry)
   assert.deepEqual(edit.actors.slice(0,2), start,'edits preserve player position')
   assert.ok(edit.indices.every(i=>i<edit.vertices.length/36))
   assert.equal(edit.scene[27],1,'one indoor contact shadow')

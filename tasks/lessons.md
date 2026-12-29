@@ -14,3 +14,4 @@
 - Lock benchmark quality before warm-up. A shadow-map change adds scenery draws to the first frame and skews a steady-state draw limit.
 - Complete edits before obtaining Wasm frame views. A larger plant can update the shared scene count while the old index view is still bound. Check WebGL errors immediately after growth and before any reload clears them.
 - Fit interiors against the true usable viewport and test every vertex through a turn. The front step extends beyond the room rectangle. Gate material-specific patterns by surface as well as primitive.
+- Check both axes of modal scroll overflow at 320 × 568 and 568 × 320. One wrapped title can hide the last button even when every item fits horizontally.

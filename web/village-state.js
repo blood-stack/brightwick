@@ -44,11 +44,13 @@ export function activityAt(room, x, z) {
   if (room) {
     if (Math.abs(x) <= 1.4 && z >= 2.2) return 'exit'
     if (room === 1 && Math.abs(x) <= 3.5 && z < 1.7) return 'greenhouse'
+    if (room === 3 && z < 1.9) return 'boutique'
     if (room === 2 && Math.hypot(x+3,z+3) <= 2) return 'cooking'
     return null
   }
   if (Math.hypot(x+7,z+5) <= 1.8) return 'enter-greenhouse'
   if (Math.hypot(x,z+6) <= 1.8) return 'enter-house'
+  if (Math.hypot(x-7,z+5) <= 1.8) return 'enter-boutique'
   if (Math.hypot(x-6,z-3) <= 4) return 'fishing'
   return null
 }

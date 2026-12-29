@@ -86,7 +86,8 @@ async function play(page, name) {
   async function door(room) {
     await use('#reset')
     await frame()
-    await walk(page,[0,5.2],[-2.45,5.2],[-2.45,-4.38],room===1?[-7,-4.4]:[0,-5.15])
+    const lane=room===3?2.45:-2.45
+    await walk(page,[0,5.2],[lane,5.2],[lane,-4.38],room===1?[-7,-4.4]:room===3?[7,-4.4]:[0,-5.15])
     await snap('door'+room)
     await use('#action')
     await page.waitForFunction(place=>brightwick.room===place,room)
@@ -97,7 +98,7 @@ async function play(page, name) {
       await frame()
       await checkGL('load wood grain')
     }
-    await snap(room===1?'greenhouse':'house')
+    await snap(['','greenhouse','house','tailors'][room])
     await checkInterior(false)
   }
   async function choose(id) {
@@ -321,6 +322,77 @@ async function play(page, name) {
     await key('g')
     await page.waitForFunction(()=>brightwick.room===0)
   }
+  if(run('boutique')){
+    await door(3)
+    assert.ok(!await page.locator('#edit').isVisible(),'no furniture editor in the shop')
+    await walk(page,[0,.85])
+    const photo=async selector=>{
+      await frame()
+      return page.locator(selector).evaluate(c=>c.toDataURL())
+    }
+    const mirror=()=>photo('.boutique-model')
+    const clothes=[0,0,0,0], models=[]
+    for(const actor of [0,1,2,3]){
+      await choose(actor)
+      await use('#action')
+      const base=await mirror()
+      const views=[base]
+      for(const n of [1,2]) {
+        await use('[data-look="'+n+'"]')
+        views.push(await mirror())
+      }
+      assert.equal(new Set(views).size,3,'each walker can see all three outfits')
+      await snap('fitting-'+actor)
+      const fits=await dialog.evaluate(d=>[d.scrollWidth-d.clientWidth,d.scrollHeight-d.clientHeight])
+      assert.ok(fits[0]<=1 && fits[1]<=1,name+' fitting room overflow '+fits)
+      await key('e')
+      assert.ok(await mirror()!==views[2],'show a second angle')
+      await key('q')
+      assert.ok(await mirror()===views[2],'return to front')
+      if(actor===0) {
+        const rect=await page.locator('.boutique-model').boundingBox()
+        const x=rect.x+rect.width*.3,y=rect.y+rect.height*.5
+        await page.mouse.move(x,y)
+        await page.mouse.down()
+        await page.mouse.move(x+rect.width*.4,y,{steps:4})
+        await page.mouse.up()
+        assert.ok(await mirror()!==views[2],'drag to inspect clothes')
+      }
+      await key('Escape')
+      assert.deepEqual((await save()).boutique.wear,clothes)
+      await key('c')
+      const seat='.seat[data-id="'+actor+'"] canvas'
+      assert.ok(await photo(seat)===base,'cancel fits the previous outfit again')
+      await key('Escape')
+      await use('#action')
+      const n=actor%2+1
+      await key(String(n+1))
+      assert.ok(await mirror()===views[n],'keyboard and pointer agree')
+      if(actor%2===0) await use('.boutique-wear')
+      else await key('Enter')
+      clothes[actor]=n
+      assert.deepEqual((await save()).boutique.wear,clothes)
+      await key('c')
+      models.push(await photo(seat))
+      assert.ok(models[actor]===views[n],'the fitted outfit must match the wheel')
+      await key('Escape')
+      await checkGL('fitting '+actor)
+    }
+    await walk(page,[0,2.8])
+    await use('#action')
+    await page.waitForFunction(()=>brightwick.room===0)
+    await snap('new-coat')
+    await page.reload()
+    await page.waitForFunction(()=>window.brightwick?.ready && brightwick.player===3)
+    assert.deepEqual((await save()).boutique.wear,clothes)
+    await key('c')
+    for(const [id,pixels] of models.entries())
+      assert.ok(await photo('.seat[data-id="'+id+'"] canvas')===pixels,'wardrobe persisted '+id)
+    await snap('outfits')
+    await key('Escape')
+    await choose(0)
+    console.log(name,'walked to Snowdrop Tailors, inspected 12 looks, cancelled, wore, matched wheel pixels and reloaded')
+  }
   if(run('fishing')){
     await use('#reset')
     await frame()
@@ -381,7 +453,9 @@ async function play(page, name) {
 ;(async()=>{
   const browser=await chromium.launch({channel:'chrome',headless:true,args:['--enable-gpu','--disable-dev-shm-usage']})
   try {
-    for(const [name,width,height] of [['desktop',1366,768],['portrait',390,844],['landscape',844,390]]) {
+    const layouts=process.env.SMALL ? [['small',320,568],['short',568,320]]
+      : [['desktop',1366,768],['portrait',390,844],['landscape',844,390]]
+    for(const [name,width,height] of layouts) {
       const phone=name!=='desktop'
       const page=await browser.newPage({viewport:{width,height},hasTouch:phone,isMobile:phone,deviceScaleFactor:phone?2:1})
       page.setDefaultTimeout(10000)

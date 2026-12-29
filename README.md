@@ -4,7 +4,7 @@
 
 Walk through the village as Kevin, Helen, Filippe or Harry, push a snowball past the pond and stop to chat with the companions. Follow their footprints before they fade in six seconds, or zoom in to see both tips of Filippe’s tail lift as he waddles.
 
-Enter the glass conservatory to grow flowers, cook a timed meal at the stove, fish at the winter pond, furnish the house and lay coloured paths across the courtyard. Your walker, bag and edits persist across reloads when browser storage is available.
+Enter the glass conservatory to grow flowers, cook a timed meal at the stove, fish at the winter pond, furnish the house and lay coloured paths across the courtyard. Visit Snowdrop Tailors in the right cottage. Each walker can try two new outfits or change back into their original clothes. Your walker, outfits, bag and edits persist across reloads when browser storage is available.
 
 [![Kevin and his companions by the decorated tree, cottages and pond](assets/courtyard.jpg)](https://brightwick-hp.vercel.app/)
 
@@ -14,7 +14,7 @@ Enter the glass conservatory to grow flowers, cook a timed meal at the stove, fi
 - [WebAssembly](docs/contract.md) exposes one allocation so the renderer can read actor poses and mesh data directly.
 - [WebGL2](web/renderer.js) draws repeated geometry in batches. [JavaScript](web/main.js) handles input, camera controls and frame timing independently of the simulation.
 
-The kitchen uses [Wood Table 001](https://polyhaven.com/a/wood_table_001) from Poly Haven, photographed by Dimitrios Savva and processed by Rico Cilliers, under [CC0](https://polyhaven.com/license). The game loads the local 1K diffuse JPEG on first entry to the house. Its red channel adds grain to the floorboards and cabinetry. A solid tint keeps the room playable if the file is unavailable.
+The kitchen and tailor shop use [Wood Table 001](https://polyhaven.com/a/wood_table_001) from Poly Haven, photographed by Dimitrios Savva and processed by Rico Cilliers, under [CC0](https://polyhaven.com/license). The game loads the local 1K diffuse JPEG on first entry to the house. Its red channel adds grain to the floorboards and cabinetry. A solid tint keeps the room playable if the file is unavailable.
 
 [Run locally](#run-locally) · [Controls](#controls) · [Verify](#verify) · [Mobile](#mobile) · [Version history](#version-history) · [Optional Linux service](#optional-linux-service)
 
@@ -38,7 +38,8 @@ The server listens on all interfaces by default. Use the Wi-Fi link on the same 
 | Jog | Hold Shift | Push to the outer edge |
 | Swap walker | C | Tap your name |
 | Activity | F near a door, pot, stove or the pond | Tap the prompt |
-| Paths or furniture | P | Tap Paths |
+| Paths or furniture | P | Tap Paths or Decorate |
+| Try on clothes | F inside the tailor shop, 1–3 to preview, Q / E to turn, Enter to wear | Tap Try on outfits, pick a look, drag to turn, then tap Wear this outfit |
 | Leave a room | G or walk back through the door | Tap Exit |
 | Talk | Tap E within 2.5 m of a companion | Tap on or just outside the round chat button |
 | Orbit | Hold Q or E, or drag | Drag the scene |
@@ -55,7 +56,7 @@ Walk diagonally down and right from spawn with S + D or the stick to push the sn
 
 ![Filippe greets Kevin beside the presents under the tree](assets/filippe.jpg)
 
-A versioned save in browser storage keeps the chosen walker, the shared flower, vegetable, fish and meal bag, the greenhouse pots, the recipes, the house furniture and the courtyard paths. Corrupt, partial or future saves fall back to safe defaults, and the game keeps playing in memory when storage is unavailable. Switching tabs clears input but not progress. A graphics reset or WebAssembly trap starts a fresh village.
+A versioned save in browser storage keeps the chosen walker, each walker’s confirmed outfit, the shared flower, vegetable, fish and meal bag, the greenhouse pots, the recipes, the house furniture and the courtyard paths. Corrupt, partial or future saves fall back to safe defaults, and the game keeps playing in memory when storage is unavailable. Switching tabs clears input but not progress. A graphics reset or WebAssembly trap starts a fresh village.
 
 ## Verify
 
@@ -63,7 +64,7 @@ Run `blood check`, `blood test --release`, `pnpm build` and `pnpm test` in order
 
 For optional browser checks, make playwright-core available to Node and install Google Chrome. Run `node scripts/chrome.cjs http://127.0.0.1:3002` with your printed port. Append `--measure` to run three two-minute 1440p samples. Keep Chrome visible and in the foreground during measurements.
 
-Run `node scripts/village-chrome.cjs http://127.0.0.1:3002` for all five activities and the character wheel in desktop, portrait and landscape Chrome. Append `greenhouse` to check growing plants both in the pot menu and while walking. Watered plants grow during play. Hidden tabs pause growth. Screenshots and raw metrics go to the ignored captures/ directory. See the [manual checks](docs/smoke-tests.md), [ABI](docs/contract.md) and [village plan](plans/village-expansion.md).
+Run `node scripts/village-chrome.cjs http://127.0.0.1:3002` for all five activities, the fitting room and the character wheel in desktop, portrait and landscape Chrome. Append `boutique` for all twelve looks and pixel comparisons with the wheel. Set `SMALL=1` to run at 320 × 568 and 568 × 320. Append `greenhouse` to check growing plants both in the pot menu and while walking. Watered plants grow during play. Hidden tabs pause growth. Screenshots and raw metrics go to the ignored captures/ directory. See the [manual checks](docs/smoke-tests.md), [ABI](docs/contract.md) and [village plan](plans/village-expansion.md).
 
 The [performance record](docs/performance.md) covers the GTX 1070 trial, frame pacing and the limits of the measurements.
 

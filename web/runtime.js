@@ -46,7 +46,7 @@ export async function owner(bytes) {
       Boolean(e.placeable(place,x,z))
   }
   function arrange(place, items, wear) {
-    if (![0,1,2].includes(place)) throw Error('Unknown village room')
+    if (![0,1,2,3].includes(place)) throw Error('Unknown village room')
     const rows = new Int32Array(e.memory.buffer,props,160*5)
     let n=0
     for (const {kind,x,z,turn=0,color=0xffffff} of items) {

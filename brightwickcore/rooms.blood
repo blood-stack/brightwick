@@ -1,7 +1,7 @@
 namespace brightwickcore
 
 pub fn set_room(mut g: Game, room: i32) {
-    assert room >= 0 && room <= 2
+    assert room >= 0 && room <= 3
     g.furniture = [false; 63]
     if room == g.room { return }
     let i = g.player.to_u64()
@@ -49,6 +49,10 @@ fn room_clear(g: Game, p: math.Vec2) -> bool {
             }
         }
         return outside(p,r,0.0,-3.65,4.75,0.32)
+    }
+    if g.room == 3 {
+        return outside(p,r,0.0,-3.25,4.75,0.70) &&
+               outside(p,r,-4.15,-0.3,0.70,1.5) && outside(p,r,4.15,-0.3,0.70,1.5)
     }
     if !outside(p,r,-3.0,-3.25,1.7,0.66) || !outside(p,r,3.0,-3.28,1.45,0.57) { return false }
     for i in 0u64..63u64 {

@@ -83,3 +83,15 @@ The greenhouse runner passed the dry, growing, first bloom and off-menu growth c
 The new full-room view showed unexpected splits in only some rays of the woven star. The kitchen calls the same kind-9 plate as path stones. Its decoration angles were being decoded as paving pattern IDs. Check an inlay at a half turn and gate stone shapes on material 22.
 
 The lookup found unrelated cache guidance. The first rotated inlay test reproduced a smaller corner radius before reaching the split shape. Material 22 now owns both pattern variants. The eight-angle test and both courtyard stone checks passed with the new guard.
+
+## Overlapping compiler checks
+
+Two checks started on the same checkout during boutique integration. Blood refused one with “source was superseded by a newer owner” and the other completed successfully. The memory lookup found no applicable game guidance. The release check stopped before tests or deployment. Run the complete sequence serially and confirm it finishes.
+
+The serial run passed 110 of 110 release tests, refreshed the module, passed Node and verified Vercel inputs. Run one compiler command at a time in each checkout.
+
+## Small fitting room
+
+At 320 × 568 the new Chrome fitting check found 5 pixels of vertical overflow. Snowdrop Tailors wrapped onto a second line. The same outfit name appeared three times. The memory lookup gave no applicable guidance. Keep the action targets at least 44 pixels, remove the repeated text and check all twelve fittings at the two smallest sizes.
+
+A narrower heading and compact gaps keep the title on one line. The mirror identifies the walker, and the selected button names the garment. The Chrome test passed all twelve looks with no overflow at 320 × 568, 568 × 320, 390 × 844, 844 × 390 and 1366 × 768. Both touch layouts kept full-sized controls.

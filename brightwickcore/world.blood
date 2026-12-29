@@ -101,6 +101,7 @@ pub fn world(mut m: Mesh, group: i32) {
         cottage(mut m,-7.0,-7.0,0xf7dba6,0xaa5941)
         cottage(mut m,0.0,-8.0,0xffe6c2,0x486f72)
         cottage(mut m,7.0,-7.0,0xe6af8d,0x784957)
+        boutique_front(mut m,7.0,-7.0)
         holiday_tree(mut m)
         snowman(mut m,0)
         snowman(mut m,1)

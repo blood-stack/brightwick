@@ -1,0 +1,29 @@
+namespace brightwickcore
+
+test "boutique keeps displays inside solid fixtures and fits the room budget" {
+    let m = mesh()
+    boutique(mut m)
+    let back = false
+    let left = false
+    let right = false
+    for v in m.vertices {
+        if v.z < -2.54 {
+            assert v.z >= -3.91 && v.x > -4.75 && v.x < 4.75
+            if v.y > 2.0 { back = true }
+        } else {
+            assert v.z >= -1.81 && v.z <= 1.21
+            assert v.x >= -4.86 && v.x <= 4.86
+            assert v.x <= -3.44 || v.x >= 3.44
+            if v.x < 0.0 { left = true } else { right = true }
+        }
+    }
+    assert back && left && right
+    assert m.indices.len() < 42000
+}
+
+test "boutique sign and canopy leave the doorway clear" {
+    let m = mesh()
+    boutique_front(mut m,7.0,-7.0)
+    assert m.indices.len() > 0 && m.indices.len() <= 1080
+    for v in m.vertices { assert v.y > 2.15 }
+}

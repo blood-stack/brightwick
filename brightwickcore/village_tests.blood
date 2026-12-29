@@ -30,7 +30,7 @@ test "all four walkers roll the snowball from their own position" {
 }
 
 test "rooms keep the doorway free and each walker can leave" {
-    for room in [1i32,2] {
+    for room in [1i32,2,3] {
         for id in 0i32..4i32 {
             let g = start()
             select_player(mut g,id)
@@ -42,6 +42,7 @@ test "rooms keep the doorway free and each walker can leave" {
             for _ in 0..180 { tick(mut g,0.0,-1.0,true,0.0) }
             assert g.now[i].z < 1.0 && g.now[i].z >= -3.7
             if room == 1 { assert g.now[i].z >= 0.55 }
+            if room == 3 { assert g.now[i].z >= -2.21 && g.now[i].z < -2.0 }
             set_room(mut g,0)
             assert point(g.now[i]) == home
         }
@@ -75,7 +76,7 @@ test "greenhouse has glass roof panels and the stove faces the player" {
         if v.rgba >> 24 == 23 && v.x < -4.5 && v.z < -4.0 && v.y > 2.4 { panes += 1 }
     }
     assert panes >= 32
-    for room in [1i32,2] {
+    for room in [1i32,2,3] {
         let m = mesh()
         interior(mut m,room)
         assert m.vertices.len() > 1000 && m.indices.len() < 180000
@@ -88,7 +89,7 @@ test "greenhouse has glass roof panels and the stove faces the player" {
 }
 
 test "indoor overview contains all walls, props and steps during a full turn" {
-    for room in [1i32,2] {
+    for room in [1i32,2,3] {
         let g = start()
         set_room(mut g,room)
         let m = mesh()
@@ -106,4 +107,16 @@ test "indoor overview contains all walls, props and steps during a full turn" {
             }
         }
     }
+}
+
+test "the tailor racks are solid with a clear turning circle and a protected exit" {
+    let g = start()
+    set_room(mut g,3)
+    for sign in [-1.0f32,1.0] {
+        assert room_clear(g,math.Vec2.new(sign*3.0,0.0))
+        assert !room_clear(g,math.Vec2.new(sign*3.2,0.0))
+        assert !placeable(3,2,1)
+    }
+    assert !room_clear(g,math.Vec2.new(0.0,-2.3))
+    assert room_clear(g,math.Vec2.new(0.0,2.8))
 }

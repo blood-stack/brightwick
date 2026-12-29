@@ -4,14 +4,16 @@ import * as cooking from './cooking.js'
 import * as fishing from './fishing.js'
 import * as decorating from './decorating.js'
 import * as paving from './paving.js'
+import * as boutique from './boutique.js'
 import * as characters from './characters.js'
 
-const modules = {greenhouse,cooking,fishing,decorating,paving,characters}
+const modules = {greenhouse,cooking,fishing,decorating,paving,characters,boutique}
 const titles = {
-  greenhouse:'Winter blooms',cooking:'Hearth kitchen',fishing:'Lily pond',
+  boutique:'Snowdrop Tailors',greenhouse:'Winter blooms',cooking:'Hearth kitchen',fishing:'Lily pond',
   decorating:'Furnish the house',paving:'Lay a path',characters:'Choose a walker'
 }
 const verbs = {
+  'enter-boutique':'Enter clothing shop',boutique:'Try on outfits',
   'enter-greenhouse':'Enter greenhouse','enter-house':'Enter house',
   greenhouse:'Tend flowers', cooking:'Cook a meal', fishing:'Go fishing',exit:'Go outside'
 }
@@ -24,7 +26,7 @@ export function village(names, pause, portrait) {
   try { storage=window.localStorage } catch { /* Play in memory. */ }
   const data=progress(storage,modules)
   let game, session, room=0, action, scene, camera, prop, x=0, z=3, lastGrowthSave=0
-  let dock, sx=1, sy=1
+  let fitting, dock, sx=1, sy=1
   function measure() {
     dock=dialog.open && dialog.classList.contains('editor') ? dialog.getBoundingClientRect() : null
   }
@@ -39,10 +41,11 @@ export function village(names, pause, portrait) {
 
   function arrange() {
     const id=['paving','greenhouse','decorating'][room]
-    const next=modules[id].scenery(data[id])
-    const signature=room+JSON.stringify(next)
+    const next=id ? modules[id].scenery(data[id]) : []
+    const wear=fitting??data.boutique.wear
+    const signature=room+JSON.stringify([next,wear])
     if (scene===signature) return
-    game.arrange(room,next)
+    game.arrange(room,next,wear)
     scene=signature
   }
 
@@ -71,6 +74,10 @@ export function village(names, pause, portrait) {
     const prior=session
     session=undefined
     prior?.dispose?.()
+    if (fitting) {
+      fitting=undefined
+      arrange()
+    }
     showCursor(null)
     dock=null
     if (dialog.open) dialog.close()
@@ -87,10 +94,10 @@ export function village(names, pause, portrait) {
     action=null
     act.hidden=true
     leave.hidden=room===0
-    edit.hidden=room===1
+    edit.hidden=room===1 || room===3
     edit.querySelector('strong').textContent=room===2?'Decorate':'Paths'
     edit.title=room===2?'Decorate (P)':'Lay paths (P)'
-    document.body.dataset.room=['outside','greenhouse','house'][room]
+    document.body.dataset.room=['outside','greenhouse','house','boutique'][room]
     arrange()
   }
 
@@ -104,6 +111,11 @@ export function village(names, pause, portrait) {
     const actor=data.actor
     session=modules[id].open({
       root,portrait,state:data[id],bag:data.bag,actor,position:{x,z},save,close,
+      tryOn(look) {
+        fitting=data.boutique.wear.slice()
+        fitting[actor]=look
+        arrange()
+      },
       choose(next) {
         game.select(next)
         data.actor=next
@@ -125,6 +137,7 @@ export function village(names, pause, portrait) {
     if (action==='exit') moveTo(0)
     else if (action==='enter-greenhouse') moveTo(1)
     else if (action==='enter-house') moveTo(2)
+    else if (action==='enter-boutique') moveTo(3)
     else open(action)
   }
 

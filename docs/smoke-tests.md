@@ -4,6 +4,8 @@ Build the module, open the preview in Chrome and check the game before collectin
 
 | Action | Expected |
 |---|---|
+| Walk to the right cottage with the striped awning and step up to the mirror | The shop offers three looks for your walker. Turn the mirror and cancel a fitting. The wheel still shows the previous outfit. |
+| Wear an outfit, choose another walker and reload the page | Each fitted walker keeps their own outfit both in play and on the wheel. The exit and both aisles stay clear. |
 | Run `scripts/executable_brightwick-version` and open the phone link | Tab version matches Live. Each changed build prints a fresh link. After a failed probe, expect one warning and clean headers when links return, even for an unchanged build. |
 | Reload the Tailscale link in Chrome and greet a companion | The current version appears in the tab and the game draws behind the greeting. If an automated tab reports missing WebGL2, check a fresh canvas in that browser and repeat in GPU-enabled Chrome. |
 | Run `scripts/executable_brightwick-version --changelog`, then repeat with `--md` | Both exit after showing every version newest first. The Markdown preview shows headings and bullets. Piped output matches CHANGELOG.md. |
