@@ -1,0 +1,84 @@
+namespace brightwickcore
+
+test "all lanes from each threshold to the square are broad enough to walk abreast" {
+    for x in [-7.0f32,0.0,7.0] {
+        let start = if x == 0.0 { -5.37f32 } else { -4.37f32 }
+        for j in 0..81 {
+            let t = j.to_f32()/80.0
+            let px = x*(1.0-0.78*t*t*(3.0-2.0*t))
+            let pz = start+(1.23-start)*t
+            for lane in [-0.75f32,0.0,0.75] {
+                assert clear(math.Vec2.new(px+lane,pz),0.35)
+            }
+        }
+    }
+}
+
+test "the outer loop fits a fully grown snowball in either direction" {
+    for i in 0..65 {
+        let a = i.to_f32()*0.5-16.0
+        for b in [-16.0f32,16.0] {
+            assert clear(math.Vec2.new(a,b),0.92)
+            assert clear(math.Vec2.new(b,a),0.92)
+        }
+    }
+}
+
+test "all four walkers can save and resume in the new corners" {
+    for id in 0i32..4i32 {
+        let g = start_as(id)
+        for x in [-16.0f32,16.0] {
+            for z in [-16.0f32,16.0] {
+                assert resume_walk(mut g,x,z,0.0)
+                assert point(g.now[id.to_u64()]) == math.Vec2.new(x,z)
+                assert placeable(0,x.to_i32(),z.to_i32())
+            }
+        }
+        assert !resume_walk(mut g,18.0,0.0,0.0)
+    }
+}
+
+test "every lane has a broad paved surface and snow grows only off the path" {
+    let m = mesh()
+    world(mut m,0)
+    for x in [-7.0f32,0.0,7.0] {
+        let front = if x == 0.0 { -5.37f32 } else { -4.37f32 }
+        let px = x*0.61
+        let pz = (front+1.23)*0.5
+        let left = false
+        let right = false
+        for v in m.vertices {
+            if v.rgba >> 24 == 22 && (v.z-pz).abs() < 0.30 {
+                if v.x > px+0.86 && v.x < px+1.8 { right = true }
+                if v.x < px-0.86 && v.x > px-1.8 { left = true }
+            }
+        }
+        assert left && right
+        assert !exposed_snow(math.Vec2.new(px+0.86,pz))
+    }
+    assert exposed_snow(math.Vec2.new(-3.0,-2.9))
+}
+
+test "the plaza has a flush border and four gold compass points underfoot" {
+    let m = mesh()
+    world(mut m,0)
+    let north = false
+    let south = false
+    let east = false
+    let west = false
+    let border: i32 = 0
+    for v in m.vertices {
+        if v.rgba >> 24 != 22 { continue }
+        let dx = v.x-0.45
+        let dz = v.z-3.0
+        if dx*dx+dz*dz > 8.4 { continue }
+        assert v.y < 0.017
+        if (v.rgba & 255) == 80 { border += 1 }
+        if (v.rgba & 255) != 216 { continue }
+        if dx.abs() < 0.12 && dz < -1.9 { north = true }
+        if dx.abs() < 0.12 && dz > 1.9 { south = true }
+        if dz.abs() < 0.12 && dx < -1.9 { west = true }
+        if dz.abs() < 0.12 && dx > 1.9 { east = true }
+    }
+    assert north && south && east && west && border >= 200
+}

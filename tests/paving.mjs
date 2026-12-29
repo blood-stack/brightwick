@@ -1,3 +1,5 @@
+import {readFileSync} from 'node:fs'
+import {owner} from '../web/runtime.js'
 import assert from 'node:assert/strict'
 import {restore, open, scenery, PALETTE} from '../web/paving.js'
 
@@ -108,8 +110,8 @@ const dirty = restore({
     {x: 1, z: 1, color: PINE},
     {x: 1, z: 1, color: SNOW},
     {x: 1.5, z: 2, color: PINE},
-    {x: -12, z: 0, color: PINE},
-    {x: 0, z: 12, color: PINE},
+    {x: -18, z: 0, color: PINE},
+    {x: 0, z: 18, color: PINE},
     {x: 0, z: 0, color: 1e12},
     {x: 0, z: 0, color: 'red'},
     {x: -7, z: -5, color: PINE},
@@ -124,12 +126,44 @@ assert.deepEqual(dirty.tiles, [{x: 1, z: 1, color: SNOW}, {x: 2, z: 2, color: PI
 
 // Every grid cell is offered once and the saved array never grows past the cap.
 const grid = []
-for (let x = -11; x <= 11; x++) for (let z = -11; z <= 11; z++) grid.push({x, z, color: HONEY})
+for (let x = -17; x <= 17; x++) for (let z = -17; z <= 17; z++) grid.push({x, z, color: HONEY})
+// Saves load before the engine. Every cell must match its native clearance.
+const engine = await owner(readFileSync(new URL('../deploy/brightwick.wasm', import.meta.url)))
+const mismatch = []
+for (const tile of grid) {
+  const {x, z} = tile
+  const expected = engine.allowed(0, x, z)
+  const raw = {tiles: [tile]}
+  if (Boolean(restore(raw).tiles.length) !== expected || Boolean(scenery(raw).length) !== expected) mismatch.push([x, z])
+}
+assert.deepEqual(mismatch, [])
+for (const [x,z] of [[-16,16],[0,16],[0,-16],[8,-11],[-7,2],[5,-1],[0,-2]]) {
+  assert.ok(engine.allowed(0,x,z), 'open path '+x+','+z)
+}
+const protectedCells = [[7,-4], [-7,-3], [0,-4], [8,-8], [-10,4], [4,5], [-6,9], [10,-1], [13,-5], [14,6], [0,10]]
+const valid = {x: 7, z: -2, color: PINE, turn: 3}
+const mixed = {tiles: [...protectedCells.map(([x,z]) => ({x,z,color:HONEY})), valid]}
+assert.deepEqual(restore(mixed).tiles, [valid])
+assert.deepEqual(scenery(mixed), [{kind: 'path', ...valid}])
+
 const capped = restore({tiles: grid})
 assert.equal(capped.tiles.length, 160)
 assert.equal(new Set(capped.tiles.map(tile => tile.x + ',' + tile.z)).size, 160)
 for (const tile of capped.tiles) assert.ok(HEX(tile.color))
 assert.ok(capped.tiles.every(tile => Number.isInteger(tile.x) && Number.isInteger(tile.z)))
+
+// A protected threshold is not a useful first cursor position.
+for(const [x,z] of [[-7,-4.35],[0,-5],[7,-4.35],[-9.5,4.92],[.25,8.2]]) {
+  const {ctx,calls}=makeContext()
+  ctx.position={x,z}
+  ctx.allowed=(a,b)=>engine.allowed(0,a,b)
+  const editor=open(ctx)
+  assert.ok(!calls.preview.at(-1).invalid,'start on open snow near '+x+','+z)
+  editor.key({key:'Enter'})
+  assert.equal(ctx.state.tiles.length,1)
+  assert.ok(Math.hypot(ctx.state.tiles[0].x-x,ctx.state.tiles[0].z-z)<2.6)
+  editor.dispose()
+}
 
 // Real controls, keyboard, point, erase, replacement, bounds, cancellation and reload.
 const first = room()
@@ -174,12 +208,12 @@ first.api.key({key: 'Backspace'})
 assert.equal(first.ctx.state.tiles.length, 1)
 
 // Bounds, both doorways, the tree and the pond are protected.
-for (const [x, z] of [[12, 0], [-12, 0], [0, 12], [0, -12], [-7, -5], [0, -6], [0, 10], [6, 3]]) {
+for (const [x, z] of [[18, 0], [-18, 0], [0, 18], [0, -18], [-7, -5], [0, -6], [0, 10], [6, 3]]) {
   first.api.point(x, z, true)
   assert.ok(!first.ctx.state.tiles.some(tile => tile.x === x && tile.z === z), `${x},${z} is protected`)
   assert.equal(first.calls.preview.at(-1).invalid, true)
 }
-assert.ok(!first.ctx.state.tiles.some(tile => tile.x === 12 || tile.z === 12))
+assert.ok(!first.ctx.state.tiles.some(tile => tile.x === 18 || tile.z === 18))
 
 // The host clearance check is enforced on every edit.
 first.ctx.allowed = () => false
@@ -237,8 +271,8 @@ assert.equal(first.ctx.state.tiles.length, 2)
 
 // The cap blocks a new cell but still allows replacing an existing one.
 const full = room()
-for (let z = -11; z <= 11 && full.ctx.state.tiles.length < 160; z++) {
-  for (let x = -11; x <= 11; x++) full.api.point(x, z, true)
+for (let z = -17; z <= 17 && full.ctx.state.tiles.length < 160; z++) {
+  for (let x = -17; x <= 17; x++) full.api.point(x, z, true)
 }
 assert.equal(full.ctx.state.tiles.length, 160)
 const existing = full.ctx.state.tiles[0]

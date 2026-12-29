@@ -187,7 +187,18 @@ module.exports=async function orbitChecks({page,name,key,use,frame,snap,walk,doo
   assert.deepEqual(await camera(),room)
   assert.equal(await page.evaluate(()=>brightwick.room),2)
   await key('g')
-  await key('r')
+  await frame()
+  // Reset and open before the renderer has a chance to replace the door pose.
+  await page.evaluate(()=>{
+    document.querySelector('#reset').click()
+    document.querySelector('#edit').click()
+  })
+  await frame()
+  await key('Enter')
+  const first=JSON.parse(await saved()).paving.tiles.at(-1)
+  assert.deepEqual([first.x,first.z],(await pos()).map(Math.round),'start at the reset walker')
+  await key('z')
+  await key('Escape')
   await cd.detach()
   console.log(name,'3D camera orbit, pinch, pitch, Home, indoor reset and clean return')
 }

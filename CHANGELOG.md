@@ -1,5 +1,11 @@
 # Brightwick changelog
 
+## v1.6.0
+
+- Explore a 36-metre village. Wide stone lanes reach all three doors from a new green and gold compass mosaic. Jog behind the houses and roll a full-sized snowball around the perimeter.
+- Pass friends without getting pinned. The bench, snowmen and pines now sit off the main walking routes.
+- Pave the new clearings. Opening Paths at a doorway finds the nearest usable plot. Older saves keep their stones as the scenery moves.
+
 ## v1.5.1
 
 - Try six twelve-beat dances on the real walker inside the wheel. Hover, drag or use the arrow keys to preview a routine.

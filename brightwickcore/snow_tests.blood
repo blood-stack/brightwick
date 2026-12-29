@@ -13,14 +13,14 @@ test "snowball coasts briefly after a push then settles" {
 
 test "a snowball cannot roll through the fence or another actor" {
     let g = start()
-    g.snow.center = math.Vec2.new(3.0,11.68)
-    g.now[0] = Pose { x:3.0, z:11.01 }
+    g.snow.center = math.Vec2.new(3.0,17.68)
+    g.now[0] = Pose { x:3.0, z:17.01 }
     assert clear(g.snow.center,g.snow.size) && clear(point(g.now[0]),radius(0))
     for _ in 0..60 { tick(mut g, 0.0, 1.0, true, 0.0) }
-    assert g.snow.center.y <= 11.68 && g.now[0].z <= 11.011
+    assert g.snow.center.y <= 17.68 && g.now[0].z <= 17.011
     assert !snow_clear(g, 0, point(g.now[1]))
     assert !snow_clear(g, 0, math.Vec2.new(6.0,3.0))
-    assert !snow_clear(g, 0, math.Vec2.new(3.9,-0.65))
+    assert !snow_clear(g, 0, math.Vec2.new(9.5,-1.0))
 }
 
 test "snowball turns one radian per radius and reverses back to its start" {
@@ -39,16 +39,16 @@ test "snowball turns one radian per radius and reverses back to its start" {
 
 test "Kevin can sidestep a snowball pinned to the fence" {
     let g = start()
-    g.snow.center = math.Vec2.new(3.0,11.68)
-    g.now[0] = Pose { x:3.0, z:11.01 }
+    g.snow.center = math.Vec2.new(3.0,17.68)
+    g.now[0] = Pose { x:3.0, z:17.01 }
     assert clear(g.snow.center,g.snow.size) && clear(point(g.now[0]),radius(0))
     tick(mut g, 1.0, 1.0, false, 0.0)
-    assert g.now[0].x > 3.0 && g.now[0].z <= 11.011
+    assert g.now[0].x > 3.0 && g.now[0].z <= 17.011
 }
 
 test "snowball piles block walkers and rolling snow" {
     let g = start()
-    for p in [math.Vec2.new(-4.72,-1.07),math.Vec2.new(4.77,-0.37)] {
+    for p in [math.Vec2.new(-10.37,-0.72),math.Vec2.new(10.37,-0.72)] {
         assert !clear(p, radius(0)) && !snow_clear(g,0,p)
     }
 }

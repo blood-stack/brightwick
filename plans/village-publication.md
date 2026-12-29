@@ -10,3 +10,7 @@ Use the game as the source of truth for the beginner’s guide and link preview.
 Use a clean Chrome context without personal data. Keep the previous artwork in Git for rollback. Verify what each server actually returns. Hosted metadata, a local image and the GitHub setting each have separate evidence.
 
 The new card weighs 448,737 bytes. At 400 pixels it shows all four friends and the one-line hook. OCR matches the title in the page metadata. Tests first rejected the missing canonical URL, then checked the image dimensions, card metadata, screenshot files, packaging and stale responses. The live comparison matched all 25 files of v1.2.0 on both addresses and rejected v1.4.0 while production was still pending. GitHub’s settings page currently requires a browser sign-in.
+
+The v1.5.0 main commit 6ed1d4b served all 46 files identically at both game links. Blink read the new title, description and card image on both. The GitHub About field and twelve topics are published. Its default dynamic preview picked up the new description. The custom repository image still needs a signed-in Settings page.
+
+The v1.6.0 captures show the wide avenues, new plaza and snowmen. The fresh 1280 × 640 card is 426,673 bytes. OCR picked up both the game name and the hook.

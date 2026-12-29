@@ -1,11 +1,11 @@
 namespace brightwickcore
 
 test "scene fence reserves actor radius on all sides" {
-    assert clear(math.Vec2.new(11.6, -11.6), 0.35)
-    assert !clear(math.Vec2.new(11.7, 0.0), 0.35)
-    assert !clear(math.Vec2.new(-11.7, 0.0), 0.35)
-    assert !clear(math.Vec2.new(0.0, 11.7), 0.35)
-    assert !clear(math.Vec2.new(0.0, -11.7), 0.35)
+    assert clear(math.Vec2.new(17.6, -17.6), 0.35)
+    assert !clear(math.Vec2.new(17.7, 0.0), 0.35)
+    assert !clear(math.Vec2.new(-17.7, 0.0), 0.35)
+    assert !clear(math.Vec2.new(0.0, 17.7), 0.35)
+    assert !clear(math.Vec2.new(0.0, -17.7), 0.35)
 }
 
 test "scene tree has round footprint" {
@@ -22,9 +22,9 @@ test "scene pond blocks water edge" {
 }
 
 test "scene bench bounds include both ends" {
-    assert !clear(math.Vec2.new(-6.8, 2.0), 0.35)
-    assert !clear(math.Vec2.new(-3.2, 2.0), 0.35)
-    assert clear(math.Vec2.new(-5.0, 3.0), 0.35)
+    assert !clear(math.Vec2.new(-11.3, 4.0), 0.35)
+    assert !clear(math.Vec2.new(-7.7, 4.0), 0.35)
+    assert clear(math.Vec2.new(-9.5, 5.0), 0.35)
 }
 
 test "scene three cottages block and alleys stay open" {

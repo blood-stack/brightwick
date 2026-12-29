@@ -70,10 +70,10 @@ fn outside(p: math.Vec2, r: f32, x: f32, z: f32, w: f32, d: f32) -> bool {
 }
 
 fn clear(p: math.Vec2, r: f32) -> bool {
-    p.x.abs() <= 12.0-r && p.y.abs() <= 12.0-r &&
+    p.x.abs() <= EDGE-r && p.y.abs() <= EDGE-r &&
     p.distance_sq(math.Vec2.new(0.0, TREE_Z)) >= (1.45+r)*(1.45+r) &&
     p.distance_sq(math.Vec2.new(6.0, 3.0)) >= (2.5+r)*(2.5+r) &&
-    outside(p, r, -5.0, 2.0, 1.6, 0.55) &&
+    outside(p, r, BENCH_X, BENCH_Z, 1.6, 0.55) &&
     outside(p, r, -7.0, -7.0, 2.25, 2.0) &&
     outside(p, r, 0.0, -8.0, 2.25, 2.0) &&
     outside(p, r, 7.0, -7.0, 2.25, 2.0) &&
@@ -131,6 +131,24 @@ priv fn move_actor(mut g: Game, id: i32, delta: math.Vec2) {
             if step.length_sq() > 0.00000001 && legal(g,id,p.add(step)) {
                 q = p.add(step)
                 slid = true
+            }
+        }
+        // A friend stopping to say hello must leave a way past. Follow their
+        // shoulder on the side the stick favors, keeping full body clearance.
+        if !slid && g.room == 0 && id == g.player {
+            for other in 0i32..4i32 {
+                if id == other { continue }
+                let center = point(g.now[other.to_u64()])
+                let space = radius(id)+radius(other)
+                if q.distance_sq(center) >= space*space { continue }
+                let away = p.sub(center).normalize_or_zero()
+                let side = math.Vec2.new(-away.y,away.x)
+                let step = side.scale(if delta.dot(side) >= 0.0 { delta.length() } else { -delta.length() })
+                if legal(g,id,p.add(step)) {
+                    q = p.add(step)
+                    slid = true
+                    break
+                }
             }
         }
         if !slid {
@@ -198,6 +216,9 @@ priv fn wander(mut g: Game, id: i32) {
     let apart = p.sub(point(g.now[(5-id).to_u64()]))
     if g.player < 2 && apart.length_sq() < 1.6*1.6 {
         step = apart.normalize_or_zero().scale(stride)
+    } else if gap < 0.85 && g.speed > 0.0 {
+        // A visit should not pin a walker even if their next step is blocked.
+        step = p.sub(k).normalize_or_zero().scale(stride)
     } else if g.visit[index] > 0 && nearby {
         g.visit[index] -= 1
         if closing && gap < 1.2 {

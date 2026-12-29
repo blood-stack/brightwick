@@ -1,3 +1,5 @@
+import {edge,bench,snowmen,pines} from './landmarks.js'
+
 // Brightwick courtyard paving editor.
 // Owns no DOM at module load and writes no storage directly; the host supplies
 // ctx.save, ctx.preview, ctx.allowed and the world renderer.
@@ -9,8 +11,8 @@ function pattern(tile) {
   return Number.isInteger(tile?.turn) && tile.turn > 0 && tile.turn < PATTERNS.length ? tile.turn : 0
 }
 
-const MIN = -11
-const MAX = 11
+const MAX = edge-1
+const MIN = -MAX
 
 export const PALETTE = Object.freeze([
   {value: 0xd9a45f, name: 'Honey stone'},
@@ -23,54 +25,51 @@ export const PALETTE = Object.freeze([
 
 const WALKERS = ['Kevin', 'Helen', 'Filippe', 'Harry']
 
-// Existing courtyard fixtures. Squares cover the cottages and bench; circles
-// cover the tree, pond, snowmen and their snow piles.
+// Match placeable(0, x, z) and clear() before the engine is available.
+const CLEARANCE = 0.46
 const FIXTURES = [
-  {x: -7, z: -7, rx: 2.7, rz: 2.4},
-  {x: 0, z: -8, rx: 2.7, rz: 2.4},
-  {x: 7, z: -7, rx: 2.7, rz: 2.4},
-  {x: 0, z: 10, r: 1.7},
-  {x: 6, z: 3, r: 2.8},
-  {x: -5, z: 2, rx: 1.9, rz: 0.9},
-  // Keep both thresholds and the cells in front of them walkable.
-  {x: -7, z: -5, rx: 1.2, rz: 1.2},
-  {x: 0, z: -6, rx: 1.2, rz: 1.2}
+  {x: -7, z: -7, rx: 2.25, rz: 2},
+  {x: 0, z: -8, rx: 2.25, rz: 2},
+  {x: 7, z: -7, rx: 2.25, rz: 2}
 ]
 
-const SNOWMEN = [
-  [-3.85, -1.35, 0.48],
-  [3.9, -0.65, 0.48],
-  [-4.65, -2.85, 0.85],
-  [4.7, -2.7, 1.0],
-  [-8.4, 0.1, 1.25],
-  [9.2, -0.65, 1.12],
-  [-6.3, 7.5, 0.96],
-  [6.8, 8.3, 1.2]
-]
-
-const PILES = [
-  [-4.59, -1.17, 0.5],
-  [-3.11, -1.17, 0.5],
-  [3.16, -0.47, 0.5],
-  [4.64, -0.47, 0.5]
+const WINTER = [
+  ...snowmen, ...pines,
+  ...snowmen.map(([x,z]) => [x+Math.sign(x)*.74,z+.18,.325])
 ]
 
 function inside(x, z) {
   return Number.isInteger(x) && Number.isInteger(z) && x >= MIN && x <= MAX && z >= MIN && z <= MAX
 }
 
+function touches(x,z,fixture) {
+  const dx = Math.max(0, Math.abs(x - fixture.x) - fixture.rx)
+  const dz = Math.max(0, Math.abs(z - fixture.z) - fixture.rz)
+  return dx * dx + dz * dz < CLEARANCE * CLEARANCE
+}
+
+function winter(x,z) {
+  return touches(x,z,bench) || WINTER.some(([a,b,r]) => (x-a)**2+(z-b)**2 < (r+CLEARANCE)**2)
+}
+
 function blocked(x, z) {
-  for (const fixture of FIXTURES) {
-    const dx = x - fixture.x, dz = z - fixture.z
-    if (fixture.r != null) {
-      if (dx * dx + dz * dz <= fixture.r * fixture.r) return true
-    } else if (Math.abs(dx) <= fixture.rx && Math.abs(dz) <= fixture.rz) return true
+  for (const door of [-7, 0, 7]) {
+    if (Math.abs(x - door) < 1.5 && z >= -8 && z <= (door === 0 ? -4 : -3)) return true
   }
-  for (const [x0, z0, radius] of [...SNOWMEN, ...PILES]) {
-    const dx = x - x0, dz = z - z0, reach = radius + 0.4
-    if (dx * dx + dz * dz <= reach * reach) return true
+  return FIXTURES.some(f => touches(x,z,f)) || winter(x,z) ||
+    x*x+(z-10)**2 < (1.45+CLEARANCE)**2 || (x-6)**2+(z-3)**2 < (2.5+CLEARANCE)**2
+}
+
+function nearestPlot(point, allowed) {
+  let nearest, best=Infinity
+  for(let dz=4;dz>=-4;dz--) for(let dx=-4;dx<=4;dx++) {
+    const x=point.x+dx, z=point.z+dz, d=dx*dx+dz*dz
+    if(d<best && inside(x,z) && !blocked(x,z) && allowed(x,z)) {
+      nearest={x,z}
+      best=d
+    }
   }
-  return false
+  return nearest
 }
 
 function safeColor(value) {
@@ -92,6 +91,23 @@ function colourHex(value) {
 function usableTile(tile) {
   if (!tile || !inside(tile.x, tile.z) || blocked(tile.x, tile.z) || !safeColor(tile.color)) return false
   return true
+}
+
+// Moving the bench and winter props can cover old paving. Reserve the
+// unchanged plots first, then shift only affected stones to free ground.
+export function movePaths(raw) {
+  if (!Array.isArray(raw?.tiles)) return
+  const saved = raw.tiles.slice(0,1024)
+  const taken = new Set(saved.filter(usableTile).map(t => t.x+','+t.z))
+  for (const t of saved) {
+    if (!t || !inside(t.x,t.z) || !safeColor(t.color) || !winter(t.x,t.z)) continue
+    if (Math.abs(t.x)>11 || Math.abs(t.z)>11) continue
+    const nearest=nearestPlot(t,(x,z)=>!taken.has(x+','+z))
+    if(nearest) {
+      Object.assign(t,nearest)
+      taken.add(t.x+','+t.z)
+    }
+  }
 }
 
 export function restore(raw) {
@@ -419,6 +435,9 @@ export function open(ctx) {
     mounted = {paint, erase, undo, colors, count, clear, shape}
   }
 
+  if (blocked(cursor.x,cursor.z) || !permitted(cursor.x,cursor.z)) {
+    cursor=nearestPlot(cursor,permitted) ?? cursor
+  }
   update()
   showPreview()
 

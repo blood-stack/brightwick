@@ -1,3 +1,4 @@
+import {edge} from './landmarks.js'
 import {footprints} from './footprints.js'
 
 // Round absolute timestamps once. A tick costs exactly one million scaled units.
@@ -50,7 +51,7 @@ export async function owner(bytes) {
   const original = new Uint32Array(e.memory.buffer,objects,40).slice()
   const props = base + e.capacity() - 160*20
   function allowed(place,x,z) {
-    return Number.isInteger(x) && Number.isInteger(z) && Math.abs(x)<=11 && Math.abs(z)<=11 &&
+    return Number.isInteger(x) && Number.isInteger(z) && Math.abs(x)<edge && Math.abs(z)<edge &&
       Boolean(e.placeable(place,x,z))
   }
   function arrange(place, items, wear, stars=0, variant=0) {
@@ -58,7 +59,7 @@ export async function owner(bytes) {
     const rows = new Int32Array(e.memory.buffer,props,160*5)
     let n=0
     for (const {kind,x,z,turn=0,color=0xffffff} of items) {
-      if (!Number.isInteger(x) || !Number.isInteger(z) || Math.abs(x)>11 || Math.abs(z)>11) continue
+      if (!Number.isInteger(x) || !Number.isInteger(z) || Math.abs(x)>=edge || Math.abs(z)>=edge) continue
       rows.set([kinds.indexOf(kind),x,z,turn,color],n*5)
       if (++n===160) break
     }

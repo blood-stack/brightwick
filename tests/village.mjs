@@ -238,3 +238,39 @@ assert.deepEqual(shot.actors,poses,'a photo keeps the actual village poses')
 assert.ok(shot.scene[7]>trees,'retain trees when panning beyond the narrow original frame')
 assert.deepEqual(engine.frame(lens,0,1).actors,poses,'return without moving any walker')
 console.log('Full scenery present for photo composition')
+
+// Use ordinary stick input so moving friends can contest the route.
+let count=0
+const blocked=[]
+function run(player,name,points,start){
+ engine.select(player);engine.reset()
+ if(start&&!engine.resume({room:0,x:start[0],z:start[1],yaw:0}))throw Error('invalid start '+start)
+ for(const [x,z] of points){
+  let steps=0
+  for(;;){
+   const a=engine.position(),dx=x-a.x,dz=z-a.z,d=Math.hypot(dx,dz)
+   if(d<.23)break
+   if(steps>680){
+    blocked.push({player,name,at:a});return
+   }
+   engine.frame([dx/d,dz/d,1,0,1.6,1.27,0],3,1)
+   steps+=3
+  }
+ }
+ count++
+}
+for(let id=0;id<4;id++){
+ const ring=[[-16,-16],[-16,16],[16,16],[16,-16],[-16,-16]]
+ for(let i=1;i<5;i++)run(id,'ring'+i,[ring[i]],ring[i-1])
+ for(const x of [-7,0,7]){
+  const first=x?-4.37:-5.37
+  const path=Array.from({length:9},(_,i)=>{let t=1-i/8;return [x*(1-.78*t*t*(3-2*t)),first+(1.23-first)*t]})
+  run(id,'path'+x,path)
+  run(id,'return'+x,[...path].reverse(),path.at(-1))
+  run(id,'direct'+x,[path.at(-1)])
+ }
+ run(id,'friends',[[-4,3],[3,3],[-4,3],[3,3]])
+}
+assert.deepEqual(blocked,[])
+assert.equal(count,56)
+console.log('All 56 routes through the village, including crossings with friends, passed')

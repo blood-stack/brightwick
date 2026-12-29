@@ -12,7 +12,7 @@ layout(location=3) in vec4 tint;
 layout(location=4) in mat4 model;
 uniform mat4 camera;
 vec3 lightSpace(vec3 p) {
-  return vec3((p.xz + vec2(.56,-.38)*p.y)/18., .8-.18*p.y);
+  return vec3((p.xz + vec2(.56,-.38)*p.y)/21., .8-.18*p.y);
 }
 `
 
@@ -162,7 +162,7 @@ void paint() {
     color = vec4(.055,.09,.21,.52*(1.-smoothstep(.025,.25,dot(localXZ,localXZ))));
     return;
   }
-  float mist = smoothstep(100.,784.,dot(world.xz,world.xz))*.8;
+  float mist = smoothstep(18.,30.,max(abs(world.x),abs(world.z)))*.8;
   vec3 haze = vec3(.79,.875,.95);
   if(tile==23) {
     vec2 pane = world.xy + vec2(.48,.26)*world.z;

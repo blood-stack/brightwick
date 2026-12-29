@@ -45,10 +45,11 @@ fn exposed_snow(p: math.Vec2) -> bool {
     if p.distance_sq(math.Vec2.new(0.45,3.0)) < 7.2 { return false }
     if p.y < -5.8 || p.y > 1.21 { return true }
     for x in [-7.0f32,0.0,7.0] {
-        for j in 0..16 {
-            let t = j.to_f32()/16.0
-            if (p.y-(-5.51+t*6.85)).abs() < 0.29 && (p.x-path_x(x,t)).abs() < 0.61 { return false }
-        }
+        let start = path_start(x)
+        // Before the first paver, keep the sheltered doorstep dry.
+        let t = std.f32.max(0.0,(p.y-start)/(1.23-start))
+        let slope = x*4.68*t*(1.0-t)/(1.23-start)
+        if (p.x-path_x(x,t)).abs() < 1.24*std.f32.sqrt(1.0+slope*slope) { return false }
     }
     true
 }

@@ -82,7 +82,11 @@ Dances loop in close-up until you move, tap the scene, interact or press Escape.
 
 The pond has two fishing spots. Cast toward the landing or try the reeds on the right. Bread attracts a bite faster. The gold lure raises the rare catch chance from 10% to 25%. The catch stays on display until your next cast. Open the fish journal for each species’ best weight.
 
-Walk straight from the plaza to the center door. The holiday tree stands at the south end, below the plaza. If a roof, branch or wall hides the walker it turns translucent. Step clear to restore it. The camera reset keeps your position, and R resets movement without deleting progress.
+Start at the green and gold compass in the plaza. The three stone paths lead to the greenhouse, kitchen and clothes shop. Walk anywhere on the snow, take a shortcut across the square or try a lap behind the cottages. Friends give you room to pass. The bench sits west of the pond and a snowman watches each side path.
+
+Try leaving a colored trail around the 36-metre village. Open **Menu → Paths** or press **P**, pick a color and tap the ground. You can lay up to 160 tiles. If you saved paths before the village grew, stones displaced by scenery move to nearby open ground.
+
+The holiday tree stands at the south end, below the plaza. If a roof, branch or wall hides the walker it turns translucent. Step clear to restore it. The camera reset keeps your position, and R resets movement without deleting progress.
 
 Open the star book outdoors to gather all four walkers for a moment.
 

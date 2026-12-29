@@ -178,7 +178,7 @@ export function village(names, pause, portrait, shutter) {
     if(id==='fishing') arrange()
     const actor=data.actor
     session=feature.open({
-      root,state:data[id],bag:data.bag,actor,position:{x,z},save,close,
+      root,state:data[id],bag:data.bag,actor,position:game.position(),save,close,
       capture:shutter.capture,canCopy:shutter.canCopy,
       portrait(...args) { portraits=true; portrait(...args) },
       model:game.model, reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches,

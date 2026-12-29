@@ -283,3 +283,27 @@ With capacity available, requesting a production deployment from the pushed main
 The longer-loop tests passed, but the real 96-pose Chrome contact sheet showed a translucent golden star and tinsel across Kevin’s face at the starting position. The straight-on human dance view points back through the new tree location. The previous screenshot was taken before the tree moved. No prior memory entry matched. Reproduce with the real occlusion bands and check both human and plush framing, unobstructed feet and loop continuity.
 
 A slight angle away from the tree cleared the sightline. The original test saw the tree fade by 0.75. The final frame reports 0 and shows the dancer unobscured. The full set of dance poses and all five browser layouts passed. Keep a real scene check alongside animation-only joint tests.
+
+### Snow underneath the widened thresholds
+
+The first native pass cleared the three lanes and the new outer loop. One of 134 checks failed. The new snow-growth curve started at the first visible row of stones. It excluded the landing underneath the porch from the dry area. The sustained-push test still expects that threshold to stay dry. No reusable memory entry matched. Keep the dry strip continuous beneath each landing, including the portion where solid geometry stops a rolling ball.
+
+After extending the dry area to the porch, all 134 native assertions passed. The Node parity run then caught a separate literal 12 m bound in the 30,000-tick native benchmark. The actor was walking legally in the expanded village. Reuse the same edge constant as the engine and keep the exact per-coordinate native and Wasm comparison. No matching general memory finding.
+
+### Painting after a quest
+
+The combined saves, guide and paving Chrome run reached the greenhouse and returned outdoors on reload. The first Enter then produced no path. The editor started on a protected doorway and a single step still lay inside its clearance zone. A clean spawn had hidden this case. No applicable memory item surfaced. Select a nearby safe start, keep intentional movement into protected cells invalid and test the combined route again.
+
+The enlarged outer corners also showed blue washed-out clothing. Mist had been measured radially from the old village center. A legal position at (−16,−16) was already deep in the woodland haze. Keep the playable square clear and grade only the distant woods.
+
+### Getting through the group
+
+All 2,916 checkpoints on the three approaches were clear with static friends. Three out of 56 continuous trips still stalled, including Kevin heading straight for the tailor. The player collided with a visiting friend and the axis fallback could not get around them. A visit had no reason to yield once the blocked pair stopped closing. No general memory finding matched. Reproduce with the actual movement inputs across all four walkers, preserve contact distances, and verify the walk rather than just loading an empty destination.
+
+### Opening Paths immediately after reset
+
+A desktop orbit run left the house, pressed R and opened Paths before the next animation frame. The first stone went to (0,0), the second to (0,4). The old render position had survived the reset for a frame. Use the authoritative gameplay position when opening the editor and exercise both actions in one browser task. No prior learning entry covered the frame boundary.
+
+### Walking and painting verification
+
+The native benchmark and Wasm agree over 30,000 ticks. All four walkers completed 56 actual routes, including the original three stalls. Actual shoulder clearance remains in force. Nearby plush companions step back during a close pass. A new image from (−16,−16) shows Kevin's original colors. The editor now looks for a legal initial plot and reads the authoritative walk checkpoint when opening. The combined quest run passed at five sizes. Reset and open in a single browser turn initially yielded z = −3 instead of 3. The fixed version passed together with orbit, occlusion, indoor return and paving at all five sizes.

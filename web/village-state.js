@@ -1,3 +1,5 @@
+import {edge} from './landmarks.js'
+
 export const saveKey = 'brightwick.village'
 const version = 1
 
@@ -7,7 +9,7 @@ export function progress(storage, modules) {
   try {
     snapshot=storage.getItem(key) ?? null
     raw = JSON.parse(snapshot ?? 'null')
-    if (raw?.version !== version || raw.layout>2) {
+    if (raw?.version !== version || raw.layout>3) {
       writable = raw?.version == null
       raw = null
     }
@@ -20,12 +22,14 @@ export function progress(storage, modules) {
       if(Number.isInteger(t?.x) && Math.abs(t.x)<=1 && Number.isInteger(t.z) && t.z>=9 && t.z<=11) t.z-=12
     }
   }
+  if((raw?.layout??1)<3) modules.paving?.movePaths?.(raw?.paving)
   const bag = {flower:0,vegetable:0,fish:0,meal:0}
   for (const item of Object.keys(bag)) {
     const count = raw?.bag?.[item]
     if (Number.isSafeInteger(count) && count > 0) bag[item] = Math.min(9999,count)
   }
   const place=raw?.place
+  const bound=place?.room===0 ? edge : 5
   let stale=false
   function write(value) {
     if(!writable) return false
@@ -40,14 +44,14 @@ export function progress(storage, modules) {
     } catch { return false }
   }
   const data = {
-    version, layout:2, bag, actor: [0,1,2,3].includes(raw?.actor) ? raw.actor : 0,
+    version, layout:3, bag, actor: [0,1,2,3].includes(raw?.actor) ? raw.actor : 0,
     place: [0,1,2,3].includes(place?.room) && [place.x,place.z,place.yaw].every(Number.isFinite)
-      && Math.abs(place.x)<=12 && Math.abs(place.z)<=12 && Math.abs(place.yaw)<=Math.PI+.0001
+      && Math.abs(place.x)<=bound && Math.abs(place.z)<=bound && Math.abs(place.yaw)<=Math.PI+.0001
       ? {room:place.room,x:place.x,z:place.z,yaw:place.yaw} : null,
     save() { return write(data) },
     stale() { return stale },
     restart() {
-      if(!write({version,layout:2})) return false
+      if(!write({version,layout:3})) return false
       writable=false
       return true
     }

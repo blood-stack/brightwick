@@ -130,9 +130,41 @@ for(const place of [{room:1,x:3,z:null,yaw:1},{room:9,x:0,z:0,yaw:0},{room:1,x:1
 local[key]='{"version":3,"actor":1}'
 assert.equal(progress(local,modules).restart(),false)
 assert.equal(local[key],'{"version":3,"actor":1}')
-local[key]='{"version":1,"layout":3,"actor":1}'
+local[key]='{"version":1,"layout":4,"actor":1}'
 assert.equal(progress(local,modules).save(),false,'preserve a later layout')
 assert.equal(progress(local,modules).restart(),false)
-assert.equal(local[key],'{"version":1,"layout":3,"actor":1}')
+assert.equal(local[key],'{"version":1,"layout":4,"actor":1}')
 assert.equal(blocked.restart(),false)
 console.log('Autosave checkpoint, stale tab protection, restart isolation and blocked storage passed')
+
+const displaced=[
+  {x:-10,z:4,color:0xd9a45f,turn:3},
+  {x:-10,z:5,color:0x3f6b57},
+  {x:9,z:-1,color:0x7c8792},
+  {x:-2,z:4,color:0x8a5570}
+]
+storage[key]=JSON.stringify({version:1,layout:2,paving:{tiles:displaced}})
+const village=progress(storage,{paving})
+assert.equal(village.layout,3)
+assert.equal(village.paving.tiles.length,displaced.length)
+assert.ok(village.paving.tiles.some(t=>t.color===0xd9a45f && t.turn===3 && (t.x!==-10 || t.z!==4)))
+assert.deepEqual(village.paving.tiles.find(t=>t.color===0x8a5570),displaced.at(-1))
+assert.equal(new Set(village.paving.tiles.map(t=>t.x+','+t.z)).size,displaced.length)
+village.place={room:0,x:16,z:-16,yaw:.3}
+assert.ok(village.save())
+const larger=progress(storage,{paving})
+assert.deepEqual(larger.place,village.place)
+assert.deepEqual(larger.paving.tiles,village.paving.tiles)
+console.log('Expanded village saves, displaced tiles and garden checkpoints passed')
+
+// Even if every nearby legal tile was painted, keep the displaced stone.
+const dense=[]
+for (let z=0;z<=8;z++) for(let x=-11;x<=-6;x++) {
+  if (x===-9 && z===4) continue
+  dense.push({x,z,color:0x3f6b57})
+}
+dense.push({x:-9,z:4,color:0xd9a45f,turn:2})
+storage[key]=JSON.stringify({version:1,layout:2,paving:{tiles:dense}})
+const kept=progress(storage,{paving}).paving.tiles
+assert.equal(kept.length,dense.length)
+assert.equal(kept.find(t=>t.color===0xd9a45f)?.turn,2)

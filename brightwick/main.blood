@@ -12,7 +12,7 @@ pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
     std.sys.Stdio.write_out("{\"ticks\":30000,\"ns\":$ns,\"actors\":[")?
     for id in 0i32..4i32 {
         let p = brightwickcore.pose(g,id,1.0)
-        assert p.x.abs() < 12.0 && p.z.abs() < 12.0
+        assert p.x.abs() < brightwickcore.EDGE && p.z.abs() < brightwickcore.EDGE
         if id > 0 { std.sys.Stdio.write_out(",")? }
         std.sys.Stdio.write_out("${p.x},${p.z},${p.yaw},${p.swing}")?
     }

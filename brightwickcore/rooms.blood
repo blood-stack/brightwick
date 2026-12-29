@@ -24,9 +24,9 @@ pub fn set_room(mut g: Game, room: i32) {
 pub fn placeable(room: i32, x: i32, z: i32) -> bool {
     let p = math.Vec2.new(x.to_f32(),z.to_f32())
     if room == 0 {
-        if p.x.abs() > 11.0 || p.y.abs() > 11.0 || !clear(p,0.46) { return false }
+        if p.x.abs() > EDGE-1.0 || p.y.abs() > EDGE-1.0 || !clear(p,0.46) { return false }
         for door in [-7.0f32,0.0,7.0] {
-            if (p.x-door).abs() < 1.5 && z <= (if door == 0.0 { -4 } else { -3 }) { return false }
+            if (p.x-door).abs() < 1.5 && z >= -8 && z <= (if door == 0.0 { -4 } else { -3 }) { return false }
         }
         return true
     }
