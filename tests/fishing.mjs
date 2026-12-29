@@ -3,12 +3,12 @@ import {restore, scenery, game, open, FISH} from '../web/fishing.js'
 import {progress} from '../web/village-state.js'
 
 // A fresh pond, damaged saves and partial saves all become bounded state.
-const empty = {total:0,best:0,catches:[]}
+const empty = {total:0,best:0,catches:[],records:FISH.map(()=>0)}
 for (const bad of [null, undefined, false, 'wet', [], {}]) {
   assert.deepEqual(restore(bad), empty)
 }
 assert.deepEqual(restore({total:-3,best:-9,catches:'x'}), empty)
-assert.deepEqual(restore({total:1.5,best:2,catches:[null,'x',{kind:99,grams:-4}]}), {total:0,best:2,catches:[]})
+assert.deepEqual(restore({total:1.5,best:2,catches:[null,'x',{kind:99,grams:-4}]}), {...empty,best:2})
 const kept = restore({total:4,best:780,catches:[{kind:2,grams:780},{kind:1,grams:300},{kind:7,grams:5}]})
 assert.equal(kept.total, 4)
 assert.equal(kept.best, 780)
@@ -207,6 +207,10 @@ function easeIn(g, from) {
     hook.frame(0)
     assert.equal(root.getAttribute('data-phase'), 'idle')
     assert.ok(root.innerHTML.includes('role="progressbar"'))
+    assert.match(root.innerHTML,/fw-spot/)
+    assert.match(root.querySelector('.fw-pages').innerHTML,/Ember koi/)
+    assert.equal(hook.key({type:'keydown',code:'Space',target:root.querySelector('.fw-stop')}),false)
+    assert.equal(hook.key({type:'keydown',code:'Enter',target:root.querySelector('.fw-bait')}),false)
     hook.dispose()
     assert.equal(root.innerHTML, '')
   }
@@ -329,4 +333,31 @@ function fakeRoot() {
   hook.dispose()
   assert.equal(root.innerHTML, '')
 }
-console.log('Fishing casts, bites, tension, catches, saves and inputs passed')
+
+const legacy = restore({total:10,catches:[{kind:3,grams:990},...many]})
+assert.equal(legacy.records[3],990,'old catches migrate before the recent log is trimmed')
+assert.equal(restore({...legacy,catches:[]}).records[3],990)
+assert.equal(restore({records:[-1,'600',50000]}).records[2],9999)
+for (const spot of [0,1]) {
+  for (const bait of [0,1]) {
+    const kinds = new Set()
+    let rare = 0
+    for (let total=0;total<100;total++) {
+      const state = restore({total})
+      const g = game(state)
+      g.choose(spot,bait)
+      const t = castUntilBite(g)
+      g.choose(1-spot,1-bait)
+      g.press(t)
+      easeIn(g,t)
+      const {kind,grams} = g.view().result
+      assert.equal(FISH[kind].spot,spot)
+      assert.equal(state.records[kind],grams)
+      if (FISH[kind].rarity === 'Rare') rare++
+      kinds.add(kind)
+    }
+    assert.equal(kinds.size,3)
+    assert.equal(rare,bait ? 25 : 10)
+  }
+}
+console.log('Fishing casts, bites, tension, collection, bait, spots, saves and inputs passed')

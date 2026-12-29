@@ -8,11 +8,14 @@ const ACTOR_LINES = [
   'Filippe bows to the fish before it joins the creel.',
   "Harry's whiskers twitch. A fine catch, indeed."
 ]
+const SPOTS = ['Lantern dock','Reed bed']
 export const FISH = [
-  {name:'Silver minnow', color:0x9cc7d4},
-  {name:'Copper perch', color:0xde8d21},
-  {name:'Snow trout', color:0x3f8f83},
-  {name:'Winter pike', color:0x4f7a52}
+  {name:'Silver minnow', color:0x89bfce, spot:0, rarity:'Common'},
+  {name:'Copper perch', color:0xe99534, spot:1, rarity:'Common'},
+  {name:'Snow trout', color:0x429c92, spot:0, rarity:'Uncommon'},
+  {name:'Winter pike', color:0x659453, spot:1, rarity:'Uncommon'},
+  {name:'Ember koi', color:0xf05b3e, spot:0, rarity:'Rare'},
+  {name:'Dusk char', color:0x8673bd, spot:1, rarity:'Rare'}
 ]
 
 const CAST_MS = 620
@@ -28,17 +31,18 @@ function integer(value, max) {
 
 export function restore(raw) {
   const total = integer(raw?.total, 9999)
-  let best = integer(raw?.best, 9999)
+  const best = integer(raw?.best, 9999)
+  const records = FISH.map((_,i) => integer(Array.isArray(raw?.records) && raw.records[i],9999))
   const catches = []
   for (const entry of Array.isArray(raw?.catches) ? raw.catches : []) {
     const kind = entry?.kind
     const grams = integer(entry?.grams, 9999)
     if (!Number.isSafeInteger(kind) || kind < 0 || kind >= FISH.length || !grams) continue
+    records[kind] = Math.max(records[kind],grams)
     catches.push({kind, grams})
   }
   if (catches.length > 8) catches.splice(0, catches.length - 8)
-  for (const entry of catches) best = Math.max(best, entry.grams)
-  return {total, best, catches}
+  return {total, best:Math.max(best,...records), catches, records}
 }
 
 // Fishing places no fixtures of its own.
@@ -56,6 +60,8 @@ export function game(state, sink = () => {}, actor = 0) {
     tension:0, progress:0, reeling:false, cast:0, fish:0, result:null,
     message:'', note:'Space or a pond tap casts.'
   }
+  let spot = 0, bait = 0
+  const seed = state.total
   let offset = 0, pausedAt = null, last = null
   const local = now => Number.isFinite(now) ? now - offset : 0
   const line = ACTOR_LINES[actor] ?? ACTOR_LINES[0]
@@ -67,7 +73,10 @@ export function game(state, sink = () => {}, actor = 0) {
   }
   function beginCast(t) {
     P.cast++
-    P.fish = (P.cast - 1) % FISH.length
+    // Step through all 100 rolls, including after reopening a successful cast.
+    const roll = ((seed + P.cast - 1) * 61) % 100
+    const tier = roll < (bait ? 35 : 60) ? 0 : roll < (bait ? 75 : 90) ? 1 : 2
+    P.fish = tier * 2 + spot
     P.phase = 'cast'
     P.at = t
     P.tension = 0
@@ -80,7 +89,7 @@ export function game(state, sink = () => {}, actor = 0) {
   function beginWait(t) {
     P.phase = 'wait'
     P.at = t
-    P.biteAt = t + delayFor(P.cast)
+    P.biteAt = t + delayFor(P.cast) + bait * 1100
     P.message = 'Watch the float. Wait for the tug.'
     P.note = 'Too early now will scare the fish.'
   }
@@ -103,7 +112,7 @@ export function game(state, sink = () => {}, actor = 0) {
   }
   function land(t) {
     const info = FISH[P.fish]
-    const grams = 260 + ((P.cast * 173 + state.total * 97) % 780)
+    const grams = 260 + Math.floor(P.fish/2)*400 + ((P.cast * 173 + state.total * 97) % 780)
     P.phase = 'landed'
     P.at = t
     P.reeling = false
@@ -112,9 +121,10 @@ export function game(state, sink = () => {}, actor = 0) {
     P.result = {kind:P.fish, name:info.name, grams, color:info.color}
     state.total = Math.min(9999, state.total + 1)
     state.best = Math.max(state.best, grams)
+    state.records[P.fish] = Math.max(state.records[P.fish],grams)
     state.catches.push({kind:P.fish, grams})
     if (state.catches.length > 8) state.catches.splice(0, state.catches.length - 8)
-    P.message = `${info.name}, ${grams} g. Into the creel!`
+    P.message = `${info.name}, ${grams} g. ${info.rarity} catch!`
     P.note = line
     sink(P.result)
   }
@@ -128,6 +138,11 @@ export function game(state, sink = () => {}, actor = 0) {
   }
 
   const api = {
+    choose(place, lure) {
+      if (api.view().active) return
+      spot = place === 1 ? 1 : 0
+      bait = lure === 1 ? 1 : 0
+    },
     get phase() { return P.phase },
     view() {
       return {
@@ -242,6 +257,24 @@ export function game(state, sink = () => {}, actor = 0) {
   return api
 }
 
+function portrait(kind) {
+  const fish = FISH[kind]
+  const markings = [
+    'M27 23Q46 19 66 23', 'M30 13l3 9m6-11 3 10m7-10 2 10',
+    'M29 19h1m7-4h1m5 5h1m7-5h1m6 5h1', 'M27 22l6-5m4 5 6-6m4 6 6-5',
+    'M32 15q5 9 10 1m9 3 6-4', 'M31 22l3-6 3 6 3-6 3 6 3-6 3 6 3-6 3 6'
+  ]
+  return `<svg viewBox="0 0 84 44" aria-hidden="true" fill="#${fish.color.toString(16)}" stroke="#24414a" stroke-linejoin="round" stroke-width="2">
+    <g transform="${kind===0 || kind===3 ? 'translate(0 5) scale(1 .76)' : ''}">
+    <path d="M29 14Q31 5 49 3L45 14M48 29L36 40L32 29M24 22Q12 12 3 10L8 22L3 35Q15 33 24 22" fill="${kind%2 ? '#f39358':'#6cbfc3'}"/>
+    <path d="M18 22C37 2 68 7 80 22C71 38 36 38 18 22Z"/>
+    <path d="M25 26Q49 31 77 23Q65 42 25 26" fill="#fff1ce" stroke="none"/>
+    <path d="${markings[kind]}" fill="none" stroke="${kind===1 ? '#864633':'#fff5d2'}" stroke-width="${kind===4 ? 7:3}" stroke-linecap="round"/>
+    <path d="M57 23Q50 23 43 29Q55 33 57 23M61 17Q56 23 62 28" fill="#ffd18c"/>
+    <circle cx="69" cy="20" r="4" fill="#fff"/><circle cx="70" cy="20" r="1.5" fill="#24414a"/>
+    </g></svg>`
+}
+
 const PANEL = `
 <div class="fw">
   <svg class="fw-scene" viewBox="0 0 320 156" aria-hidden="true" focusable="false">
@@ -289,6 +322,14 @@ const PANEL = `
       <path d="M-11 4h22M-10 9h20M-9 14h18" stroke="#ad4729" stroke-width="2.4"/>
       <path d="M-9 0q3-9 9-10t9 10" fill="#ffdb8c"/>
     </g>
+    <g class="fw-lantern" stroke="#55372a" stroke-width="2">
+      <path d="M38 120V94" stroke-width="5"/><rect x="30" y="78" width="16" height="19" rx="2" fill="#ffc553"/>
+      <path d="M26 78 38 68 50 78Z" fill="#b75236"/><path d="M38 81V94" stroke="#ffef9f" stroke-width="5"/>
+    </g>
+    <g class="fw-reeds" stroke-linecap="round" fill="none">
+      <path d="M269 132l-6-31m12 30 1-39m4 37 8-23" stroke="#526e40" stroke-width="3"/>
+      <path d="M263 102l-2-9m15 0v-9m12 22 3-8" stroke="#955330" stroke-width="6"/>
+    </g>
     <path d="M82 124c14-18 32-50 42-80" fill="none" stroke="#734b33" stroke-width="3.5" stroke-linecap="round"/>
     <path d="M124 44c8-10 15-12 20-11" fill="none" stroke="#613625" stroke-width="2.2" stroke-linecap="round"/>
     <path d="M124 44c26 22 74 28 108 34" fill="none" stroke="#fff7e4" stroke-width="1.6" stroke-dasharray="5 4" stroke-linecap="round" opacity=".85"/>
@@ -307,6 +348,10 @@ const PANEL = `
     <circle cx="206" cy="34" r="1.5" fill="#fff" opacity=".55"/>
   </svg>
   <p class="fw-status" role="status" aria-live="polite" aria-atomic="true">The water is still. Cast when you are ready.</p>
+  <div class="fw-setup">
+    <label>Fishing spot<select class="fw-spot">${SPOTS.map(name=>`<option>${name}</option>`).join('')}</select></label>
+    <label>Bait<select class="fw-bait"><option>Bread · Free</option><option>Gold lure · Free</option></select></label>
+  </div>
   <div class="fw-meters">
     <div class="fw-meter" aria-hidden="true"><span>Line</span><strong class="fw-tension">0</strong></div>
     <div class="fw-track fw-tension-track" role="progressbar" aria-label="Line tension" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="No line out">
@@ -323,6 +368,7 @@ const PANEL = `
   </div>
   <p class="fw-note">Space or a pond tap casts. The winter pond asks for no bait.</p>
   <p class="fw-log" aria-label="Catch log">No fish yet — the pond is patient.</p>
+  <details class="fw-book"><summary></summary><div class="fw-pages"></div></details>
   <span class="fw-alert" role="alert"></span>
 </div>`
 
@@ -350,6 +396,18 @@ export function open(ctx) {
   const catchValue = $('.fw-catch'), catchBar = $('.fw-catch-track')
   const catchFill = $('.fw-catch-fill'), note = $('.fw-note'), log = $('.fw-log'), alert = $('.fw-alert')
   if (!status || !main || !stop || !tensionBar || !catchBar || !alert) throw Error('Fishing panel did not mount')
+  const spot = $('.fw-spot'), bait = $('.fw-bait'), book = $('.fw-book')
+  const setup = $('.fw-setup'), meters = $('.fw-meters')
+  function journal() {
+    $('summary').textContent = `Fish journal · ${state.records.filter(Boolean).length} of ${FISH.length}${state.best ? ` · Best ${state.best} g` : ''}`
+    $('.fw-pages').innerHTML = FISH.map((fish,i)=>`<div>${portrait(i)}<div>${fish.name}<small>${fish.rarity} · ${SPOTS[fish.spot]}</small></div>${state.records[i] ? `${state.records[i]} g` : '—'}</div>`).join('')
+  }
+  function choose() {
+    g.choose(spot.selectedIndex,bait.selectedIndex)
+    $('.fw-reeds').style.display = spot.selectedIndex ? '' : 'none'
+    $('.fw-lantern').style.display = spot.selectedIndex ? 'none' : ''
+    note.textContent = bait.selectedIndex ? 'Gold lure · Slower bite, 25% chance of a rare fish.' : 'Bread · Quick bite, 10% chance of a rare fish.'
+  }
   safe.style.width = '68%'
   safe.style.left = `${SLACK}%`
   let clock = 0, paintKey = '', hidden = false, keyAt = -Infinity
@@ -375,7 +433,15 @@ export function open(ctx) {
       main.setAttribute('aria-disabled', String(v.phase === 'cast'))
       stop.hidden = !v.active
       note.textContent = v.note || ''
-      log.textContent = catchLog()
+      setup.hidden = book.hidden = log.hidden = v.active
+      meters.hidden = !v.active
+      if (v.active) book.open = false
+      else {
+        journal()
+        log.textContent = catchLog()
+        if (v.phase === 'idle') choose()
+        if (v.result) status.innerHTML = portrait(v.result.kind) + v.message
+      }
       alert.textContent = v.phase === 'bite' ? 'A bite! Hook it now.' : ''
     }
     if (root.getAttribute('data-reeling') !== String(v.reeling)) root.setAttribute('data-reeling', String(v.reeling))
@@ -390,9 +456,9 @@ export function open(ctx) {
     catchFill.style.width = `${caught}%`
   }
   function catchLog() {
-    if (!state.total) return 'No fish yet — the pond is patient.'
+    if (!state.total) return 'Space or Enter to cast. You can also tap the pond.'
     const recent = state.catches.slice(-2).map(entry => `${FISH[entry.kind].name} ${entry.grams} g`).join(' · ')
-    return `Best ${state.best} g · ${state.total} fish${recent ? ` · ${recent}` : ''}`
+    return `${state.total} fish${recent ? ` · ${recent}` : ''}`
   }
   function tensionText(v) {
     if (v.phase !== 'reel') return v.tension ? `${Math.round(v.tension)} of 100` : 'No line out'
@@ -435,6 +501,17 @@ export function open(ctx) {
     }
   })
   on(stop, 'click', cancel)
+  on(spot, 'change', choose)
+  on(bait, 'change', choose)
+  on(main, 'keydown', event => {
+    // The host leaves Enter on focused buttons to the browser.
+    if (event.key === 'Enter') {
+      event.preventDefault()
+      if (!event.repeat) press()
+    }
+  })
+  on(main, 'keyup', event => { if (event.key === 'Enter') release() })
+  if (typeof window !== 'undefined') on(window,'blur',release)
   if (typeof document !== 'undefined' && document.hidden) g.pause(clock)
 
   paint()
@@ -443,6 +520,8 @@ export function open(ctx) {
       if (!event || event.ctrlKey || event.metaKey || event.altKey) return false
       const primary = event.code === 'Space' || event.key === ' ' || event.code === 'Enter' || event.key === 'Enter'
       if (!primary) return false
+      if (event.target === stop || event.target === spot || event.target === bait ||
+          (event.target !== main && event.target?.closest?.('button,summary,select'))) return false
       keyAt = timeOf(event)
       if (event.type === 'keyup') {
         release()
