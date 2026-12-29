@@ -26,7 +26,7 @@ Build the module, open the preview in Chrome and check the game before collectin
 | Switch tabs while moving and release the keys elsewhere | No catch-up burst or stale input on return. |
 | Drag the stick and rotate with another finger | The party moves while the view rotates. Releasing the stick stops Kevin. |
 | Run the browser check | Context loss restores the scene. Compare the four turnaround views, the front and adaptive pair and the four village captures against models-init.webp. Check lettering, accessories, shadows and overlap. |
-| Compare the same zoom and orientation across visual tags | Check the version in the tab, Kevin’s unobstructed eyes, curved smiles, sweater details and paving in both close and distant views. Keep quality and buffer size identical for performance comparisons. |
+| Compare the same zoom and orientation across visual tags | Check the version in the tab, Kevin’s close shave from all sides, unobstructed eyes, curved smiles, sweater details and paving in both close and distant views. Keep quality and buffer size identical for performance comparisons. |
 | Run `node tests/compare.cjs` three times with the machine idle | Each run prints three JSON records. Check 33 steady-state draws in the original and at most 10 in the current version. Compare median and p95 batch times at each size. Investigate repeatable slowdowns. |
 | Run the measurement command | Three JSON traces record callback intervals, simulation and submission time, GPU time when available, draws, triangles, drawing-buffer dimensions and quality. Inspect Chrome presentation diagnostics separately when event counts are missing. |
 

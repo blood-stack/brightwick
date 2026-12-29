@@ -26,7 +26,7 @@ priv fn verify_character(id: i32, height: f32) {
     assert std.f32.abs(bottom) < 0.001
 }
 
-test "Kevin sweater and proportions" { verify_character(0, 1.646) }
+test "Kevin sweater and proportions" { verify_character(0, 1.6355) }
 test "Helen knit and proportions" { verify_character(1, 1.645) }
 test "Filippe scarf and proportions" { verify_character(2, 0.875) }
 test "Harry outfit and proportions" { verify_character(3, 0.875) }

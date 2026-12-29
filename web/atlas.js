@@ -180,34 +180,64 @@ export function atlas() {
     c.ellipse(x, y, w, h, 0, 0, Math.PI * 2)
     c.fill()
   }
+  function shavedHead() {
+    c.save()
+    const scalp = new Path2D('M0 0 H512 V327 Q425 328 397 250 L371 219 C346 180 364 105 319 108 Q285 96 256 102 Q227 96 193 108 C148 105 166 180 141 219 L115 250 Q87 328 0 327 Z')
+    c.clip(scalp)
+    const fade = c.createLinearGradient(0,0,0,325)
+    fade.addColorStop(0,'#302b30')
+    fade.addColorStop(.36,'#605053')
+    fade.addColorStop(.76,'#997666')
+    fade.addColorStop(1,'#e8aa89')
+    rect(fade,0,0,512,330)
+    // Fixed grain keeps the shave identical after a graphics reset.
+    let seed = 17
+    const random = () => (seed = seed * 16807 % 2147483647) / 2147483647
+    for (let i=0; i<13000; i++)
+      rect('#21191c44',random()*512,random()*330,1,1.7)
+    c.restore()
+  }
   for (const helen of [false, true]) {
     c.translate(512, 0)
-    rect(helen ? '#f1b48e' : '#eab18b', 0, 0, 512, 512)
+    rect(helen ? '#f1b48e' : '#e8aa89', 0, 0, 512, 512)
+    c.save()
+    if (!helen) {
+      shavedHead()
+      c.translate(128,0)
+      c.scale(.5,1)
+      ellipse(256,342,34,8,'#d77e70')
+    }
     for (const side of [-1, 1]) {
       c.save()
-      c.translate(256 + side * 68, 254)
+      c.translate(256 + side * (helen ? 68 : 76), helen ? 254 : 240)
       c.scale(side, 1)
       const blush = c.createRadialGradient(24,36,0,24,36,41)
       blush.addColorStop(0, helen ? '#ec696395' : '#df716655')
       blush.addColorStop(1, '#e6686700')
       ellipse(24,36,44,33,blush)
-      stroke('M-30 -40 Q-2 -54 29 -42', helen ? '#673c2c' : '#3e2823', helen ? 6 : 9)
+      if (helen) stroke('M-30 -40 Q-2 -54 29 -42','#673c2c',6)
+      else {
+        c.fillStyle = '#51342c'
+        c.fill(new Path2D('M-34 -40 Q-28 -47 5 -49 Q30 -50 43 -37 Q23 -44 9 -42 L-31 -36 Z'))
+        stroke('M-27 -10 Q0 -24 33 -10','#ad6b55',2)
+      }
       c.beginPath()
-      c.moveTo(-33,4)
-      c.quadraticCurveTo(-5,helen ? -47 : -34,34,-4)
-      c.quadraticCurveTo(3,helen ? 38 : 28,-33,4)
+      c.moveTo(-33,helen ? 4 : 2)
+      c.quadraticCurveTo(-5,helen ? -47 : -24,34,helen ? -4 : -1)
+      c.quadraticCurveTo(3,helen ? 38 : 20,-33,helen ? 4 : 2)
       c.save()
       c.clip()
       rect('#fff5e7',-38,-30,76,60)
-      dot('#412522',-3,0,helen ? 23 : 19)
-      dot('#935031',-3,4,helen ? 18 : 15)
-      dot('#23181a',-3,-3,helen ? 15 : 13)
-      dot('#fff9ec',-3-side*7,-7,5)
+      dot('#412522',-3,0,helen ? 23 : 17)
+      dot(helen ? '#935031' : '#613928',-3,4,helen ? 18 : 13)
+      dot('#23181a',-3,-3,helen ? 15 : 12)
+      dot('#fff9ec',-3-side*7,helen ? -7 : -5,helen ? 5 : 4)
       dot('#ffc58d',-3+side*7,7,2)
       c.restore()
-      stroke(helen ? 'M-33 3 Q-7 -40 34 -4 L41 -10' : 'M-32 3 Q-6 -30 33 -4','#351f21',5)
+      stroke(helen ? 'M-33 3 Q-7 -40 34 -4 L41 -10' : 'M-32 2 Q-5 -24 35 -1','#351f21',5)
       c.restore()
     }
+    c.restore()
   }
   c.translate(512,0)
   rect('#fffaf1',0,0,512,512)

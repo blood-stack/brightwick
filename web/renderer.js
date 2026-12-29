@@ -32,7 +32,8 @@ void main() {
   localXZ = position.xz;
   bool face = tile>=8 && tile<=10;
   int cell = face ? tile-3 : tile;
-  vec2 st = face ? vec2(clamp(uv.x*2.-.5,0.,1.),uv.y) : uv;
+  // Kevin’s scalp wraps all the way around the head.
+  vec2 st = face && tile!=8 ? vec2(clamp(uv.x*2.-.5,0.,1.),uv.y) : uv;
   cloth = (vec2(cell%4,cell/4) + mix(vec2(.008),vec2(.992),st)) * vec2(.25,.5);
   if(tile==16 || tile==18) cloth = vec2(abs(surface.x) > .5 ? world.z : world.x, world.y);
   else if(tile>=16) cloth = uv;
