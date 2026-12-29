@@ -58,7 +58,8 @@ async function signIn(actor,exchange){
         dialog.remove()
         resolve(first)
       } catch(err){
-        error.textContent=err.message==='401'?'Incorrect code. Try again.':'Village unavailable. Try again shortly.'
+        error.textContent=err.message==='401'?'Incorrect code. Try again.':
+          err.message==='429'?'Too many attempts. Try again in five minutes.':'Village unavailable. Try again shortly.'
         button.disabled=false
         input.select()
       }
