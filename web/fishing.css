@@ -298,3 +298,64 @@
   white-space:nowrap;
   border:0;
 }
+
+#activity[data-feature="fishing"] .fw [hidden] {display:none}
+#activity[data-feature="fishing"] .fw-setup {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+  color:var(--fw-timber-dark);
+  font-size:12px;
+}
+#activity[data-feature="fishing"] .fw select {
+  display:block;
+  width:100%;
+  min-height:44px;
+  margin-top:3px;
+  padding:4px;
+  font:700 14px system-ui;
+  color:var(--fw-ink);
+  background:#fffdf6;
+  border:1px solid #bda380;
+  border-radius:10px;
+}
+#activity[data-feature="fishing"] .fw-book {
+  border-top:1px solid #ddc9a8;
+  color:var(--fw-pine-deep);
+}
+#activity[data-feature="fishing"] .fw-book summary {
+  padding:13px 0;
+  font-size:13px;
+  cursor:pointer;
+}
+#activity[data-feature="fishing"] .fw-pages > div {
+  display:grid;
+  grid-template-columns:72px 1fr auto;
+  align-items:center;
+  gap:10px;
+  border-top:1px dotted #cbb99b;
+  padding:6px 0;
+  font-variant-numeric:tabular-nums;
+}
+#activity[data-feature="fishing"] .fw-pages small {
+  display:block;
+  color:var(--fw-timber-dark);
+}
+#activity[data-feature="fishing"] .fw-status svg {
+  width:64px;
+  float:left;
+  margin-right:8px;
+}
+@media(max-height:560px) and (min-width:650px) {
+  #activity[data-feature="fishing"] {width:min(680px,94vw)}
+  #activity[data-feature="fishing"] .fw {
+    grid-template-columns:42% 1fr;
+    align-items:center;
+    gap:6px 14px;
+  }
+  #activity[data-feature="fishing"] .fw-scene {grid-row:1/4;height:138px}
+  #activity[data-feature="fishing"] .fw-status {min-height:1.3em}
+  #activity[data-feature="fishing"] .fw-book {grid-column:1/-1}
+  #activity[data-feature="fishing"] .fw-log {grid-column:1/-1;padding-top:3px}
+  #activity[data-feature="fishing"] .fw-note {display:block;grid-column:1/-1;min-height:0}
+}
