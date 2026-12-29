@@ -1,6 +1,6 @@
 import {createServer} from 'node:http'
 import {existsSync,mkdirSync,readFileSync,renameSync,writeFileSync} from 'node:fs'
-import {randomUUID,timingSafeEqual} from 'node:crypto'
+import {createHmac,randomBytes,randomUUID,timingSafeEqual} from 'node:crypto'
 import {isDeepStrictEqual as same} from 'node:util'
 import {homedir} from 'node:os'
 import {pathToFileURL} from 'node:url'
@@ -23,6 +23,14 @@ export function host(dir,code){
   let failures=0,blockedUntil=0
   const expected=code && Buffer.from('Bearer '+code)
   mkdirSync(dir,{recursive:true,mode:0o700})
+  const keyFile=dir+'/browser-key'
+  if(code && !existsSync(keyFile)) writeFileSync(keyFile,randomBytes(32),{flag:'wx',mode:0o600})
+  const key=code && readFileSync(keyFile)
+  if(code && key.length!==32) throw Error('Invalid browser key')
+  function ticket(id,expiry){
+    const signature=createHmac('sha256',key).update(id+':'+code+':'+expiry).digest('base64url')
+    return expiry+'.'+signature
+  }
   const file=dir+'/village.json'
   let state=existsSync(file)?JSON.parse(readFileSync(file,'utf8')):{save:restore(null),places:[null,null]}
   if(state.save?.version!==1 || state.places?.length!==2 || !state.places.every(p=>p===null||valid(p))) throw Error('Invalid village file')
@@ -58,8 +66,13 @@ export function host(dir,code){
       if(!msg || typeof msg!=='object'||Array.isArray(msg)) return send(400)
       const {token,place,pose,changes={}}=msg
       if(!Object.keys(msg).length){
-        if(expected){
-          if(!req.headers.authorization) return send(401)
+        if(expected && !req.headers.authorization){
+          const saved=req.headers['x-village-ticket'] || ''
+          const expiry=Number(saved.split('.')[0])
+          if(!Number.isSafeInteger(expiry) || expiry<=Date.now()) return send(401)
+          const actual=Buffer.from(saved),validTicket=Buffer.from(ticket(id,expiry))
+          if(actual.length!==validTicket.length || !timingSafeEqual(actual,validTicket)) return send(401)
+        } else if(expected){
           if(Date.now()<blockedUntil) return send(429)
           const auth=Buffer.from(req.headers.authorization)
           if(auth.length!==expected.length || !timingSafeEqual(auth,expected)){
@@ -71,6 +84,7 @@ export function host(dir,code){
           }
           failures=0
         }
+        if(expected) res.setHeader('x-village-ticket',ticket(id,Date.now()+180*86400000))
         tokens[id]=randomUUID()
       }
       else if(!token || token!==tokens[id]) return send(403)

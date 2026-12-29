@@ -86,8 +86,7 @@ export async function connect(){
       'Both players edited the same activity. The first save was kept.':'Connection lost. Recent changes may be missing.')
   }
   let first
-  if(hosted) first=await signIn(actor,exchange)
-  else try { first=await exchange({}) } catch(error){
+  try { first=await exchange({}) } catch(error){
     if(error.message!=='401'){ failed(error); throw error }
     first=await signIn(actor,exchange)
   }
