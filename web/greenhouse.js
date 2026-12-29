@@ -1,5 +1,3 @@
-// Greenhouse: six clay pots on two sunny shelves. Plant free frostbell seeds,
-// water once, watch the sprouts wake, then gather one bloom per pot and replant.
 const VERSION = 1
 const POTS = 6
 export const GROW_MS = 8000
@@ -14,15 +12,17 @@ const STAGES = new Set(['dry', 'grow', 'ready'])
 const WORDS = {empty: 'Empty pot', dry: 'Seed waiting', grow: 'Sprouting', ready: 'In bloom'}
 const ACTION = {empty: 'Plant seed', dry: 'Water', grow: 'Growing', ready: 'Harvest'}
 const ACTORS = ['Kevin', 'Helen', 'Filippe', 'Harry']
-const LINES = [
-  'tends the shelf with cold hands and warm soil.',
-  'tucks each pot in before the watering can.',
-  'lines the shelf and counts every bloom.',
-  'keeps the aisle clear and the kettle warm.',
-]
+const SEEDS = {
+  frostbell: {name:'Frostbell', color:0x66bcec},
+  rose: {name:'Rose', color:0xec5573},
+  turnip: {name:'Turnip', color:0xff942e},
+  aurora: {name:'Aurora', color:0xb979f4},
+}
+const flowers = ['frostbell','rose','aurora']
+const crossed = state => state.picked.includes('frostbell') && state.picked.includes('rose')
 
 function fresh() {
-  return {version: VERSION, pots: new Array(POTS).fill(null)}
+  return {version: VERSION, picked: [], pots: new Array(POTS).fill(null)}
 }
 
 function colour(value, fallback) {
@@ -42,31 +42,31 @@ export function restore(raw) {
   let pots
   try { pots = raw.pots } catch { return state }
   if (!Array.isArray(pots)) return state
+  if (Array.isArray(raw.picked)) {
+    state.picked = flowers.filter(seed => raw.picked.includes(seed))
+    if (!crossed(state)) state.picked = state.picked.filter(seed => seed !== 'aurora')
+  }
   for (let i = 0; i < POTS; i++) {
     const pot = pots[i]
     if (!pot || typeof pot !== 'object' || Array.isArray(pot)) continue
     const stage = STAGES.has(pot.stage) ? pot.stage : null
     if (!stage) continue
-    const fallback = PALETTE[i % PALETTE.length]
-    if (stage === 'ready') {
-      state.pots[i] = {stage, remaining: 0, color: colour(pot.color, fallback)}
-    } else if (stage === 'dry') {
-      state.pots[i] = {stage, remaining: 0, color: colour(pot.color, fallback)}
-    } else {
-      // A damaged timer must never hand out a finished bloom.
-      const left = Number.isFinite(pot.remaining) && pot.remaining > 0
-        ? Math.min(GROW_MS, Math.round(pot.remaining))
-        : GROW_MS
-      state.pots[i] = {stage, remaining: left, color: colour(pot.color, fallback)}
-    }
+    const seed = pot.seed
+    if (seed !== undefined && (typeof seed !== 'string' || !Object.hasOwn(SEEDS,seed))) continue
+    if (seed === 'aurora' && !crossed(state)) continue
+    const remaining = stage !== 'grow' ? 0 : Number.isFinite(pot.remaining) && pot.remaining > 0
+      ? Math.min(GROW_MS, Math.ceil(pot.remaining)) : GROW_MS
+    state.pots[i] = seed ? {stage, remaining, seed, color: SEEDS[seed].color}
+      : {stage, remaining, color: colour(pot.color, PALETTE[i % PALETTE.length])}
   }
   return state
 }
 
-export function plant(state, index) {
+export function plant(state, index, seed = 'frostbell') {
+  if (typeof seed !== 'string' || !Object.hasOwn(SEEDS,seed)) return false
   if (!state || !Number.isInteger(index) || index < 0 || index >= POTS) return false
-  if (state.pots[index]) return false
-  state.pots[index] = {stage: 'dry', remaining: 0, color: PALETTE[index % PALETTE.length]}
+  if (state.pots[index] || (seed === 'aurora' && !crossed(state))) return false
+  state.pots[index] = {stage: 'dry', remaining: 0, seed, color: SEEDS[seed].color}
   return true
 }
 
@@ -95,13 +95,20 @@ export function grow(state, ms) {
   return opened
 }
 
+export function advance(state, elapsedMs) {
+  return grow(state, elapsedMs).length > 0
+}
+
 export function harvest(state, index, bag) {
   const pot = state?.pots?.[index]
   if (!pot || pot.stage !== 'ready') return false
+  const seed = pot.seed ?? 'frostbell'
+  const item = seed === 'turnip' ? 'vegetable' : 'flower'
+  if (item === 'flower' && !state.picked.includes(seed)) state.picked.push(seed)
   state.pots[index] = null
   if (bag && typeof bag === 'object') {
-    const count = Number.isSafeInteger(bag.flower) && bag.flower > 0 ? bag.flower : 0
-    bag.flower = Math.min(9999, count + 1)
+    const count = Number.isSafeInteger(bag[item]) && bag[item] > 0 ? bag[item] : 0
+    bag[item] = Math.min(9999, count + 1)
   }
   return true
 }
@@ -113,7 +120,7 @@ export function scenery(state) {
     if (!pot) continue
     const base = potAt(i)
     props.push(pot.stage === 'ready'
-      ? {...base, kind: 'bloom', color: colour(pot.color, PALETTE[i % PALETTE.length])}
+      ? {...base, kind: pot.seed === 'turnip' ? 'vegetable' : 'bloom', color: colour(pot.color, PALETTE[i % PALETTE.length])}
       : base)
   }
   return props
@@ -147,19 +154,26 @@ const ART = {
     <path d="M24.5 22q7-2 8-8-7 1-8 8z" fill="#95bf92"/>
     <path d="M15 14q5-4 11-2-5 4-11 2z" fill="#f3f8fb" opacity=".8"/>
   </svg>`,
-  ready: `<svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
-    <path d="M10 31h28l-3 12q-1 3-4 3H17q-3 0-4-3z" fill="#c8794b"/>
-    <path d="M34 31l-3 12q-1 3-4 3h-3l2-15z" fill="#a75f39"/>
-    <rect x="9" y="26" width="30" height="6" rx="3" fill="#d99a6b"/>
-    <ellipse cx="24" cy="30" rx="12" ry="3" fill="#4b3125"/>
-    <path d="M24 29q-2-9 0-14" stroke="#6f9b78" stroke-width="2.4" fill="none"/>
-    <path d="M23.5 22q-8 0-9-6 7 1 9 6z" fill="#7fae85"/>
-    <path d="M24 18q-5-2-4-8 6 2 4 8z" fill="#95bf92"/>
-    <ellipse cx="24" cy="12" rx="5.5" ry="4.5" fill="#bfd9e8"/>
-    <path d="M23 8q2-2 4-1-1 2-4 1z" fill="#f3f8fb"/>
-    <circle cx="24" cy="14" r="1.6" fill="#e6b45f"/>
-    <circle cx="21.5" cy="11" r=".9" fill="#ffffff8f"/>
-  </svg>`,
+}
+
+function botanical(seed, potted = false) {
+  const color = '#' + SEEDS[seed].color.toString(16)
+  const petals = seed === 'aurora' ? 8 : seed === 'rose' ? 5 : 6
+  const radius = seed === 'aurora' ? 3 : seed === 'rose' ? 6 : 5
+  const head = seed === 'turnip'
+    ? `<path fill="#68a248" d="M24 15Q8 14 9 3Q21 2 24 15Q26 1 39 3Q37 15 24 15"/>
+       <path fill="${color}" d="M12 18C12 7 36 7 36 18Q36 25 24 32Q12 25 12 18"/>
+       <path fill="#fff2b3" d="M14 21Q24 25 34 21L24 32Z"/>`
+    : `<path fill="#488856" d="M23 32V15H25V27Q31 20 37 23Q34 30 25 30V32M24 29Q13 29 11 21Q19 19 24 29"/>
+       ${Array.from({length:petals},(_,i)=>`<ellipse transform="rotate(${360*i/petals} 24 14)" cx="24" cy="7" rx="${radius}" ry="6" fill="${color}"/>`).join('')}
+       <circle cx="24" cy="14" r="5" fill="#ffca50"/>
+       <circle cx="23" cy="12" r="2" fill="#fff0ae"/>`
+  if (potted) return ART.empty.replace('</svg>', `<g transform="translate(2 0) scale(.92)">${head}</g></svg>`)
+  return `<svg viewBox="0 0 48 34" aria-hidden="true">${head}</svg>`
+}
+
+function crop(pot) {
+  return SEEDS[pot.seed ?? 'frostbell'].name
 }
 
 function stageAt(state, index) {
@@ -170,7 +184,9 @@ function label(state, index) {
   const stage = stageAt(state, index)
   const timer = stage === 'grow'
     ? `, ${secondsLeft(state.pots[index])} seconds left` : ''
-  return `${NAMES[index]} pot, ${WORDS[stage].toLowerCase()}${timer}. ${ACTION[stage]}`
+  const pot = state.pots[index]
+  const words = stage === 'ready' && pot.seed === 'turnip' ? 'ripe' : WORDS[stage].toLowerCase()
+  return `${NAMES[index]} pot, ${pot ? crop(pot) + ', ' : ''}${words}${timer}. ${ACTION[stage]}`
 }
 
 function secondsLeft(pot) {
@@ -192,7 +208,25 @@ export function open(ctx) {
   const actor = Number.isInteger(ctx.actor) ? ctx.actor : 0
   const who = doc.createElement('strong')
   who.textContent = ACTORS[actor % 4]
-  lead.append(who, doc.createTextNode(' · ' + LINES[actor % 4]))
+  lead.append(who, ' · Free seeds')
+  let selected = 'frostbell'
+  const tray = doc.createElement('div')
+  tray.className = 'gh-seeds'
+  tray.setAttribute('role','group')
+  tray.setAttribute('aria-label','Free seeds')
+  for (const [seed, {name}] of Object.entries(SEEDS)) {
+    const button = doc.createElement('button')
+    button.type = 'button'
+    button.dataset.seed = seed
+    button.innerHTML = botanical(seed) + name
+    button.addEventListener('click', () => {
+      if (dead || button.disabled) return
+      selected = seed
+      updateBag()
+      say(`${name} selected. Pick an empty pot.`)
+    })
+    tray.append(button)
+  }
 
   const shelf = doc.createElement('div')
   shelf.className = 'gh-shelf'
@@ -203,13 +237,13 @@ export function open(ctx) {
   bagLine.className = 'gh-bag'
   const bagCount = doc.createElement('strong')
   bagCount.className = 'gh-count'
-  bagLine.append(doc.createTextNode('Bag: '), bagCount)
+  bagLine.append('Bag ', bagCount)
 
   const live = doc.createElement('p')
   live.className = 'gh-live'
   live.setAttribute('role', 'status')
   live.setAttribute('aria-live', 'polite')
-  live.textContent = 'One free frostbell seed for every empty pot.'
+  live.textContent = 'Pick a seed, plant in an empty pot, then water once.'
 
   const buttons = []
   for (let i = 0; i < POTS; i++) {
@@ -226,9 +260,8 @@ export function open(ctx) {
 
   const hint = doc.createElement('p')
   hint.className = 'gh-hint'
-  hint.textContent = 'Plant free, water once, then harvest. Arrows move between pots; Enter works one.'
-
-  root.append(lead, shelf, bagLine, live, hint)
+  hint.setAttribute('aria-live','polite')
+  root.append(lead, tray, hint, shelf, bagLine, live)
   ctx.root.replaceChildren(root)
 
   function say(text) {
@@ -236,9 +269,17 @@ export function open(ctx) {
   }
 
   function updateBag() {
-    const count = Number.isSafeInteger(bag.flower) && bag.flower > 0 ? bag.flower : 0
-    bagCount.textContent = String(count)
-    bagLine.setAttribute('aria-label', `Bag holds ${count} frostbell${count === 1 ? '' : 's'}`)
+    bagCount.textContent = `${bag.flower ?? 0} flowers · ${bag.vegetable ?? 0} vegetables`
+    for (const button of tray.children) {
+      const seed = button.dataset.seed
+      button.disabled = seed === 'aurora' && !crossed(state)
+      button.setAttribute('aria-pressed', String(selected === seed))
+      button.dataset.picked = String(state.picked.includes(seed))
+      button.setAttribute('aria-label', SEEDS[seed].name + (state.picked.includes(seed) ? ', collected' : ''))
+    }
+    hint.textContent = state.picked.includes('aurora') ? 'Winter bouquet complete! Frostbell · Rose · Aurora'
+      : crossed(state) ? 'Rare Aurora unlocked! Harvest it to finish the winter bouquet.'
+      : `Harvest Frostbell + Rose to cross Aurora · ${state.picked.length}/2`
   }
 
   function paint(index) {
@@ -247,10 +288,12 @@ export function open(ctx) {
     button.dataset.stage = stage
     button.setAttribute('aria-label', label(state, index))
     button.disabled = stage === 'grow'
-    button.innerHTML = `<div class="gh-art">${ART[stage]}</div>
+    const pot = state.pots[index]
+    const art = stage === 'ready' ? botanical(pot.seed ?? 'frostbell', true) : ART[stage]
+    button.innerHTML = `<div class="gh-art">${art}</div>
       <div class="gh-copy">
         <strong class="gh-name">${NAMES[index]}</strong>
-        <div class="gh-state">${WORDS[stage]}</div>
+        <div class="gh-state">${pot ? crop(pot) : WORDS[stage]}</div>
         <div class="gh-action">${stage === 'grow' ? `${secondsLeft(state.pots[index])}s` : ACTION[stage]}</div>
       </div>`
     if (index === hovered) button.dataset.hover = 'true'
@@ -269,21 +312,23 @@ export function open(ctx) {
   }
 
   function act(index) {
+    if (dead) return false
     if (!Number.isInteger(index) || index < 0 || index >= POTS) return false
     active = index
     const stage = stageAt(state, index)
     let changed = false
     if (stage === 'empty') {
-      changed = plant(state, index)
-      say(changed ? `A frostbell seed settles into ${NAMES[index].toLowerCase()}. Water it next.` : 'That pot is already taken.')
+      changed = plant(state, index, selected)
+      say(changed ? `${SEEDS[selected].name} planted in ${NAMES[index].toLowerCase()}. Water it next.` : 'That pot is already taken.')
     } else if (stage === 'dry') {
       changed = water(state, index)
       say(changed ? 'The seed drinks. Keep the shelf warm while it sprouts.' : 'That pot is already watered.')
     } else if (stage === 'ready') {
+      const name = crop(state.pots[index])
       changed = harvest(state, index, bag)
-      say(changed ? 'One frostbell gathered for the bag. Replant whenever you like.' : 'This bloom is already gathered.')
+      say(changed ? `${name} added to your bag.` : 'This bloom is already gathered.')
     } else {
-      say(`${secondsLeft(state.pots[index])} seconds until the frostbell opens.`)
+      say(`${secondsLeft(state.pots[index])} seconds until harvest.`)
     }
     if (changed) {
       try { ctx.save() } catch { /* keep playing in memory */ }
@@ -312,7 +357,7 @@ export function open(ctx) {
       const opened = grow(state, delta)
       for (const index of opened) {
         paint(index)
-        say(`The ${NAMES[index].toLowerCase()} frostbell opened. Harvest when ready.`)
+        say(`${crop(state.pots[index])} ready in the ${NAMES[index].toLowerCase()} pot.`)
       }
       if (opened.length) persist()
       else if (state.pots.some(pot => pot?.stage === 'grow') &&
