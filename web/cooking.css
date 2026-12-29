@@ -1,0 +1,171 @@
+/* Cooking card. Every rule is scoped to the host's activity surface. */
+#activity[data-feature="cooking"] .cook{
+  --cream:#fffae8;--paprika:#ad4729;--timber:#815138;--honey:#ffdb8c;
+  --pine:#236451;--snow:#fff7e4;--ink:#41291d;--gold:#de8d21;
+  display:grid;gap:11px;min-width:0;font:600 15px system-ui;color:var(--ink);
+  touch-action:pan-y
+}
+#activity[data-feature="cooking"] :is(.cook-action,.cook-chip,.cook-cancel,.cook-track){touch-action:manipulation}
+#activity[data-feature="cooking"] :is(.cook-action,.cook-chip,.cook-cancel,.cook-track):focus-visible{
+  outline:3px solid var(--paprika);outline-offset:2px
+}
+
+#activity[data-feature="cooking"] .cook-hero{
+  display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 12px;align-items:center
+}
+#activity[data-feature="cooking"] .cook-art{
+  width:66px;height:66px;display:grid;place-items:center;
+  background:radial-gradient(circle at 50% 78%,#ffefc6,#fff7e4 72%);
+  border:2px solid #e6cf9f;border-radius:50%;
+  box-shadow:inset 0 -4px #f3e3c0
+}
+#activity[data-feature="cooking"] .cook-art svg{width:58px;height:58px;display:block}
+#activity[data-feature="cooking"] .cook-art .cook-steam{animation:cook-steam 3.4s ease-in-out infinite}
+@keyframes cook-steam{
+  0%,100%{transform:translateY(0);opacity:.85}
+  50%{transform:translateY(-3px);opacity:.45}
+}
+#activity[data-feature="cooking"] .cook-intro{display:grid;gap:2px;min-width:0}
+#activity[data-feature="cooking"] .cook-chef{
+  font:bold 19px Georgia;color:var(--pine);letter-spacing:-.2px;overflow-wrap:anywhere
+}
+#activity[data-feature="cooking"] .cook-sub{
+  font-size:12.5px;line-height:1.4;color:#6c4d39;font-weight:500;overflow-wrap:anywhere
+}
+#activity[data-feature="cooking"] .cook-badge{
+  grid-column:1/-1;justify-self:start;background:var(--pine);color:var(--snow);
+  font-size:12px;font-weight:700;letter-spacing:.2px;border-radius:999px;
+  padding:3px 11px 4px;box-shadow:0 2px #123f33
+}
+
+#activity[data-feature="cooking"] .cook-group-label{
+  margin-bottom:-4px;font-size:11.5px;font-weight:800;letter-spacing:.6px;
+  text-transform:uppercase;color:#7a5b47
+}
+#activity[data-feature="cooking"] .cook-picks{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(102px,1fr));
+  gap:7px;min-width:0
+}
+#activity[data-feature="cooking"] .cook-chip{
+  /* The courtyard stylesheet gives every button a 44px square; these are wide toggles. */
+  width:auto;height:auto;min-height:52px;display:flex;align-items:center;gap:8px;
+  place-items:initial;justify-content:flex-start;text-align:left;
+  padding:6px 10px;font:600 13px/1.25 system-ui;color:var(--ink);
+  background:#fdf2dd;border:2px solid var(--timber);border-radius:14px;
+  box-shadow:0 2px #613625,inset 0 -3px #efd3a8;cursor:pointer;min-width:0
+}
+#activity[data-feature="cooking"] .cook-chip:hover:not(:disabled):not([aria-pressed="true"]){
+  background:#ffe9bd
+}
+#activity[data-feature="cooking"] .cook-chip:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px #613625,inset 0 -2px #efd3a8}
+#activity[data-feature="cooking"] .cook-chip[aria-pressed="true"]{
+  background:var(--honey);border-color:var(--paprika);color:#4a2315;
+  box-shadow:0 2px #8d5521,inset 0 -3px #f5c25f
+}
+#activity[data-feature="cooking"] .cook-chip:disabled{
+  opacity:.5;cursor:not-allowed;box-shadow:none;filter:saturate(.6)
+}
+#activity[data-feature="cooking"] .cook-icon{
+  flex:none;width:26px;height:26px;display:grid;place-items:center;
+  background:var(--cream);border:1.5px solid #e0c79b;border-radius:50%
+}
+#activity[data-feature="cooking"] .cook-icon svg{width:20px;height:20px;display:block;stroke:none}
+#activity[data-feature="cooking"] .cook-words{min-width:0;display:grid;gap:1px}
+#activity[data-feature="cooking"] .cook-name{overflow-wrap:anywhere}
+#activity[data-feature="cooking"] .cook-small{font-size:11.5px;font-weight:600;color:#7a5b47;overflow-wrap:anywhere}
+
+#activity[data-feature="cooking"] .cook-dish{
+  display:grid;gap:1px;min-width:0;padding:6px 2px 0
+}
+#activity[data-feature="cooking"] .cook-dish .cook-small{text-transform:uppercase;letter-spacing:.6px;font-size:10.5px;color:#8a6a50}
+#activity[data-feature="cooking"] .cook-dish strong{
+  font:bold 16px Georgia;color:var(--paprika);overflow-wrap:anywhere
+}
+
+#activity[data-feature="cooking"] .cook-track{
+  position:relative;display:block;width:100%;height:50px;padding:0;cursor:pointer;
+  background:linear-gradient(#fff4d9,#f6e3bd);border:3px solid var(--timber);
+  border-radius:13px;box-shadow:inset 0 2px 5px #81513840,0 2px #613625;
+  overflow:hidden
+}
+#activity[data-feature="cooking"] .cook-track:active{transform:none}
+#activity[data-feature="cooking"] .cook-band{
+  position:absolute;top:0;bottom:0;
+  background:repeating-linear-gradient(135deg,#ffce62,#ffce62 7px,#f6bd45 7px,#f6bd45 14px);
+  border-inline:2px dashed #ad4729;transition:box-shadow 120ms linear
+}
+#activity[data-feature="cooking"] .cook-track.is-hot .cook-band{
+  box-shadow:0 0 0 3px #ffdb8c inset,0 0 12px #ffb703
+}
+#activity[data-feature="cooking"] .cook-marker{
+  position:absolute;top:-4px;bottom:-4px;left:0;width:15px;margin-left:-7px;pointer-events:none;
+  background:linear-gradient(#fff7e4,#de8d21 42%,#ad4729);
+  border-radius:8px;box-shadow:0 0 0 2px #fffae8,0 2px 5px #61362566
+}
+#activity[data-feature="cooking"] .cook-marker::after{
+  content:"";position:absolute;left:50%;top:-6px;width:11px;height:8px;
+  translate:-50% 0;background:#236451;border-radius:5px 5px 2px 2px
+}
+#activity[data-feature="cooking"] .cook-track.is-live{border-color:var(--pine)}
+#activity[data-feature="cooking"] .cook-track[aria-disabled="true"]{cursor:default}
+
+#activity[data-feature="cooking"] .cook-actions{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:stretch}
+#activity[data-feature="cooking"] .cook-action{
+  width:100%;height:auto;min-height:48px;display:block;padding:10px 14px;
+  font:bold 18px Georgia;color:var(--ink);background:var(--honey);
+  border:2px solid var(--timber);border-radius:16px;cursor:pointer;
+  box-shadow:0 3px #8d5521,inset 0 -4px #f5c25f
+}
+#activity[data-feature="cooking"] .cook-action.is-stir{
+  background:var(--pine);color:var(--snow);border-color:#123f33;
+  box-shadow:0 3px #123f33,inset 0 -4px #2f7f66
+}
+#activity[data-feature="cooking"] .cook-action:hover{filter:brightness(1.05)}
+#activity[data-feature="cooking"] .cook-action:active{transform:translateY(2px);box-shadow:0 1px #8d5521}
+#activity[data-feature="cooking"] .cook-cancel{
+  width:auto;height:auto;min-height:48px;display:block;padding:10px 13px;
+  font:600 13px system-ui;color:#5c4030;background:#f7ecd6;border:2px solid #b39367;
+  border-radius:14px;box-shadow:none;cursor:pointer
+}
+#activity[data-feature="cooking"] .cook-cancel:hover{background:#efe0c4}
+#activity[data-feature="cooking"] .cook-cancel[hidden]{display:none}
+
+#activity[data-feature="cooking"] .cook-note{
+  min-height:2.9em;padding:7px 10px;border-left:4px solid var(--gold);
+  background:#f9efdb;border-radius:10px;
+  font-size:12.5px;line-height:1.45;font-weight:600;color:var(--pine);
+  overflow-wrap:anywhere
+}
+
+#activity[data-feature="cooking"] .cook-shelf{display:grid;gap:3px;margin-top:2px;min-width:0}
+#activity[data-feature="cooking"] .cook-shelf-title{
+  font:bold 16px Georgia;color:var(--timber)
+}
+#activity[data-feature="cooking"] .cook-recipes{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:6px;min-width:0}
+#activity[data-feature="cooking"] .cook-recipe{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 8px;
+  padding:7px 10px;background:#fffdf4;border:1.5px solid #e2cba1;border-radius:11px;min-width:0
+}
+#activity[data-feature="cooking"] .cook-recipe-name{
+  grid-column:1;font:bold 13.5px system-ui;color:#50372b;overflow-wrap:anywhere
+}
+#activity[data-feature="cooking"] .cook-recipe-stars{
+  grid-column:2;grid-row:1;color:var(--paprika);letter-spacing:1px;font-size:12px;white-space:nowrap
+}
+#activity[data-feature="cooking"] .cook-recipe-fixings{
+  grid-column:1/-1;font-size:11.5px;color:#7a5b47
+}
+#activity[data-feature="cooking"] .cook-empty{
+  padding:8px 10px;background:#fffdf4;border:1.5px dashed #d8c198;border-radius:11px;
+  font-size:12.5px;color:#7a5b47;font-weight:500
+}
+
+@media(prefers-reduced-motion:reduce){
+  #activity[data-feature="cooking"] .cook-art .cook-steam{animation:none}
+  #activity[data-feature="cooking"] .cook-band{transition:none}
+  #activity[data-feature="cooking"] .cook-track.is-hot .cook-band{box-shadow:0 0 0 3px #ffdb8c inset}
+}
+@media(max-width:360px){
+  #activity[data-feature="cooking"] .cook-picks{grid-template-columns:1fr 1fr}
+  #activity[data-feature="cooking"] .cook-actions{grid-template-columns:1fr}
+}
