@@ -10,10 +10,26 @@
 #activity .camp-kitchen button{min-height:44px;padding:5px 8px;font:bold 15px/1.15 system-ui;touch-action:pan-y}
 #activity .camp-kitchen button:disabled{box-shadow:none;color:#715848;border:1px dashed #997961;background:#f2e6d1;font-size:13px}
 #activity .camp-kitchen :is([data-cook],[data-protein]){
+  display:flex;align-items:center;justify-content:center;gap:8px;
   color:#fff;background:#23634e;border-color:#164738;box-shadow:0 3px #153d32
 }
 #activity .camp-kitchen [data-cook]{grid-column:1/-1}
 #activity .camp-kitchen [data-cook]+button{grid-column:1/-1;justify-self:center}
 @media(min-width:540px){
   #activity .camp-kitchen:has([data-recipe]){grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+#activity .camp-kitchen button>svg{width:64px;height:42px;flex:none;pointer-events:none}
+@media(max-width:459px){
+  #activity .camp-kitchen [data-protein]{flex-direction:column;gap:2px}
+  #activity .camp-kitchen [data-cook]{font-size:14px}
+}
+@media(max-height:420px) and (orientation:landscape){
+  #activity[data-feature="camping"] .camp-kitchen{padding:6px;gap:5px;max-height:53dvh}
+  #activity .camp-kitchen h3{font-size:16px}
+  #activity .camp-kitchen p{font-size:13px}
+  #activity .camp-kitchen button{font-size:14px;padding:3px 6px}
+  #activity .camp-kitchen button>svg{width:52px;height:34px}
+  #activity .camp-kitchen:has([data-recipe]){grid-template-columns:repeat(3,minmax(0,1fr))}
+  #activity .camp-kitchen:has([data-cook]){grid-template-columns:minmax(0,1fr) auto}
+  #activity .camp-kitchen :is([data-cook],[data-cook]+button){grid-column:auto}
 }
