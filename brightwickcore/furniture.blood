@@ -8,29 +8,78 @@ pub fn furniture(mut m: Mesh, kind: i32, x: f32, z: f32, turn: i32, color: u32) 
     } else if kind >= 2 && kind <= 4 {
         blossom(mut m,x,0.63,z,color,kind != 2)
         if kind == 4 { part(mut m,5,x,0.71,z,0.55,0.42,0.51,0.0,0.0,0.0,color,0) }
-    } else if kind == 5 || kind == 6 {
-        let chair = kind == 5
-        let h = if chair { 0.48f32 } else { 0.78f32 }
-        for a in [-0.3f32,0.3] {
-            for b in [-0.3f32,0.3] { board(mut m,x+a,h*0.5,z+b,0.11,h,0.11,TIMBER) }
+    } else if kind == 5 {
+        // The rear legs continue through the seat as the back posts.
+        for side in [-0.31f32,0.31] {
+            let a = x+c*side
+            let b = z-s*side
+            board(mut m,a+s*0.28,0.22,b+c*0.28,0.09,0.44,0.09,TIMBER)
+            board(mut m,a-s*0.31,0.62,b-c*0.31,0.09,1.24,0.09,TIMBER)
+            part(mut m,5,a-s*0.31,1.25,b-c*0.31,0.15,0.14,0.15,0.0,angle,0.0,BRASS,0)
+            part(mut m,0,a,0.18,b,0.05,0.06,0.59,0.0,angle,0.0,CEDAR,17)
         }
-        board(mut m,x,h,z,0.84,0.12,0.84,CEDAR)
-        if chair {
-            part(mut m,0,x-s*0.36,0.87,z-c*0.36,0.83,0.79,0.11,0.0,angle,0.0,color,17)
-            part(mut m,5,x,h+0.1,z,0.92,0.24,0.88,0.0,angle,0.0,color,0)
-            part(mut m,0,x-s*0.36,1.26,z-c*0.36,0.91,0.11,0.17,0.0,angle,0.0,TIMBER,17)
-        } else {
-            part(mut m,0,x,h+0.08,z,0.39,0.04,0.86,0.0,angle,0.0,color,0)
-            lamp(mut m,x+s*0.22,h+0.26,z+c*0.22)
+        for u in [-0.16f32,0.0,0.16] {
+            part(mut m,0,x+c*u-s*0.31,0.82,z-s*u-c*0.31,0.07,0.63,0.06,0.0,angle,0.0,color,17)
         }
+        part(mut m,0,x-s*0.31,1.14,z-c*0.31,0.67,0.15,0.09,0.0,angle,0.0,color,17)
+        part(mut m,0,x-s*0.31,1.16,z-c*0.31,0.15,0.15,0.11,0.0,angle,0.7854,BRASS,0)
+        part(mut m,0,x,0.46,z,0.79,0.1,0.76,0.0,angle,0.0,color,17)
+        part(mut m,1,x+s*0.05,0.51,z+c*0.05,0.76,0.2,0.66,0.0,angle,0.0,0xb34442,0)
+        part(mut m,5,x+s*0.05,0.609,z+c*0.05,0.08,0.028,0.08,0.0,angle,0.0,BRASS,0)
+    } else if kind == 6 {
+        // Turned pedestal table with a woven runner and a cup of tea.
+        part(mut m,4,x,0.065,z,0.66,0.13,0.66,0.0,angle,0.0,TIMBER,0)
+        part(mut m,2,x,0.41,z,0.19,0.62,0.19,0.0,angle,0.0,color,17)
+        for y in [0.19f32,0.63] {
+            part(mut m,1,x,y,z,0.32,0.16,0.32,0.0,angle,0.0,CEDAR,0)
+        }
+        part(mut m,2,x,0.72,z,0.89,0.09,0.89,0.0,angle,0.0,color,0)
+        part(mut m,2,x,0.786,z,0.95,0.06,0.95,0.0,angle,0.0,CEDAR,17)
+        part(mut m,0,x,0.823,z,0.34,0.018,0.88,0.0,angle,0.0,MOSS,0)
+        for end in [-0.38f32,0.38] {
+            part(mut m,0,x+s*end,0.834,z+c*end,0.34,0.008,0.032,0.0,angle,0.0,BRASS,0)
+        }
+        let a = x+s*0.13
+        let b = z+c*0.13
+        part(mut m,2,a,0.85,b,0.34,0.035,0.34,0.0,angle,0.0,0xffedce,0)
+        part(mut m,2,a,0.95,b,0.22,0.18,0.22,0.0,angle,0.0,0xfbf1d8,0)
+        part(mut m,2,a,1.041,b,0.18,0.008,0.18,0.0,angle,0.0,0x69331c,0)
+        part(mut m,5,a+c*0.12,0.96,b-s*0.12,0.14,0.12,0.055,0.0,angle,0.0,0xffedce,0)
     } else if kind == 7 {
-        part(mut m,2,x,0.13,z,0.53,0.18,0.53,0.0,0.0,0.0,BRASS,0)
-        board(mut m,x,0.73,z,0.09,1.24,0.09,TIMBER)
-        part(mut m,4,x,1.43,z,0.85,0.58,0.85,0.0,0.0,0.0,color,6)
-        part(mut m,5,x,1.77,z,0.16,0.17,0.16,0.0,0.0,0.0,BRASS,0)
+        part(mut m,4,x,0.055,z,0.58,0.11,0.58,0.0,angle,0.0,MOSS,0)
+        part(mut m,2,x,0.12,z,0.42,0.04,0.42,0.0,angle,0.0,BRASS,0)
+        part(mut m,2,x,0.7,z,0.076,1.16,0.076,0.0,angle,0.0,TIMBER,0)
+        for y in [0.21f32,1.12] {
+            part(mut m,1,x,y,z,0.17,0.24,0.17,0.0,angle,0.0,BRASS,0)
+        }
+        part(mut m,4,x,1.48,z,0.84,0.52,0.84,0.0,angle,0.0,color,6)
+        part(mut m,2,x,1.22,z,0.86,0.054,0.86,0.0,angle,0.0,MOSS,0)
+        part(mut m,2,x,1.74,z,0.62,0.043,0.62,0.0,angle,0.0,MOSS,0)
+        part(mut m,5,x,1.79,z,0.14,0.15,0.14,0.0,angle,0.0,BRASS,0)
+        part(mut m,0,x+s*0.32,1.04,z+c*0.32,0.022,0.34,0.022,0.0,angle,0.0,BRASS,0)
+        part(mut m,5,x+s*0.32,0.87,z+c*0.32,0.11,0.17,0.11,0.0,angle,0.0,0xb34442,0)
     } else if kind == 8 {
-        part(mut m,1,x,0.41,z,0.69,0.79,0.69,0.0,0.0,0.0,color,0)
-        part(mut m,2,x,0.75,z,0.38,0.22,0.38,0.0,0.0,0.0,BRASS,0)
-        blossom(mut m,x,0.8,z,0xfc6c79,true)
+        part(mut m,2,x,0.05,z,0.43,0.1,0.43,0.0,angle,0.0,MOSS,0)
+        part(mut m,1,x,0.39,z,0.64,0.72,0.64,0.0,angle,0.0,color,0)
+        part(mut m,2,x,0.39,z,0.65,0.056,0.65,0.0,angle,0.0,BRASS,0)
+        part(mut m,2,x,0.77,z,0.28,0.22,0.28,0.0,angle,0.0,color,0)
+        part(mut m,2,x,0.88,z,0.35,0.054,0.35,0.0,angle,0.0,BRASS,0)
+        for i in [-1i32,0,1] {
+            let t = i.to_f32()
+            let yaw = angle+t*1.91
+            let (u,v) = std.f32.sin_cos(yaw)
+            let h = if i == 0 { 1.48f32 } else { 1.23+t*0.05 }
+            let reach = if i == 0 { 0.1f32 } else { 0.26 }
+            let tilt = if i == 0 { 0.15f32 } else { 0.55 }
+            part(mut m,0,x+u*reach*0.5,(h+0.8)*0.5,z+v*reach*0.5,0.038,h-0.72,0.038,tilt,yaw,0.0,MOSS,0)
+            let a = x+u*reach
+            let b = z+v*reach
+            for j in 0..5 {
+                let r = yaw+j.to_f32()*1.256637
+                let (dx,dz) = std.f32.sin_cos(r)
+                part(mut m,5,a+dx*0.105,h,b+dz*0.105,0.17,0.12,0.2,0.0,r,0.0,if i == 1 { 0xffe6bd } else { 0xd94857 },0)
+            }
+            part(mut m,5,a,h+0.05,b,0.16,0.14,0.16,0.0,yaw,0.0,BRASS,0)
+        }
     }
 }

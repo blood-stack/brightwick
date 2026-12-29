@@ -1,0 +1,26 @@
+namespace brightwickcore
+
+test "furniture stays grounded inside one cell and turns its asymmetric details" {
+    for kind in [5i32,6,7,8] {
+        let original = mesh()
+        furniture(mut original,kind,0.0,0.0,0,0xabcdef)
+        assert original.indices.len() < 900*3
+        let facing = 0.0f32
+        for turn in [0i32,1,2,3] {
+            let m = mesh()
+            furniture(mut m,kind,0.0,0.0,turn,0xabcdef)
+            let (s,c) = std.f32.sin_cos(turn.to_f32()*1.57079633)
+            let grounded = false
+            let depth = 0.0f32
+            for v in m.vertices {
+                assert std.f32.abs(v.x) < 0.5 && std.f32.abs(v.z) < 0.5
+                assert v.y >= -0.001
+                if v.y < 0.005 { grounded = true }
+                depth += v.x*s + v.z*c
+            }
+            assert grounded && std.f32.abs(depth) > 1.0
+            if turn == 0 { facing = depth }
+            assert std.f32.abs(depth-facing) < 0.01
+        }
+    }
+}
