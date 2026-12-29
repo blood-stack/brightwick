@@ -1,0 +1,213 @@
+/* Greenhouse shelf. All rules stay under the shared activity host. */
+#activity[data-feature="greenhouse"] .gh {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 9px;
+  color: #41291d;
+  font: 600 13px/1.35 system-ui, sans-serif;
+}
+
+#activity[data-feature="greenhouse"] .gh-lead {
+  margin: 0;
+  padding: 7px 10px 8px;
+  border-left: 4px solid #246654;
+  border-radius: 6px 14px 14px 6px;
+  background: #eef6f1;
+  color: #2e4f42;
+  font: 600 12px/1.45 system-ui, sans-serif;
+}
+#activity[data-feature="greenhouse"] .gh-lead strong {
+  color: #246654;
+  font-family: Georgia, serif;
+  font-size: 14px;
+}
+
+#activity[data-feature="greenhouse"] .gh-shelf {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding: 10px 9px 13px;
+  border-radius: 16px;
+  background: linear-gradient(#b97d4f, #91603d);
+  box-shadow:
+    inset 0 2px 0 #d9a171,
+    inset 0 -5px 0 #6f462d,
+    0 4px 0 #5b3a27,
+    0 8px 14px #4625152e;
+}
+
+#activity[data-feature="greenhouse"] .gh-pot {
+  display: flex;
+  width: auto;
+  height: auto;
+  min-width: 0;
+  min-height: 104px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 2px;
+  padding: 7px 5px 6px;
+  border: 2px solid #815138;
+  border-radius: 13px;
+  background: #fff7e4;
+  box-shadow: 0 3px 0 #613625, inset 0 -3px #efd3a8;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background 120ms ease, transform 120ms ease, box-shadow 120ms ease;
+}
+#activity[data-feature="greenhouse"] .gh-pot:hover,
+#activity[data-feature="greenhouse"] .gh-pot[data-hover="true"] {
+  background: #ffefc9;
+  transform: translateY(-1px);
+}
+#activity[data-feature="greenhouse"] .gh-pot:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #613625, inset 0 -3px #efd3a8;
+}
+#activity[data-feature="greenhouse"] .gh-pot:focus-visible {
+  outline: 3px solid #ad4729;
+  outline-offset: 2px;
+}
+
+#activity[data-feature="greenhouse"] .gh-pot[data-stage="grow"] {
+  background: #f5ecd8;
+  box-shadow: 0 2px 0 #8b6b49, inset 0 -3px #e8d7b7;
+  color: #6b5a49;
+  cursor: default;
+}
+#activity[data-feature="greenhouse"] .gh-pot[data-stage="ready"] {
+  border-color: #8a5a28;
+  background: linear-gradient(#fff8e5, #ffe5a9);
+  box-shadow: 0 3px 0 #9c6526, inset 0 -3px #f1cd80, 0 0 0 2px #ffe9b580;
+}
+
+#activity[data-feature="greenhouse"] .gh-art {
+  display: grid;
+  min-width: 0;
+  place-items: center;
+  height: 46px;
+}
+#activity[data-feature="greenhouse"] .gh-art svg {
+  width: 46px;
+  height: 46px;
+  display: block;
+  filter: drop-shadow(0 2px 1px #3a24171f);
+}
+#activity[data-feature="greenhouse"] .gh-pot[data-stage="grow"] .gh-art svg {
+  animation: gh-sway 2.6s ease-in-out infinite;
+  transform-origin: 50% 92%;
+}
+#activity[data-feature="greenhouse"] .gh-pot[data-stage="ready"] .gh-art svg {
+  animation: gh-glow 2.8s ease-in-out infinite;
+}
+
+#activity[data-feature="greenhouse"] .gh-copy {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  text-align: center;
+}
+#activity[data-feature="greenhouse"] .gh-name {
+  max-width: 100%;
+  color: #5b3a27;
+  font: 600 11px/1.25 system-ui, sans-serif;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#activity[data-feature="greenhouse"] .gh-state {
+  color: #74614e;
+  font: 700 9px/1.5 system-ui, sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+#activity[data-feature="greenhouse"] .gh-action {
+  color: #246654;
+  font: 750 12px/1.35 system-ui, sans-serif;
+}
+#activity[data-feature="greenhouse"] .gh-pot[data-stage="ready"] .gh-action {
+  color: #a44a24;
+}
+#activity[data-feature="greenhouse"] .gh-pot[data-stage="grow"] .gh-action {
+  color: #8a6b45;
+  font-variant-numeric: tabular-nums;
+}
+
+#activity[data-feature="greenhouse"] .gh-bag {
+  display: flex;
+  margin: 0;
+  min-height: 26px;
+  align-items: center;
+  gap: 6px;
+  color: #5b3a27;
+  font-size: 12px;
+}
+#activity[data-feature="greenhouse"] .gh-count {
+  display: inline-grid;
+  min-width: 26px;
+  height: 22px;
+  padding: 0 7px;
+  place-items: center;
+  border-radius: 12px;
+  background: #246654;
+  color: #fff7e4;
+  font: 750 13px/1 system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 2px #17453a;
+}
+
+#activity[data-feature="greenhouse"] .gh-live {
+  margin: 0;
+  min-height: 36px;
+  padding: 6px 9px 7px;
+  border-radius: 10px;
+  background: #eaf4fb;
+  color: #2e4b5c;
+  font: 600 11px/1.45 system-ui, sans-serif;
+}
+
+#activity[data-feature="greenhouse"] .gh-hint {
+  margin: 0;
+  color: #7b6a57;
+  font: 600 11px/1.45 system-ui, sans-serif;
+}
+
+@keyframes gh-sway {
+  0%, 100% { transform: rotate(-1.5deg); }
+  50% { transform: rotate(1.5deg); }
+}
+@keyframes gh-glow {
+  0%, 100% { filter: drop-shadow(0 2px 1px #3a24171f); }
+  50% { filter: drop-shadow(0 2px 3px #e6b45f66); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #activity[data-feature="greenhouse"] .gh-pot,
+  #activity[data-feature="greenhouse"] .gh-pot[data-stage="grow"] .gh-art svg,
+  #activity[data-feature="greenhouse"] .gh-pot[data-stage="ready"] .gh-art svg {
+    animation: none;
+    transition: none;
+  }
+}
+
+@media (max-width: 355px) {
+  #activity[data-feature="greenhouse"] .gh-shelf {
+    gap: 6px;
+    padding: 8px 7px 11px;
+  }
+  #activity[data-feature="greenhouse"] .gh-pot {
+    min-height: 96px;
+    padding: 5px 3px;
+  }
+  #activity[data-feature="greenhouse"] .gh-art svg {
+    width: 40px;
+    height: 40px;
+  }
+}
