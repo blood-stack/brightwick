@@ -370,7 +370,8 @@ export function village(names, pause, portrait, shutter) {
         if(directions.active) directions.stop()
       }
       if(!session && !dancing) directions.stage(input,game)
-      if(session?.tableau || heldScene) input[7]=session?.tableau??heldScene.stage
+      if(session?.grouping) input[7]=8
+      else if(session?.tableau || heldScene) input[7]=session?.tableau??heldScene.stage
       // Both cameras can look far beyond the native walking frustum.
       else if(this.photo || (session && dialog.dataset.feature==='market')) input[7]=heldDance?9:8
       else if(dancing || (session && dialog.dataset.feature==='emotes')) input[7]=7
@@ -403,13 +404,14 @@ export function village(names, pause, portrait, shutter) {
         if (innerWidth<=720 && innerHeight>=innerWidth) camera[13]+=.76
         else { camera[12]-=.22; camera[13]+=.15 }
       }
-      if(dancing || heldDance) {
+      if(dancing || (heldDance && !session?.grouping)) {
         const {index,elapsed,reduced}=dancing??heldDance
         emotes.dance(frame,index,elapsed,reduced)
-        respond(frame,index,elapsed,reduced)
-        emotes.focus(frame,innerWidth,innerHeight,elapsed,reduced)
+        if(!respond(frame,index,elapsed,reduced,innerWidth,innerHeight)){
+          emotes.focus(frame,innerWidth,innerHeight,elapsed,reduced)
+        }
       }
-      heldScene?.view(frame,innerWidth,innerHeight)
+      if(!session?.grouping) heldScene?.view(frame,innerWidth,innerHeight)
       session?.view?.(frame,innerWidth,innerHeight)
       if(session?.pose || session?.tableau || heldScene) return
       const px=x,pz=z

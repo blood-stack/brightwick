@@ -1,42 +1,75 @@
 import {dance} from './emotes.js'
+import {frameActivity} from './scene.js'
 
-// Wasm reuses the same memory across frames. Lock one reply per performance.
-const replies=new WeakMap()
+const ease=t=>t*t*(3-2*t)
 
-export function respond(frame,index,elapsedMs,reducedMotion=false){
-  const {actors,player,instances}=frame
-  const memory=instances.buffer
-  if(frame.room || reducedMotion || elapsedMs>=1450){
-    replies.delete(memory)
-    return -1
+export function respond(frame,index,elapsed,reduced,width,height){
+  if(frame.room || reduced) return false
+  gather(frame,elapsed,width,height,index)
+  return true
+}
+
+// Walking is paused. Derive every pose from the same fixed starting points
+// so a held photo can replay even a half-finished step.
+export function gather(frame,elapsed,width,height,index,heading=0){
+  const portrait=index===undefined
+  const {player,scene,instances,camera}=frame
+  const actors=frame.actors.slice(), p=player*4
+  const x=actors[p],z=actors[p+1],yaw=portrait?heading:actors[p+2]
+  const side=x>0?-1:1
+  const c=Math.cos(heading),s=Math.sin(heading)
+  const friends=[0,1,2,3].filter(id=>id!==player)
+  // Keep left-to-right order on the way in. Give the lead an inside spot.
+  friends.sort((a,b)=>side*(actors[a*4]-actors[b*4]))
+  const slots=[-1,1,2], gap=portrait?1.04:1.38
+  function pose(id){
+    if(portrait) dance({...frame,actors,player:id},5,240,false,0)
+    else dance({...frame,actors,player:id},index,elapsed)
   }
-  let reply=replies.get(memory)
-  if(!reply || reply.player!==player || reply.index!==index || elapsedMs<reply.time){
-    reply={player,index,previous:actors.slice()}
-    replies.set(memory,reply)
+  if(portrait){
+    actors[p+2]=yaw
+    pose(player)
+    frame.ensemble=true
+    frame.smiling=true
   }
-  reply.time=elapsedMs
-  const {previous}=reply
-  let closest=2.7, friend=-1
-  for(let id=0;id<4;id++){
-    if(id===player || (reply.id!==undefined && id!==reply.id)) continue
-    const p=id*4, x=actors[p], z=actors[p+1]
-    // Swing crosses zero mid-stride, so check translation too.
-    if(x!==previous[p] || z!==previous[p+1] || Math.abs(actors[p+3])>.01) continue
-    const distance=Math.hypot(x-actors[player*4],z-actors[player*4+1])
-    if(distance<=closest){
-      closest=distance
-      friend=id
+  for(const [i,id] of friends.entries()){
+    const k=id*4, slot=side*slots[i]*gap
+    // Indoor frames only store the leader's shadow. Enter from the sides.
+    if(frame.room){
+      actors[k]=x+Math.sign(slot)*(3+i)
+      actors[k+1]=z
+    }
+    const depth=portrait?(id<2?-.22:.2):(i===2?-.18:-.65)
+    const dx=x+c*slot+s*depth-actors[k], dz=z-s*slot+c*depth-actors[k+1]
+    const distance=Math.hypot(dx,dz)
+    const duration=Math.min(2020,560+distance*145)
+    const t=Math.min(1,Math.max(0,(elapsed-130-i*65)/duration))
+    const progress=ease(t)
+    actors[k]+=dx*progress
+    actors[k+1]+=dz*progress
+    if(!frame.room){
+      const shadow=(scene[26]+scene[27]-5+id)*16
+      instances[shadow+12]=actors[k]
+      instances[shadow+14]=actors[k+1]
+    }
+    if(t<1){
+      if(!t && !frame.room) continue
+      const run=Math.atan2(dx,dz)
+      const start=actors[k+2]
+      const turn=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a))
+      const facing=start+turn(start,run)*ease(Math.min(1,t*5))
+      actors[k+2]=facing+turn(facing,yaw)*ease(Math.max(0,(t-.72)/.28))
+      const stride=Math.sin(progress*Math.PI*Math.max(4,Math.round(distance*2)))
+      dance({...frame,actors,player:id},index??5,Math.max(240,elapsed),false,stride)
+    } else {
+      actors[k+2]=yaw
+      pose(id)
     }
   }
-  previous.set(actors)
-  if(elapsedMs<=450) return -1
-  reply.id=friend
-  if(friend<0) return -1
-
-  // Borrow the held greeting's rig-specific reach. Dip the hand between beats.
-  const t=elapsedMs-450
-  const reach=Math.min(t,1000-t,210-35*Math.cos(t*Math.PI/250))
-  dance({...frame,player:friend},5,reach,true)
-  return friend
+  frame.groupActors=actors
+  const pull=ease(Math.min(1,elapsed/800))
+  const offset=side*gap*.5*pull
+  frame.photoCenter=[x+c*offset,portrait?.85:.95,z-s*offset-(portrait?0:.32*pull)]
+  frameActivity(camera,width,height,frame.photoCenter,portrait?[4.8,3.05]:[4.5+1.6*pull,3.6],
+    {tilt:portrait?.26:.44,yaw:portrait?heading:-side*.18})
 }

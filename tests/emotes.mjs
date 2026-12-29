@@ -1,5 +1,4 @@
 import {sightlines} from '../web/sightlines.js'
-import {respond} from '../web/emote-friends.js'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {owner} from '../web/runtime.js'
@@ -181,5 +180,4 @@ for(let look=0;look<3;look++){
     assert.equal(poses.size,6)
   }
 }
-assert.equal(respond(game.frame([0,0,0,0,1,1,0],0,1),5,emotes[5].duration+820),-1)
 console.log('🌟 Six emotes passed across four walkers and three outfits')

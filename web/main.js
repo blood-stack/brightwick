@@ -316,7 +316,8 @@ function loop(now) {
       data = game.frame(input,0,t*t*(3-2*t))
     } else {
       world.stage(input)
-      data = game.frame(input,world.active?0:ticks,world.active?1:alpha)
+      const paused=world.active || world.dance>=0
+      data = game.frame(input,paused?0:ticks,paused?1:alpha)
       if(!world.active && world.dance<0) {
         const m=data.camera
         tilt=Math.atan2(Math.hypot(m[1],m[9]),m[5])

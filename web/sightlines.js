@@ -28,20 +28,25 @@ export function sightlines({vertices,indices,scene,objects},labels) {
     start=end
   }
 
-  return ({camera:m,player,actors,scene,instances,staged})=>{
+  return ({camera:m,player,actors,scene,instances,staged,groupActors})=>{
     fades.fill(0)
     let groups=0
-    const x=actors[player*4],z=actors[player*4+1]
+    const targets=groupActors??actors
+    const firstActor=groupActors?0:player, lastActor=groupActors?3:player
+    const fade=groupActors?1:.75
     // Inverse direction of the orthographic ray from the walker's feet to
     // the lens, in vertical meters. An axis-aligned view has infinite slope.
     const ix=m[6]/(m[2]||1e-10),iz=m[6]/(m[10]||1e-10)
-    if(!staged) for(const b of bands) {
-      if(fades[b.id]) continue
-      const x1=(b.minX-x-.24)*ix, x2=(b.maxX-x+.24)*ix
-      const z1=(b.minZ-z-.24)*iz, z2=(b.maxZ-z+.24)*iz
-      const near=Math.max(.03,b.low-1.6,Math.min(x1,x2),Math.min(z1,z2))
-      const far=Math.min(b.high-.09,Math.max(x1,x2),Math.max(z1,z2))
-      if(near<far) { fades[b.id]=.75; groups|=1 }
+    if(!staged) for(let id=firstActor;id<=lastActor;id++){
+      const x=targets[id*4],z=targets[id*4+1]
+      for(const b of bands) {
+        if(fades[b.id]) continue
+        const x1=(b.minX-x-.24)*ix, x2=(b.maxX-x+.24)*ix
+        const z1=(b.minZ-z-.24)*iz, z2=(b.maxZ-z+.24)*iz
+        const near=Math.max(.03,b.low-1.6,Math.min(x1,x2),Math.min(z1,z2))
+        const far=Math.min(b.high-.09,Math.max(x1,x2),Math.max(z1,z2))
+        if(near<far) { fades[b.id]=fade; groups|=1 }
+      }
     }
     // The affine matrix's unused fourth row carries per-instance fade,
     // leaving adjacent pines, fence segments and bushes independent.
@@ -51,14 +56,19 @@ export function sightlines({vertices,indices,scene,objects},labels) {
       const first=scene[group*4+2]*16,end=first+scene[group*4+3]*16
       const pine=group===1||group===4
       for(let i=first;i<end;i+=16) {
-        const u=instances[i+12]-x,v=instances[i+14]-z
-        const d=u*dx+v*dz
         const scale=group===5?Math.hypot(instances[i],instances[i+1],instances[i+2]):instances[i+5]
         const r=scale*(pine?1.65:group===5?.32:1.04)
         const h=scale*(pine?4.45:group===5?.64:1.14)
-        const side=Math.abs(u*dz-v*dx)
-        const y=Math.max(0,d-r)*rise+.09
-        instances[i+3]=!staged && d>.05 && side<.24+r*(pine?1-.74*y/h:1) && y<h ? .75 : 0
+        instances[i+3]=0
+        if(!staged) for(let id=firstActor;id<=lastActor;id++){
+          const u=instances[i+12]-targets[id*4],v=instances[i+14]-targets[id*4+1]
+          const d=u*dx+v*dz, side=Math.abs(u*dz-v*dx)
+          const y=Math.max(0,d-r)*rise+.09
+          if(d>.05 && side<.24+r*(pine?1-.74*y/h:1) && y<h){
+            instances[i+3]=fade
+            break
+          }
+        }
         if(instances[i+3]) groups|=1<<group
       }
     }

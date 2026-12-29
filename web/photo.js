@@ -1,3 +1,4 @@
+import {gather} from './emote-friends.js'
 import {orbit,twist} from './twist.js'
 
 const icons={
@@ -14,7 +15,7 @@ const icon=id=>`<svg aria-hidden="true" viewBox="0 0 24 24"><path d="${icons[id]
 const button=(id,name)=>`<button type="button" id="photo-${id}" title="${name}" aria-label="${name}">${icon(id)}</button>`
 const select=(id,name,options)=>`<select id="photo-${id}" title="${name}" aria-label="${name}">${options.map((option,i)=>`<option value="${i}">${option}</option>`).join('')}</select>`
 
-export function open({root,capture,canCopy=false}) {
+export function open({root,capture,canCopy=false,reducedMotion=false}) {
   const dialog=root.closest('dialog')
   root.innerHTML=`
     <div class="photo-scene"></div>
@@ -24,6 +25,7 @@ export function open({root,capture,canCopy=false}) {
       ${button('home','Reset framing (Home)')}
       ${button('rotate','Rotate by dragging (Q/E · W/S)')}
       ${canCopy?`<button id="photo-copy" aria-label="Copy image" type="button" title="Copy image (Ctrl+C)">${icon('copy')}Copy</button>`:''}
+      <button type="button" id="photo-group" aria-pressed="false">Group Photo</button>
     </div>
     <div class="photo-tray">
       <div class="photo-status" role="status"></div>
@@ -54,6 +56,20 @@ export function open({root,capture,canCopy=false}) {
   }
   let yaw=0,pitch=0,rotating=false,dragOrbit=false
   function reset() { x=y=yaw=pitch=0; zoom=1 }
+  const group=get('group')
+  let prior,started,now=0
+  group.onclick=()=>{
+    if(prior){
+      [x,y,zoom,yaw,pitch]=prior
+      prior=undefined
+    }else{
+      prior=[x,y,zoom,yaw,pitch]
+      started=now
+      x=y=pitch=0
+      zoom=1
+    }
+    group.setAttribute('aria-pressed',String(!!prior))
+  }
   const rotate=get('rotate')
   rotate.setAttribute('aria-pressed','false')
   rotate.onclick=()=>{
@@ -152,11 +168,16 @@ export function open({root,capture,canCopy=false}) {
   }
 
   return {
+    get grouping(){return !!prior},
+    frame(time){now=time},
     view(frame,w,h) {
       width=w
       height=h
       const {camera:m,actors,player}=frame
-      if(yaw || pitch) {
+      if(prior){
+        gather(frame,reducedMotion?3000:now-started,w,h,undefined,yaw)
+        pitch=orbit(m,...frame.photoCenter,0,pitch)
+      } else if(yaw || pitch) {
         if(frame.photoCenter) {
           pitch=orbit(m,...frame.photoCenter,yaw,pitch)
           frame.staged=false

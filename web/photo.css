@@ -56,3 +56,8 @@
   #activity #photo-copy{width:44px;justify-content:center;font-size:0;gap:0}
   .photo-tools{gap:5px}
 }
+#activity #photo-group{padding:0 14px;font:750 14px system-ui;white-space:nowrap}
+#activity #photo-group[aria-pressed=true]{background:#1d6353;color:#fff9e5}
+@media(max-width:540px){
+  #activity #photo-group{position:absolute;top:54px;left:0}
+}

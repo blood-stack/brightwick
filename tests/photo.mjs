@@ -130,3 +130,50 @@ assert.match(get('.photo-status').textContent,/Try again/)
 assert.equal(classes.size,0)
 retry.dispose()
 console.log('Photo framing, pinch, lighting, hidden capture and cleanup passed')
+
+// A group portrait follows the lens without touching the walking state.
+{
+  const {owner}=await import('../web/runtime.js')
+  const {readFileSync}=await import('node:fs')
+  const game=await owner(readFileSync(new URL('../web/brightwick.wasm',import.meta.url)))
+  for(const room of [0,1]){
+    game.arrange(room,[])
+    const photo=open({root,capture:async()=>{},reducedMotion:!!room})
+    assert.match(root.innerHTML,/Group Photo/)
+    const fresh=()=>game.frame([0,0,0,0,1,1,0,8],0,1)
+    const original=fresh().actors.slice()
+    get('#photo-group').onclick()
+    const pose=t=>{
+      photo.frame(t)
+      const f=fresh()
+      photo.view(f,390,844)
+      assert.deepEqual(f.actors,original)
+      return f
+    }
+    const first=pose(0)
+    const start=first.instances.slice(first.scene[34]*16)
+    if(!room){
+      const moving=pose(400)
+      assert.notDeepEqual(moving.instances.slice(moving.scene[34]*16+96),start.slice(96))
+    }
+    for(let i=0;i<18;i++){
+      const f=pose(3000+i*16)
+      assert.ok(f.smiling)
+      const heading=Math.atan2(-f.camera[8],f.camera[0])
+      const centers=[]
+      for(let id=0;id<4;id++){
+        const a=f.scene[34]*16+id*96, m=f.instances
+        assert.ok(Math.abs(Math.sin(heading)-m[a+8])<.001)
+        assert.ok(Math.abs(Math.cos(heading)-m[a])<.001)
+        const center=f.camera[0]*m[a+12]+f.camera[8]*m[a+14]+f.camera[12]
+        assert.ok(Math.abs(center)<.8 && centers.every(u=>Math.abs(u-center)>.25))
+        centers.push(center)
+      }
+      if(room && !i) assert.deepEqual(f.instances.slice(f.scene[34]*16),start)
+      photo.key({code:'KeyE'})
+    }
+    get('#photo-group').onclick()
+    assert.ok(!pose(4000).smiling)
+    photo.dispose()
+  }
+}

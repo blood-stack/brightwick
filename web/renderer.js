@@ -30,6 +30,7 @@ layout(location=8) in uint joint;
 uniform mat4 joints[24];
 uniform float fades[40];
 uniform vec2 snowBounce;
+uniform bool smiling;
 flat out float fade;
 out vec3 world, shade, lightUV;
 out vec3 fill, lighting;
@@ -43,7 +44,17 @@ void main() {
   if(joint==0u) fade=model[0].w;
   else if(joint<=24u) transform=joints[joint-1u];
   else fade=fades[joint-25u];
-  world = (transform*vec4(position,1.)).xyz;
+  vec3 local = position;
+  // Lift the corners of the existing mouth meshes, including Helen's teeth.
+  if(smiling && ((joint==2u || joint==8u) &&
+      (distance(tint.rgb,vec3(89.,28.,34.)/255.)<.005 ||
+       distance(tint.rgb,vec3(255.,248.,232.)/255.)<.005) ||
+      (joint==20u && distance(tint.rgb,vec3(71.,36.,33.)/255.)<.005))) {
+    float corner = min(1., abs(position.x)/.064);
+    local.y += .023*corner*corner;
+    local.z += .013*corner*corner;
+  }
+  world = (transform*vec4(local,1.)).xyz;
   if(snowBounce.y>0. && float(joint)==snowBounce.x)
     world.y+=snowBounce.y*(.16-world.y*.065);
   vec3 surface = normalize(mat3(transform)*normal);
@@ -93,6 +104,7 @@ flat in int tile;
 flat in float fade;
 
 uniform sampler2D fabric, grainMap, woodMap;
+uniform bool smiling;
 uniform sampler2DShadow depthMap;
 uniform float time;
 uniform int quality;
@@ -193,7 +205,14 @@ void paint() {
   }
   vec3 albedo = tile==22 ? paving() : tile>=16 ? cottage() : shade;
   if((tile>=1 && tile<=4) || (tile>=8 && tile<=15)) {
-    vec4 sampleColor = texture(fabric,cloth,-.45);
+    vec2 uv = cloth;
+    if(smiling && tile==10) {
+      // Filippe's whiskers and mouth are painted on the atlas.
+      vec2 d = (cloth-vec2(.875,.75))*vec2(2048.,1024.);
+      uv.y += .012*smoothstep(4.,30.,abs(d.x))*(1.-smoothstep(30.,48.,abs(d.x)))
+                 *smoothstep(8.,20.,d.y)*(1.-smoothstep(36.,54.,d.y));
+    }
+    vec4 sampleColor = texture(fabric,uv,-.45);
     ${cutout ? 'if(tile==15 && sampleColor.a < .5) discard;' : ''}
     albedo *= sampleColor.rgb;
   }
@@ -322,6 +341,7 @@ export function renderer(gl, data, profile = false) {
   const multisample=gl.getParameter(gl.SAMPLES)>=4
   const main = program(gl, vertex, fragment(false))
   const fades = gl.getUniformLocation(main,'fades[0]')
+  const smiling=gl.getUniformLocation(main,'smiling')
   const bounce=gl.getUniformLocation(main,'snowBounce')
   const ball = program(gl, ballVertex, ballFragment)
   const ballCamera = gl.getUniformLocation(ball, 'camera')
@@ -666,6 +686,7 @@ export function renderer(gl, data, profile = false) {
     gl.uniform1i(room, data.room)
     gl.uniform2f(day,sunset,night)
     gl.uniform1fv(fades,stats.fades)
+    gl.uniform1i(smiling,Number(!!data.smiling))
     gl.uniform2f(bounce,29+(data.snowBounce?.index??0),data.snowBounce?.amount??0)
     if(multisample) gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE)
     batch(scene,0)

@@ -115,7 +115,7 @@ export function focus({camera,actors,player,room},width,height,elapsed=-1,reduce
   frameActivity(camera,width,height,[x,heightM*.5,z],[width/pixels,height/pixels],{tilt:person?.46:.34,yaw})
 }
 
-export function dance(frame,index,elapsedMs,reducedMotion=false){
+export function dance(frame,index,elapsedMs,reducedMotion=false,stride){
   if(!emotes[index]) return false
   if(elapsedMs<=0) return true
   const {instances:m,scene,actors,player:id}=frame
@@ -135,7 +135,13 @@ export function dance(frame,index,elapsedMs,reducedMotion=false){
   const flight=jump(beat)
   let turn=0, lift=0, lean=0, spread=0, swing=0, kick=0, tilt=0, wave=0, fan=0
   let slide=0, split=0
-  if(reducedMotion){
+  if(stride!==undefined){
+    swing=-.78*stride
+    kick=1.04*stride
+    lift=.1*Math.abs(stride)
+    lean=.07*stride
+    spread=.22
+  }else if(reducedMotion){
     wave=1
     tilt=.1
   }else switch(index){

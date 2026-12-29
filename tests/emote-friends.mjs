@@ -1,82 +1,72 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {owner} from '../web/runtime.js'
-import {dance} from '../web/emotes.js'
+import {dance,emotes} from '../web/emotes.js'
 import {respond} from '../web/emote-friends.js'
 
 const game=await owner(readFileSync(new URL('../web/brightwick.wasm',import.meta.url)))
-const idle=[0,0,0,0,1,1,0]
-function rest(frame,id){
-  const at=frame.scene[34]*16+id*96
-  const [x,z,yaw]=frame.actors.subarray(id*4,id*4+3)
-  const c=Math.cos(yaw),s=Math.sin(yaw)
-  for(let j=0;j<6;j++) frame.instances.set([c,0,-s,0,0,1,0,0,s,0,c,0,x,0,z,1],at+j*16)
+const fresh=(stage=7)=>game.frame([0,0,0,0,1,1,0,stage],0,1)
+function shadow(f,id){
+  const at=(f.scene[26]+f.scene[27]-5+id)*16
+  return [f.instances[at+12],f.instances[at+14]]
 }
-
-function check(frame,index,t,expected,reduced=false){
-  dance(frame,index,t,reduced)
-  const before=frame.instances.slice(), actors=frame.actors.slice()
-  assert.equal(respond(frame,index,t,reduced),expected)
-  assert.deepEqual(frame.actors,actors)
-  const start=frame.scene[34]*16+expected*96
-  assert.ok(frame.instances.every(Number.isFinite))
-  const changed=[]
-  frame.instances.forEach((value,j)=>{
-    if(Math.abs(value-before[j])>1e-6) changed.push(j)
-  })
-  if(expected<0) assert.deepEqual(changed,[])
-  else{
-    assert.ok(changed.some(j=>j>=start+48 && j<start+64))
-    assert.ok(changed.every(j=>j>=start+16 && j<start+64))
+for(let player=0;player<4;player++){
+  game.select(player)
+  game.reset()
+  const original=fresh().actors.slice()
+  for(const [index,move] of emotes.entries()){
+    function pose(t,stage=7){
+      const f=fresh(stage)
+      dance(f,index,t)
+      assert.equal(respond(f,index,t,false,390,844),true)
+      assert.deepEqual(f.actors,original)
+      return f
+    }
+    const start=pose(0)
+    const from=Array.from({length:4},(_,i)=>shadow(start,i))
+    const midway=pose(350)
+    const during=from.map((_,i)=>shadow(midway,i))
+    const frozen=midway.instances.slice(midway.scene[34]*16)
+    const photo=pose(350,9)
+    assert.deepEqual(photo.instances.slice(photo.scene[34]*16),frozen)
+    for(const time of [2800,move.duration+431]){
+      const f=pose(time), actors=original.slice()
+      for(let id=0;id<4;id++){
+        const [x,z]=shadow(f,id)
+        if(id===player) assert.deepEqual([x,z],from[id])
+        else {
+          assert.notDeepEqual(during[id],from[id])
+          assert.notDeepEqual(during[id],[x,z])
+        }
+        for(let j=0;j<id;j++){
+          const [u,v]=shadow(f,j)
+          assert.ok(Math.hypot(x-u,z-v)>1.1)
+        }
+        assert.ok(Math.abs(f.camera[0]*x+f.camera[8]*z+f.camera[12])<.8)
+        actors.set([x,z,original[player*4+2],0],id*4)
+        const instances=f.instances.slice(),at=f.scene[34]*16+id*96
+        instances.fill(0,at,at+96)
+        for(let j=0;j<6;j++) instances[at+16*j+15]=1 // Native affine bottom row
+        dance({...f,actors,instances,player:id},index,time)
+        assert.deepEqual(f.instances.slice(at,at+96),instances.slice(at,at+96))
+      }
+    }
+  }
+  for(const reduced of [true,false]){
+    const f=fresh(),before=f.instances.slice()
+    assert.equal(respond({...f,room:reduced?0:1},2,900,reduced,800,600),false)
+    assert.deepEqual(f.instances,before)
   }
 }
+console.log('All four leaders gather friends for six synchronized dances and frozen photos')
 
-// The initial plush walkers pause for 90 ticks. Respond before they leave.
-for(let tick=0;tick<=120;tick++){
-  const frame=game.frame(idle,tick?1:0,1)
-  const t=tick*1000/60
-  if(t<=400 || t>=1500) check(frame,5,t,-1)
-  else if(t>=500 && t<=1300) check(frame,5,t,2)
-  else respond(frame,5,t)
-}
-
-for(let friend=0;friend<4;friend++){
-  game.select((friend+1)%4)
-  const fresh=()=>{
-    const f=game.frame(idle,0,1)
-    // Use detached pose data to isolate each friend's range and yaw.
-    const actors=f.actors.slice()
-    for(let id=0;id<4;id++) actors.set([id===friend?1:10+id,0,.8,0],4*id)
-    actors[f.player*4]=0
-    const frame={...f,actors}
-    rest(frame,friend)
-    return frame
-  }
-  for(let i=0;i<6;i++){
-    check(fresh(),i,0,-1)
-    check(fresh(),i,860,friend)
-    check(fresh(),i,1800,-1)
-  }
-  check(fresh(),5,800,-1,true)
-  check({...fresh(),room:1},5,800,-1)
-  const far=fresh()
-  far.actors[friend*4]=2.8
-  check(far,5,800,-1)
-  check(fresh(),5,0,-1)
-  const walking=fresh()
-  walking.actors[friend*4+3]=.26
-  check(walking,5,800,-1)
-}
-
-// Ignore a stride at zero swing. Do not switch responders if the first leaves.
-function scene(x,z){
-  const frame=game.frame(idle,0,1)
-  const f={...frame,player:0,actors:new Float32Array([0,0,0,0,x,0,0,0,0,z,0,0,8,8,0,0])}
-  rest(f,2)
-  return f
-}
-check(scene(.8,2),5,0,-1)
-check(scene(.9,2),5,600,2)
-check(scene(.9,2.1),5,700,-1)
-check(scene(.9,2.1),5,800,-1)
-console.log('👋 Nearby idle friends reply once and leave the dancer untouched')
+// The tree lies between the default group portrait and the lens.
+const {sightlines}=await import('../web/sightlines.js')
+const {gather}=await import('../web/emote-friends.js')
+game.select(0)
+game.reset()
+const shot=fresh(9)
+const visibility=sightlines(shot,new Uint8Array(shot.vertices.length/36))
+gather(shot,3000,960,640)
+assert.equal(visibility(shot).fades[3],1)
+assert.equal(shot.instances[shot.scene[22]*16+3],1)

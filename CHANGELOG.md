@@ -1,5 +1,10 @@
 # Brightwick changelog
 
+## v2.0.1
+
+- Pick any outdoor dance and all three friends scurry over, turn your way and match your steps. The camera widens for the group. Press V to catch the run-in or a synchronized jump.
+- Choose **Group Photo** in Camera to bring everyone into the shot. The friends smile and turn with the camera. Tap again to return to the previous framing.
+
 ## v2.0.0
 
 - Join the Snow Ball with four playable friends. Finish four favors in any order, follow the compass or skip ahead to your own plans. The village goes from morning sunshine to Christmas lights in five minutes.
