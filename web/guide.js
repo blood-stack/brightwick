@@ -116,7 +116,8 @@ export function guide(data,pause) {
       if(!showStar || !star) return
       const bob=reduced.matches?0:Math.sin(now*.0035)*.085
       const y=q.room ? .88 : q.feature==='fishing' ? .72 : 1.26
-      frame.parts=[modelAt(star,q.x,y+bob,q.z,1,Math.atan2(-m[8],m[0]))]
+      frame.parts??=[]
+      frame.parts.push(modelAt(star,q.x,y+bob,q.z,1,Math.atan2(-m[8],m[0])))
     }
   }
 }

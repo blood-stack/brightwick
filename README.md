@@ -8,6 +8,8 @@ Three-year-old Harry Pawter has invited a snowball to the Snow Ball. His big bro
 
 Tap your name to choose a family member. Walk with the stick or **WASD** and tap the glowing action when you get close. Everyone shares the garden, kitchen and bag, so you can pick a flower as Helen and put it in a vase as Kevin. Take your time. Nothing closes at night.
 
+For a piggyback ride, walk close to either boy outdoors as Kevin or Helen. Open **Menu** and choose **Pick up Filippe** or **Pick up Harry**. Filippe peeks out of a blue fish bag and Harry rides in a black-and-gold paw bag. Switch parents to carry both at once. Use the same menu to put a boy down, or choose him to lead. Rides end when you enter a building, reset the walk or reload.
+
 [First steps](#your-first-five-minutes) · [Snow Market](#decorate-the-village) · [Controls](#controls) · [Saving](#saving-your-village) · [Run locally](#local-setup) · [Verify](#verification-commands) · [Version history](#version-history)
 
 <details>

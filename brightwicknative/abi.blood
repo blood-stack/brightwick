@@ -45,6 +45,8 @@ priv fn ptr<T>(base: u32, offset: u32) -> std.ffi.MutPtr<T> needs { std.Unsafe }
         brightwickcore.yard_mesh(mut m,kind+8,0.0,0.0,turn,color & 0xffffff)
     } else if family == 7 && kind >= 0 && kind < 8 {
         brightwickcore.yard_mesh(mut m,kind+14,0.0,0.0,turn,color & 0xffffff)
+    } else if family == 8 && (kind == 2 || kind == 3) {
+        brightwickcore.drawstring(mut m,kind)
     } else { return 0 }
     let nv = m.vertices.len().to_u32()
     let ni = m.indices.len().to_u32()
@@ -59,6 +61,16 @@ priv fn ptr<T>(base: u32, offset: u32) -> std.ffi.MutPtr<T> needs { std.Unsafe }
         for i in 0u64..m.indices.len() { indices.write_at(i,m.indices[i]) }
     }
     base+MODEL
+}
+
+@export("carry") pub fn carry(base: u32, child: i32) -> i32 {
+    provide { std.Unsafe } {
+        let state = ptr<brightwickcore.Game>(base,STATE)
+        let g = state.read()
+        let changed = brightwickcore.carry(mut g,child)
+        state.write(g)
+        if changed { 1 } else { 0 }
+    }
 }
 
 @export("reset") pub fn reset(base: u32) {
@@ -154,7 +166,7 @@ priv fn write_objects(base: u32, m: brightwickcore.Mesh) needs { std.Unsafe } {
 
 @export("init") pub fn init(base: u32) -> u32 {
     provide { std.Unsafe } {
-        assert std.mem.size_of<brightwickcore.Game>() <= (TRAIL-STATE).to_u64()
+        assert std.mem.size_of<brightwickcore.Game>() <= (TRAIL-8-STATE).to_u64()
         let m = brightwickcore.mesh()
         let scene = ptr<u32>(base, SCENE)
         for group in 0i32..8i32 {
@@ -332,6 +344,7 @@ priv fn visible(v: [f32; 16], t: [f32; 16]) -> bool {
         let lift = if ptr<i32>(base, 60).read() == 1 { 0.26f32 } else { 0.0f32 }
         camera[13] += if chat { lift + (0.22-lift)*alpha } else { lift }
         ptr<[f32; 16]>(base, 160).write(camera)
+        ptr<[i32;2]>(base,TRAIL-8).write(g.riders)
         let actors = ptr<[f32; 4]>(base, 96)
         for id in 0i32..4i32 {
             let topic = if portrait == 0 && g.room == 0 { g.thought[id.to_u64()] } else { 0 }

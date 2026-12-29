@@ -33,7 +33,7 @@ export function cameraZoom() {
   }
 }
 
-const families = ['garden','kitchen','fish','tackle','guide','decor','festival','trinkets']
+const families = ['garden','kitchen','fish','tackle','guide','decor','festival','trinkets','rides']
 const kinds = ['','path','sprout','bloom','vegetable','chair','table','lamp','vase',...yardKinds]
 
 export async function owner(bytes) {
@@ -45,6 +45,7 @@ export async function owner(bytes) {
   const header = new Uint32Array(e.memory.buffer,base,16).slice()
   const [version,input,actor,camera,vertex,nv,index,ni,scene,groups,instances,capacity] = header
   if (version !== 1 || groups !== 32 || !nv || !ni || ni%3) throw Error('Invalid courtyard layout')
+  const bags=[]
   let tracks, room=0, player=0, revision=0, wardrobe=0
   // The original courtyard stays resident when an interior replaces group zero.
   const objects = scene+groups*16
@@ -79,12 +80,17 @@ export async function owner(bytes) {
     const [path,count] = new Uint32Array(b,base+224,2)
     const counts = new Uint32Array(b,base+20,3)
     const ranges = new Uint32Array(b,scene,groups*4)
-    return {room,player,revision,wardrobe,thoughts:new Uint8Array(b,base+252,4),snowTrail:new Float32Array(b,path,count*3), actors:new Float32Array(b,actor,16), camera:new Float32Array(b,camera,16),
+    return {room,player,revision,wardrobe,riders:new Int32Array(b,path-8,2),thoughts:new Uint8Array(b,base+252,4),snowTrail:new Float32Array(b,path,count*3), actors:new Float32Array(b,actor,16), camera:new Float32Array(b,camera,16),
       vertices:new Uint8Array(b,vertex,counts[0]*36), indices:new Uint32Array(b,index,counts[2]),
       scene:ranges, objects:ranges[0]?new Uint32Array(b,objects,40):original, instances:new Float32Array(b,instances,used*16)}
   }
   return {
     arrange, allowed,
+    carry(child) {
+      if(![2,3].includes(child) || !e.carry(base,child)) return false
+      bags[child]??=this.model('rides',child)
+      return true
+    },
     position() {
       const start=e.position(base)
       const [x,z,yaw]=new Float32Array(e.memory.buffer,start,3)
@@ -134,10 +140,27 @@ export async function owner(bytes) {
       const data = views()
       data.ensemble=values[7]===10
       data.staged=data.ensemble || (values[7]>0 && values[7]<=6)
+      if(!room && !data.staged && ![7,9].includes(values[7]) && !values[9]) {
+        const {instances,scene,riders}=data
+        for(let parent=0;parent<2;parent++){
+          const child=riders[parent]
+          if(!child) continue
+          const torso=scene[34]*16+parent*96
+          const matrix=instances.slice(torso,torso+16)
+          matrix[13]-=parent*.05
+          data.parts??=[]
+          data.parts.push({mesh:bags[child],matrix,child})
+          // Collapse the walker and contact shadow without changing batch offsets.
+          const first=scene[34]*16+child*96
+          instances.fill(0,first,first+96)
+          const shadow=(scene[26]+scene[27]-scene[23]-4+child)*16
+          instances.fill(0,shadow,shadow+16)
+        }
+      }
       if (data.ensemble || values[7]===5 || values[7]===6) return data // Staging leaves tracks intact.
       if (room || (values[7] > 0 && values[7] <= 4)) tracks = undefined
       else if (values[7] < 0) return data
-      else data.footprints = (tracks ??= footprints())(data.actors,ticks)
+      else data.footprints = (tracks ??= footprints())(data.actors,ticks,data.riders)
       return data
     }
   }

@@ -4,6 +4,7 @@ Build the module, open the preview in Chrome and check the game before collectin
 
 | Action | Expected |
 |---|---|
+| As Kevin, open Menu near Filippe and pick him up. Switch to Helen, pick up Harry, walk and turn. Put Harry down, then select Filippe. Repeat with the bags swapped between parents. | Both parents turn to show the riders. Each boy peeks out of his own bag, with no second body or separate tracks. Both can lead again on open ground. |
 | Approach the bench and invite all three friends. Take a photo and return to walking. | Both friends and their boots stay in frame. Their walking spots stay unchanged. |
 | Miss a throw, replay, then tap on gold three times. Catch at the other snowman and reload. | The ball splats after a miss. The next round earns three catches. All three snowman stars survive reload. |
 | Shake a fir, walk away and approach the tree as Helen. | Flakes tumble, movement cancels and the snowball rolls around the base. The tree offers a wish or a party. |

@@ -185,6 +185,11 @@ fieldset input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity
 #pack::backdrop{background:#1b363325}
 #pack h1{align-items:center;min-height:44px;padding-left:4px}
 #pack #unpack{position:absolute;top:12px;right:14px;font:600 28px/1 system-ui}
+#rides{display:flex;gap:6px}
+#rides button[hidden]{display:none}
+#rides button{flex:1;margin-top:14px;font:700 14px system-ui;background:#d5eff5;color:#184657;border-color:#39727b;box-shadow:0 3px #39727b}
+#rides button[data-child="3"]{background:#342d40;color:#ffdc81;border-color:#c58c29;box-shadow:0 3px #86582b}
+#rides button:hover{filter:brightness(1.12)}
 #pack .activities{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:13px 0}
 #pack .activities button:not([hidden]){
   display:grid;align-content:center;width:auto;height:68px;gap:3px;font:700 13px system-ui;
