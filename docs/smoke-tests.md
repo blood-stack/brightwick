@@ -83,3 +83,7 @@ Stand near a friend and tap Talk. The speaker nods and lifts one arm. Let the gr
 ### In-store fitting
 
 Walk into the right cottage. Choose Try on outfits. Drag on the stitched carpet, then on the small mirror. Both should turn the same dressed walker. Turn with Q and E, change swatches and check the outfit name. Escape returns the walker to their previous angle and position. Wear changes that walker alone. Repeat with both short walkers, who get a closer view.
+
+### Cooking at the stove
+
+Activate the stove in the back left of the house. Pick the honey jar beside the berries. Tap the pot, watch the wooden spoon and tap the pot again when the marker is in the gold band. The table should show a stack of honey cakes. Repeat from the small red book, then choose a guest at the top of the screen and complete that order. Check that Step away and Escape both keep your ingredients. On a short screen the action should stay reachable beside the kitchen. Check mouse, touch and Space.

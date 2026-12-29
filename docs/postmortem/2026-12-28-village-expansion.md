@@ -143,3 +143,7 @@ Across ten page reloads the same portrait originally produced two PNGs. Only 42 
 ### Right lane resolution
 
 A variable-frame Wasm replay of 36 input schedules for each walker hit four stalls. A snowball with nowhere to roll made both the intended step and its axis fallbacks fail. Two native fixtures reproduced the pond and tailor wall contacts before the fix. The blocked walker now keeps the component of their step tangent to the ball, after checking the new destination with normal collision rules. Both new fixtures, the solid fence, ball spin and snow growth tests pass. The 144 route replays then finished in at most 342 simulation ticks. The store itself did not move.
+
+## Serving the requested dish
+
+The Chrome meal test correctly counted Snowcap Breakfast Buns and Harry’s thanks but showed a jar of honey. The first kitchen set had a single finished dessert and displayed the first ingredient for other recipes. The memory lookup found no directly related incident. The next kitchen pass will connect the six supper models and assert the drawn plate choice for every supported ingredient combination, before the combined cooking preview is sent.

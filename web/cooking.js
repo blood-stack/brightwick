@@ -1,3 +1,5 @@
+import {anchor, frameActivity, modelAt} from './scene.js'
+
 // Cooking at the hearth stove. Pure state helpers keep the module importable
 // without a DOM; the UI only touches the document after open(ctx).
 
@@ -92,32 +94,6 @@ function dishName(ids) {
   return cleanName(name)
 }
 
-function figure(id) {
-  return {
-    snowberry: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v6" stroke="#246654" stroke-width="1.6"/><circle cx="8.4" cy="14" r="3.1" fill="#ad4729"/><circle cx="15.6" cy="14" r="3.1" fill="#c8574a"/><circle cx="12" cy="10.2" r="2.5" fill="#d9614d"/><path d="M8.4 14h.1M15.6 14h.1M12 10.2h.1" stroke="#fff7e4" stroke-width=".8"/><path d="M9 6.4c1.8-1.6 4.4-1.6 6 0" stroke="#fff7e4" stroke-width="1.2" fill="none"/></svg>',
-    pine: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 16 9l2 5-6 6.5-6-6.5 2-5Z" fill="#b07a43"/><path d="m12 4.5 3.4 4.8L12 14l-3.4-4.7Z" fill="#815138"/><path d="M7 14.5 12 20l5-5.5" stroke="#5d3a24" stroke-width="1.2" fill="none"/></svg>',
-    honey: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 9h8l1.4 9.5c-1.6 1.5-9 1.5-10.8 0Z" fill="#e8a63a" stroke="#815138" stroke-width="1.4"/><path d="M8.2 12.5c2.4 1.6 5.2 1.6 7.6 0" stroke="#fff7e4" stroke-width="1.2" fill="none"/><path d="M7.4 8.4h9.2L19 6.5" stroke="#246654" stroke-width="1.6" fill="none"/><ellipse cx="19.4" cy="6.2" rx="1.6" ry="1" fill="#c98a2c"/></svg>',
-    flower: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11c-3.2-1-3.5-5 0-5.8 3.5.8 3.2 4.8 0 5.8Zm0 0c1 3.2 5 3.5 5.8 0-.8-3.5-4.8-3.2-5.8 0Zm0 0c3.2 1 3.5 5 0 5.8-3.5-.8-3.2-4.8 0-5.8Zm0 0c-1-3.2-5-3.5-5.8 0 .8 3.5 4.8 3.2 5.8 0Z" fill="#9fc7dd"/><circle cx="12" cy="11" r="2.2" fill="#fff7e4" stroke="#815138" stroke-width="1"/></svg>',
-    vegetable: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13C5 5 19 5 19 13Q19 17 12 22Q5 17 5 13" fill="#ffebbf" stroke="#815138"/><path d="M5 13C5 5 19 5 19 13Q12 16 5 13" fill="#d16b84"/><path d="M12 10Q4 9 5 3Q10 2 12 8Q14 1 19 2Q20 8 12 10" fill="#438346"/></svg>',
-    fish: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12c3-4 8-5.5 12.6-2.6L20 6l.6 6-.6 6-3.4-3.4C12 17.5 7 16 4 12Z" fill="#8fc4c0" stroke="#815138" stroke-width="1.2"/><circle cx="8.2" cy="11" r="1" fill="#41291d"/><path d="M10 14.6c1.4.8 3 .8 4.4 0" stroke="#246654" stroke-width="1" fill="none"/></svg>',
-  }[id] ?? ''
-}
-
-const STOVE = '<svg viewBox="0 0 96 96" role="img" aria-label="A cast-iron stove with a copper pot">' +
-  '<path d="M9 82h78" stroke="#815138" stroke-width="4" stroke-linecap="round" fill="none"/>' +
-  '<path d="M20 46h56v34H20Z" fill="#236451" stroke="#815138" stroke-width="4" stroke-linejoin="round"/>' +
-  '<rect x="28" y="57" width="18" height="16" rx="3" fill="#ffdb8c" stroke="#815138" stroke-width="3"/>' +
-  '<path d="M31 66c3 3 9 3 12 0" stroke="#ad4729" stroke-width="2.4" fill="none"/>' +
-  '<circle cx="60" cy="64" r="3.4" fill="#fff7e4" stroke="#815138" stroke-width="2"/>' +
-  '<circle cx="70" cy="64" r="2.2" fill="#fff7e4" stroke="#815138" stroke-width="1.6"/>' +
-  '<path d="M24 46c2-8 12-10 24-10s22 2 24 10" fill="#e8804b" stroke="#815138" stroke-width="4" stroke-linejoin="round"/>' +
-  '<path d="M24 40h48" stroke="#815138" stroke-width="3"/>' +
-  '<ellipse cx="48" cy="40" rx="22" ry="6" fill="#d9614d" stroke="#815138" stroke-width="3.4"/>' +
-  '<path class="cook-spoon" d="M47 40 66 14" stroke="#815138" stroke-width="5" stroke-linecap="round"/>' +
-  '<path d="M40 23c-3-4 3-6 0-10M48 23c-3-4 3-6 0-10M56 23c-3-4 3-6 0-10" class="cook-steam" stroke="#b47b51" stroke-width="2.4" stroke-linecap="round" fill="none"/>' +
-  '<path d="M14 60c-2-2-2-5 0-7M82 60c2-2 2-5 0-7" stroke="#9fc7dd" stroke-width="2" fill="none"/>' +
-  '</svg>'
-
 const STARS = ['', '★☆☆', '★★☆', '★★★']
 
 export function open(ctx) {
@@ -157,50 +133,38 @@ export function open(ctx) {
     return node
   }
 
-  // --- panel ---------------------------------------------------------------
+  const models=ctx.model && Array.from({length:9},(_,id)=>ctx.model('kitchen',id))
   const panel = make('div', 'cook')
-  const hero = make('div', 'cook-hero')
-  const art = make('div', 'cook-art')
-  art.innerHTML = STOVE
-  const intro = make('div', 'cook-intro')
-  const chef = make('strong', 'cook-chef', '')
-  const sub = make('div', 'cook-sub', 'Pick up to three ingredients.')
-  intro.append(chef, sub)
-  const badge = make('div', 'cook-badge', '')
-  intro.append(badge)
-  hero.append(art, intro)
-
+  const chef = make('strong', 'cook-chef spoken', CHEFS[ctx.actor] ?? CHEFS[0])
+  const guestFace = make('canvas','cook-guest')
+  guestFace.setAttribute('aria-hidden','true')
+  const pot = make('button','cook-pot')
+  pot.type='button'
+  pot.addEventListener('click',()=>phase==='cooking' ? stop() : start())
   const request = make('button', 'cook-request')
   request.type = 'button'
   request.addEventListener('click', () => {
     if (disposed || phase === 'cooking') return
     picks.clear()
     for (const id of order().split(',')) picks.add(id)
-    note = 'Ready to cook.'
+    phase = 'idle'
+    note = ''
+    shelf.open = false
     sync()
     action.focus?.()
   })
 
-  const pantry = make('div', 'cook-group-label', 'Free pantry')
-  const strip = make('div', 'cook-picks')
-  const basketLabel = make('div', 'cook-group-label', 'Basket')
-  const basket = make('div', 'cook-picks cook-picks-bag')
+  const strip = make('div','cook-picks')
   const chips = new Map()
   for (const item of INGREDIENTS) {
     const chip = make('button', `cook-chip cook-chip-${item.id}`)
     chip.type = 'button'
     chip.setAttribute('aria-pressed', String(picks.has(item.id)))
-    const icon = make('div', 'cook-icon')
-    icon.innerHTML = figure(item.id)
-    const words = make('div', 'cook-words')
-    const name = make('div', 'cook-name', item.label)
-    const noteLine = make('div', 'cook-small', item.blurb)
-    words.append(name)
-    if (BASKET[item.id]) words.append(noteLine)
-    chip.append(icon, words)
+    const noteLine = make('small','cook-count')
+    chip.append(noteLine)
+    chip.title = item.label
     chip.addEventListener('click', () => toggle(item.id))
-    if (BASKET[item.id]) basket.append(chip)
-    else strip.append(chip)
+    strip.append(chip)
     chips.set(item.id, {chip, note: noteLine})
   }
 
@@ -218,6 +182,7 @@ export function open(ctx) {
   marker.setAttribute('aria-hidden', 'true')
   lane.append(band, marker)
 
+  const bar = make('div', 'cook-bar')
   const actions = make('div', 'cook-actions')
   const action = make('button', 'cook-action', 'Light the stove')
   action.type = 'button'
@@ -226,20 +191,26 @@ export function open(ctx) {
   cancel.type = 'button'
   cancel.hidden = true
   cancel.addEventListener('click', () => walkAway())
-  actions.append(action, cancel)
+  const change = make('button','cook-change','Ingredients')
+  change.type='button'
+  change.addEventListener('click',()=>{
+    phase='idle'
+    note=''
+    sync()
+    action.focus?.()
+  })
+  actions.append(change, cancel, action)
 
   const noteLine = make('div', 'cook-note', note)
   noteLine.setAttribute('role', 'status')
   noteLine.setAttribute('aria-live', 'polite')
 
-  const shelf = make('div', 'cook-shelf')
-  const shelfTitle = make('div', 'cook-shelf-title', 'Recipe book')
-  const shelfHint = make('div', 'cook-small', 'Your latest dishes stay here between visits.')
-  const recipes = doc.createElement('ol')
-  recipes.className = 'cook-recipes'
-  shelf.append(shelfTitle, shelfHint, recipes)
-
-  panel.append(hero, request, pantry, strip, basketLabel, basket, dish, lane, actions, noteLine, shelf)
+  const shelf = make('details', 'cook-shelf')
+  const shelfTitle = make('summary', 'cook-shelf-title')
+  const recipes = make('ol','cook-recipes')
+  shelf.append(shelfTitle, recipes)
+  bar.append(dish, noteLine, lane, actions)
+  panel.append(chef, request, strip, pot, bar, shelf)
   root.replaceChildren(panel)
 
   // --- rendering -----------------------------------------------------------
@@ -259,26 +230,30 @@ export function open(ctx) {
 
   function sync() {
     picksView = [...picks]
-    request.textContent = `Prepare ${dishName(order().split(','))} for ${CHEFS[guest()]}`
+    const offer=dishName(order().split(','))
+    request.textContent = CHEFS[guest()]+' · '+offer
+    request.setAttribute('aria-label', 'Prepare '+offer+' for '+CHEFS[guest()])
+    if(ctx.portrait) {
+      request.append(guestFace)
+      ctx.portrait(guest(),guestFace)
+    }
     request.setAttribute('aria-pressed', String(recipeKey(picks) === order()))
     panel.className = phase === 'cooking' ? 'cook is-cooking' : 'cook'
     const previous = best[recipeKey(picks)]
     dishLabel.textContent = previous ? `Best ${STARS[previous]}` : 'New recipe'
-    chef.textContent = `${CHEFS[ctx.actor] ?? CHEFS[0]} at the hearth`
-    badge.textContent = recipeBook.length === 0 && state.meals === 0
-      ? 'No meals yet'
-      : `${state.meals} ${state.meals === 1 ? 'meal' : 'meals'} cooked`
-    for (const [id, entry] of chips) {
-      const can = available(id)
-      entry.chip.disabled = !can || phase === 'cooking'
-      entry.chip.setAttribute('aria-pressed', String(picks.has(id)))
-      if (BASKET[id]) {
-        const count = bagCount(BASKET[id])
-        entry.note.textContent = count ? `${count} left` : INGREDIENTS.find(item => item.id === id).blurb
-      }
+    panel.setAttribute('data-step',phase)
+    pot.setAttribute('aria-label',phase==='cooking' ? 'Stir the pot' : 'Light the stove')
+    change.hidden=phase!=='done'
+    for (const item of INGREDIENTS) {
+      const {id}=item, {chip, note: badge}=chips.get(id)
+      const count=bagCount(BASKET[id])
+      chip.disabled = !available(id) || phase === 'cooking'
+      chip.setAttribute('aria-pressed', String(picks.has(id)))
+      chip.setAttribute('aria-label',item.label+', '+(FREE.has(id) ? 'free' : count ? count+' left' : 'find at the '+item.blurb))
+      badge.textContent=picks.has(id) ? '✓' : FREE.has(id) ? '+' : String(count)
     }
-    dish.replaceChildren(dishLabel, make('strong', 'cook-dish-name', picks.size ? dishName(picksView) : 'Choose ingredients or start with snowberry'))
-    action.textContent = phase === 'cooking' ? 'Stir and serve' : phase === 'done' ? 'Cook another meal' : phase === 'miss' ? 'Stir again' : 'Light the stove'
+    dish.replaceChildren(dishLabel, make('strong', 'cook-dish-name', picks.size ? dishName(picksView) : 'Pick up to three'))
+    action.textContent = phase === 'cooking' ? 'Stir and serve' : phase === 'done' ? 'Again' : phase === 'miss' ? 'Stir again' : 'Light the stove'
     action.className = `cook-action${phase === 'cooking' ? ' is-stir' : ''}`
     cancel.hidden = phase !== 'cooking'
     lane.setAttribute('aria-disabled', String(phase !== 'cooking'))
@@ -287,7 +262,8 @@ export function open(ctx) {
     recipes.replaceChildren()
     const keys = Object.keys(best)
     shelfTitle.textContent = `Recipe book · ${keys.length} / 41`
-    shelfHint.textContent = 'Your best ratings'
+    shelfTitle.title='Recipe book'
+    if(phase==='cooking') shelf.open=false
     if (!keys.length) recipes.append(make('li', 'cook-empty', 'Serve a dish to save its recipe.'))
     else for (const key of keys.reverse()) {
       const ids = key.split(',')
@@ -347,6 +323,8 @@ export function open(ctx) {
   // --- actions -------------------------------------------------------------
   function toggle(id) {
     if (phase === 'cooking' || disposed || !available(id)) return
+    phase = 'idle'
+    shelf.open=false
     if (picks.has(id)) picks.delete(id)
     else if (picks.size < 3) picks.add(id)
     note = picks.size === 3 ? 'Full. Tap one to swap.' : ''
@@ -363,9 +341,8 @@ export function open(ctx) {
     elapsed = 0
     last = undefined
     hot = false
-    note = 'Stir on gold.'
+    note = 'Tap on gold'
     sync()
-    root.closest?.('dialog')?.scrollTo(0, 0)
     paint()
   }
 
@@ -376,12 +353,11 @@ export function open(ctx) {
       phase = 'miss'
       hot = false
       note = (pos < target - HALF) === (elapsed % PERIOD < PERIOD / 2)
-        ? 'A little early — the band was still ahead. Nothing lost; stir when you are ready.'
-        : 'A little late — the band slipped past. Nothing lost; stir when you are ready.'
+        ? 'Too early. Try again.'
+        : 'Too late. Try again.'
       sync()
       paint()
       action.focus?.()
-      noteLine.scrollIntoView?.({block: 'nearest'})
       return
     }
     serve(pos)
@@ -415,7 +391,6 @@ export function open(ctx) {
     sync()
     paint()
     action.focus?.()
-    noteLine.scrollIntoView?.({block: 'nearest'})
   }
 
   function walkAway() {
@@ -427,7 +402,6 @@ export function open(ctx) {
     sync()
     paint()
     action.focus?.()
-    noteLine.scrollIntoView?.({block: 'nearest'})
   }
 
   function save() {
@@ -473,5 +447,39 @@ export function open(ctx) {
   sync()
   paint()
 
-  return {key, frame, dispose}
+  let layout
+  function view(data,width,height) {
+    const live=phase==='cooking', served=phase==='done'
+    const side=width>height && height<530
+    const inset=side ? {left:6,right:186,top:8,bottom:8} : {top:68,bottom:128}
+    const pixels=frameActivity(data.camera,width,height,
+      live ? [-2.54,1.37,-2.66] : [-2.53,1.06,-2.04],
+      live ? [3.28,2.55] : [4.78,3.42],{...inset,tilt:live?.86:1.02})
+    const current=width+','+height+','+live
+    if(layout!==current){
+      layout=current
+      anchor(pot,data.camera,-3,1.59,-3.12)
+      pot.style.width=pot.style.height=Math.max(48,pixels*1.05)+'px'
+      strip.style.setProperty('--plate-width',Math.max(44,pixels*.97)+'px')
+      strip.style.setProperty('--plate-height',Math.max(44,pixels*.72)+'px')
+      IDS.forEach((id,i)=>anchor(chips.get(id).chip,data.camera,-3+(i%3-1)*1.12,1.04,i<3?-2.03:-1.17))
+    }
+    const parts=data.parts=[]
+    if(live) {
+      const t=ctx.reducedMotion ? 0 : elapsed*Math.PI/1000
+      parts.push(modelAt(models[6],-3+.16*Math.cos(t),1.55,-3.12+.15*Math.sin(t),.88,-t*.5))
+    } else {
+      parts.push(modelAt(models[7],-3,.84,-1.60))
+      if(served) {
+        const meal=recipeBook[0]
+        const id=meal.name==='Snowberry Honey Cakes' ? 8 : IDS.indexOf(meal.ingredients[0])
+        parts.push(modelAt(models[id],-3,.84,-1.6,1.65))
+      } else IDS.forEach((id,i)=>{
+        const x=-3+(i%3-1)*1.12,z=i<3?-2.03:-1.17
+        parts.push(modelAt(models[i],x,.84+(picks.has(id)?.07:0),z,available(id)?1:.82))
+      })
+    }
+  }
+  return {key,frame,dispose,view,pose:()=>phase==='cooking' ? [-1.87,-2.05,-1.63] : [-.82,-1.48,-1.2]}
+
 }

@@ -388,21 +388,52 @@ async function play(page, name) {
   if(run('cooking')){
     await walk(page,[-2.96,1.15],[-2.96,-1.72])
     await use('#action')
+    await frame()
+    assert.equal(await page.evaluate(()=>brightwick.props),7,'kitchen counter and six plates in the scene')
+    const food=await page.evaluate(()=>{
+      const m=brightwick.camera
+      return [...document.querySelectorAll('.cook-chip')].map((button,i)=>{
+        const x=-3+1.12*(i%3-1),z=i<3?-2.03:-1.17
+        const px=(1+m[0]*x+m[4]*1.04+m[8]*z+m[12])*innerWidth/2
+        const py=(1-m[1]*x-m[5]*1.04-m[9]*z-m[13])*innerHeight/2
+        const b=button.getBoundingClientRect()
+        return {px,py,hit:button.contains(document.elementFromPoint(px,py)),w:b.width,h:b.height}
+      })
+    })
+    assert.equal(food.length,6)
+    assert.ok(food.every(p=>p.hit && p.w>=44 && p.h>=44),'tap real plates in the kitchen '+JSON.stringify(food))
     await snap('pantry')
     const visible=await page.locator('.cook-action').evaluate(b=>
       b.getBoundingClientRect().bottom<=b.closest('dialog').getBoundingClientRect().bottom-4)
     assert.ok(visible,'the stove must be reachable without scrolling past the pantry')
-    await use('.cook-chip-honey')
+    const honey=food[2]
+    if(name==='desktop') await page.mouse.click(honey.px,honey.py)
+    else await page.touchscreen.tap(honey.px,honey.py)
+    assert.equal(await page.locator('.cook-chip-honey').getAttribute('aria-pressed'),'true')
     await use('.cook-action')
+    await frame()
+    assert.ok(await page.evaluate(()=>brightwick.props>=1 && brightwick.props<7),'stir with the animated spoon')
     await snap('stove')
+    const spoon=await page.evaluate(()=>{
+      const m=brightwick.camera
+      const x=-3, z=-3.12
+      const px=(1+m[0]*x+m[4]*1.59+m[8]*z+m[12])*innerWidth/2
+      const py=(1-m[1]*x-m[5]*1.59-m[9]*z-m[13])*innerHeight/2
+      return {px,py,pot:document.elementFromPoint(px,py)?.className}
+    })
+    assert.equal(spoon.pot,'cook-pot','the native pot is a live stir target')
     await page.waitForFunction(()=>document.querySelector('.cook-track.is-hot'))
-    await use('.cook-action')
+    if(name==='desktop') await page.mouse.click(spoon.px,spoon.py)
+    else await page.touchscreen.tap(spoon.px,spoon.py)
     assert.equal((await save()).bag.meal,1)
     assert.ok((await save()).cooking.recipes[0].ingredients.includes('honey'))
     assert.equal((await save()).cooking.recipes[0].name,'Snowberry Honey Cakes')
+    await frame()
+    assert.ok(await page.evaluate(()=>brightwick.props>=2),'serve the cakes on the counter')
     assert.ok((await save()).cooking.best['honey,snowberry']>=1)
     assert.match(await page.locator('.cook-shelf-title').textContent(),/1 \/ 41/)
     await snap('meal')
+    await use('.cook-shelf summary')
     await use('.cook-repeat')
     await page.waitForFunction(()=>document.querySelector('.cook-track.is-hot'))
     await use('.cook-action')
@@ -417,6 +448,12 @@ async function play(page, name) {
     const guest=['Harry','Kevin','Helen','Filippe'][walker]
     assert.ok((await page.locator('.cook-note').textContent()).includes(guest+' · “Thank'))
     await snap('guest')
+    await use('.cook-change')
+    await frame()
+    assert.equal(await page.evaluate(()=>brightwick.props),7,'change the next meal on the 3D board')
+    await use('.cook-pot')
+    await use('.cook-cancel')
+    assert.equal((await save()).bag.meal,3,'cancelling a fourth plate keeps all supplies')
     await use('.cook-action')
     await key('Escape')
     await use('#action')

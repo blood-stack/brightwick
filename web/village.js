@@ -136,7 +136,7 @@ export function village(names, pause, portrait) {
     pause()
     toast.hidden=true
     dialog.dataset.feature=id
-    dialog.classList.toggle('in-world',id==='greenhouse' || id==='boutique')
+    dialog.classList.toggle('in-world',['greenhouse','boutique','cooking'].includes(id))
     dialog.classList.toggle('editor',id==='paving'||id==='decorating')
     $('#activity-title').textContent=titles[id]
     dialog.showModal()

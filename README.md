@@ -40,6 +40,7 @@ The server listens on all interfaces by default. Use the Wi-Fi link on the same 
 | Achievements | J | Tap the gold star |
 | Activity | F near a door, pot, stove or the pond | Tap the prompt |
 | Tend a planter | Click the pot or select it with arrows and Enter | Pick a seed, tap the 3D pot and water it |
+| Cook at the stove | Click plates, then the pot. Stir with Space on gold | Tap up to three plates, start at the pot and tap again on gold |
 | Paths or furniture | P | Tap Paths or Decorate |
 | Try on clothes | F inside the tailor shop, 1–3 to preview, Q / E to turn, Enter to wear | Tap Try on outfits, pick a swatch, drag the walker or mirror and tap Wear |
 | Leave a room | G or walk back through the door | Tap Exit |

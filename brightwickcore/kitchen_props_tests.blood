@@ -1,0 +1,36 @@
+namespace brightwickcore
+
+test "kitchen props fit their plate slots, spoon pivot and counter footprint" {
+    for kind in 0i32..9i32 {
+        let m = mesh()
+        kitchen_prop(mut m,kind)
+        assert m.indices.len() > 0 && m.indices.len() < 7200
+        let low = 1.0f32
+        let high = -1.0f32
+        let right = 0.0f32
+        let front = 0.0f32
+        for v in m.vertices {
+            if v.y < low { low = v.y }
+            if v.y > high { high = v.y }
+            if v.x > right { right = v.x }
+            if v.z > front { front = v.z }
+            if kind == 7 {
+                assert v.x >= -1.726 && v.x <= 1.726 && v.z >= -0.871 && v.z <= 0.871
+            } else {
+                assert v.x >= -0.425 && v.x <= 0.425 && v.z >= -0.425 && v.z <= 0.425
+            }
+        }
+        if kind == 7 {
+            assert low > -0.841 && low < -0.839 && high == 0.0
+            assert right >= 1.724 && front >= 0.869
+        } else {
+            assert low >= -0.0001 && low < 0.001
+            if kind == 6 { assert high > 0.7 && high < 0.81 && right > 0.25 }
+            else {
+                assert right >= 0.39 && front >= 0.39 && high <= 0.58
+                if kind == 2 || kind == 8 { assert high > 0.42 }
+                else { assert high > 0.19 }
+            }
+        }
+    }
+}

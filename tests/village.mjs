@@ -128,7 +128,10 @@ const can=decorated.model('garden',0)
 const savedCan=can.vertices.slice()
 const drops=decorated.model('garden',1)
 const basket=decorated.model('garden',2)
-for(const {vertices,indices} of [can,drops,basket]){
+const pantry=Array.from({length:9},(_,id)=>decorated.model('kitchen',id))
+assert.throws(()=>decorated.model('kitchen',9),/model/i)
+assert.equal(new Set(pantry.map(m=>createHash('sha256').update(m.vertices).digest('hex'))).size,9)
+for(const {vertices,indices} of [can,drops,basket,...pantry]){
   assert.ok(vertices.length>0 && vertices.length%36===0)
   assert.ok(indices.length>0 && indices.length%3===0)
   assert.ok(indices.every(i=>i<vertices.length/36))

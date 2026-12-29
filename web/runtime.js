@@ -28,7 +28,7 @@ export function cameraZoom() {
   }
 }
 
-const families = ['garden']
+const families = ['garden','kitchen']
 const kinds = ['','path','sprout','bloom','vegetable','chair','table','lamp','vase']
 
 export async function owner(bytes) {
