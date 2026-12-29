@@ -64,7 +64,7 @@ A day lasts five minutes. Open **Menu** to see the village clock. Try the pond i
 | Middle cottage | Tap the guest portrait to pick a recipe. Open **Menu → Decorate** away from the stove to place a chair, turn a table or fill a vase. |
 | Snowdrop Tailors on the right | Try a swatch, turn your walker in the mirror and choose **Wear**. Each family member keeps their own outfit. |
 | Snowmen | Walk up to either snowman. Choose **Play catch** and tap when the button turns gold. Can you return three throws in a row? |
-| Bench on the left | Choose **Sit together**. Tap the name to invite someone else. Use the camera for a portrait. |
+| Bench on the left | Choose **Sit together**. All four lean in together. Tap **Shuffle** to switch seats. Use the camera for a portrait. |
 | Snowy firs | Shake the branches for a shower of snow. Visit the big tree to make a wish. |
 | Snow Market | Pick a pavilion, find a patch of open snow, then walk up to it for pancakes. |
 
