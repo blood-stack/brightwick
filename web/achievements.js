@@ -150,7 +150,9 @@ export function open({root,journal}) {
     view({room,camera},width,height) {
       if(room) return
       const edge=width>height ? {right:Math.min(width*.57,391)} : {bottom:324}
-      frameActivity(camera,width,height,[0,2.08,-2],[4.1,7.05],{...edge,tilt:.21})
+      frameActivity(camera,width,height,[0,2.08,10],[4.1,7.05],{...edge,tilt:.21,yaw:Math.PI})
+      // Put the near plane in the plaza, five meters in front of the tree.
+      camera[14]-=1-5/32
     }
   }
 }

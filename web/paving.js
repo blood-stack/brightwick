@@ -29,7 +29,7 @@ const FIXTURES = [
   {x: -7, z: -7, rx: 2.7, rz: 2.4},
   {x: 0, z: -8, rx: 2.7, rz: 2.4},
   {x: 7, z: -7, rx: 2.7, rz: 2.4},
-  {x: 0, z: -2, r: 1.7},
+  {x: 0, z: 10, r: 1.7},
   {x: 6, z: 3, r: 2.8},
   {x: -5, z: 2, rx: 1.9, rz: 0.9},
   // Keep both thresholds and the cells in front of them walkable.

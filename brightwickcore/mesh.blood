@@ -11,9 +11,15 @@ pub struct Vertex {
 pub struct Mesh {
     pub vertices: Vec<Vertex> = []
     pub indices: Vec<u32> = []
+    pub objects: Vec<u32> = []
 }
 
 pub fn mesh() -> Mesh { Mesh {} }
+
+// Mark contiguous objects without splitting a draw or duplicating any vertices.
+pub fn end_object(mut m: Mesh) {
+    m.objects.push(m.indices.len().to_u32())
+}
 
 @derive(Copy)
 priv struct Piece {

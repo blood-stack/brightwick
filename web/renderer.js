@@ -1,3 +1,4 @@
+import {sightlines} from './sightlines.js'
 import {photoPass} from './photo-renderer.js'
 import {preset} from './graphics.js'
 import {printVertex, printFragment} from './footprints.js'
@@ -15,9 +16,18 @@ vec3 lightSpace(vec3 p) {
 }
 `
 
-const vertex = attributes + `
+const layer = `
+uniform int pass;
+void hideOtherLayer(float fade) {
+  if(pass!=0 && (pass==2)!=(fade>0.)) gl_Position=vec4(0.,0.,-2.,1.);
+}
+`
+
+const vertex = attributes + layer + `
 layout(location=8) in uint joint;
 uniform mat4 joints[24];
+uniform float fades[40];
+flat out float fade;
 out vec3 world, shade, lightUV;
 out vec3 fill, lighting;
 uniform vec3 eyeDir;
@@ -26,7 +36,10 @@ flat out int tile;
 
 void main() {
   mat4 transform = model;
-  if (joint > 0u) transform = joints[joint-1u];
+  fade=0.;
+  if(joint==0u) fade=model[0].w;
+  else if(joint<=24u) transform=joints[joint-1u];
+  else fade=fades[joint-25u];
   world = (transform*vec4(position,1.)).xyz;
   vec3 surface = normalize(mat3(transform)*normal);
   tile = int(tint.a * 255. + .5);
@@ -60,6 +73,7 @@ void main() {
   // Interpolate matte lighting, but keep the normal for sharp bauble reflections.
   if(tile>=11 && tile<=14) lighting = surface;
   gl_Position = camera * vec4(world,1.);
+  hideOtherLayer(fade);
 }
 `
 
@@ -70,6 +84,7 @@ precision highp sampler2DShadow;
 in vec3 world, shade, lightUV, fill, lighting;
 in vec2 cloth, localXZ;
 flat in int tile;
+flat in float fade;
 
 uniform sampler2D fabric, grainMap, woodMap;
 uniform sampler2DShadow depthMap;
@@ -142,7 +157,7 @@ vec3 cottage() {
   float grain = noiseAt(p) + .45*noiseAt(p*vec2(2.,3.));
   return shade*(.84+.29*grain);
 }
-void main() {
+void paint() {
   if(tile==7) {
     color = vec4(.055,.09,.21,.52*(1.-smoothstep(.025,.25,dot(localXZ,localXZ))));
     return;
@@ -208,19 +223,26 @@ void main() {
   rgb = min(rgb,vec3(.82)) + .18*(1.-exp(-max(vec3(0.),rgb-.82)*5.));
   color = vec4(mix(rgb,haze,mist),1.);
 }
+void main() {
+  paint();
+  color.a*=1.-fade;
+}
 `
 
 // The orthographic camera sees a circle at every spin angle. Expand the coarse
 // shell just enough to cover that circle, then resolve the true surface per pixel.
-const ballVertex = attributes + `
+const ballVertex = attributes + layer + `
 out vec3 offset;
 flat out vec3 center;
 flat out mat3 axes;
+flat out float fade;
 void main() {
+  fade=model[0].w;
   center = model[3].xyz;
   axes = mat3(model)*length(position);
   offset = axes*normal*1.03;
   gl_Position = camera*vec4(center+offset,1.);
+  hideOtherLayer(fade);
 }
 `
 
@@ -229,6 +251,7 @@ precision highp float;
 in vec3 offset;
 flat in vec3 center;
 flat in mat3 axes;
+flat in float fade;
 uniform mat4 camera;
 uniform vec3 eyeDir;
 uniform sampler2D grainMap;
@@ -257,6 +280,7 @@ void main() {
   float glint = smoothstep(.82,.99,ice)*(.5+.5*sin(time*1.6+dot(local,vec3(17.,31.,23.))));
   snow += .038*(grain-.5) + vec3(.11,.12,.14)*glint*(.35+.65*light);
   color = vec4(snow,1.);
+  color.a*=1.-fade;
 }
 `
 
@@ -316,7 +340,11 @@ function program(gl, vs, fs) {
 }
 
 export function renderer(gl, data, profile = false) {
+  // A shared sample mask shows through the entire roof, even with many
+  // overlapping layers. Single-sample devices blend the nearest surface.
+  const multisample=gl.getParameter(gl.SAMPLES)>=4
   const main = program(gl, vertex, fragment(false))
+  const fades = gl.getUniformLocation(main,'fades[0]')
   const ball = program(gl, ballVertex, ballFragment)
   const ballCamera = gl.getUniformLocation(ball, 'camera')
   const ballEye = gl.getUniformLocation(ball, 'eyeDir')
@@ -362,15 +390,17 @@ export function renderer(gl, data, profile = false) {
   }
   vertexLayout()
   for (let i=4;i<8;i++) gl.enableVertexAttribArray(i)
-  // Zero keeps the instanced world transform. Characters have one rigid joint per vertex.
-  let actorStart, actorCount, cast, wardrobe, jointIds
+  // One byte per vertex selects an instance, actor joint or scenery fade.
+  let actorStart, actorCount, cast, wardrobe, jointIds, visibility
   function rig(data) {
-    wardrobe=data.wardrobe
     jointIds=new Uint8Array(data.vertices.byteLength/36)
+    visibility=sightlines(data,jointIds)
     for (let group=8;group<32;group++) {
       const start=data.scene[group*4], end=start+data.scene[group*4+1]
       for (let i=start;i<end;i++) jointIds[data.indices[i]]=group-7
     }
+    if(wardrobe===data.wardrobe) return
+    wardrobe=data.wardrobe
     actorStart=data.scene[32]
     actorCount=data.scene[124]+data.scene[125]-actorStart
     cast=Array.from({length:4},(_,id)=>{
@@ -461,8 +491,11 @@ export function renderer(gl, data, profile = false) {
     }
     plank.src = new URL('./wood-table-001.jpg',import.meta.url)
   }
+  const passes=new Map()
   for (const surface of [main,pines,ball]) {
     gl.useProgram(surface)
+    passes.set(surface,gl.getUniformLocation(surface,'pass'))
+    gl.uniform1i(passes.get(surface),multisample?0:1)
     gl.uniform1i(gl.getUniformLocation(surface, 'fabric'), 0)
     gl.uniform1i(gl.getUniformLocation(surface, 'depthMap'), 1)
     gl.uniform1i(gl.getUniformLocation(surface, 'grainMap'), 2)
@@ -481,14 +514,13 @@ export function renderer(gl, data, profile = false) {
   const scenery = { scene: data.scene.slice(0, 20), instances: data.instances.slice(0, data.scene[22]*16) }
   function refresh(data) {
     // An outfit can move all later ranges, including cached wheel portraits.
-    if (wardrobe!==data.wardrobe) rig(data)
+    rig(data)
     gl.bindBuffer(gl.ARRAY_BUFFER,vertices)
     gl.bufferData(gl.ARRAY_BUFFER,data.vertices,gl.STATIC_DRAW)
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,indices)
     gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,data.indices,gl.STATIC_DRAW)
     gl.bindBuffer(gl.ARRAY_BUFFER,jointBuffer)
-    gl.bufferData(gl.ARRAY_BUFFER,data.vertices.length/36,gl.STATIC_DRAW)
-    gl.bufferSubData(gl.ARRAY_BUFFER,0,jointIds,0,Math.min(jointIds.length,data.vertices.length/36))
+    gl.bufferData(gl.ARRAY_BUFFER,jointIds,gl.STATIC_DRAW)
     scenery.scene.set(data.scene.subarray(0,2))
     revision = data.revision
     shadowSize = 0
@@ -503,6 +535,34 @@ export function renderer(gl, data, profile = false) {
     gl.drawElementsInstanced(gl.TRIANGLES, count, gl.UNSIGNED_INT, scene[row] * 4, amount)
     stats.calls++
     stats.triangles += count / 3 * amount
+  }
+
+  // Only replay obstructing geometry. The first pass finds the closest
+  // surface, so a window, wall and roof together still have 25% opacity.
+  function blendFront({scene,objects},groups) {
+    for(const depth of [true,false]) {
+      gl.colorMask(!depth,!depth,!depth,!depth)
+      gl.depthMask(depth)
+      gl.depthFunc(depth ? gl.LESS : gl.EQUAL)
+      for(let g=0;g<=5;g++) {
+        if(!(groups & (1<<g))) continue
+        const surface=g===5?ball:g===1||g===4?pines:main
+        gl.useProgram(surface)
+        gl.uniform1i(passes.get(surface),2)
+        if(g) batch(scene,g)
+        else {
+          offset(scene[2])
+          for(let i=0;i<objects.length && objects[i];i++) if(stats.fades[i]) {
+            const from=objects[i-1]??0, count=objects[i]-from
+            gl.drawElements(gl.TRIANGLES,count,gl.UNSIGNED_INT,(scene[0]+from)*4)
+            stats.triangles+=count/3
+            stats.calls++
+          }
+        }
+        gl.uniform1i(passes.get(surface),1)
+      }
+    }
+    gl.depthFunc(gl.LESS)
   }
 
   function bake(size, indoor) {
@@ -610,6 +670,8 @@ export function renderer(gl, data, profile = false) {
     if (shadowSize !== settings.shadow) bake(settings.shadow,data.room)
     const {scene, camera: m} = data
     const jointOffset = scene[34]*16
+    const visible=visibility(data)
+    stats.fades=visible.fades
     gl.bufferSubData(gl.ARRAY_BUFFER, 0, data.instances, 0, jointOffset)
     if(portraits.size) drawPortraits(data)
     gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight)
@@ -625,6 +687,8 @@ export function renderer(gl, data, profile = false) {
     gl.uniform1f(time, seconds)
     gl.uniform1i(quality, level)
     gl.uniform1i(room, data.room)
+    gl.uniform1fv(fades,stats.fades)
+    if(multisample) gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE)
     batch(scene,0)
     batch(scene,2)
     batch(scene,3)
@@ -644,6 +708,7 @@ export function renderer(gl, data, profile = false) {
       batch(scene,4)
       gl.useProgram(main)
     }
+    if(multisample) gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE)
     gl.uniformMatrix4fv(joints, false, data.instances, jointOffset, 24*16)
     const first = data.room ? cast[data.player].start : actorStart
     const count = data.room ? cast[data.player].count : actorCount
@@ -674,6 +739,7 @@ export function renderer(gl, data, profile = false) {
       gl.useProgram(main)
     }
     batch(scene, 6)
+    if(!multisample && visible.groups) blendFront(data,visible.groups)
     if (!data.room) {
       gl.useProgram(particles)
       gl.uniformMatrix4fv(particleCamera, false, m)

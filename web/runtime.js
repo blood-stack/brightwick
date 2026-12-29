@@ -16,6 +16,10 @@ export function clock() {
 export function cameraZoom() {
   let current = 1.27, target = current
   return {
+    get changed() { return Math.abs(target-1.27)>.00001 },
+    pinch(ratio) {
+      if(Number.isFinite(ratio) && ratio>0) current=target=Math.max(.28,Math.min(2.6,current/ratio))
+    },
     wheel(deltaY) { this.magnify(Math.exp(-deltaY*.001)) },
     magnify(factor) {
       target = Math.max(.28, Math.min(2.6, target * factor ** (factor < 1 ? .5 : .1)))
@@ -41,6 +45,9 @@ export async function owner(bytes) {
   const [version,input,actor,camera,vertex,nv,index,ni,scene,groups,instances,capacity] = header
   if (version !== 1 || groups !== 32 || !nv || !ni || ni%3) throw Error('Invalid courtyard layout')
   let tracks, room=0, player=0, revision=0, wardrobe=0
+  // The original courtyard stays resident when an interior replaces group zero.
+  const objects = scene+groups*16
+  const original = new Uint32Array(e.memory.buffer,objects,40).slice()
   const props = base + e.capacity() - 160*20
   function allowed(place,x,z) {
     return Number.isInteger(x) && Number.isInteger(z) && Math.abs(x)<=11 && Math.abs(z)<=11 &&
@@ -70,9 +77,10 @@ export async function owner(bytes) {
     if (used > capacity) throw Error('Instance count exceeds allocation')
     const [path,count] = new Uint32Array(b,base+224,2)
     const counts = new Uint32Array(b,base+20,3)
+    const ranges = new Uint32Array(b,scene,groups*4)
     return {room,player,revision,wardrobe,snowTrail:new Float32Array(b,path,count*3), actors:new Float32Array(b,actor,16), camera:new Float32Array(b,camera,16),
       vertices:new Uint8Array(b,vertex,counts[0]*36), indices:new Uint32Array(b,index,counts[2]),
-      scene:new Uint32Array(b,scene,groups*4), instances:new Float32Array(b,instances,used*16)}
+      scene:ranges, objects:ranges[0]?new Uint32Array(b,objects,40):original, instances:new Float32Array(b,instances,used*16)}
   }
   return {
     arrange, allowed,
@@ -87,6 +95,11 @@ export async function owner(bytes) {
         indices:new Uint32Array(b,start+8+nv*36,ni).slice()
       }
     },
+    turn(yaw,tilt=0) {
+      if(!Number.isFinite(yaw) || !Number.isFinite(tilt)) throw Error('Invalid camera angle')
+      e.aim(base,yaw%(Math.PI*2),tilt,0)
+    },
+    home() { e.aim(base,0,0,1) },
     reset() {
       e.reset(base)
       tracks=undefined
@@ -104,6 +117,7 @@ export async function owner(bytes) {
       new Int32Array(e.memory.buffer,base+60,1)[0] = values[8] ?? 0
       e.frame(base,ticks,alpha)
       const data = views()
+      data.staged=values[7]>0 && values[7]<=6
       if (values[7]===5 || values[7]===6) return data // Staging leaves tracks intact.
       if (room || (values[7] > 0 && values[7] <= 4)) tracks = undefined
       else if (values[7] < 0) return data

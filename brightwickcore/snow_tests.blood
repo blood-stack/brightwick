@@ -13,8 +13,9 @@ test "snowball coasts briefly after a push then settles" {
 
 test "a snowball cannot roll through the fence or another actor" {
     let g = start()
-    g.snow.center = math.Vec2.new(0.0,11.68)
-    g.now[0].z = 11.01
+    g.snow.center = math.Vec2.new(3.0,11.68)
+    g.now[0] = Pose { x:3.0, z:11.01 }
+    assert clear(g.snow.center,g.snow.size) && clear(point(g.now[0]),radius(0))
     for _ in 0..60 { tick(mut g, 0.0, 1.0, true, 0.0) }
     assert g.snow.center.y <= 11.68 && g.now[0].z <= 11.011
     assert !snow_clear(g, 0, point(g.now[1]))
@@ -38,10 +39,11 @@ test "snowball turns one radian per radius and reverses back to its start" {
 
 test "Kevin can sidestep a snowball pinned to the fence" {
     let g = start()
-    g.snow.center = math.Vec2.new(0.0,11.68)
-    g.now[0].z = 11.01
+    g.snow.center = math.Vec2.new(3.0,11.68)
+    g.now[0] = Pose { x:3.0, z:11.01 }
+    assert clear(g.snow.center,g.snow.size) && clear(point(g.now[0]),radius(0))
     tick(mut g, 1.0, 1.0, false, 0.0)
-    assert g.now[0].x > 0.0 && g.now[0].z <= 11.011
+    assert g.now[0].x > 3.0 && g.now[0].z <= 11.011
 }
 
 test "snowball piles block walkers and rolling snow" {
@@ -83,11 +85,12 @@ test "rolling off the plaza grows the ball and lifts its center" {
 
 test "a sustained push keeps gathering fresh snow without farming the same strip" {
     let g = start()
-    g.snow.center = math.Vec2.new(0.0,5.0)
+    g.now[0].x = -2.7
+    g.snow.center = math.Vec2.new(-2.7,5.0)
     for _ in 0..176 { tick(mut g,0.0,1.0,false,0.0) }
     assert g.snow.size > 0.48
     let count = g.picked
-    g.snow.center = math.Vec2.new(0.0,6.5)
+    g.snow.center = math.Vec2.new(-2.7,6.5)
     collect(mut g)
     assert g.picked == count
     assert !exposed_snow(math.Vec2.new(7.0,-5.51))
@@ -118,4 +121,13 @@ test "a glancing push against the tailor wall keeps the lane open" {
         assert clear(g.snow.center,g.snow.size)
     }
     assert g.now[2].x > 5.0
+}
+
+
+test "a growing snowball stops at the south tree" {
+    let g = start()
+    g.snow.center = math.Vec2.new(0.0,5.0)
+    for _ in 0..176 { tick(mut g,0.0,1.0,false,0.0) }
+    assert g.snow.center.y > 8.0 && g.snow.center.y+g.snow.size <= TREE_Z-1.45
+    assert clear(g.snow.center,g.snow.size)
 }

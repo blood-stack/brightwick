@@ -138,8 +138,11 @@ priv fn winter_window(mut m: Mesh) {
 
 priv fn hearth(mut m: Mesh) {
     winter_window(mut m)
+    end_object(mut m)
     kitchen(mut m)
+    end_object(mut m)
     pantry(mut m)
+    end_object(mut m)
     part(mut m,2,0.0,0.006,0.0,4.9,0.016,3.6,0.0,0.0,0.0,BERRY,0)
     part(mut m,2,0.0,0.017,0.0,4.46,0.013,3.24,0.0,0.0,0.0,0xe3ac5f,0)
     part(mut m,2,0.0,0.026,0.0,4.24,0.013,3.06,0.0,0.0,0.0,0x32685b,0)

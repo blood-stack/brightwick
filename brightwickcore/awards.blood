@@ -36,7 +36,7 @@ pub fn award_stars(mut m: Mesh, earned: i32) {
         for j in -1i32..2i32 {
             if bits%2 == 1 {
                 let a = j.to_f32()*(0.52+0.036*row)
-                let z = -2.0+r*std.f32.cos(a)
+                let z = TREE_Z-r*std.f32.cos(a)
                 folded_star(mut m,r*std.f32.sin(a),1.03+row*0.58,z,0.17-row*0.010,
                     if tier == 5 { 0x062c5bc9 } else { 0x06178cdf })
             }

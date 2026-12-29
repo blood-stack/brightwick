@@ -21,6 +21,8 @@ pub struct Game {
     pub room: i32 = 0
     doorway: Pose = Pose { x:0.0,z:0.0 }
     outdoor_angle: f32 = 0.0
+    outdoor_tilt: f32 = 0.0
+    tilt: f32 = 0.0
     furniture: [bool; 63] = [false; 63]
     waypoint: [i32; 2] = [4, 0]
     pause: [i32; 2] = [0, 0]
@@ -69,7 +71,7 @@ fn outside(p: math.Vec2, r: f32, x: f32, z: f32, w: f32, d: f32) -> bool {
 
 fn clear(p: math.Vec2, r: f32) -> bool {
     p.x.abs() <= 12.0-r && p.y.abs() <= 12.0-r &&
-    p.distance_sq(math.Vec2.new(0.0, -2.0)) >= (1.45+r)*(1.45+r) &&
+    p.distance_sq(math.Vec2.new(0.0, TREE_Z)) >= (1.45+r)*(1.45+r) &&
     p.distance_sq(math.Vec2.new(6.0, 3.0)) >= (2.5+r)*(2.5+r) &&
     outside(p, r, -5.0, 2.0, 1.6, 0.55) &&
     outside(p, r, -7.0, -7.0, 2.25, 2.0) &&
@@ -262,6 +264,26 @@ pub fn pose(g: Game, id: i32, alpha: f32) -> Pose {
            swing: a.swing + (b.swing-a.swing)*alpha }
 }
 
+// Direct gestures are already sampled by the display. Keep keyboard orbit on
+// the simulation clock, but never replay a twist on every tick of a slow frame.
+pub fn turn_camera(mut g: Game, delta: f32, tilt: f32) {
+    g.angle = wrap(g.angle+delta)
+    g.old_angle = g.angle
+    if tilt > 0.0 { g.tilt = std.f32.max(0.12,std.f32.min(1.42,tilt)) }
+}
+
+pub fn reset_camera(mut g: Game) {
+    g.angle = 0.0
+    g.old_angle = 0.0
+    g.tilt = 0.0
+}
+
+priv fn camera_arm(s: f32, c: f32, distance: f32, up: f32, tilt: f32) -> math.Vec3 {
+    if tilt == 0.0 { return math.Vec3.new(distance*s,up,distance*c) }
+    let (y,horizontal) = std.f32.sin_cos(tilt)
+    math.Vec3.new(horizontal*s,y,horizontal*c).scale(18.0)
+}
+
 pub fn camera(g: Game, alpha: f32, aspect: f32, zoom: f32) -> [f32; 16] {
     view_matrix(g, alpha, aspect, zoom, 0.0)
 }
@@ -306,7 +328,7 @@ priv fn view_matrix(g: Game, alpha: f32, aspect: f32, zoom: f32, blend: f32) -> 
         let scale = std.f32.max(0.31,std.f32.min(1.35,zoom/1.27))
         let follow = std.f32.min(1.0,std.f32.max(0.0,(1.0-scale)*2.0))
         let center = math.Vec3.new(p.x*follow,1.23-0.31*follow,p.y*follow)
-        let eye = center.add(math.Vec3.new(12.0*s,10.6,12.0*c))
+        let eye = center.add(camera_arm(s,c,12.0,10.6,g.tilt))
         let view = math.Mat4.look_at_rh(eye,center,math.Vec3.Y)
         let walls = 5.43*c.abs()+4.32*s.abs()
         let stairs = 1.30*c.abs()+5.20*s.abs()
@@ -321,9 +343,10 @@ priv fn view_matrix(g: Game, alpha: f32, aspect: f32, zoom: f32, blend: f32) -> 
                 m.w_axis.x,m.w_axis.y,m.w_axis.z,m.w_axis.w]
     }
     let center = math.Vec3.new(p.x, 0.92 + wide*3.5*(1.0-blend) + 0.14*blend, p.y)
-    let eye = center.add(math.Vec3.new(16.0*s, 3.5+wide*9.0*(1.0-blend), 16.0*c))
+    let tilt = if g.tilt > 0.0 { g.tilt+(0.215-g.tilt)*blend } else { 0.0f32 }
+    let eye = center.add(camera_arm(s,c,16.0,3.5+std.f32.min(11.0,wide*28.0)*(1.0-blend),tilt))
     let view = math.Mat4.look_at_rh(eye, center, math.Vec3.Y)
-    let normal = std.f32.max(3.0, 3.6*aspect)*zoom
+    let normal = std.f32.max(3.65, 4.72*aspect)*zoom
     let w = normal + (std.f32.max(1.12, 0.94*aspect)-normal)*blend
     let h = w/aspect
     // Tall screens see more foreground snow below the speakers.

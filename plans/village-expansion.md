@@ -20,12 +20,15 @@ The user requested versions, Git tags and changelog entries for working builds. 
 
 ## Overnight refinement loop
 
-The user capped the swarm at two active Astra low workers on December 29 UTC. Stay within two even during reviews. Alternate texture and model improvements with short gameplay experiments. Compare every candidate with the strongest accepted version for enjoyment, appearance, clarity, response and integration. Keep the better version. Reject regressions even with a high score. Run independent browser checks before announcing a playable milestone.
+The user capped the swarm at two active Astra low workers on December 29 UTC. The user later assigned one additional Astra low worker exclusively to story progression. Keep the two gameplay slots and this dedicated story slot separate. Alternate texture and model improvements with short gameplay experiments. Compare every candidate with the strongest accepted version for enjoyment, appearance, clarity, response and integration. Keep the better version. Reject regressions even with a high score. Run independent browser checks before announcing a playable milestone.
 
 | Track | Worker and ownership | Accept when |
 |---|---|---|
+| Story | story, web/snow-ball.js, tests/snow-ball.mjs and its own plan | Connect each friend to one optional contribution. Keep all four equally involved, with out-of-order credit, replay and a skippable party. |
 | Texture | characters, web/atlas.js, garment tests and matching plan | Cloth reads as knit close up and at phone size. Hair pixels stay stable. Verify 12 outfits and original faces. |
 | Mechanics | fishing, web/fishing.js, web/pond.js, web/fishing.css, fishing tests and matching plan | Aiming at a moving school rewards skill. Keep ordinary casts, pressure, recovery, accessible controls, catch records and free replay. |
+| Choreography | emotes, web/emotes.js, tests/emotes.mjs and dance notes | Six distinct longer dance routines with multiple phrases, seamless loops and stable framing. Check all twelve looks. |
+| Garden | greenhouse, web/greenhouse.js, web/greenhouse.css, garden tests and garden notes | Planting different flowers together changes the harvest. Teach with a compact visual cue. Preserve old saves, all existing crops and every walker. |
 
 ## Play and menu review
 
@@ -259,3 +262,5 @@ Camera 0121e54 (9/9/9/10/10 = 47). Dragging, pinch, wheel, recentering, thirds, 
 v1.3.0 · Guided play 0fa537e (9/9/10/10/10 = 48). A two-and-a-half second look at a real door or activity replaces a list of instructions. A gold compass tracks the goal. One compact menu holds the tools. The host verified 14 reachable targets, all four walkers, five layouts, movement and Escape interruptions, first planting, reloading, one exit and reduced motion. All 124 Blood release tests and the full Node suite passed. At 2560 × 1440 the orbit check measured 600 callbacks in 10 seconds with a 16.8 ms p99 and 1.92 ms GPU p95. Phone layouts recorded 240 callbacks each in four seconds. Full review and rollback notes are in [village quests](village-quests.md).
 
 v1.3.1 · Dance loop 68de5eb (9/9/10/10/10 = 48). A real-time Chrome check showed the old camera returning after four beats. Each of the five screen sizes now repeats the dance in a steady frame. All four walkers passed, including reduced motion on short landscape and a photo session for Helen with four verified PNG files. The math checks exercise 1,000 repeat cycles, stable framing after one hour and an idle friend replying only once. The movement, interaction, Escape and photo checks all pass. All 124 native tests and the full Node suite passed. The guide version’s desktop benchmark was at 2560 × 1440, as corrected above.
+
+v1.4.0 · Camera and courtyard 03d107f (9/10/9/10/10 = 48). All three doorways now face a clear plaza. The tree sits south of the group. Camera tilt, continuous heading, combined touch gestures, reset and a translucent foreground work indoors and out. The first reverse-angle frame hid Kevin. The corrected renderer passed pixel checks behind the tree, the same tree in a photo, a roof and an interior wall on all five screen sizes. Single-sample graphics and direct taps after a two-finger turn also passed. The full scene uses 96,508 triangles and 98,868 with all awards, fitted clothes and 160 paths. See the [camera review](village-photo-orbit.md) for timings and rollback.

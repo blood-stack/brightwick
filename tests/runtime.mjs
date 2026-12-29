@@ -203,3 +203,40 @@ for (const side of [-1,1]) {
     if (i>=9) assert.equal(selected,side<0 ? 2 : 3)
   }
 }
+
+const orbiting=await owner(readFileSync('web/brightwick.wasm'))
+const stop=[0,0,0,0,1.6,1.27,0]
+const heading=()=>{
+  const m=orbiting.frame(stop,0,.5).camera
+  return Math.atan2(-m[8],m[0])
+}
+const defaults=orbiting.frame(stop,0,1).camera.slice()
+for(const sign of [1,-1]){
+  for(let i=1;i<=72;i++){
+    orbiting.turn(sign*Math.PI/36)
+    const yaw=heading()
+    const desired=sign*i*Math.PI/36
+    assert.ok(Math.cos(yaw-desired)>.999999,'continuous heading '+desired)
+  }
+}
+orbiting.turn(17*Math.PI/2,2)
+assert.ok(Math.abs(heading()-Math.PI/2)<.00001)
+const oblique=orbiting.frame(stop,0,1).camera.slice()
+assert.ok(oblique[5]>0 && oblique[5]<defaults[5]*.25)
+orbiting.arrange(1,[])
+assert.equal(Math.abs(heading()),0)
+orbiting.turn(.9,.23)
+orbiting.home()
+assert.equal(Math.abs(heading()),0)
+orbiting.arrange(0,[])
+assert.deepEqual(orbiting.frame(stop,0,1).camera,oblique)
+orbiting.home()
+assert.deepEqual(orbiting.frame(stop,0,1).camera,defaults)
+assert.throws(()=>orbiting.turn(NaN),/camera/i)
+assert.throws(()=>orbiting.turn(0,Infinity),/camera/i)
+const withPinch=cameraZoom()
+withPinch.pinch(1.6)
+assert.equal(withPinch.frame(16),1.27/1.6)
+withPinch.pinch(1/1.6)
+assert.ok(Math.abs(withPinch.frame(16)-1.27)<1e-6)
+console.log('Full orbit, indoor and outdoor view reset and reversible pinch passed')

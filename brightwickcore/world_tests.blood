@@ -73,7 +73,7 @@ test "holiday tree carries four patterned ornament finishes" {
     for tile in 11..15 {
         let found = false
         for v in m.vertices {
-            if v.rgba >> 24 == tile.to_u32() && v.y > 0.55 && (v.z + 2.0).abs() < 2.0 { found = true }
+            if v.rgba >> 24 == tile.to_u32() && v.y > 0.55 && (v.z - 10.0).abs() < 2.0 { found = true }
         }
         assert found
     }
@@ -99,7 +99,7 @@ test "the holiday tree carries multicolored string lights" {
     let red = false
     let blue = false
     for v in m.vertices {
-        if v.rgba >> 24 == 6 && (v.z+2.0).abs() < 1.8 && v.x.abs() < 1.8 && v.y < 4.1 {
+        if v.rgba >> 24 == 6 && (v.z-10.0).abs() < 1.8 && v.x.abs() < 1.8 && v.y < 4.1 {
             if (v.rgba & 255) > 220 && ((v.rgba >> 16) & 255) < 125 { red = true }
             if (v.rgba & 255) < 100 && ((v.rgba >> 16) & 255) > 220 { blue = true }
         }

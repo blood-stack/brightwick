@@ -4,6 +4,7 @@ namespace brightwicknative
 priv const MATERIAL_COUNT: u32 = 24
 priv const MATERIAL: u32 = 256
 priv const SCENE: u32 = 352
+priv const OBJECTS: u32 = SCENE + 32 * 16
 priv const STATE: u32 = 1024
 priv const TRAIL: u32 = 4096
 priv const INSTANCES: u32 = TRAIL + 120 * 12
@@ -62,6 +63,16 @@ priv fn ptr<T>(base: u32, offset: u32) -> std.ffi.MutPtr<T> needs { std.Unsafe }
     }
 }
 
+@export("aim") pub fn aim(base: u32, delta: f32, tilt: f32, home: i32) {
+    provide { std.Unsafe } {
+        let state = ptr<brightwickcore.Game>(base,STATE)
+        let g = state.read()
+        if home == 1 { brightwickcore.reset_camera(mut g) }
+        else { brightwickcore.turn_camera(mut g,delta,tilt) }
+        state.write(g)
+    }
+}
+
 @export("select_player") pub fn select_player(base: u32, id: i32) {
     provide { std.Unsafe } {
         let state = ptr<brightwickcore.Game>(base, STATE)
@@ -99,6 +110,14 @@ priv fn wardrobe(base: u32, looks: i32) needs { std.Unsafe } {
     ptr<i32>(base,248).write(looks)
 }
 
+priv fn write_objects(base: u32, m: brightwickcore.Mesh) needs { std.Unsafe } {
+    assert m.objects.len() <= ((STATE-OBJECTS)/4).to_u64()
+    let ends = ptr<u32>(base,OBJECTS)
+    for i in 0u64..40u64 {
+        ends.write_at(i,if i < m.objects.len() { m.objects[i] } else { 0 })
+    }
+}
+
 @export("init") pub fn init(base: u32) -> u32 {
     provide { std.Unsafe } {
         assert std.mem.size_of<brightwickcore.Game>() <= (TRAIL-STATE).to_u64()
@@ -111,6 +130,7 @@ priv fn wardrobe(base: u32, looks: i32) needs { std.Unsafe } {
             scene.write_at(group.to_u64()*4+1, (m.indices.len()-first).to_u32())
         }
         assert m.vertices.len() <= 250000 && m.indices.len() <= 600000
+        write_objects(base,m)
         ptr<u32>(base,244).write(m.vertices.len().to_u32())
         scene.write_at(32,m.indices.len().to_u32())
         wardrobe(base,0)
@@ -143,7 +163,7 @@ priv fn wardrobe(base: u32, looks: i32) needs { std.Unsafe } {
         let props = ptr<[i32;5]>(base,PROPS)
         let m = brightwickcore.mesh()
         if room != 0 { brightwickcore.interior(mut m,room) }
-        else if variant == 1 { brightwickcore.courtyard(mut m,false) }
+        else if variant == 1 || stars > 0 { brightwickcore.courtyard(mut m,variant != 1,stars) }
         for i in 0i32..count {
             let item = props.read_at(i.to_u64())
             let k = item[0]
@@ -162,11 +182,9 @@ priv fn wardrobe(base: u32, looks: i32) needs { std.Unsafe } {
                 }
             }
             brightwickcore.furniture(mut m,k,x.to_f32(),z.to_f32(),item[3]%4,item[4].to_u32() & 0xffffff)
+            if room != 0 { brightwickcore.end_object(mut m) }
         }
-        if room == 0 && stars > 0 {
-            if m.indices.len() == 0 { brightwickcore.world(mut m,0) }
-            brightwickcore.award_stars(mut m,stars)
-        }
+        write_objects(base,m)
         state.write(g)
         let nv = ptr<u32>(base,232).read()
         let ni = ptr<u32>(base,236).read()
@@ -279,6 +297,11 @@ priv fn visible(v: [f32; 16], t: [f32; 16]) -> bool {
                     p.yaw = 0.0
                     p.swing = 0.0
                 }
+            } else if portrait == 5 {
+                p.x = (1.5-id.to_f32())*0.86
+                p.z = brightwickcore.TREE_Z-2.6
+                p.yaw = 3.14159265
+                p.swing = 0.0
             } else if portrait > 0 && !photo {
                 p.x = (id.to_f32()-1.5)*0.86
                 p.z = 3.0

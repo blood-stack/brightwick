@@ -237,6 +237,20 @@ async function play(page, name) {
     await frame()
     assert.equal(await dialog.getAttribute('data-feature'),'achievements')
     assert.equal(await page.locator('.star-tabs button').count(),6)
+    const pose=await page.evaluate(()=>{
+      const {camera:m,actors:a}=brightwick
+      const bottom=innerWidth>innerHeight ? innerHeight : document.querySelector('#activity').getBoundingClientRect().top
+      const feet=[0,1,2,3].map(id=>{
+        const x=a[4*id], z=a[4*id+1]
+        return [(1+m[0]*x+m[8]*z+m[12])*innerWidth*.5,(1-m[1]*x-m[9]*z-m[13])*innerHeight*.5,
+          m[2]*x+m[10]*z+m[14]]
+      })
+      return {feet,bottom,roof:m[6]*4.9-m[10]*8+m[14],top:(1-m[5]*5.4-m[9]*10-m[13])*innerHeight*.5}
+    })
+    assert.ok(pose.roof < -1,'group picture excludes foreground roof')
+    assert.ok(pose.top>0,'the star stays in shot')
+    assert.ok(pose.feet.every(([x,y,z],i)=>x>(pose.feet[i-1]?.[0]??0) && x<page.viewportSize().width &&
+      y>0 && y<pose.bottom-3 && Math.abs(z)<1),'all four walkers fit in screen order')
     await snap('stars')
     for(const id of ['village','greenhouse','cooking','fishing','decorating','paving']) {
       await use('.star-tabs [data-page="'+id+'"]')
@@ -276,15 +290,8 @@ async function play(page, name) {
       assert.equal((await save()).achievements.earned.length,18)
       await key('j')
       await frame()
-      const feet=await page.evaluate(()=>{
-        const m=brightwick.camera
-        const top=document.querySelector('#activity').getBoundingClientRect().top
-        return {y:(1-m[9]*3-m[13])*innerHeight*.5,max:innerWidth>innerHeight?innerHeight:top}
-      })
-      assert.ok(feet.y<feet.max-3,name+' keeps the winter party in frame')
       assert.ok(await page.evaluate(()=>[0,1,2,3].every(i=>
-        Math.abs(brightwick.actors[4*i]-(i-1.5)*.86)<.01 && brightwick.actors[4*i+1]===3)))
-
+        Math.abs(brightwick.actors[4*i]-(1.5-i)*.86)<.01 && Math.abs(brightwick.actors[4*i+1]-7.4)<.01)))
       await snap('allstars')
       assert.equal(await dialog.locator('[data-earned=true]').count(),3)
       await use('#cancel')
@@ -326,6 +333,7 @@ async function play(page, name) {
     console.log(name,'switched, moved each walker, cancelled, persisted and reset')
   }
   if(walker && !features.has('guide')) await choose(walker)
+  if(run('orbit')) await require('./orbit-chrome.cjs')({page,name,key,use,frame,snap,walk,door})
   if(run('photo')) await require('./photo-chrome.cjs')({page,name,use,key,frame,snap,folder,dialog})
   if(run('emotes')){
     const view=()=>page.evaluate(()=>Array.from(brightwick.camera))
@@ -881,6 +889,12 @@ async function play(page, name) {
       const phone=name!=='desktop'
       const page=await browser.newPage({viewport:{width,height},hasTouch:phone,isMobile:phone,deviceScaleFactor:phone?2:1})
       page.setDefaultTimeout(10000)
+      if(process.env.NO_MSAA) await page.addInitScript(()=>{
+        const context=HTMLCanvasElement.prototype.getContext
+        HTMLCanvasElement.prototype.getContext=function(type,options) {
+          return context.call(this,type,type==='webgl2'?{...options,antialias:false}:options)
+        }
+      })
       if(process.env.REDUCED) await page.emulateMedia({reducedMotion:'reduce'})
       await play(page,name)
       await page.close()

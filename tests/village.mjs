@@ -27,6 +27,7 @@ const idle=[0,0,0,0,1.6,1.27,0]
 engine.reset()
 const outdoors=engine.frame(idle,0,1).scene[1]
 assert.ok(!engine.allowed(0,-7,-4) && !engine.allowed(0,0,-5))
+assert.ok(engine.allowed(0,0,-2) && !engine.allowed(0,0,10),'tree moves away from the front doors')
 assert.ok(engine.allowed(2,2,1) && !engine.allowed(2,0,1))
 for(const room of [1,2,3]) {
   engine.arrange(room,[])
@@ -114,8 +115,8 @@ console.log('Complete village with awards and outfits',total,'triangles')
 const beforePhoto=decorated.frame(idle,0,1).actors.slice()
 const party=decorated.frame([...idle,5],0,1).actors.slice()
 for(let id=0;id<4;id++){
-  assert.ok(Math.abs(party[id*4]-(id-1.5)*.86)<.001)
-  assert.deepEqual([...party.slice(id*4+1,id*4+4)],[3,0,0])
+  assert.ok(Math.abs(party[id*4]-(1.5-id)*.86)<.001)
+  assert.deepEqual([...party.slice(id*4+1,id*4+4)],[Math.fround(7.4),Math.fround(Math.PI),0])
 }
 assert.deepEqual(decorated.frame(idle,0,1).actors,beforePhoto,'group picture does not move the actors')
 

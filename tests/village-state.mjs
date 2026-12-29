@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import * as paving from '../web/paving.js'
 import {frameActivity, anchor, modelAt} from '../web/scene.js'
 import {progress, groundCell, groundPoint, activityAt} from '../web/village-state.js'
 
@@ -16,6 +17,15 @@ assert.equal(again.actor,3)
 assert.equal(again.fishing.caught,2)
 assert.equal(again.bag.fish,2)
 const key = 'brightwick.village'
+const tiles=[{x:0,z:10,color:0xd9a45f,turn:3},{x:-1,z:9,color:0x3f6b57},{x:3,z:10,color:0xd9a45f}]
+storage[key]=JSON.stringify({version:1,actor:2,paving:{tiles}})
+const moved=progress(storage,{paving})
+assert.deepEqual(moved.paving.tiles,[{...tiles[0],z:-2},{...tiles[1],z:-3},tiles[2]])
+assert.ok(moved.save())
+assert.equal(moved.actor,2)
+assert.deepEqual(progress(storage,{paving}).paving.tiles,moved.paving.tiles)
+storage[key]=JSON.stringify({version:1,layout:2,paving:{tiles}})
+assert.deepEqual(progress(storage,{paving}).paving.tiles,[tiles[2]],'do not move invalid tiles in new saves')
 for(const bad of ['{', 'false', 'null', '[]','{"version":1,"actor":-1,"bag":{"fish":3.5,"meal":-2},"fishing":"e"}']) {
   storage[key]=bad
   const clean=progress(storage,modules)

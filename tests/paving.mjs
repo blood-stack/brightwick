@@ -113,7 +113,7 @@ const dirty = restore({
     {x: 0, z: 0, color: 1e12},
     {x: 0, z: 0, color: 'red'},
     {x: -7, z: -5, color: PINE},
-    {x: 0, z: -2, color: PINE},
+    {x: 0, z: 10, color: PINE},
     {x: 6, z: 3, color: PINE},
     {x: 2, z: 2, color: PINE}
   ]
@@ -174,7 +174,7 @@ first.api.key({key: 'Backspace'})
 assert.equal(first.ctx.state.tiles.length, 1)
 
 // Bounds, both doorways, the tree and the pond are protected.
-for (const [x, z] of [[12, 0], [-12, 0], [0, 12], [0, -12], [-7, -5], [0, -6], [0, -2], [6, 3]]) {
+for (const [x, z] of [[12, 0], [-12, 0], [0, 12], [0, -12], [-7, -5], [0, -6], [0, 10], [6, 3]]) {
   first.api.point(x, z, true)
   assert.ok(!first.ctx.state.tiles.some(tile => tile.x === x && tile.z === z), `${x},${z} is protected`)
   assert.equal(first.calls.preview.at(-1).invalid, true)

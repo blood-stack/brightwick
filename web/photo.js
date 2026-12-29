@@ -1,4 +1,7 @@
+import {orbit,twist} from './twist.js'
+
 const icons={
+  rotate:'M4 8C7 3 17 3 20 8l-5-1m5 1-1-5M20 16c-3 5-13 5-16 0l5 1m-5-1 1 5M9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0',
   copy:'M8 8h12v13H8ZM16 8V3H3v13h5',
   hide:'M2 12Q12 -3 22 12Q12 27 2 12ZM9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0M3 3l18 18',
   grid:'M3 3h18v18H3ZM9 3v18m6 0V3M3 9h18m0 6H3',
@@ -19,7 +22,8 @@ export function open({root,capture,canCopy=false}) {
       ${button('hide','Hide controls (H) · Tap to restore')}
       ${button('grid','Thirds grid (G)')}
       ${button('home','Reset framing (Home)')}
-      ${canCopy?`<button id="photo-copy" type="button" title="Copy image (Ctrl+C)">${icon('copy')}Copy</button>`:''}
+      ${button('rotate','Rotate by dragging (Q/E · W/S)')}
+      ${canCopy?`<button id="photo-copy" aria-label="Copy image" type="button" title="Copy image (Ctrl+C)">${icon('copy')}Copy</button>`:''}
     </div>
     <div class="photo-tray">
       <div class="photo-status" role="status"></div>
@@ -48,7 +52,15 @@ export function open({root,capture,canCopy=false}) {
     pan(x*(next/zoom-1),y*(next/zoom-1))
     zoom=next
   }
-  function reset() { x=y=0; zoom=1 }
+  let yaw=0,pitch=0,rotating=false,dragOrbit=false
+  function reset() { x=y=yaw=pitch=0; zoom=1 }
+  const rotate=get('rotate')
+  rotate.setAttribute('aria-pressed','false')
+  rotate.onclick=()=>{
+    rotating=!rotating
+    rotate.setAttribute('aria-pressed',String(rotating))
+  }
+  scene.oncontextmenu=e=>e.preventDefault()
   function toggle() {
     hidden=!hidden
     dialog.classList.toggle('photo-hidden',hidden)
@@ -101,7 +113,8 @@ export function open({root,capture,canCopy=false}) {
   // The scene owns panning. A native fling can swallow the next button tap.
   scene.ontouchstart=e=>e.preventDefault()
   scene.onpointerdown=e=>{
-    if(e.button!==0 || pointers.size>=2) return
+    if((e.button!==0 && e.button!==2) || pointers.size>=2) return
+    if(!pointers.size) dragOrbit=rotating || e.button===2 || e.shiftKey
     scene.setPointerCapture(e.pointerId)
     pointers.set(e.pointerId,e)
     tap=pointers.size===1 ? e : undefined
@@ -114,8 +127,13 @@ export function open({root,capture,canCopy=false}) {
     tap=lastTap=undefined
     if(pointers.size===2) {
       const [a,b]=pointers.values()
-      const other=a===previous ? b : a
-      scale(Math.max(1,distance(other,e))/Math.max(1,distance(other,previous)))
+      const delta=twist(a,b,a===previous?e:a,b===previous?e:b)
+      scale(delta.scale)
+      yaw+=delta.yaw
+      pitch+=delta.pitch
+    } else if(dragOrbit) {
+      yaw+=(e.clientX-previous.clientX)*.009
+      pitch+=(e.clientY-previous.clientY)*.006
     } else {
       pan(2*(e.clientX-previous.clientX)/width,2*(previous.clientY-e.clientY)/height)
     }
@@ -137,7 +155,8 @@ export function open({root,capture,canCopy=false}) {
     view(frame,w,h) {
       width=w
       height=h
-      const m=frame.camera
+      const {camera:m,actors,player}=frame
+      if(yaw || pitch) pitch=orbit(m,actors[player*4],player<2?.875:.52,actors[player*4+1],yaw,pitch)
       // Keep the walker above the two-row tray on narrow phones.
       if(w<=400 && w<h && !frame.room)m[13]+=.28
       for(let i=0;i<16;i+=4) { m[i]*=zoom; m[i+1]*=zoom }
@@ -154,6 +173,10 @@ export function open({root,capture,canCopy=false}) {
       }
       if(e.target?.matches('input,select') && (e.code.startsWith('Arrow') || e.code==='Home' || e.code==='End')) return false
       switch(e.code) {
+        case 'KeyQ': yaw-=.12; break
+        case 'KeyE': yaw+=.12; break
+        case 'KeyW': pitch+=.08; break
+        case 'KeyS': pitch-=.08; break
         case 'ArrowLeft': pan(.08,0); break
         case 'ArrowRight': pan(-.08,0); break
         case 'ArrowUp': pan(0,-.08); break

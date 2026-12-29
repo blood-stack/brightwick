@@ -9,8 +9,11 @@ test "scene fence reserves actor radius on all sides" {
 }
 
 test "scene tree has round footprint" {
-    assert !clear(math.Vec2.new(0.0, -0.3), 0.35)
-    assert clear(math.Vec2.new(1.4, -0.6), 0.35)
+    assert !clear(math.Vec2.new(0.0, 8.3), 0.35)
+    assert clear(math.Vec2.new(1.4, 8.6), 0.35)
+    assert clear(math.Vec2.new(0.0,-2.0),0.35)
+    let shade = placement(6,0)
+    assert shade[12] == 0.0 && shade[14] == 10.0
 }
 
 test "scene pond blocks water edge" {
@@ -110,10 +113,13 @@ test "sim immediate reversal and braking" {
     assert g.now[0].z == g.prev[0].z
 }
 
-test "sim tree stops Kevin" {
+test "the center approach is clear and the south tree stops Kevin" {
     let g = start()
     advance(mut g, -1.0, true, 120)
-    assert g.now[0].z < 0.0 && g.now[0].z == g.prev[0].z
+    assert g.now[0].z < -4.2
+    g = start()
+    advance(mut g, 1.0, true, 120)
+    assert g.now[0].z > 8.1 && g.now[0].z <= 8.25 && g.now[0].z == g.prev[0].z
     check_group(g)
 }
 
@@ -269,4 +275,45 @@ test "sim Helen waits for a greeting after approach then resumes patrol" {
     assert point(g.now[1]) == p
     advance(mut g, 0.0, false, 60)
     assert point(g.now[1]) != p
+}
+
+test "camera orbit wraps both ways and reset leaves the walker alone" {
+    let g = start_as(2)
+    let initial = camera(g,1.0,1.6,1.27)
+    for step in [-0.39269908f32,0.39269908] {
+        for i in 0i32..16i32 {
+            turn_camera(mut g,step,0.0)
+            let m = camera(g,0.5,1.6,1.27)
+            assert (m[0]-initial[0]*std.f32.cos((i+1).to_f32()*step)).abs() < 0.00001
+            assert (m[8]+initial[0]*std.f32.sin((i+1).to_f32()*step)).abs() < 0.00001
+        }
+    }
+    let p = pose(g,2,1.0)
+    turn_camera(mut g,1.57,1.39)
+    let around = camera(g,1.0,1.6,1.27)
+    assert around[5] < initial[5]*0.3
+    set_room(mut g,2)
+    assert g.angle == 0.0 && g.tilt == 0.0
+    turn_camera(mut g,0.5,0.3)
+    set_room(mut g,0)
+    let restored = camera(g,1.0,1.6,1.27)
+    for i in 0u64..16u64 { assert restored[i] == around[i] }
+    reset_camera(mut g)
+    let home = camera(g,1.0,1.6,1.27)
+    for i in 0u64..16u64 { assert home[i] == initial[i] }
+    assert g.player == 2 && pose(g,2,1.0).x == p.x && pose(g,2,1.0).z == p.z
+}
+
+test "opening view shows the front doors above the tree and party" {
+    let g = start()
+    let m = camera(g,1.0,1.77778,1.27)
+    let center_arch = m[5]*2.38-m[9]*5.98+m[13]
+    let top_star = m[5]*5.4+m[9]*TREE_Z+m[13]
+    let feet = m[9]*3.0+m[13]
+    assert center_arch < 0.97 && center_arch > 0.30
+    assert m[0]*9.4 < 0.995
+    assert top_star > -0.96 && top_star < feet
+    for i in 0..16 {
+        assert path_x(0.0,i.to_f32()/16.0).abs() < 0.55
+    }
 }

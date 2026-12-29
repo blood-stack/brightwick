@@ -2,7 +2,14 @@
 body{margin:0;overflow:hidden;background:#c2daec;color:#41291d;font:600 15px system-ui}
 canvas{width:100vw;height:100dvh;display:block;outline:none}
 header,h1{display:flex;gap:8px}
-nav{margin-left:auto;display:grid;justify-items:end;gap:7px}
+nav{margin-left:auto;display:flex;position:relative;gap:7px}
+#recenter[hidden]{display:none}
+#recenter{color:#175b4f}
+#recenter svg{width:26px}
+@media(max-width:395px){
+  #recenter{position:absolute;right:0;top:53px}
+  nav:has(#recenter:not([hidden])) #fps{top:107px}
+}
 header,section,output,#stick,span{position:fixed}
 header{top:max(env(safe-area-inset-top),20px);left:20px;right:20px;align-items:flex-start;justify-content:space-between;pointer-events:none}
 button,section,span,output{background:#fff7e4;border:2px solid #815138;box-shadow:0 3px #613625,0 6px 12px #3a304838,inset 0 -3px #efd3a8;border-radius:24px}
@@ -116,7 +123,7 @@ output{top:50%;left:50%;transform:translate(-50%,-50%);padding:14px 20px}
 }
 
 #fps{
-  white-space:pre;
+  position:absolute;right:0;top:51px;white-space:pre;
   font:700 12px/18px ui-monospace,monospace;font-variant-numeric:tabular-nums;
   color:white;text-shadow:0 1px 2px #231910,0 0 4px #231910,0 0 2px #231910
 }

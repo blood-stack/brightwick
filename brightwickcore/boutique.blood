@@ -127,7 +127,9 @@ priv fn fitting_rug(mut m: Mesh) {
 
 pub fn boutique(mut m: Mesh) {
     fitting_rug(mut m)
+    end_object(mut m)
     fitting_mirror(mut m)
+    end_object(mut m)
     for s in [-1.0f32,1.0] {
         let tint: u32 = if s < 0.0 { 0x327872 } else { VELVET }
         board(mut m,3.12*s,0.44,-3.22,3.14,0.88,1.14,TIMBER)
@@ -143,6 +145,8 @@ pub fn boutique(mut m: Mesh) {
         }
         hanging_knit(mut m,2.4*s,tint,WOOL,s < 0.0)
         hanging_knit(mut m,3.85*s,if s < 0.0 { BRASS } else { WOOL },if s < 0.0 { VELVET } else { MOSS },s > 0.0)
+        end_object(mut m)
         tailor_table(mut m,s,tint)
+        end_object(mut m)
     }
 }

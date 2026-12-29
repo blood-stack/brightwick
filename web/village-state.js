@@ -12,13 +12,19 @@ export function progress(storage, modules) {
   } catch {
     // Corrupt JSON can be replaced. Denied storage still permits in-memory play.
   }
+  // The old tree plot was always reserved, so displaced paving fits there one to one.
+  if(raw?.layout==null && Array.isArray(raw?.paving?.tiles)) {
+    for(const t of raw.paving.tiles.slice(0,1024)) {
+      if(Number.isInteger(t?.x) && Math.abs(t.x)<=1 && Number.isInteger(t.z) && t.z>=9 && t.z<=11) t.z-=12
+    }
+  }
   const bag = {flower:0,vegetable:0,fish:0,meal:0}
   for (const item of Object.keys(bag)) {
     const count = raw?.bag?.[item]
     if (Number.isSafeInteger(count) && count > 0) bag[item] = Math.min(9999,count)
   }
   const data = {
-    version, bag, actor: [0,1,2,3].includes(raw?.actor) ? raw.actor : 0,
+    version, layout:2, bag, actor: [0,1,2,3].includes(raw?.actor) ? raw.actor : 0,
     save() {
       if (!writable) return false
       try {

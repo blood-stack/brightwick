@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Brightwick 1.3.1 · Winter Village</title>
+<title>Brightwick 1.4.0 · Winter Village</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="village.css">
@@ -28,6 +28,9 @@
     <div id="quest-tip" role="status" hidden></div>
   </div>
   <nav aria-label="Village">
+    <button id="recenter" title="Reset camera (Home)" aria-label="Reset camera" aria-keyshortcuts="Home" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 1v6m0 10v6M1 12h6m10 0h6"/><circle cx="12" cy="12" r="1"/></svg>
+    </button>
     <button id="menu" popovertarget="pack" title="Menu (M)" aria-label="Open menu" aria-keyshortcuts="M">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
     </button>
@@ -79,7 +82,7 @@
   </fieldset>
   <label>Show FPS<input id="show-fps" type="checkbox"></label>
 </section>
-<section id="controls" hidden><div class="touch"><b>Quest</b> Tap the arrow<br><b>Menu</b> Tap ☰<br><b>Walkers</b> Tap your name<br><b>Activity</b> Tap the prompt<br><b>Walk</b> Drag the pad<br><b>Jog</b> Push to the rim<br><b>Talk</b> Tap the chat button<br><b>Orbit</b> Swipe the scene<br><b>Zoom</b> Tap + / −</div><div class="keyboard"><b>Quest</b> N<br><b>Menu</b> M<br><b>Photo</b> V<br><b>Dance</b> B<br><b>Stars</b> J<br><b>Walkers</b> C<br><b>Activity</b> F<br><b>Edit</b> P<br><b>Exit</b> G<br><b>Walk</b> WASD or arrows<br><b>Jog</b> Shift<br><b>Talk</b> Tap E<br><b>Orbit</b> Hold Q / E or drag<br><b>Zoom</b> Wheel ↓ in, ↑ out or + / −<br><b>Names</b> L<br><b>Reset</b> R<br><b>Settings</b> Esc</div></section>
+<section id="controls" hidden><div class="touch"><b>Quest</b> Tap the arrow<br><b>Menu</b> Tap ☰<br><b>Walkers</b> Tap your name<br><b>Activity</b> Tap the prompt<br><b>Walk</b> Drag the pad<br><b>Jog</b> Push to the rim<br><b>Talk</b> Tap the chat button<br><b>Turn</b> Swipe or twist<br><b>Tilt</b> Slide two fingers<br><b>Zoom</b> Pinch</div><div class="keyboard"><b>Quest</b> N<br><b>Menu</b> M<br><b>Photo</b> V<br><b>Dance</b> B<br><b>Stars</b> J<br><b>Walkers</b> C<br><b>Activity</b> F<br><b>Edit</b> P<br><b>Exit</b> G<br><b>Walk</b> WASD or arrows<br><b>Jog</b> Shift<br><b>Talk</b> Tap E<br><b>Orbit</b> Q / E or drag<br><b>Tilt</b> Page Up / Down<br><b>Center</b> Home<br><b>Zoom</b> Wheel ↓ in, ↑ out or + / −<br><b>Names</b> L<br><b>Reset</b> R<br><b>Settings</b> Esc</div></section>
 <div id="tools">
   <button id="switch" title="Choose a walker (C)" aria-haspopup="dialog" aria-keyshortcuts="C">
     <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="10" r="5"/><path d="M7 27v-3a9 8 0 0 1 18 0v3ZM5 8a4 4 0 0 0 0 8m22-8a4 4 0 0 1 0 8M2 24q0-5 5-5m23 5q0-5-5-5"/></svg>

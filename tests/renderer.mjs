@@ -120,3 +120,40 @@ for(let id=0;id<4;id++){
   assert.deepEqual(joints(0),rest)
 }
 console.log('Only the current speaker nods and waves')
+
+// The same complete object can be in front, overhead or behind the walker.
+const {sightlines}=await import('../web/sightlines.js')
+const {frameActivity}=await import('../web/scene.js')
+const obstacles=await owner(readFileSync('web/brightwick.wasm'))
+const idle=[0,0,0,0,1.6,1.27,0]
+function observe(room,items=[],stars=0) {
+  obstacles.arrange(room,items,undefined,stars)
+  const d=obstacles.frame(idle,0,1)
+  const labels=new Uint8Array(d.vertices.byteLength/36)
+  const test=sightlines(d,labels)
+  return (x,z,yaw,tilt=.22,staged=false)=>{
+    frameActivity(d.camera,800,600,[x,1,z],[8,6],{yaw,tilt})
+    d.actors.set([x,z],4*d.player)
+    d.staged=staged
+    const {fades}=test(d)
+    return Array.from(fades,(amount,i)=>amount>.5?i:-1).filter(i=>i!==-1)
+  }
+}
+for(const stars of [0,0x3ffff]) {
+  const outside=observe(0,[],stars)
+  assert.deepEqual(outside(0,6,0),[3],'the entire tree fades, including attached awards')
+  assert.deepEqual(outside(0,6,Math.PI,1.1),[],'clear view after turning')
+  assert.deepEqual(outside(0,6,0,1.4),[],'looking down over the tree')
+  assert.deepEqual(outside(0,6,0,.22,true),[],'cinematic poses keep the stage intact')
+  assert.deepEqual(outside(0,1,Math.PI),[1],'only the central cottage crosses the sight line')
+  assert.deepEqual(outside(-7,1,Math.PI),[0])
+  assert.deepEqual(outside(7,0,Math.PI),[2])
+  assert.ok(!outside(3,6,0).includes(3),'the tree clears on a sidestep')
+}
+const inside=observe(2,[{kind:'lamp',x:2,z:1}])
+assert.equal(inside(0,1,0).length,0,'floor and rug stay solid')
+assert.ok(inside(0,1,Math.PI).length>0,'rear wall yields when looking from behind it')
+assert.equal(inside(2,0,0).length,1,'furniture yields independently')
+assert.equal(inside(2,2,0).length,0,'an object behind the walker stays solid')
+assert.deepEqual(observe(0)(0,6,0),[3],'after returning to the static village')
+console.log('Foreground buildings, tree, indoor fixtures and furniture yield independently')

@@ -1,5 +1,11 @@
 # Brightwick changelog
 
+## v1.4.0
+
+- Turn the camera all the way around while walking or taking a photo. Drag, twist, pinch or tilt, then tap the center icon or press Home to restore your view.
+- See your walker through foreground buildings, trees, walls and furniture. The scenery turns solid again when you move clear.
+- Find the holiday tree at the south end of the plaza. Its stars, gifts and group portrait moved with it. Earlier paving under the tree moves to the old plot.
+
 ## v1.3.1
 
 - Dances now loop with a steady close-up until you move, interact or press Escape. A nearby friend can wave back once.

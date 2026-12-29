@@ -203,3 +203,39 @@ The photo push resolved at 03d107f after a merge-preserving rebase with bfd11dc 
 The expanded Harry and Filippe checks showed a small camera translation after reset, including on a reduced-motion phone. The first two tests used Kevin, whose starting position matches the camera. No matching past incident surfaced. Inspect the actual reset and follow paths. Verify that a reset centers the selected walker immediately and preserves the intentional easing on a normal character switch.
 
 All four walkers now initialize both camera samples at their real spawn on reset. A new Wasm assertion reproduced the offset for Helen. The corrected test checks the first frame and six ticks later. The Harry, Filippe and Helen walkthroughs then passed, including skip, reload and reduced motion.
+
+## Half-turn hides the walker
+
+The first complete touch rotation passed the heading, tilt and camera-only reset assertions. At 180 degrees the small portrait screenshot showed the roof and tree covering the player completely. The same camera path is available when taking photos. The memory search found no game occlusion guidance. Add a rendered visibility check for several angles and address foreground scenery in both modes without painting characters through the floor or changing world collisions.
+
+## South tree and snowball fence tests
+
+After moving the holiday tree, 123 of 125 release tests passed. The pinned-ball sidestep and long fresh-snow strip used the old straight run through the new trunk. Check those initial positions and move any blocked fixtures to a nearby open lane. Retain the sidestep, pickup and fence assertions and add a direct stop against the new tree. No matching snowball memory entry was found.
+
+The fence fixture is now three meters from the center and starts with assertions for both occupants. The pickup run occupies the open west lane. All 126 release tests passed, including a new rolling collision at the south tree. The Node party check still assumed left-to-right world coordinates for a camera looking north. The group now faces north with the lens looking south from the courtyard. Verify screen order with the actual camera and confirm the lineup leaves the world poses alone. No matching prior guidance surfaced.
+
+At 320 × 568 the first south-facing group picture put the entire roof between the lens and the posed walkers. The orthographic activity camera extends 32 meters ahead of the tree. Test that foreground buildings are outside this particular studio shot, every actor is in left-to-right screen order with visible feet, and the full crown still fits. A separate obstruction check is needed for free cameras.
+
+## Home reset while decelerating
+
+The first GPU orbit run after adding object labels reported a position mismatch on the walk-then-Home check at script line 72. Compare the captured coordinates with simulation input and easing and ensure a stationary walking character never teleports. No matching game input memory was found.
+
+The position differed by 0.00017 m because the first sample used the interpolated frame from the last walk input. Sample immediately before and after Home once the walking frame has settled. The strict position assertion then passed at five sizes. The new camera test samples the actual red trousers through four surfaces, and the south-facing photograph clips distant roofs before staging the party.
+
+## Non-multisampled visibility
+
+The normal four-sample Chrome output resolved a quarter-transparent foreground correctly. A forced zero-sample context passed the visibility assertion but the phone capture had a striped tree. Reducing the pattern to noise left visibly grainy edges. No matching memory incident was found. Compare the same coverage against the normal rendering and use a depth prepass to blend only the nearest obstructing surface on these devices.
+
+The forced zero-sample pass now resolves the nearest surface with a depth pass and normal alpha blending. Chrome sampled 54% red around Kevin’s trousers behind the tree compared with 42% in the speckled version. Both ordinary and photo views are smooth, and the cottage and wall checks pass too.
+
+## New story checkout needs the staged module
+
+The fresh story worktree passed the Vercel dry run but its quest tests could not open web/brightwick.wasm. The dry run validates the deployment copy without installing the ignored web copy. Use the normal Vercel preparation before testing a new checkout, then compare the installed file to the release inputs. No additional incident memory applied.
+
+The installed copy matched deploy/brightwick.wasm. Both the 14-destination quest test and all 18 achievement checks passed before the story assignment began.
+
+## Phone reset after a camera turn
+
+The desktop orbit benchmark passed with 600 callbacks. The mobile regression then timed out waiting for the menu’s reset button to become visible. The new contextual camera button is near the menu. Observe touches and popover state during a walk-and-turn sequence before changing input handling. No matching memory entry surfaced.
+
+A trace recorded menu pointer-down and pointer-up 79 ms after the second finger lifted. There was no click even after another 380 ms. The menu now takes one in-bounds touch release and suppresses its duplicate synthetic click. Native keyboard and mouse activation remain. Ten consecutive immediate taps opened the menu, as did both compact rotation suites. The legacy phone regression then passed in portrait and landscape with 240 callbacks each.

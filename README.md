@@ -40,7 +40,8 @@ The server listens on all interfaces by default. Use the Wi-Fi link on the same 
 | Jog | Hold Shift | Push to the outer edge |
 | Swap walker | C | Tap your name |
 | Dance | B, then 1–6 or arrows and Enter | Open Menu → Dance and choose a gesture, or drag from the center |
-| Camera | V, arrows to pan, + / − or scroll to zoom, Home to reset | Open Menu → Photo, drag to pan, pinch to zoom, double tap to reset |
+| Camera | V, arrow keys to pan, Q / E to turn, W / S to tilt, + / − to zoom | Menu → Photo. Drag to pan, pinch to zoom, twist to turn and double tap to reset |
+| Frame a photo | Right drag or Shift + drag to orbit, Home to reset | Tap Rotate for one-finger orbit |
 | Photo | G for grid, H hides controls, Space saves a PNG | Tap the eye to hide the controls, tap the scene to bring them back |
 | Achievements | J | Menu → gold star |
 | Activity | F near a door, pot, stove or the pond | Tap the prompt |
@@ -51,7 +52,8 @@ The server listens on all interfaces by default. Use the Wi-Fi link on the same 
 | Try on clothes | F inside the tailor shop, 1–3 to preview, Q / E to turn, Enter to wear | Tap Try on outfits, pick a swatch, drag the walker or mirror and tap Wear |
 | Leave a room | G or walk back through the door | Tap Exit |
 | Talk | Tap E within 2.5 m of a companion | Tap on or just outside the round chat button |
-| Orbit | Hold Q or E, or drag | Drag the scene |
+| Orbit | Drag the scene, hold Q / E to turn or use Page Up / Down to tilt | Swipe to turn, twist with two fingers, or slide both fingers to tilt |
+| Center camera | Home | Tap the crosshair after changing the view |
 | Zoom | Scroll down to zoom in, up to zoom out, or use + / − | Menu → + / − |
 | Toggle names | L | Menu → speech bubble |
 | Reset | R | Menu → circular arrow |
@@ -71,6 +73,8 @@ Dances loop in close-up until you move, tap the scene, interact or press Escape.
 
 The pond has two fishing spots. Cast toward the landing or try the reeds on the right. Bread attracts a bite faster. The gold lure raises the rare catch chance from 10% to 25%. The catch stays on display until your next cast. Open the fish journal for each species’ best weight.
 
+Walk straight from the plaza to the center door. The holiday tree stands at the south end, below the plaza. If a roof, branch or wall hides the walker it turns translucent. Step clear to restore it. The camera reset keeps your position, and R resets movement without deleting progress.
+
 Earn 18 stars to decorate the village tree. Each game has three goals. Try picking every flower, serving a perfect dish, finding all six fish, arranging a vase or joining eight stones. Choose all four walkers, dress them and earn a star in every activity for the three village goals. Opening the stars outdoors gathers the whole group for a moment.
 
 A versioned save in browser storage keeps the chosen walker, each walker’s confirmed outfit, earned stars, the shared flower, vegetable, fish and meal bag, the greenhouse pots, the recipes, the house furniture and the courtyard paths. Corrupt, partial or future saves fall back to safe defaults, and the game keeps playing in memory when storage is unavailable. Switching tabs clears input but not progress. A graphics reset or WebAssembly trap starts a fresh village.
@@ -81,7 +85,7 @@ Run `blood check`, `blood test --release`, `pnpm build` and `pnpm test` in order
 
 For optional browser checks, make playwright-core available to Node and install Google Chrome. Run `node scripts/chrome.cjs http://127.0.0.1:3002` with your printed port. Append `--measure` to run three two-minute 1440p samples. Keep Chrome visible and in the foreground during measurements.
 
-Run `node scripts/village-chrome.cjs http://127.0.0.1:3002` for all five activities, the camera, fitting room and both wheels in desktop, portrait and landscape Chrome. Append `guide` for the quiet HUD, menu, quest tips, skipping and persistence checks. Append `atlas portrait-quality boutique` to check repeated graphics loads and compare all four graphics levels, twelve looks and saved wheel images. Set `SMALL=1` to run at 320 × 568 and 568 × 320. Append `greenhouse` to check planting, watering, harvesting and growth while walking. Set `REDUCED=1` to skip the moving can and drops. Choose one size with `SCREEN=portrait` and one active walker with `WALKER=2` (Filippe). Watered plants grow during play. Hidden tabs pause growth. Screenshots and raw metrics go to the ignored captures/ directory. See the [manual checks](docs/smoke-tests.md), [ABI](docs/contract.md) and [village plan](plans/village-expansion.md).
+Run `node scripts/village-chrome.cjs http://127.0.0.1:3002` for all five activities, the camera, fitting room and both wheels in desktop, portrait and landscape Chrome. Append `orbit` for a full turn, combined gestures, camera reset, and visibility through a tree, roof and indoor wall. Set `NO_MSAA=1` to test the single-sample graphics path. Append `guide` for the quiet HUD, menu, quest tips, skipping and persistence checks. Append `atlas portrait-quality boutique` to check repeated graphics loads and compare all four graphics levels, twelve looks and saved wheel images. Set `SMALL=1` to run at 320 × 568 and 568 × 320. Append `greenhouse` to check planting, watering, harvesting and growth while walking. Set `REDUCED=1` to skip the moving can and drops. Choose one size with `SCREEN=portrait` and one active walker with `WALKER=2` (Filippe). Watered plants grow during play. Hidden tabs pause growth. Screenshots and raw metrics go to the ignored captures/ directory. See the [manual checks](docs/smoke-tests.md), [ABI](docs/contract.md) and [village plan](plans/village-expansion.md).
 
 The [performance record](docs/performance.md) covers the GTX 1070 trial, frame pacing and the limits of the measurements.
 

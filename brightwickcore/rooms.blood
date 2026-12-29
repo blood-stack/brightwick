@@ -8,10 +8,12 @@ pub fn set_room(mut g: Game, room: i32) {
     if g.room == 0 {
         g.doorway = g.now[i]
         g.outdoor_angle = g.angle
+        g.outdoor_tilt = g.tilt
     }
     g.room = room
     g.now[i] = if room == 0 { g.doorway } else { Pose { x:0.0,z:2.85,yaw:3.14159265 } }
     g.angle = if room == 0 { g.outdoor_angle } else { 0.0 }
+    g.tilt = if room == 0 { g.outdoor_tilt } else { 0.0 }
     g.speed = 0.0
     g.prev = g.now
     g.old_angle = g.angle

@@ -3,6 +3,7 @@ import {graphicsSettings,qualityControl,renderRatio} from './graphics.js'
 import {renderer} from './renderer.js'
 import {shutter} from './shutter.js'
 import {village} from './village.js'
+import {orbitInput} from './orbit.js'
 
 const $ = selector => document.querySelector(selector)
 const canvas = $('canvas'), message = $('output'), labels = $('#labels')
@@ -22,7 +23,8 @@ navigator.getBattery?.().then(battery=>{
   battery.addEventListener('chargingchange',update)
   update()
 }).catch(()=>{})
-let dx=0,dz=0,drag=0,camera=cameraZoom(),outsideCamera,stickId,orbitId,lastX
+let dx=0,dz=0,camera=cameraZoom(),outsideCamera,stickId,tilt=0
+const recenter=$('#recenter')
 const params = new URLSearchParams(location.search)
 const bench = params.has('bench')
 const metrics = {frames:[],ready:false}
@@ -82,8 +84,9 @@ function releaseInput(keepDance=false) {
   clearTimeout(orbitTimer)
   orbitTimer = undefined
   keys.clear()
-  dx=dz=drag=0
-  stickId=orbitId=undefined
+  dx=dz=0
+  stickId=undefined
+  clearPointers()
   $('#stick i').style.transform=''
 }
 function clear(keepDance=false) {
@@ -96,6 +99,14 @@ function clear(keepDance=false) {
   previous=undefined
   step=clock()
 }
+// Chrome can drop the synthesized click immediately after a two-finger turn.
+// Handle an in-bounds finger release once. Leave keyboard and mouse activation native.
+menu.addEventListener('touchend',e=>{
+  if(!e.cancelable || e.touches.length || e.changedTouches.length!==1) return
+  const {clientX,clientY}=e.changedTouches[0]
+  e.preventDefault()
+  if(menu.contains(document.elementFromPoint(clientX,clientY))) menu.click()
+},{passive:false})
 pack.addEventListener('beforetoggle',e=>{
   if(e.newState!=='open') return
   if(!panel.hidden) settings(false)
@@ -128,6 +139,11 @@ addEventListener('pointerdown',e=>{
   if(!panel.hidden && !panel.contains(e.target) && !gear.contains(e.target)) settings(false)
   if(!controls.hidden && !controls.contains(e.target)) $('#help').click()
 })
+recenter.onclick=()=>{
+  clear()
+  camera=cameraZoom()
+  game?.home()
+}
 $('#reset').onclick=()=>{ clear(); outsideCamera=undefined; camera=cameraZoom(); if(game) try {world.reset()} catch(error){recover(error)} }
 addEventListener('keydown',e=>{
   if(world.photo && (e.ctrlKey || e.metaKey) && !e.altKey && ['KeyC','KeyS'].includes(e.code)) {
@@ -144,6 +160,13 @@ addEventListener('keydown',e=>{
   if(!controls.hidden && e.code==='Escape') { $('#help').click();return }
   if(panel.hidden && world.key(e)) return
   if(e.code==='KeyM' && !e.repeat){menu.click();return}
+  if(panel.hidden && e.code==='Home'){e.preventDefault();recenter.click();return}
+  if(panel.hidden && (e.code==='PageUp'||e.code==='PageDown')) {
+    e.preventDefault()
+    beginOrbit()
+    turn(0,e.code==='PageUp'?.095:-.095,1)
+    return
+  }
   if(e.repeat) return
   if(e.code==='Escape') {
     if(!greeting.hidden) dismiss()
@@ -174,18 +197,19 @@ addEventListener('keyup',e=>{
 addEventListener('blur',()=>clear(true))
 document.addEventListener('visibilitychange',()=>clear(true))
 canvas.onwheel=e=>{world.cancelView();camera.wheel(e.deltaY)}
-canvas.onpointerdown=e=>{
-  if(orbitId!==undefined) return
+function beginOrbit() {
   world.cancelView()
-  orbitId=e.pointerId
-  canvas.setPointerCapture(orbitId)
-  lastX=e.clientX
+  if(!greeting.hidden) dismiss()
 }
-canvas.onpointermove=e=>{
-  if(orbitId!==e.pointerId) return
-  drag+=(lastX-e.clientX)*.04
-  lastX=e.clientX
+function turn(yaw,pitch,scale) {
+  if(!game) return
+  if(scale!==1) camera.pinch(scale)
+  if(!yaw && !pitch) return
+  if(pitch) tilt=Math.max(.12,Math.min(1.42,tilt+pitch))
+  game.turn(yaw,pitch?tilt:0)
+  camera.turned=true
 }
+const clearPointers=orbitInput(canvas,beginOrbit,turn)
 const stick=$('#stick')
 stick.onpointerdown=e=>{
   if(stickId!==undefined) return
@@ -208,7 +232,6 @@ stick.onlostpointercapture=e=>{
   stickId=undefined
   $('#stick i').style.transform=''
 }
-canvas.onlostpointercapture=e=>{ if(e.pointerId===orbitId) orbitId=undefined }
 function place({camera:m,actors:a}) {
   for(let i=0;i<4;i++){
     const x=a[i*4],z=a[i*4+1],y=[1.86,1.76,.98,.98][i]
@@ -242,9 +265,8 @@ function loop(now) {
     input[0]=dx+held('KeyD','ArrowRight')-held('KeyA','ArrowLeft')
     input[1]=dz+held('KeyS','ArrowDown')-held('KeyW','ArrowUp')
     input[2]=held('ShiftLeft','ShiftRight')||Number(Math.hypot(dx,dz)>.9)
-    const turn=Math.max(-1,Math.min(1,drag))
-    input[3]=held('KeyE')-held('KeyQ')+turn
-    if(ticks) drag-=turn
+    input[3]=held('KeyE')-held('KeyQ')
+    if(input[3]) camera.turned=true
     // Each interior opens at overview scale, keeping the outdoor zoom for the return.
     if(world.room && !outsideCamera) { outsideCamera=camera; camera=cameraZoom() }
     if(!world.room && outsideCamera) { camera=outsideCamera; outsideCamera=undefined }
@@ -273,9 +295,15 @@ function loop(now) {
     } else {
       world.stage(input)
       data = game.frame(input,world.active?0:ticks,world.active?1:alpha)
+      if(!world.active && world.dance<0) {
+        const m=data.camera
+        tilt=Math.atan2(Math.hypot(m[1],m[9]),m[5])
+      }
       if (!world.active && !world.room) updateTalk(data.actors)
       world.update(data)
     }
+    const hidden=!(camera.turned || camera.changed) || world.active || !greeting.hidden || world.dance>=0
+    if(recenter.hidden!==hidden) recenter.hidden=hidden
     const simulated=performance.now()
     if(!data.photo)sceneTime=now*.001
     const stats=gpu.draw(data,sceneTime,level,canScale && adapt.probeGPU)
@@ -284,6 +312,7 @@ function loop(now) {
     graphics.sample(ms,level)
     if(!labels.hidden) place(data)
     if(bench){
+      metrics.fades=stats.fades
       metrics.actors=data.actors
       metrics.camera=data.camera
       metrics.room=world.room

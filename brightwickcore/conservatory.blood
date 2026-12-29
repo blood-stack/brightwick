@@ -133,6 +133,7 @@ priv fn potting_room(mut m: Mesh) {
     }
     for x in [-2.0f32,0.0,2.0] {
         for z in [-2.0f32,0.0] {
+            end_object(mut m)
             pot(mut m,x,0.0,z,0.94)
             let glaze = if x < 0.0 { 0x408988u32 } else if x > 0.0 { 0x925774u32 } else { 0xe6a548u32 }
             part(mut m,2,x,0.35,z,0.89,0.15,0.89,3.141593,0.0,0.0,glaze,0)
