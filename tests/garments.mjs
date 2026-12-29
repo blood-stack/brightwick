@@ -28,7 +28,7 @@ function paint(){
   }}
   const canvas=atlas()
   assert.deepEqual([canvas.width,canvas.height],[2048,1024])
-  assert.deepEqual(labels,['BUILD-A-BEAR','EST. 1997'])
+  assert.deepEqual(labels,['THE','POETS','BUILD-A-BEAR','EST. 1997'])
   assert.equal(stack.length,0)
   return cells
 }

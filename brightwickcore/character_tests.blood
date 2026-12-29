@@ -28,7 +28,7 @@ priv fn verify_character(id: i32, height: f32) {
 
 test "Kevin sweater and proportions" { verify_character(0, 1.6355) }
 test "Helen knit and proportions" { verify_character(1, 1.645) }
-test "Filippe scarf and proportions" { verify_character(2, 0.875) }
+test "Filippe shirt and proportions" { verify_character(2, 0.875) }
 test "Harry outfit and proportions" { verify_character(3, 0.875) }
 
 test "portrait smiles lift at both corners" {
@@ -78,14 +78,21 @@ test "illustrated faces center the eyes on the front of each head" {
     }
 }
 
-test "Kevin has no frame geometry in front of his eyes" {
+test "Kevin has dark rims around both eyes and a connecting bridge" {
     let m = mesh()
     character(mut m, 0, 1)
+    let bridge = false
+    let left = false
+    let right = false
     for v in m.vertices {
-        if (v.y - 1.385).abs() < 0.06 && v.x.abs() > 0.04 {
-            assert v.z < 0.22
+        if v.z > 0.22 && v.rgba == 0x261d1e {
+            if v.x.abs() < 0.002 && v.y > 1.425 { bridge = true }
+            if v.x < -0.17 { left = true }
+            if v.x > 0.17 { right = true }
+            assert (v.x.abs() - 0.09).abs() > 0.04 || (v.y - 1.385).abs() > 0.035
         }
     }
+    assert bridge && left && right
 }
 
 test "Harry has cream joggers and sleeve cuffs" {
@@ -143,21 +150,18 @@ test "knit curves over the chest and narrows into the hem" {
     }
 }
 
-test "Harry shows dark palm and toe pads on both paws" {
-    for joint in [2i32, 3i32] {
+test "Harry has bare paws and blue fabric soles" {
+    for joint in 2..6 {
         let m = mesh()
-        character(mut m, 3, joint)
-        let palm = false
-        let toes = false
-        let y: f32 = if joint == 2 { 0.251 } else { 0.553 }
-        let direction: f32 = if joint == 2 { -1.0 } else { 1.0 }
+        character(mut m, 3, joint.to_i32())
+        let fur = false
+        let sole = false
         for v in m.vertices {
-            if v.rgba == 0x273353 && v.z > 0.06 {
-                if (v.y - y) * direction < -0.01 { palm = true }
-                if (v.y - y) * direction > 0.025 { toes = true }
-            }
+            if v.rgba == 0x609bd4 { fur = true }
+            if v.rgba == 0x997329 && v.z > 0.15 { sole = true }
+            assert v.rgba != 0x273353
         }
-        assert palm && toes
+        assert fur && (joint < 4 || sole)
     }
 }
 
@@ -168,7 +172,7 @@ test "sweater cuffs overlap the wrists at rest and in a wave" {
             character(mut m, id.to_i32(), joint)
             let wave = id == 1 && joint == 3
             let angle: f32 = if wave { 2.72 } else if joint == 2 { -0.22 } else { 0.22 }
-            let trim: u32 = if id == 0 { 0x161111 } else { 0xbd9870 }
+            let trim: u32 = if id == 0 { 0x161111 } else { 0x181617 }
             let cuff: f32 = -2.0
             let wrist: f32 = 2.0
             for v in m.vertices {
@@ -193,11 +197,14 @@ test "Helen's hair falls in separate locks behind both shoulders" {
     }
 }
 
-test "Filippe's scarf rests against the coat at the shoulder" {
-    let m = mesh()
-    character(mut m, 2, 0)
-    for v in m.vertices {
-        if v.rgba == 0x29198d && v.y > 0.38 { assert v.z < 0.23 }
+test "Filippe has a plain bucket hat and shirt without a hanging scarf" {
+    for joint in [0i32, 1i32] {
+        let m = mesh()
+        character(mut m, 2, joint)
+        for v in m.vertices {
+            assert v.rgba != 0x29198d && v.rgba != 0x32aef0
+            if joint == 0 { assert v.z < 0.23 }
+        }
     }
 }
 
@@ -216,14 +223,14 @@ test "portrait eye bands use more space on the same head" {
     }
 }
 
-test "Harry's eyes and crown read above the muzzle" {
+test "Harry's eyes sit above the muzzle with a smooth crown" {
     let m = mesh()
     character(mut m, 3, 1)
     let eyes = false
-    let tuft = false
+
     for v in m.vertices {
         if v.rgba == 0x191722 && v.y > 0.681 { eyes = true }
-        if v.x.abs() < 0.06 && v.y > 0.851 { tuft = true }
+        if v.x.abs() < 0.06 { assert v.y < 0.851 }
     }
-    assert eyes && tuft
+    assert eyes
 }

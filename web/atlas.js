@@ -20,38 +20,6 @@ export function atlas() {
     c.fill()
   }
 
-  function flakes(y, step, radius) {
-    c.strokeStyle = '#fffbef'
-    c.lineWidth = radius * 0.18
-    for (let x = 0; x <= 512; x += step) {
-      c.save()
-      c.translate(x, y)
-      c.scale(0.44, 1)
-      c.beginPath()
-      for (let arm = 0; arm < 6; arm++) {
-        c.moveTo(0, 0)
-        c.lineTo(0, radius)
-        c.moveTo(-radius * .26, radius * .78)
-        c.lineTo(0, radius * .54)
-        c.lineTo(radius * .26, radius * .78)
-        c.rotate(Math.PI / 3)
-      }
-      c.stroke()
-      c.restore()
-    }
-  }
-
-  function band(y, color) {
-    rect(color, 0, y, 512, 4)
-    rect(color, 0, y + 28, 512, 4)
-    c.strokeStyle = color
-    c.lineWidth = 4
-    c.beginPath()
-    for (let x = 0; x <= 512; x += 8)
-      c.lineTo(x, y + (x % 16 ? 24 : 8))
-    c.stroke()
-  }
-
   function label(text, color, y, size, width) {
     c.fillStyle = color
     c.font = '900 ' + size + 'px sans-serif'
@@ -143,44 +111,22 @@ export function atlas() {
 
   c.translate(512, 0)
   rect('#191921', 0, 0, 512, 512)
-  const heart = [
-    '  ###   ###  ',
-    ' ##### ##### ',
-    '##++#########',
-    '##+##########',
-    '#############',
-    ' ########### ',
-    '  #########  ',
-    '   #######   ',
-    '    #####    ',
-    '     ###     ',
-    '      #      '
-  ]
-  heart.forEach((row,y) => {
-    for (let x=0; x<row.length; x++) {
-      if (row[x]===' ') continue
-      const color = row[x]==='+' ? '#fff6e9' : y>7 ? '#cb102d' : '#ff163b'
-      rect(color, 204+x*8, 98+y*24, 8, 24)
-    }
-  })
-
+  rect('#101016', 205, 0, 102, 512)
+  const flames = new Path2D('M211 361 Q206 306 216 200 Q216 272 229 293 Q234 233 226 146 Q248 219 244 307 Q260 266 256 170 Q275 214 263 304 Q278 278 292 123 Q303 209 287 260 Q300 241 302 220 L300 364 Z')
+  c.fillStyle = '#bd493c'
+  c.fill(flames)
+  c.fillStyle = '#ecb653'
+  c.fill(new Path2D('M214 359 L216 267 L236 336 L235 221 L248 334 L262 243 L260 330 L292 192 L277 335 L297 278 L296 359 Z'))
+  for (const x of [202,307]) rect('#37343a', x, 0, 3, 512)
   knit(20, '#fff0da19', '#08081c45')
   c.translate(512, 0)
-  rect('#5989ba', 0, 0, 512, 512)
-  for (const y of [70, 144, 348, 422]) band(y, '#c5e6f9')
-  flakes(260, 64, 61)
-  flakes(260, 32, 14)
-  knit(20, '#fffaff29', '#1127462d')
-
+  rect('#242121', 0, 0, 512, 512)
+  label('THE', '#bba688', 214, 39, 50)
+  label('POETS', '#bba688', 261, 39, 80)
+  knit(20, '#fff0da16', '#100a0a33')
   c.translate(512, 0)
-  for (let x = 0; x < 512; x += 64) {
-    rect('#951b2b', x, 0, 32, 512)
-    rect('#eda337', x + 32, 0, 32, 512)
-    rect('#ffdb76', x + 35, 0, 3, 512)
-    rect('#ffdb76', x + 58, 0, 3, 512)
-  }
-
-  knit(80, '#fff6c938', '#3409143a')
+  rect('#241f23', 0, 0, 512, 512)
+  knit(80, '#fff0da0c', '#100a0a22')
   c.translate(-1536, 512)
   rect('#f9e6cb', 0, 0, 512, 512)
   label('BUILD-A-BEAR', '#a27242', 240, 42, 156)
@@ -191,9 +137,6 @@ export function atlas() {
   }
 
   knit(40, '#fffdf54a', '#9c57221a')
-  // Topstitched kangaroo pocket under the original chest lettering.
-  stroke('M194 447 L215 340 H297 L318 447 Z','#c49162',6)
-  stroke('M198 449 L218 347 H294 L314 449','#fff4df',4)
 
   // Curves stay attached to the head at every camera angle.
   function stroke(path, color, width) {
@@ -212,8 +155,8 @@ export function atlas() {
     const scalp = new Path2D('M0 0 H512 V327 Q425 328 397 250 L371 219 C346 180 364 105 319 108 Q285 96 256 102 Q227 96 193 108 C148 105 166 180 141 219 L115 250 Q87 328 0 327 Z')
     c.clip(scalp)
     const fade = c.createLinearGradient(0,0,0,325)
-    fade.addColorStop(0,'#302b30')
-    fade.addColorStop(.36,'#605053')
+    fade.addColorStop(0,'#665e5b')
+    fade.addColorStop(.36,'#89776b')
     fade.addColorStop(.76,'#997666')
     fade.addColorStop(1,'#e8aa89')
     rect(fade,0,0,512,330)
@@ -239,7 +182,7 @@ export function atlas() {
       c.translate(256 + side * (helen ? 68 : 76), helen ? 254 : 240)
       c.scale(side, 1)
       const blush = c.createRadialGradient(24,36,0,24,36,41)
-      blush.addColorStop(0, helen ? '#ec696395' : '#df716655')
+      blush.addColorStop(0, helen ? '#ec696335' : '#df716625')
       blush.addColorStop(1, '#e6686700')
       ellipse(24,36,44,33,blush)
       if (helen) stroke('M-30 -40 Q-2 -54 29 -42','#673c2c',6)
@@ -250,8 +193,8 @@ export function atlas() {
       }
       c.beginPath()
       c.moveTo(-33,helen ? 4 : 2)
-      c.quadraticCurveTo(-5,helen ? -47 : -24,34,helen ? -4 : -1)
-      c.quadraticCurveTo(3,helen ? 38 : 20,-33,helen ? 4 : 2)
+      c.quadraticCurveTo(-5,helen ? -34 : -24,34,helen ? -4 : -1)
+      c.quadraticCurveTo(3,helen ? 26 : 20,-33,helen ? 4 : 2)
       c.save()
       c.clip()
       rect('#fff5e7',-38,-30,76,60)
@@ -261,7 +204,7 @@ export function atlas() {
       dot('#fff9ec',-3-side*7,helen ? -7 : -5,helen ? 5 : 4)
       dot('#ffc58d',-3+side*7,7,2)
       c.restore()
-      stroke(helen ? 'M-33 3 Q-7 -40 34 -4 L41 -10' : 'M-32 2 Q-5 -24 35 -1','#351f21',5)
+      stroke(helen ? 'M-33 3 Q-7 -32 34 -4 L38 -7' : 'M-32 2 Q-5 -24 35 -1','#351f21',5)
       c.restore()
     }
     c.restore()
