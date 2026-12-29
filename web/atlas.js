@@ -120,6 +120,27 @@ export function atlas() {
   shade.addColorStop(1,'#09213900')
   rect(shade,384,384,128,60)
   c.restore()
+  // One atlas cell wraps a full torso. Taller stitches compensate for the short scarf.
+  const stitch = document.createElement('canvas')
+  stitch.width = 8
+  function knit(height, light, dark) {
+    stitch.height = height
+    const thread = stitch.getContext('2d')
+    thread.lineWidth = 2.3
+    thread.lineCap = 'round'
+    for (const side of [-1, 1]) {
+      thread.strokeStyle = side < 0 ? light : dark
+      thread.beginPath()
+      thread.moveTo(4 + side * 3, 0)
+      thread.quadraticCurveTo(4 + side * 3, height * .6, 4, height - 2)
+      thread.stroke()
+    }
+    c.save()
+    c.imageSmoothingEnabled = false
+    rect(c.createPattern(stitch, 'repeat'), 0, 0, 512, 512)
+    c.restore()
+  }
+
   c.translate(512, 0)
   rect('#191921', 0, 0, 512, 512)
   const heart = [
@@ -143,18 +164,23 @@ export function atlas() {
     }
   })
 
+  knit(20, '#fff0da19', '#08081c45')
   c.translate(512, 0)
   rect('#5989ba', 0, 0, 512, 512)
   for (const y of [70, 144, 348, 422]) band(y, '#c5e6f9')
   flakes(260, 64, 61)
   flakes(260, 32, 14)
+  knit(20, '#fffaff29', '#1127462d')
 
   c.translate(512, 0)
   for (let x = 0; x < 512; x += 64) {
     rect('#951b2b', x, 0, 32, 512)
     rect('#eda337', x + 32, 0, 32, 512)
+    rect('#ffdb76', x + 35, 0, 3, 512)
+    rect('#ffdb76', x + 58, 0, 3, 512)
   }
 
+  knit(80, '#fff6c938', '#3409143a')
   c.translate(-1536, 512)
   rect('#f9e6cb', 0, 0, 512, 512)
   label('BUILD-A-BEAR', '#a27242', 240, 42, 156)
@@ -164,11 +190,11 @@ export function atlas() {
     rect('#ae86563b', x, 459, 2, 53)
   }
 
-  // Subtle vertical ribbing survives close inspection and filters away at distance.
-  for (let x = 0; x < 1536; x += 4) {
-    rect('#230e2018', x + 512, -512, 1, 512)
-    rect('#ffffff18', x + 513, -512, 1, 512)
-  }
+  knit(40, '#fffdf54a', '#9c57221a')
+  // Topstitched kangaroo pocket under the original chest lettering.
+  stroke('M194 447 L215 340 H297 L318 447 Z','#c49162',6)
+  stroke('M198 449 L218 347 H294 L314 449','#fff4df',4)
+
   // Curves stay attached to the head at every camera angle.
   function stroke(path, color, width) {
     c.strokeStyle = color
