@@ -1,0 +1,15 @@
+namespace brightwickcore
+
+test "kitchen keeps the floor clear and puts a hood over the cooking spot" {
+    let m = mesh()
+    hearth(mut m)
+    let hood = false
+    for v in m.vertices {
+        if v.y > 0.05 { assert v.z <= -2.5 }
+        if v.x > -3.7 && v.x < -2.3 && v.y > 2.0 && v.z > -3.4 { hood = true }
+    }
+    assert hood
+    let room = mesh()
+    interior(mut room,2)
+    assert room.indices.len() < 45000
+}
