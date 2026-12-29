@@ -25,3 +25,4 @@
 - Before placing solid scenery, check every simulation position, including parked walkers and the current snowball radius. A staged camera can display different poses.
 - Treat compatible item metadata as belonging to the actual saved piece. Follow it through moves and Undo without giving it to another object on the same square.
 - Check the Blood version in the release guide before running native parity tests. Another checkout can use a newer math dependency.
+- Check foreground pixel colors against each material. Red clothing and warm wood share a hue, so sample the gaps between the legs too.

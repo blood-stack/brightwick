@@ -122,26 +122,24 @@ for(let id=0;id<4;id++){
 console.log('Only the current speaker nods and waves')
 
 // The same complete object can be in front, overhead or behind the walker.
-const {sightlines}=await import('../web/sightlines.js')
+const {sightlines}=await import('./sightlines.js')
 const {frameActivity}=await import('../web/scene.js')
 const obstacles=await owner(readFileSync('web/brightwick.wasm'))
 const idle=[0,0,0,0,1.6,1.27,0]
 function observe(room,items=[],stars=0) {
   obstacles.arrange(room,items,undefined,stars)
   const d=obstacles.frame(idle,0,1)
-  const labels=new Uint8Array(d.vertices.byteLength/36)
-  const test=sightlines(d,labels)
+  const test=sightlines(d)
   return (x,z,yaw,tilt=.22,staged=false)=>{
     frameActivity(d.camera,800,600,[x,1,z],[8,6],{yaw,tilt})
     d.actors.set([x,z],4*d.player)
     d.staged=staged
-    const {fades}=test(d)
-    return Array.from(fades,(amount,i)=>amount>.5?i:-1).filter(i=>i!==-1)
+    return test(d)
   }
 }
 for(const stars of [0,0x1fffff]) {
   const outside=observe(0,[],stars)
-  assert.deepEqual(outside(0,6,0),[3],'the entire tree fades, including attached awards')
+  assert.deepEqual(outside(0,6,0),[3],'the tree blocks the view, including attached awards')
   assert.deepEqual(outside(0,6,Math.PI,1.1),[],'clear view after turning')
   assert.deepEqual(outside(0,6,0,1.4),[],'looking down over the tree')
   assert.deepEqual(outside(0,6,0,.22,true),[],'cinematic poses keep the stage intact')
@@ -152,8 +150,8 @@ for(const stars of [0,0x1fffff]) {
 }
 const inside=observe(2,[{kind:'lamp',x:2,z:1}])
 assert.equal(inside(0,1,0).length,0,'floor and rug stay solid')
-assert.ok(inside(0,1,Math.PI).length>0,'rear wall yields when looking from behind it')
-assert.equal(inside(2,0,0).length,1,'furniture yields independently')
+assert.ok(inside(0,1,Math.PI).length>0,'rear wall blocks the view when looking from behind it')
+assert.equal(inside(2,0,0).length,1,'furniture blocks the view independently')
 assert.equal(inside(2,2,0).length,0,'an object behind the walker stays solid')
 assert.deepEqual(observe(0)(0,6,0),[3],'after returning to the static village')
-console.log('Foreground buildings, tree, indoor fixtures and furniture yield independently')
+console.log('Foreground buildings, tree, indoor fixtures and furniture can obstruct the camera independently')

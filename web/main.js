@@ -346,7 +346,6 @@ function loop(now) {
     if(!labels.hidden) place(data)
     if(bench){
       metrics.daySeconds=data.daySeconds
-      metrics.fades=stats.fades
       metrics.actors=data.actors
       metrics.camera=data.camera
       metrics.room=world.room

@@ -60,13 +60,15 @@ for(let player=0;player<4;player++){
 }
 console.log('All four leaders gather friends for six synchronized dances and frozen photos')
 
-// The tree lies between the default group portrait and the lens.
-const {sightlines}=await import('../web/sightlines.js')
+// Check the actual plaza geometry with every leader at their starting spot.
+const {sightlines}=await import('./sightlines.js')
 const {gather}=await import('../web/emote-friends.js')
-game.select(0)
-game.reset()
-const shot=fresh(9)
-const visibility=sightlines(shot,new Uint8Array(shot.vertices.length/36))
-gather(shot,3000,960,640)
-assert.equal(visibility(shot).fades[3],1)
-assert.equal(shot.instances[shot.scene[22]*16+3],1)
+for(let id=0;id<4;id++){
+  game.select(id)
+  game.reset()
+  for(const index of [undefined,0]){
+    const shot=fresh(9)
+    gather(shot,3000,960,640,index)
+    assert.deepEqual(sightlines(shot)(shot),[],'default group view clears the solid scenery')
+  }
+}

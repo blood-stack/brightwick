@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs'
 import {owner} from '../web/runtime.js'
 import * as paving from '../web/paving.js'
 import {progress} from '../web/village-state.js'
-import {sightlines} from '../web/sightlines.js'
+import {sightlines} from './sightlines.js'
 
 const old=[]
 for(let x=-15;x<=-5;x++) for(let z=7;z<=17;z++) old.push({x,z,color:0xc01000+old.length,turn:3,inlay:'ice'})
@@ -39,9 +39,9 @@ for(const [id,name] of names.entries()){
     game.reset()
     assert.equal(game.resume({room:0,x:10,z:11,yaw:0}),id<=1,'reset preserves scenery '+name)
     const view=frame(game)
-    const fades=sightlines(view,new Uint8Array(view.vertices.length/36))
+    const blocked=sightlines(view)
     view.actors[0]=10; view.actors[1]=10.3
-    if(name==='mill') assert.ok(fades(view).fades[ends.length-1]>0,'mill fades in front')
+    if(name==='mill') assert.ok(blocked(view).includes(ends.length-1),'mill stands in front')
   }
 }
 const paths=[]

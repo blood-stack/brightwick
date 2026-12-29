@@ -13,6 +13,8 @@ export function respond(frame,index,elapsed,reduced,width,height){
 // so a held photo can replay even a half-finished step.
 export function gather(frame,elapsed,width,height,index,heading=0){
   const portrait=index===undefined
+  // Frame the plaza diagonally so the tree stays beside the group.
+  if(portrait && !frame.room) heading+=.55
   const {player,scene,instances,camera}=frame
   const actors=frame.actors.slice(), p=player*4
   const x=actors[p],z=actors[p+1],yaw=portrait?heading:actors[p+2]
@@ -71,5 +73,5 @@ export function gather(frame,elapsed,width,height,index,heading=0){
   const offset=side*gap*.5*pull
   frame.photoCenter=[x+c*offset,portrait?.85:.95,z-s*offset-(portrait?0:.32*pull)]
   frameActivity(camera,width,height,frame.photoCenter,portrait?[4.8,3.05]:[4.5+1.6*pull,3.6],
-    {tilt:portrait?.26:.44,yaw:portrait?heading:-side*.18})
+    {tilt:frame.room?.26:portrait?.57:.8,yaw:portrait?heading:-side*.18})
 }

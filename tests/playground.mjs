@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {sightlines} from '../web/sightlines.js'
+import {sightlines} from './sightlines.js'
 import {owner} from '../web/runtime.js'
 import {pines,snowmen,bench} from '../web/landmarks.js'
 import {nearby,restore,rest,flurry} from '../web/playground.js'
@@ -23,8 +23,8 @@ for(let actor=0;actor<4;actor++){
   const f=game.frame(input,0,1)
   const friend=(actor+2)%4
   rest(f,320,568,friend,500,false)
-  const visible=sightlines(f,new Uint8Array(f.vertices.length/36))(f)
-  assert.equal(visible.fades.some(Boolean),false,'the prop we sit on stays solid')
+  const visible=sightlines(f)(f)
+  assert.equal(visible.length,0,'the prop we sit on stays solid')
   for(const [index,id] of [actor,friend].entries()) {
     const x=bench.x+(index?1:-1)*.60, z=bench.z
     assert.ok(Math.abs(f.actors[id*4]-x)<.01)

@@ -1,4 +1,4 @@
-import {sightlines} from '../web/sightlines.js'
+import {sightlines} from './sightlines.js'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {owner} from '../web/runtime.js'
@@ -55,10 +55,10 @@ for(let actor=0;actor<4;actor++){
   game.select(actor)
   game.reset()
   const f=game.frame(intro,0,1)
-  const visible=sightlines(f,new Uint8Array(f.vertices.length/36))
+  const visible=sightlines(f)
   for(const t of [-1,420,13000]) {
     focus(f,390,844,t)
-    assert.equal(visible(f).fades[3],0,'shift the close-up clear of the tree at spawn')
+    assert.equal(visible(f).includes(3),false,'shift the close-up clear of the tree at spawn')
   }
   const hop=t=>{
     const f=game.frame(intro,0,1)
