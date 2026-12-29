@@ -127,6 +127,7 @@ export function open(ctx) {
   if (!safeColor(state.color) || !paletteColor(state.color)) state.color = PALETTE[0].value
   if (state.tool !== 'erase') state.tool = 'paint'
 
+  const history = []
   let active = true
   let clearArmed = false
   let mounted
@@ -159,6 +160,7 @@ export function open(ctx) {
 
   function update() {
     if (!mounted) return
+    mounted.undo.disabled = history.length === 0
     mounted.paint.setAttribute('aria-pressed', String(state.tool === 'paint'))
     mounted.erase.setAttribute('aria-pressed', String(state.tool === 'erase'))
     for (const entry of mounted.colors) {
@@ -223,7 +225,23 @@ export function open(ctx) {
       update()
       return false
     }
-    state.tiles.length = 0
+    remember()
+    state.tiles = []
+    return finishEdit()
+  }
+
+  function remember() {
+    if (history.length === LIMIT) history.shift()
+    history.push(state.tiles.slice())
+  }
+
+  function undoEdit() {
+    if (!active || !history.length) return false
+    state.tiles = history.pop()
+    return finishEdit()
+  }
+
+  function finishEdit() {
     clearArmed = false
     persist()
     update()
@@ -232,26 +250,16 @@ export function open(ctx) {
   }
 
   function apply(x, z, action) {
-    if (action === 'erase') {
-      if (!canErase(x, z)) return false
-      state.tiles.splice(find(x, z), 1)
-      persist()
-      update()
-      showPreview()
-      return true
-    }
-    if (!canPaint(x, z)) return false
+    const erase = action === 'erase'
+    if (erase ? !canErase(x, z) : !canPaint(x, z)) return false
     const at = find(x, z)
-    if (at >= 0) {
-      if (state.tiles[at].color === state.color) return true
-      state.tiles[at].color = state.color
-    } else {
-      state.tiles.push({x, z, color: state.color})
-    }
-    persist()
-    update()
-    showPreview()
-    return true
+    if (!erase && state.tiles[at]?.color === state.color) return true
+    remember()
+    // Replace the tile so earlier snapshots keep their original colour.
+    if (erase) state.tiles.splice(at, 1)
+    else if (at >= 0) state.tiles[at] = {x, z, color: state.color}
+    else state.tiles.push({x, z, color: state.color})
+    return finishEdit()
   }
 
   function move(dx, dz) {
@@ -281,6 +289,10 @@ export function open(ctx) {
     if (!active || !event) return false
     const name = event.key ?? ''
     const code = event.code ?? ''
+    if (name === 'z' || code === 'KeyZ') {
+      if (!event.repeat) undoEdit()
+      return true
+    }
     if (name === 'ArrowLeft' || code === 'ArrowLeft') { move(-1, 0); return true }
     if (name === 'ArrowRight' || code === 'ArrowRight') { move(1, 0); return true }
     if (name === 'ArrowUp' || code === 'ArrowUp') { move(0, -1); return true }
@@ -337,7 +349,9 @@ export function open(ctx) {
     erase.className += ' pp-tool'
     paint.addEventListener('click', () => setTool('paint'))
     erase.addEventListener('click', () => setTool('erase'))
-    tools.append(paint, erase)
+    const undo = button('Undo last path edit', 'Undo')
+    undo.addEventListener('click', undoEdit)
+    tools.append(paint, erase, undo)
 
     const palette = element('div', 'pp-palette')
     palette.setAttribute('role', 'group')
@@ -364,11 +378,11 @@ export function open(ctx) {
     clear.addEventListener('click', clearPaths)
     footer.append(count, clear)
 
-    const help = element('div', 'pp-help', 'Tap a courtyard tile, or use the arrow keys and Enter.')
+    const help = element('div', 'pp-help', 'Tap a courtyard tile, or use the arrow keys and Enter. Z undoes an edit.')
 
     wrap.append(who, tools, palette, footer, help)
     ctx.root.replaceChildren(wrap)
-    mounted = {paint, erase, colors, count, clear}
+    mounted = {paint, erase, undo, colors, count, clear}
   }
 
   update()
