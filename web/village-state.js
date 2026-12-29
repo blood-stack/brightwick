@@ -1,3 +1,4 @@
+import {withExtensions} from './save-compat.js'
 import {edge} from './landmarks.js'
 
 export const saveKey = 'brightwick.village'
@@ -5,12 +6,13 @@ const version = 1
 
 export function progress(storage, modules) {
   const key=saveKey
-  let raw, snapshot, writable = true
+  let raw, snapshot, writable = true, newer = false
   try {
     snapshot=storage.getItem(key) ?? null
     raw = JSON.parse(snapshot ?? 'null')
     if (raw?.version !== version || raw.layout>3) {
-      writable = raw?.version == null
+      newer = raw?.version != null || raw?.layout>3
+      writable = !newer
       raw = null
     }
   } catch {
@@ -37,7 +39,7 @@ export function progress(storage, modules) {
       // A pagehide from an older tab must not resurrect a restarted village.
       stale=(storage.getItem(key)??null)!==snapshot
       if(stale) return false
-      const next=JSON.stringify(value)
+      const next=JSON.stringify(value===data?withExtensions(data,raw):value)
       if(next!==snapshot) storage.setItem(key,next)
       snapshot=next
       return true
@@ -49,6 +51,7 @@ export function progress(storage, modules) {
       && Math.abs(place.x)<=bound && Math.abs(place.z)<=bound && Math.abs(place.yaw)<=Math.PI+.0001
       ? {room:place.room,x:place.x,z:place.z,yaw:place.yaw} : null,
     save() { return write(data) },
+    newer() { return newer },
     stale() { return stale },
     restart() {
       if(!write({version,layout:3})) return false
@@ -56,7 +59,14 @@ export function progress(storage, modules) {
       return true
     }
   }
-  for (const [id,feature] of Object.entries(modules)) data[id] = feature.restore(raw?.[id])
+  for (const [id,feature] of Object.entries(modules)) {
+    const saved=raw?.[id]
+    if(saved?.version!=null && saved.version>(feature.restore()?.version??1)) {
+      newer=true
+      writable=false
+      data[id]=feature.restore()
+    } else data[id]=feature.restore(saved)
+  }
   return data
 }
 

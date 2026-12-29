@@ -38,6 +38,8 @@ Press **B** and hover, drag or use the arrow keys to try a dance on your walker.
 
 ## Saving your village
 
+Updates keep your progress. Starting with v1.7.1, compatible builds carry newer save fields forward. If a newer format needs an update, your village stays protected. You can still play temporarily. Reopen the latest version at the same address to continue saving.
+
 The game saves automatically in this browser on this web address. **Menu → Settings** shows **Saved locally** when it works. Open the same link in the same browser to come back. Local, Wi-Fi, Tailscale and public links keep separate saves.
 
 - Your walker, outfits, bag, garden, recipes, catches, decorations, paths and stars stay with you. You return to your last safe spot. If something blocks it, you start at a safe entry.

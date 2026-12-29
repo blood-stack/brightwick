@@ -40,3 +40,9 @@ A camera session freezes ticks and scene time. Photo modes retain offscreen scen
 The village save keeps ordered friend slugs in `story.done` and acknowledged scenes in `story.seen`. Restore validates both arrays. Each save credits new favors from activity progress before refreshing recommendations. The compass projects the destination through the display camera. The active control is outlined automatically and side quests remain available through the preview.
 
 Stage 10 is a render-only ensemble at zero simulation ticks. The four current outfits, joint transforms and a guest snowball are separate from the walking simulation. Party photos turn around the center of the cast. A walk or an explicit close ends the tableau without teleporting the player.
+
+### Additive save changes
+
+Readers validate each module separately. Only the writer merges unknown JSON object fields, new permanent progress slugs, trailing character, planter and catch slots, and extra details on the same kind of furnishing or path at the same coordinates. Unknown data never enters gameplay. Removing a piece removes its saved details. Restart writes a new empty document without merging extensions.
+
+For incompatible changes to identifiers, item types, rolling history or array order, increase the feature version returned by its default restore, the layout number for incompatible placement or the document version for a new envelope. Older compatible readers keep unsupported formats read-only. A second tab cannot overwrite a later save.

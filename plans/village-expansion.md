@@ -304,3 +304,5 @@ Next, guide each story activity with the existing compass and one unmistakable n
 v1.6.0 · Room to roam and paving 9c576b4 (10/9/10/10/10 = 49). A 36 m square, four-stone lanes, clear corners and a green and gold plaza make the approaches readable. Visiting friends yield without clipping. All 135 native checks, 56 continuous routes and 1,225 grid comparisons passed. Five Chrome sizes passed immediate reset, camera and paving checks. Fully dressed scene with 160 paths and 18 stars uses 95,356 triangles.
 
 v1.7.0 · The Snow Ball. Enjoyment 9, visuals 9, clarity 9, response 9, integration 10 (46/50). One glowing step, skippable favors and a group dance with a camera that frames all five guests. Checked all five layouts and a fresh five-activity run through the tree finale.
+
+v1.7.1 · Forward saves (9/9/10/10/10). Five Chrome layouts passed the two-load test and protected newer greenhouse data. Compatible older readers retain extra saves and allow ordinary play. Incompatible ones keep the original document untouched.

@@ -38,8 +38,14 @@ export function village(names, pause, portrait, shutter) {
   let fitting, dock, sx=1, sy=1, portraits=false
   let rewardTimer, dancing, heldDance, heldScene, ready=false, moving=false, lastWalkSave=0
   const status=$('#save-status'), unsaved=$('#unsaved')
+  if(data.newer()) {
+    $('#start-over').disabled=true
+    status.textContent='Newer save protected'
+    unsaved.textContent='A newer version saved this village. Playing without saving.'
+    unsaved.hidden=false
+  }
   function persist() {
-    if(!ready) return
+    if(!ready || data.newer()) return
     data.place=game.position()
     const saved=data.save()
     if(unsaved.hidden!==saved || !status.textContent || !saved) {

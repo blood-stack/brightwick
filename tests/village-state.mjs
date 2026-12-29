@@ -168,3 +168,74 @@ storage[key]=JSON.stringify({version:1,layout:2,paving:{tiles:dense}})
 const kept=progress(storage,{paving}).paving.tiles
 assert.equal(kept.length,dense.length)
 assert.equal(kept.find(t=>t.color===0xd9a45f)?.turn,2)
+
+// A newer writer adds fields and array entries while retaining the known schema.
+const features={paving}
+for(const id of ['achievements','characters','boutique','greenhouse','decorating','cooking','fishing'])
+  features[id]=await import('../web/'+id+'.js')
+features.story=await import('../web/snow-ball.js')
+const extensions={
+  version:1,layout:3,actor:2,bag:{flower:2,acorn:4,fish:-5},sledding:{version:3,score:84},
+  place:{room:0,x:2,z:4,yaw:0,tilt:.6},
+  achievements:{earned:['stone','skate'],ribbons:{silver:12}},
+  characters:{walks:[0,1,0,2,31]},boutique:{wear:[1,1,2,2,7]},
+  fishing:{total:1,records:[2,0,0,0,0,0,121],trophy:{kind:9}},
+  greenhouse:{version:1,picked:['rose','anemone'],pots:[{seed:'rose',stage:'dry',hybrid:'ice'}]},
+  cooking:{best:{pine:1,almond:3}},
+  decorating:{version:1,pieces:[{kind:'chair',x:-1,z:0,turn:1,trim:'gold'}]},
+  paving:{tiles:[{x:2,z:4,color:0xd9a45f,turn:1,edge:'brass'},{x:-2,z:4,color:0x7c8792,edge:'silver'}]},
+  story:{done:['kevin','bee'],seen:['intro','bee'],postcards:3}
+}
+local[key]=JSON.stringify(extensions)
+const old=progress(local,features)
+assert.equal(old.sledding,undefined)
+assert.equal(old.bag.acorn,undefined)
+assert.equal(old.bag.fish,0)
+assert.deepEqual(old.achievements.earned,['stone'])
+assert.deepEqual(old.story.done,['kevin'])
+assert.equal(old.fishing.records.length,6)
+assert.equal(old.boutique.wear.length,4)
+old.actor=1
+old.achievements.earned.push('bite')
+old.story.done.push('filippe')
+old.cooking.best.honey=2
+old.place.x=3
+old.bag.flower++
+old.boutique.wear[0]=2
+old.greenhouse.pots[0].stage='grow'
+old.paving.tiles.shift()
+old.decorating.pieces[0].turn=3
+assert.ok(old.save())
+const restored=JSON.parse(local[key])
+assert.deepEqual(restored.sledding,extensions.sledding,'an unknown feature survives an older writer')
+assert.deepEqual(restored.bag,{flower:3,acorn:4,fish:0,vegetable:0,meal:0})
+assert.equal(restored.actor,1)
+assert.equal(restored.place.x,3)
+assert.equal(restored.place.tilt,.6)
+assert.deepEqual(restored.characters.walks,extensions.characters.walks)
+assert.deepEqual(restored.boutique.wear,[2,1,2,2,7])
+assert.deepEqual(restored.fishing.records,extensions.fishing.records)
+assert.deepEqual(restored.fishing.trophy,extensions.fishing.trophy)
+assert.ok(restored.achievements.earned.includes('skate') && restored.achievements.earned.includes('bite'))
+assert.ok(restored.story.done.includes('bee') && restored.story.done.includes('filippe'))
+assert.ok(restored.greenhouse.picked.includes('anemone'))
+assert.equal(restored.greenhouse.pots[0].hybrid,'ice')
+assert.deepEqual(restored.cooking.best,{pine:1,honey:2,almond:3})
+assert.deepEqual(restored.paving.tiles,[extensions.paving.tiles[1]])
+assert.equal(restored.decorating.pieces[0].trim,'gold')
+assert.equal(restored.decorating.pieces[0].turn,3)
+const next=progress(local,{...features,sledding:{restore:r=>({score:r?.score,version:3})}})
+assert.equal(next.sledding.score,84)
+assert.ok(next.save())
+assert.ok(next.restart())
+assert.deepEqual(JSON.parse(local[key]),{version:1,layout:3})
+for(const future of [{version:5},{version:1,layout:12},{version:1,greenhouse:{version:2,pots:[]}},
+  {version:1,story:{version:8,done:['kevin']}}]) {
+  const original=local[key]=JSON.stringify(future)
+  const protectedSave=progress(local,features)
+  assert.equal(protectedSave.newer(),true)
+  assert.equal(protectedSave.save(),false)
+  assert.equal(protectedSave.restart(),false)
+  assert.equal(local[key],original)
+}
+console.log('Future save extensions and newer format protection passed')

@@ -1,5 +1,10 @@
 # Brightwick changelog
 
+## v1.7.1
+
+- Preserve new activities, extra progress, permanent unlocks and inventory fields when a compatible older build saves your village.
+- Protect newer save formats from autosave and restart. The game tells you when you’re playing without writing changes.
+
 ## v1.7.0
 
 - Follow a little compass and one softly lit control. Four gold lights mark favors, and the needle becomes a heart when you arrive.
