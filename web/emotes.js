@@ -94,31 +94,28 @@ function smooth(t){
   return t*t*(3-2*t)
 }
 
-// Zoom into the same walker inside the ring, then pull back at the last beat.
+// Ease in once and hold the same framing across every repeat.
 export function focus({camera,actors,player,room},width,height,elapsed=-1,reduced=false){
   const person=player<2, heightM=person?1.75:1.04
   const ring=Math.min(width*.96,height*.94,460)
   const beat=elapsed<0 || reduced ? 0 : smooth(elapsed/300)
   const pixels=(ring*.40+beat*Math.min(ring*.23,height*.15))/heightM
-  const near=elapsed<0 || reduced ? 1 : smooth((3200-elapsed)/320)
-  const m=near===1 ? camera : new Float32Array(16)
   const x=actors[player*4],z=actors[player*4+1]
   // A three-quarter view keeps the two shorter walkers beside the humans.
   const yaw=room || person ? 0 : player===2 ? -.62 : .62
-  frameActivity(m,width,height,[x,heightM*.5,z],[width/pixels,height/pixels],{tilt:person?.46:.34,yaw})
-  if(near<1) for(let i=0;i<16;i++) camera[i]+=(m[i]-camera[i])*near
+  frameActivity(camera,width,height,[x,heightM*.5,z],[width/pixels,height/pixels],{tilt:person?.46:.34,yaw})
 }
 
 export function dance(frame,index,elapsedMs,reducedMotion=false){
-  const duration=reducedMotion?1100:3200
-  if(!emotes[index] || elapsedMs>=duration) return false
+  if(!emotes[index]) return false
   if(elapsedMs<=0) return true
   const {instances:m,scene,actors,player:id}=frame
   const start=scene[34]*16+id*96
   const [neck,shoulder,armY,hip,legY,legZ]=rigs[id]
   const size=id<2?1:.65
-  const mix=smooth(Math.min(elapsedMs,duration-elapsedMs)/240)
-  const beat=elapsedMs/800, pulse=Math.sin(tau*beat)
+  const mix=smooth(elapsedMs/240)
+  const phase=elapsedMs%3200
+  const beat=phase/800, pulse=Math.sin(tau*beat)
   const beatTime=beat%1
   const flight=Math.max(0,1-((beatTime-.5)/.38)**2)
   let turn=0, lift=0, lean=0, spread=0, swing=0, kick=0, tilt=0, wave=0
@@ -133,7 +130,7 @@ export function dance(frame,index,elapsedMs,reducedMotion=false){
       spread=.26
       break
     case 1:
-      turn=tau*smooth((elapsedMs-240)/2720)
+      turn=tau*smooth(phase/3200)
       spread=1.28+.22*pulse
       tilt=.12*pulse
       break

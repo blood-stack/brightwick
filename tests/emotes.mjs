@@ -1,7 +1,8 @@
+import {respond} from '../web/emote-friends.js'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {owner} from '../web/runtime.js'
-import {open,dance,emotes} from '../web/emotes.js'
+import {open,dance,emotes,focus} from '../web/emotes.js'
 
 assert.equal(emotes.length,6)
 assert.equal(new Set(emotes.map(e=>e.name)).size,6)
@@ -105,17 +106,30 @@ for(let look=0;look<3;look++){
           }
         }
       }
-      const ending=fresh()
-      assert.ok(dance(ending,i,3199))
-      assert.ok(ending.instances.every((value,j)=>Math.abs(value-original[j])<.001))
-      const reduced=fresh()
-      assert.ok(dance(reduced,i,400,true))
-      assert.deepEqual(reduced.instances.subarray(start,start+16),original.subarray(start,start+16))
-      assert.equal(dance(fresh(),i,1500,true),false)
-      assert.equal(dance(fresh(),i,4000),false)
-      assert.deepEqual(frame.instances,original)
+      const pose=(t,reduced=false)=>{
+        const f=fresh()
+        assert.ok(dance(f,i,t,reduced))
+        return f.instances.slice(start,start+96)
+      }
+      assert.deepEqual(pose(431),pose(3200*1000+431))
+      const seam=pose(3200)
+      for(const t of [3199,3201]) assert.ok(pose(t).every((v,j)=>Math.abs(v-seam[j])<.012))
+      const reduced=pose(400,true)
+      assert.deepEqual(reduced.subarray(0,16),original.subarray(start,start+16))
+      assert.deepEqual(pose(3600000,true),reduced)
+      assert.deepEqual(fresh().instances,original)
+    }
+    for(const reduced of [false,true]){
+      const shot=t=>{
+        const f=fresh()
+        focus(f,320,568,t,reduced)
+        return f.camera.slice()
+      }
+      const close=shot(500)
+      for(const t of [3199,3200,3201,3600000]) assert.deepEqual(shot(t),close)
     }
     assert.equal(poses.size,6)
   }
 }
+assert.equal(respond(game.frame([0,0,0,0,1,1,0],0,1),5,3200+820),-1)
 console.log('🌟 Six emotes passed across four walkers and three outfits')

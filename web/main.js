@@ -55,7 +55,7 @@ function interact() {
     stick.releasePointerCapture(stickId)
     dx=dz=0
   }
-  world.stopDance()
+  world.cancelView()
   chatStart = performance.now()
   greeting.hidden = false
   describeTalk()
@@ -77,8 +77,8 @@ function updateTalk(a) {
   describeTalk()
 }
 
-function releaseInput() {
-  world.stopDance()
+function releaseInput(keepDance=false) {
+  world.cancelView(keepDance)
   clearTimeout(orbitTimer)
   orbitTimer = undefined
   keys.clear()
@@ -86,8 +86,8 @@ function releaseInput() {
   stickId=orbitId=undefined
   $('#stick i').style.transform=''
 }
-function clear() {
-  releaseInput()
+function clear(keepDance=false) {
+  releaseInput(keepDance)
   greeted = 0
   target = -1
   talk.hidden = true
@@ -101,11 +101,13 @@ pack.addEventListener('beforetoggle',e=>{
   if(!panel.hidden) settings(false)
   if(!controls.hidden) $('#help').click()
   dismiss()
-  releaseInput()
+  releaseInput(true)
 })
 pack.addEventListener('click',e=>{
   const button=e.target.closest('button')
-  if(button && !['in','out','unpack'].includes(button.id)) pack.hidePopover()
+  if(!button) return
+  if(['in','out','names','help'].includes(button.id)) world.cancelView()
+  if(!['in','out','unpack'].includes(button.id)) pack.hidePopover()
 },true)
 $('#in').onclick=()=>camera.magnify(.8)
 $('#out').onclick=()=>camera.magnify(1.25)
@@ -156,6 +158,7 @@ addEventListener('keydown',e=>{
   keys.add(e.code)
   if(e.code==='KeyL') $('#names').click()
   if(e.code==='KeyR') $('#reset').click()
+  if(['Equal','Minus','KeyL'].includes(e.code)) world.cancelView()
   if(e.code==='Equal') camera.magnify(.9)
   if(e.code==='Minus') camera.magnify(1/.9)
 })
@@ -168,12 +171,12 @@ addEventListener('keyup',e=>{
   }
   keys.delete(e.code)
 })
-addEventListener('blur',clear)
-document.addEventListener('visibilitychange',clear)
-canvas.onwheel=e=>{world.stopDance();camera.wheel(e.deltaY)}
+addEventListener('blur',()=>clear(true))
+document.addEventListener('visibilitychange',()=>clear(true))
+canvas.onwheel=e=>{world.cancelView();camera.wheel(e.deltaY)}
 canvas.onpointerdown=e=>{
   if(orbitId!==undefined) return
-  world.stopDance()
+  world.cancelView()
   orbitId=e.pointerId
   canvas.setPointerCapture(orbitId)
   lastX=e.clientX

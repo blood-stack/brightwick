@@ -3,6 +3,7 @@ import {guide} from './guide.js'
 import * as greenhouse from './greenhouse.js'
 import * as photo from './photo.js'
 import * as emotes from './emotes.js'
+import {respond} from './emote-friends.js'
 import * as cooking from './cooking.js'
 import * as fishing from './fishing.js'
 import * as decorating from './decorating.js'
@@ -34,6 +35,11 @@ export function village(names, pause, portrait, shutter) {
   let game, session, room=0, action, scene, camera, prop, x=0, z=3, lastGrowthSave=0
   let fitting, dock, sx=1, sy=1, portraits=false
   let rewardTimer, dancing, heldDance
+  function stopDance() {
+    if(!dancing) return
+    dancing=undefined
+    document.body.removeAttribute('data-dancing')
+  }
   const pending=[]
   function countStars() {
     const count=data.achievements.earned.length
@@ -164,6 +170,7 @@ export function village(names, pause, portrait, shutter) {
       perform(index) {
         close()
         dancing={index,elapsed:0,reduced:matchMedia('(prefers-reduced-motion: reduce)').matches}
+        document.body.setAttribute('data-dancing','')
       },
       journal:()=>achievements.book(data),
       tryOn(look) {
@@ -219,7 +226,10 @@ export function village(names, pause, portrait, shutter) {
     get lineup(){return !room && session?.lineup},
     get actor(){return data.actor},
     get dance(){return dancing?.index??-1},
-    stopDance(){dancing=undefined;directions.stop()},
+    cancelView(keepDance=false){
+      if(!keepDance) stopDance()
+      directions.stop()
+    },
     get room(){return room},
     get active(){return Boolean(session) || directions.active},
     get portraits(){return portraits},
@@ -246,7 +256,7 @@ export function village(names, pause, portrait, shutter) {
       if (e.repeat) return false
       if (e.code==='Escape' && directions.active) directions.stop()
       else if (e.code==='KeyN') $('#quest').click()
-      else if (e.code==='Escape' && dancing) dancing=undefined
+      else if (e.code==='Escape' && dancing) stopDance()
       else if (e.code==='KeyV') $('#camera').click()
       else if (e.code==='KeyB') $('#emote').click()
       else if (e.code==='KeyJ') stars.click()
@@ -269,7 +279,7 @@ export function village(names, pause, portrait, shutter) {
     },
     stage(input) {
       if(input[0] || input[1] || input[3]) {
-        dancing=undefined
+        stopDance()
         if(directions.active) directions.stop()
       }
       if(!session && !dancing) directions.stage(input,game)
@@ -306,8 +316,9 @@ export function village(names, pause, portrait, shutter) {
       }
       if(dancing || heldDance) {
         const {index,elapsed,reduced}=dancing??heldDance
-        if(emotes.dance(frame,index,elapsed,reduced)) emotes.focus(frame,innerWidth,innerHeight,elapsed,reduced)
-        else dancing=undefined
+        emotes.dance(frame,index,elapsed,reduced)
+        respond(frame,index,elapsed,reduced)
+        emotes.focus(frame,innerWidth,innerHeight,elapsed,reduced)
       }
       session?.view?.(frame,innerWidth,innerHeight)
       if(session?.pose) return

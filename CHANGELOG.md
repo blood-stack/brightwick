@@ -1,5 +1,10 @@
 # Brightwick changelog
 
+## v1.3.1
+
+- Dances now loop with a steady close-up until you move, interact or press Escape. A nearby friend can wave back once.
+- Open Menu → Photo during a dance to hold the current pose. Reduced motion uses a steady gesture.
+
 ## v1.3.0
 
 - Tap the quest arrow or press N to see the next stop. Walk or tap again to skip the short camera tour. Suggestions follow your flowers, catches, recipes and rooms.
