@@ -321,3 +321,5 @@ Freeze features at the work already under way. Close out the garden pairs, suppe
 - [ ] Capture a short handoff and an independent evidence review.
 
 v1.9.1 · Greenhouse 675f82e (9/9/9/10/10 = 47), fishing 8dd4a99 (9/9/9/9/10 = 46), kitchen ea47f5c (9/9/9/10/10 = 47), knits 43820cd (8/10/10/9/10 = 47). The recipe table fills with real dishes. Pairs and feeding grounds reward an ordinary tap. A single knit texture feeds every original outfit. Chrome checked compact controls, matching garments and saved records. Keep only the finished changes for the release.
+
+v1.9.2 · Cottage details 1e816ff (8/9/9/10/10 = 46). Kept the wide paths. The approach, room, exit and immediate return prompt passed at all three doors on desktop, small portrait and short landscape. Rebuilt native scenery with 240 fewer triangles than v1.9.1.

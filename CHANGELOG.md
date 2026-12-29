@@ -1,5 +1,9 @@
 # Brightwick changelog
 
+## v1.9.2
+
+- Look for carved flowers, a lidded pot or pink thread to find the greenhouse, kitchen and tailor from the wide paths. The same signs face the side lanes.
+
 ## v1.9.1
 
 - Plant Aurora next to a different flower and wait for both to bloom. The pink ×2 badge marks a double harvest.

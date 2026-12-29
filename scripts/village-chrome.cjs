@@ -137,6 +137,16 @@ async function play(page, name) {
     await key('Escape')
     console.log(name,'whole day and photograph pause passed',elapsed)
   }
+  if(features.has('doors')) {
+    for(const room of [1,2,3]){
+      await door(room)
+      await use('#action')
+      await page.waitForFunction(()=>brightwick.room===0)
+      await frame()
+      assert.equal(await page.locator('#action strong').textContent(),['','Enter greenhouse','Enter house','Enter clothing shop'][room])
+    }
+    console.log(name,'walked to all three fronts, entered, left and found each door again')
+  }
   if(features.has('playground')) await require('./playground-chrome.cjs')({page,name,use,key,frame,snap,save,walk,dialog,choose,walker})
   if(features.has('daylight')) await require('./daylight-chrome.cjs')({page,name,tap,use,key,snap,frame,save,door})
   if(features.has('story')) await require('./story-chrome.cjs')({page,name,tap,use,key,dialog,snap,save,frame,walk,door})

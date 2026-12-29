@@ -1,0 +1,23 @@
+namespace brightwickcore
+
+test "cottage landmarks face the plaza and both side paths below the eaves" {
+    let m = mesh()
+    courtyard(mut m,false,0)
+    for x in [-7.0f32,0.0,7.0] {
+        let z: f32 = if x == 0.0 { -8.0 } else { -7.0 }
+        let tint: u32 = if x < 0.0 { 0x648bff } else if x == 0.0 { 0x3847cc } else { 0x8555cb }
+        let front = false
+        let left = false
+        let right = false
+        for v in m.vertices {
+            if v.rgba & 0xffffff != tint { continue }
+            assert v.y > 0.85 && v.y < 2.7
+            if v.z > z+2.05 && (v.x-x).abs() < 2.0 { front = true }
+            if (v.z-z).abs() < 0.55 {
+                if v.x < x-2.35 { left = true }
+                if v.x > x+2.35 { right = true }
+            }
+        }
+        assert front && left && right
+    }
+}
