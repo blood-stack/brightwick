@@ -25,7 +25,7 @@ class FakeElement {
     this.children = []
     this.parentElement = null
     this.attributes = {}
-    this.style = {}
+    this.style = {setProperty(){}}
     this.listeners = new Map()
     this.textContent = ''
     this.className = ''
@@ -100,6 +100,7 @@ function host(options = {}) {
     closes: 0,
     save() { this.saves++; return options.write === false ? false : true },
     close() { this.closes++; handle.dispose() },
+    model(family,id) { return {family,id} },
     choose() {},
     allowed() { return true },
     preview() {},
@@ -453,3 +454,35 @@ for (let actor = 0; actor < 4; actor++) {
   assert.notEqual(request.textContent, offer)
   assert.equal(ctx.bag.meal, 1)
 }
+
+// All 41 recipes must show a prepared meal, even after using the last catch.
+const foods=['snowberry','pine','honey','flower','vegetable','fish']
+const served=new Set()
+const plates={
+  'honey,snowberry':8,'honey,pine,snowberry':9,'pine,snowberry':10,
+  'fish,vegetable':11,'flower,honey':12,'fish,pine':13,'honey,pine':14
+}
+let combinations=0
+for(let mask=1;mask<64;mask++){
+  const used=foods.filter((_,i)=>mask & (1<<i))
+  if(used.length>3)continue
+  const {handle,root}=host({bag:{flower:1,vegetable:1,fish:1,meal:0}})
+  find(root,'cook-chip-snowberry').dispatch('click')
+  for(const id of used)find(root,'cook-chip-'+id).dispatch('click')
+  start(handle)
+  inZone(handle,clock())
+  find(root,'cook-action').dispatch('click')
+  const data={camera:new Float32Array(16)}
+  handle.view(data,390,844)
+  const key=used.sort().join(',')
+  const {mesh}=data.parts[1]
+  assert.equal(mesh.family,'kitchen')
+  assert.ok(mesh.id>=8 && mesh.id<=14,'unprepared ingredients on plate '+key)
+  if(key in plates)assert.equal(mesh.id,plates[key],key)
+  served.add(mesh.id)
+  handle.dispose()
+  combinations++
+}
+assert.equal(combinations,41)
+assert.equal(served.size,7)
+console.log('Served all 41 recipes across seven prepared meals')

@@ -1,0 +1,23 @@
+namespace brightwickcore
+
+test "finished suppers share the kitchen plate and keep distinct silhouettes" {
+    let heights = [0.405f32,0.47,0.414,0.474,0.284,0.38]
+    for kind in 0i32..6i32 {
+        let m = mesh()
+        supper(mut m,kind)
+        assert m.indices.len() > 576 && m.indices.len() < 6300
+        let rim = false
+        let base = false
+        let top = 0.0f32
+        for v in m.vertices {
+            assert v.x >= -0.425 && v.x <= 0.425 && v.z >= -0.425 && v.z <= 0.425
+            assert v.y >= -0.0001 && v.y <= 0.58
+            if v.y < 0.001 { base = true }
+            if v.x >= 0.409 && v.y < 0.1 { rim = true }
+            if v.y > top { top = v.y }
+        }
+        assert base && rim
+        let expected = heights[kind.to_u64()]
+        assert top > expected - 0.035 && top < expected + 0.035
+    }
+}

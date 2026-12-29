@@ -146,4 +146,12 @@ A variable-frame Wasm replay of 36 input schedules for each walker hit four stal
 
 ## Serving the requested dish
 
-The Chrome meal test correctly counted Snowcap Breakfast Buns and Harry’s thanks but showed a jar of honey. The first kitchen set had a single finished dessert and displayed the first ingredient for other recipes. The memory lookup found no directly related incident. The next kitchen pass will connect the six supper models and assert the drawn plate choice for every supported ingredient combination, before the combined cooking preview is sent.
+The Chrome meal test correctly counted Snowcap Breakfast Buns and Harry’s thanks but showed a jar of honey. The first kitchen set had a single finished dessert and displayed the first ingredient for other recipes. The memory lookup found no directly related incident. The stove now loads the finished plate once at service, using the original ingredients even if the last supply was spent. The model check failed on raw snowberries and unknown model 9 before integration. All 41 combinations now return prepared plates, all seven plate variants have distinct geometry and the Chrome captures show the intended iced buns.
+
+### Short phone layout
+
+The new 568 × 320 gap check caught a 12 px overlap between the next order and Harry’s thank-you message. Stacking both on the right rail left too little space for long names. The screenshot confirmed that the last word of the order was obscured. The next request now uses the free upper left corner in landscape after service. All five viewport checks pass, including a bound on the free space between request and feedback.
+
+## Restored paths at doorways
+
+The independent cell audit found that the saved path filter admits tiles on the right threshold (7, −4) and other cells blocked by the engine for new placements. A tile is traversable, but can hide the door landing. A similar discrepancy at the kitchen fixtures warrants a loaded-layout test with real furniture. Reproduce both against live Wasm during editor integration and apply the same restrictions on load and edit. Neither memory search found a project-specific fix.

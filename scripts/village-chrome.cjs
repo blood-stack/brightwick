@@ -448,6 +448,9 @@ async function play(page, name) {
     const guest=['Harry','Kevin','Helen','Filippe'][walker]
     assert.ok((await page.locator('.cook-note').textContent()).includes(guest+' · “Thank'))
     await snap('guest')
+    const gap=await page.evaluate(()=>document.querySelector('.cook-bar').getBoundingClientRect().top-
+      document.querySelector('.cook-request').getBoundingClientRect().bottom)
+    assert.ok(gap>=5,'leave space between the next guest and the served dish controls, gap '+gap)
     await use('.cook-change')
     await frame()
     assert.equal(await page.evaluate(()=>brightwick.props),7,'change the next meal on the 3D board')

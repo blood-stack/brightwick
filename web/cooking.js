@@ -94,6 +94,17 @@ function dishName(ids) {
   return cleanName(name)
 }
 
+function plate(ids) {
+  const key=recipeKey(ids)
+  if(key==='honey,snowberry') return 8
+  if(key==='honey,pine,snowberry') return 9
+  if(key==='flower,honey') return 12
+  if(key==='fish,pine' || key==='fish,honey,vegetable') return 13
+  if(ids.includes('fish') || ids.includes('vegetable')) return 11
+  if(ids.includes('flower') || ids.includes('snowberry')) return 10
+  return 14
+}
+
 const STARS = ['', '★☆☆', '★★☆', '★★★']
 
 export function open(ctx) {
@@ -133,13 +144,14 @@ export function open(ctx) {
     return node
   }
 
-  const models=ctx.model && Array.from({length:9},(_,id)=>ctx.model('kitchen',id))
+  const models=ctx.model && Array.from({length:8},(_,id)=>ctx.model('kitchen',id))
   const panel = make('div', 'cook')
   const chef = make('strong', 'cook-chef spoken', CHEFS[ctx.actor] ?? CHEFS[0])
   const guestFace = make('canvas','cook-guest')
   guestFace.setAttribute('aria-hidden','true')
   const pot = make('button','cook-pot')
   pot.type='button'
+  let supper
   pot.addEventListener('click',()=>phase==='cooking' ? stop() : start())
   const request = make('button', 'cook-request')
   request.type = 'button'
@@ -384,6 +396,10 @@ export function open(ctx) {
     if (!picks.size) picks.add('snowberry')
     recipeBook.unshift({name, ingredients: used.slice(0, 3), stars})
     recipeBook.splice(RECIPE_LIMIT)
+    if(models){
+      const id=plate(used)
+      supper=models[id]??=ctx.model('kitchen',id)
+    }
     phase = 'done'
     hot = false
     note = `${STARS[stars]} ${name} · ${thanks || (stars === 3 ? 'Perfect stir!' : 'Aim for gold.')}`
@@ -471,9 +487,7 @@ export function open(ctx) {
     } else {
       parts.push(modelAt(models[7],-3,.84,-1.60))
       if(served) {
-        const meal=recipeBook[0]
-        const id=meal.name==='Snowberry Honey Cakes' ? 8 : IDS.indexOf(meal.ingredients[0])
-        parts.push(modelAt(models[id],-3,.84,-1.6,1.65))
+        parts.push(modelAt(supper,-3,.84,-1.6,1.65))
       } else IDS.forEach((id,i)=>{
         const x=-3+(i%3-1)*1.12,z=i<3?-2.03:-1.17
         parts.push(modelAt(models[i],x,.84+(picks.has(id)?.07:0),z,available(id)?1:.82))

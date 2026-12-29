@@ -85,6 +85,7 @@
     .cook-bar,.cook-request{width:166px;left:auto;right:max(10px,env(safe-area-inset-right));translate:none;padding:9px}
     .cook-bar{bottom:max(13px,env(safe-area-inset-bottom))}
     .cook-request{top:73px;padding:5px;gap:4px}
+    .cook[data-step=done] .cook-request{top:max(13px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));right:auto}
     .cook-guest{width:36px;height:36px}
     .cook-dish-name{font-size:16px}
     .cook-actions{flex-direction:column}

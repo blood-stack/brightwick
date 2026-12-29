@@ -30,6 +30,8 @@ priv fn ptr<T>(base: u32, offset: u32) -> std.ffi.MutPtr<T> needs { std.Unsafe }
         brightwickcore.garden_tool(mut m,kind)
     } else if family == 1 && kind >= 0 && kind < 9 {
         brightwickcore.kitchen_prop(mut m,kind)
+    } else if family == 1 && kind >= 9 && kind < 15 {
+        brightwickcore.supper(mut m,kind-9)
     } else { return 0 }
     let nv = m.vertices.len().to_u32()
     let ni = m.indices.len().to_u32()
