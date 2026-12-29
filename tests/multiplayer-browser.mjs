@@ -4,15 +4,24 @@ import {tmpdir} from 'node:os'
 import {host} from '../scripts/multiplayer.mjs'
 const {chromium}=await import(process.env.PLAYWRIGHT_MODULE||'playwright')
 const dir=mkdtempSync(tmpdir()+'/village-')
-const server=host(dir)
+const code='a-test-only-village-code'
+const server=host(dir,code)
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve))
 const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
 const errors=[]
 async function open(name,mobile=false){
   const page=await browser.newPage({viewport:mobile?{width:390,height:760}:{width:680,height:480},hasTouch:mobile})
   page.on('pageerror',e=>errors.push(e.message))
-  page.on('response',r=>{if(r.status()>=400 && r.status()!==403) errors.push([r.status(),r.url()])})
+  page.on('response',r=>{if(r.status()>=400 && ![401,403].includes(r.status())) errors.push([r.status(),r.url()])})
   await page.goto('http://127.0.0.1:'+server.address().port+'/'+name+'?bench')
+  const input=page.getByLabel('Private access code')
+  if(!mobile){
+    await input.fill('incorrect')
+    await page.getByRole('button',{name:'Join village'}).click()
+    await page.getByText('Incorrect code. Try again.').waitFor()
+  }
+  await input.fill(code)
+  await page.getByRole('button',{name:'Join village'}).click()
   await page.waitForFunction(()=>window.brightwick?.ready)
   assert.equal(await page.evaluate(()=>brightwick.player),Number(name==='helen'))
   assert.equal(await page.evaluate(()=>localStorage.getItem('brightwick.village')),null)

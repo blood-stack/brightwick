@@ -24,3 +24,13 @@ The server test passed including stale-session rejection and restart. The full s
 - [x] Verify the regression, multiplayer suite, Chrome and the private host. Reload clients for activation. Revert the client change to roll back.
 
 The six-frame movement regression failed before the change and passed afterward, including a U-turn, a stop and room transitions. Server tests, four Chrome contexts and the full Blood 0.0.25 suite passed. Both role URLs returned HTTP 200 and the private host served the exact client file. The blend adds up to 200 ms of visual delay. No physical device frame rate was measured.
+
+## Public links with private access
+
+Kevin authorized publishing both role links under /brightwick/ with one shared code. Preserve the current host, save, private links and solo root. The private host will serve an additional loopback endpoint only with a strong code file present. Funnel exposes only this endpoint on 8443. Vercel relays same-origin POSTs to the configured HTTPS host. Keep the code out of URLs, persistent browser storage, logs and Git.
+
+- [x] Test missing and invalid codes, valid entry, token reuse, takeover and restricted routes before enabling ingress.
+- [x] Add code entry and role routing, then run server, Chrome, motion and release checks.
+- [ ] Check production through Bloodstack, including rejected access and both roles. Disable the dedicated Funnel port to withdraw public access. Leave private Serve 443 intact.
+
+Release v2.2.0 supersedes the trial-only restriction. The unprotected server originally returned 200 to an empty claim. The authenticated host now returns 401 without the code. Both public ingress addresses rejected unauthenticated requests. The motion, role, relay, server, four-context Chrome and full Blood 0.0.25 suites passed. The Wasm release fingerprint matched. Production checks follow the main push.

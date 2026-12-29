@@ -1,5 +1,10 @@
 # Brightwick changelog
 
+## v2.2.0
+
+- Walk together as Kevin and Helen in a shared village. Use the private code to join on a computer or phone and transfer either walker between devices. Harry Pawter and Filippe remain local companions.
+- Smooth remote movement between network updates. Keep single-player villages separate from the shared save.
+
 ## v2.1.0
 
 - Walk into a lantern-lit tent and choose any of four sleeping bags. Sleep together for 15 seconds and wake outside at night or in the morning. Repeat whenever you like.
