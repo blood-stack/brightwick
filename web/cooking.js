@@ -5,9 +5,9 @@ const INGREDIENTS = [
   {id: 'snowberry', label: 'snowberry', blurb: 'always in the pantry'},
   {id: 'pine', label: 'pine nut', blurb: 'always in the pantry'},
   {id: 'honey', label: 'honey', blurb: 'always in the pantry'},
-  {id: 'flower', label: 'frost petal', blurb: 'from the greenhouse'},
-  {id: 'vegetable', label: 'turnip', blurb: 'from the greenhouse'},
-  {id: 'fish', label: 'pond fish', blurb: 'from the pond'},
+  {id: 'flower', label: 'frost petal', blurb: 'Greenhouse'},
+  {id: 'vegetable', label: 'turnip', blurb: 'Greenhouse'},
+  {id: 'fish', label: 'pond fish', blurb: 'Pond'},
 ]
 
 const IDS = INGREDIENTS.map(item => item.id)
@@ -38,6 +38,8 @@ const SPECIALS = {
 const recipeKey = ids => [...ids].sort().join(',')
 const LEAD = ['fish', 'vegetable', 'flower', 'honey', 'pine', 'snowberry']
 const CHEFS = ['Kevin', 'Helen', 'Filippe', 'Harry']
+const ORDERS = ['pine,snowberry', 'honey,pine', 'honey,pine,snowberry', 'honey,snowberry']
+const THANKS = ['Thanks! I saved you a seat.', 'Thank you! Just like home.', 'Thanks! I’ll take some on my walk.', 'Thank you! Can I have seconds?']
 const ROUNDS = [0.62, 0.38, 0.75, 0.45, 0.55]
 const PERIOD = 4000
 const HALF = 0.13
@@ -144,7 +146,9 @@ export function open(ctx) {
   let target = ROUNDS[0]
   let hot = false
   let disposed = false
-  let note = 'Pick a fixing, light the stove, then stir into the golden band.'
+  let note = ''
+  const order = () => ORDERS[state.meals % ORDERS.length]
+  const guest = () => ((ctx.actor ?? 0) + 1 + state.meals % 3) % CHEFS.length
 
   const make = (tag, className, text) => {
     const node = doc.createElement(tag)
@@ -160,14 +164,26 @@ export function open(ctx) {
   art.innerHTML = STOVE
   const intro = make('div', 'cook-intro')
   const chef = make('strong', 'cook-chef', '')
-  const sub = make('div', 'cook-sub', 'Choose up to three fixings, then stop the ladle in the golden band.')
+  const sub = make('div', 'cook-sub', 'Pick up to three ingredients.')
   intro.append(chef, sub)
   const badge = make('div', 'cook-badge', '')
-  hero.append(art, intro, badge)
+  intro.append(badge)
+  hero.append(art, intro)
 
-  const pantry = make('div', 'cook-group-label', 'Always in the pantry')
+  const request = make('button', 'cook-request')
+  request.type = 'button'
+  request.addEventListener('click', () => {
+    if (disposed || phase === 'cooking') return
+    picks.clear()
+    for (const id of order().split(',')) picks.add(id)
+    note = 'Ready to cook.'
+    sync()
+    action.focus?.()
+  })
+
+  const pantry = make('div', 'cook-group-label', 'Free pantry')
   const strip = make('div', 'cook-picks')
-  const basketLabel = make('div', 'cook-group-label', 'From your basket')
+  const basketLabel = make('div', 'cook-group-label', 'Basket')
   const basket = make('div', 'cook-picks cook-picks-bag')
   const chips = new Map()
   for (const item of INGREDIENTS) {
@@ -223,7 +239,7 @@ export function open(ctx) {
   recipes.className = 'cook-recipes'
   shelf.append(shelfTitle, shelfHint, recipes)
 
-  panel.append(hero, pantry, strip, basketLabel, basket, dish, lane, actions, noteLine, shelf)
+  panel.append(hero, request, pantry, strip, basketLabel, basket, dish, lane, actions, noteLine, shelf)
   root.replaceChildren(panel)
 
   // --- rendering -----------------------------------------------------------
@@ -243,6 +259,8 @@ export function open(ctx) {
 
   function sync() {
     picksView = [...picks]
+    request.textContent = `Prepare ${dishName(order().split(','))} for ${CHEFS[guest()]}`
+    request.setAttribute('aria-pressed', String(recipeKey(picks) === order()))
     panel.className = phase === 'cooking' ? 'cook is-cooking' : 'cook'
     const previous = best[recipeKey(picks)]
     dishLabel.textContent = previous ? `Best ${STARS[previous]}` : 'New recipe'
@@ -256,7 +274,7 @@ export function open(ctx) {
       entry.chip.setAttribute('aria-pressed', String(picks.has(id)))
       if (BASKET[id]) {
         const count = bagCount(BASKET[id])
-        entry.note.textContent = count ? `${count} in the basket` : INGREDIENTS.find(item => item.id === id).blurb
+        entry.note.textContent = count ? `${count} left` : INGREDIENTS.find(item => item.id === id).blurb
       }
     }
     dish.replaceChildren(dishLabel, make('strong', 'cook-dish-name', picks.size ? dishName(picksView) : 'Choose ingredients or start with snowberry'))
@@ -269,8 +287,8 @@ export function open(ctx) {
     recipes.replaceChildren()
     const keys = Object.keys(best)
     shelfTitle.textContent = `Recipe book · ${keys.length} / 41`
-    shelfHint.textContent = 'Best stirs stay in your book. Aim for the center for three stars.'
-    if (!keys.length) recipes.append(make('li', 'cook-empty', 'Nothing simmering yet. Your first dish lands here.'))
+    shelfHint.textContent = 'Your best ratings'
+    if (!keys.length) recipes.append(make('li', 'cook-empty', 'Serve a dish to save its recipe.'))
     else for (const key of keys.reverse()) {
       const ids = key.split(',')
       const missing = ids.filter(id => !available(id))
@@ -331,7 +349,7 @@ export function open(ctx) {
     if (phase === 'cooking' || disposed || !available(id)) return
     if (picks.has(id)) picks.delete(id)
     else if (picks.size < 3) picks.add(id)
-    note = picks.size === 3 ? 'Three ingredients selected. Remove one to swap.' : 'Aim for the center of the gold band for three stars.'
+    note = picks.size === 3 ? 'Full. Tap one to swap.' : ''
     sync()
   }
 
@@ -345,7 +363,7 @@ export function open(ctx) {
     elapsed = 0
     last = undefined
     hot = false
-    note = 'Tap Stir and serve when the marker reaches gold.'
+    note = 'Stir on gold.'
     sync()
     root.closest?.('dialog')?.scrollTo(0, 0)
     paint()
@@ -380,6 +398,7 @@ export function open(ctx) {
       if (!left) picks.delete(id)
     }
     const name = dishName(used)
+    const thanks = recipeKey(used) === order() ? `${CHEFS[guest()]} · “${THANKS[guest()]}”` : ''
     state.meals = Math.min(MEAL_LIMIT, state.meals + 1)
     bag.meal = Math.min(MEAL_LIMIT, bagCount('meal') + 1)
     const key = recipeKey(used)
@@ -391,7 +410,7 @@ export function open(ctx) {
     recipeBook.splice(RECIPE_LIMIT)
     phase = 'done'
     hot = false
-    note = `${CHEFS[ctx.actor] ?? CHEFS[0]} serves ${name}. ${STARS[stars]} ${stars === 3 ? 'A perfect stir.' : 'Try the center for three stars.'}`
+    note = `${STARS[stars]} ${name} · ${thanks || (stars === 3 ? 'Perfect stir!' : 'Aim for gold.')}`
     save()
     sync()
     paint()
@@ -404,7 +423,7 @@ export function open(ctx) {
     phase = 'idle'
     elapsed = 0
     hot = false
-    note = 'You step back from the stove. Nothing was lost.'
+    note = 'Ingredients saved.'
     sync()
     paint()
     action.focus?.()

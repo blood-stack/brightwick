@@ -25,3 +25,13 @@ test "green turnip leaves sit on the stove prep board" {
     }
     assert leafy
 }
+
+test "range hood carries a raised brass crest" {
+    let m = mesh()
+    range(mut m)
+    let crest = false
+    for v in m.vertices {
+        if v.y > 2.4 && v.y < 2.7 && v.z > -3.15 && v.x > -3.2 && v.x < -2.8 { crest = true }
+    }
+    assert crest
+}

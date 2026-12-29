@@ -255,6 +255,10 @@ async function play(page, name) {
   if(run('cooking')){
     await walk(page,[-2.96,1.15],[-2.96,-1.72])
     await use('#action')
+    await snap('pantry')
+    const visible=await page.locator('.cook-action').evaluate(b=>
+      b.getBoundingClientRect().bottom<=b.closest('dialog').getBoundingClientRect().bottom-4)
+    assert.ok(visible,'the stove must be reachable without scrolling past the pantry')
     await use('.cook-chip-honey')
     await use('.cook-action')
     await snap('stove')
@@ -271,11 +275,19 @@ async function play(page, name) {
     await use('.cook-action')
     assert.equal((await save()).bag.meal,2)
     assert.equal((await save()).cooking.recipes[1].name,(await save()).cooking.recipes[0].name)
+    await use('.cook-request')
+    await use('.cook-action')
+    await page.waitForFunction(()=>document.querySelector('.cook-track.is-hot'))
+    await use('.cook-action')
+    assert.equal((await save()).bag.meal,3)
+    assert.equal((await save()).cooking.recipes[0].name,'Snowcap Breakfast Buns')
+    assert.match(await page.locator('.cook-note').textContent(),/Harry.*seconds/)
+    await snap('guest')
     await use('.cook-action')
     await key('Escape')
     await use('#action')
     await use('#cancel')
-    console.log(name,'cooked with honey, recorded a recipe, restarted and cancelled')
+    console.log(name,'cooked with honey, repeated, fulfilled a request, heard thanks and cancelled')
   }
   if(run('decorating')){
     await use('#edit')

@@ -431,3 +431,25 @@ assert.deepEqual(restore({best: {'fish,fish': 3, bogus: 1, pine: -1}}), fresh)
   assert.deepEqual(handle.frame(0).picks, ['snowberry'])
 }
 console.log('Cooking timings, combinations, best ratings, baskets, saves and all four walkers passed')
+
+for (let actor = 0; actor < 4; actor++) {
+  const {root, ctx, handle} = host({actor})
+  const request = find(root, 'cook-request')
+  assert.ok(request)
+  const offer = request.textContent
+  const guest = names[(actor + 1) % names.length]
+  assert.ok(offer.includes(guest))
+  assert.deepEqual(handle.frame(0).picks, ['snowberry'])
+  request.dispatch('click')
+  assert.equal(handle.frame(0).phase, 'idle')
+  assert.ok(handle.frame(0).picks.every(id => ['snowberry','pine','honey'].includes(id)))
+  start(handle)
+  find(root, 'cook-cancel').dispatch('click')
+  assert.equal(request.textContent, offer)
+  start(handle)
+  inZone(handle, clock())
+  find(root, 'cook-action').dispatch('click')
+  assert.ok(find(root, 'cook-note').textContent.includes(guest))
+  assert.notEqual(request.textContent, offer)
+  assert.equal(ctx.bag.meal, 1)
+}
