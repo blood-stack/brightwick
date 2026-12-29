@@ -1,0 +1,31 @@
+namespace brightwickcore
+
+test "conservatory keeps a snow covered entrance within the village budget" {
+    let m = mesh()
+    conservatory(mut m,0.0,0.0)
+    assert m.indices.len()/3 <= 1872
+    let canopy = false
+    for v in m.vertices {
+        if v.z > 2.35 && v.y > 2.4 && v.rgba & 0xffffff == 0xfffaf1 { canopy = true }
+    }
+    assert canopy
+}
+
+test "six marked planters leave their planting centers open" {
+    let m = mesh()
+    potting_room(mut m)
+    for x in [-2.0f32,0.0,2.0] {
+        for z in [-2.0f32,0.0] {
+            let marker = false
+            for v in m.vertices {
+                if (v.x-x).abs() < 0.5 && (v.z-z).abs() < 0.5 {
+                    if v.y > 0.8 { marker = true }
+                    if (v.x-x).abs() < 0.15 && (v.z-z).abs() < 0.15 { assert v.y < 0.64 }
+                }
+            }
+            assert marker
+            blossom(mut m,x,0.63,z,0xffcb72,true)
+        }
+    }
+    assert m.indices.len()/3 < 7000
+}

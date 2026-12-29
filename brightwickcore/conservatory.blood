@@ -22,6 +22,16 @@ fn conservatory(mut m: Mesh, x: f32, z: f32) {
         for j in 1..4 {
             board(mut m,x+j.to_f32()*0.74*side,1.54,face,0.09,1.84,0.12,MOSS)
         }
+        // Snow catches against the glazing bars and collects over the porch.
+        for j in 0..4 {
+            let drift = 0.32+0.16*((j+1)%3).to_f32()
+            part(mut m,0,x+(2.27-drift*0.42)*side,2.50+drift*0.25,z-1.42+j.to_f32()*0.945,drift,0.09,0.80,0.0,0.0,-0.53*side,0xf1faff,0)
+        }
+        board(mut m,x+1.14*side,3.13,z,0.055,0.08,3.91,MOSS)
+        part(mut m,0,x+0.46*side,2.58,face+0.25,1.11,0.14,0.80,0.0,0.0,-0.42*side,MOSS,17)
+        part(mut m,0,x+0.46*side,2.67,face+0.25,1.14,0.10,0.84,0.0,0.0,-0.42*side,0xf1faff,0)
+        part(mut m,0,x+0.74*side,2.16,face+0.25,0.08,0.57,0.08,0.78,0.0,0.0,BRASS,0)
+        part(mut m,0,x+0.97*side,2.83,face+0.045,1.42,0.075,0.10,0.0,0.0,-0.53*side,MOSS,17)
         lamp(mut m,x+0.96*side,2.02,face+0.15)
         board(mut m,x+1.46*side,0.68,face+0.15,1.18,0.29,0.32,CEDAR)
         for j in 0..4 {
@@ -31,11 +41,24 @@ fn conservatory(mut m: Mesh, x: f32, z: f32) {
         }
     }
     board(mut m,x,3.76,z,0.33,0.18,4.08,0xf4fcff)
+    for end in [-1.0f32,1.0] {
+        board(mut m,x,3.96,z+1.91*end,0.085,0.42,0.085,MOSS)
+        part(mut m,5,x,4.21,z+1.91*end,0.20,0.29,0.20,0.0,0.0,0.0,BRASS,0)
+    }
+    part(mut m,2,x,3.16,face+0.06,0.69,0.14,0.69,1.5708,0.0,0.0,MOSS,0)
+    part(mut m,2,x,3.16,face+0.14,0.55,0.04,0.55,1.5708,0.0,0.0,0xffcb69,20)
+    for a in [-0.785f32,0.785] {
+        part(mut m,0,x,3.16,face+0.17,0.55,0.05,0.04,0.0,0.0,a,BRASS,0)
+    }
     board(mut m,x,1.23,face+0.04,1.48,2.46,0.16,MOSS)
-    board(mut m,x,1.12,face+0.15,1.22,2.24,0.08,0xcb7744)
+    board(mut m,x,1.12,face+0.15,1.22,2.24,0.08,0x377974)
     part(mut m,0,x,1.56,face+0.2,0.92,0.96,0.06,0.0,0.0,0.0,0xffc25b,20)
     board(mut m,x,1.56,face+0.24,0.06,1.02,0.05,MOSS)
     board(mut m,x,1.56,face+0.24,0.95,0.06,0.05,MOSS)
+    for side in [-1.0f32,1.0] {
+        board(mut m,x+0.245*side,0.60,face+0.2,0.42,0.66,0.06,CEDAR)
+        board(mut m,x+0.56*side,1.15,face+0.2,0.06,2.16,0.06,BRASS)
+    }
     part(mut m,5,x+0.4,0.92,face+0.26,0.15,0.15,0.15,0.0,0.0,0.0,BRASS,0)
     board(mut m,x,0.065,face+0.2,1.62,0.13,0.6,0xb4a090)
     board(mut m,x+1.55,3.76,z-0.8,0.34,2.08,0.34,MOSS)
@@ -45,15 +68,70 @@ fn conservatory(mut m: Mesh, x: f32, z: f32) {
 priv fn potting_room(mut m: Mesh) {
     for y in [1.52f32,2.53] { board(mut m,0.0,y,-3.88,10.0,0.075,0.15,MOSS) }
     board(mut m,0.0,0.68,-3.58,9.35,0.19,0.72,TIMBER)
-    for j in 0..11 {
-        let x = (j.to_f32()-5.0)*0.84
+    for x in [-4.4f32,-2.2,0.0,2.2,4.4] {
         board(mut m,x,0.33,-3.60,0.13,0.67,0.44,CEDAR)
-        pot(mut m,x,0.78,-3.56,0.52)
-        blossom(mut m,x,1.13,-3.56,if j%2 == 0 { 0xe57082 } else { 0xffc73c },true)
+    }
+    for side in [-1.0f32,1.0] {
+        let x = side*4.12
+        pot(mut m,x,0.78,-3.56,0.67)
+        board(mut m,x,1.52,-3.56,0.11,0.78,0.11,TIMBER)
+        for j in 0..5 {
+            let a = j.to_f32()*1.257
+            let dx = std.f32.sin(a)*0.32
+            let dz = std.f32.cos(a)*0.23
+            let y = 1.94+0.17*(j%2).to_f32()+side*0.14
+            part(mut m,5,x+dx,y,-3.56+dz,0.77,0.83,0.64,0.0,a,0.0,if j%2 == 0 { 0x347954 } else { 0x67a74d },0)
+            part(mut m,5,x+dx*1.38,y-0.09,-3.56+dz*1.85,0.22,0.25,0.22,0.0,0.0,0.0,0xff9826,0)
+        }
+        // Hanging baskets trail down the glass between the lamps.
+        let bx = side*2.06
+        let by = 1.97+side*0.13
+        board(mut m,bx,by+1.12,-3.70,0.08,0.09,0.49,BRASS)
+        for sign in [-1.0f32,1.0] {
+            part(mut m,0,bx+sign*0.13,by+0.67,-3.53,0.027,0.96,0.027,0.0,0.0,sign*0.27,BRASS,0)
+        }
+        pot(mut m,bx,by,-3.53,0.56)
+        for j in 0..7 {
+            let dx = (j.to_f32()-3.0)*0.14
+            part(mut m,5,bx+dx,by+0.34-dx.abs()*0.63,-3.32,0.24,0.49,0.26,0.0,0.0,dx*1.7,if j%2 == 0 { 0x4d9b69 } else { 0xa5ce59 },0)
+        }
+        let fx = side*2.94
+        pot(mut m,fx,0.78,-3.55,0.54)
+        blossom(mut m,fx,1.13,-3.55,if side < 0.0 { 0xeb638c } else { 0xffcd41 },true)
+    }
+    // Seedling flats, with a fan of leaves at each plug.
+    for x in [-1.77f32,0.87] {
+        board(mut m,x,0.90,-3.55,1.37,0.24,0.59,CEDAR)
+        board(mut m,x,1.03,-3.55,1.26,0.04,0.49,0x563728)
+        for i in 0..5 {
+            for side in [-1.0f32,1.0] {
+                let h = 0.34+0.14*(i%3).to_f32()
+                part(mut m,5,x-0.51+i.to_f32()*0.255+side*0.09,1.05+h*0.31,-3.54,0.19,h,0.24,0.0,0.0,-side*0.63,if side < 0.0 { 0x458860 } else { 0x93bf53 },0)
+            }
+        }
+    }
+    // Enamel watering can with a bent bail and flared brass rose.
+    part(mut m,2,-0.43,1.06,-3.54,0.62,0.56,0.56,0.0,0.0,0.0,0x409eab,0)
+    for x in [-0.66f32,-0.20] { board(mut m,x,1.49,-3.54,0.053,0.38,0.053,BRASS) }
+    board(mut m,-0.43,1.67,-3.54,0.51,0.08,0.09,TIMBER)
+    part(mut m,4,-0.90,1.27,-3.52,0.17,0.78,0.17,0.0,0.0,0.86,0x409eab,0)
+    part(mut m,4,-1.20,1.52,-3.52,0.27,0.16,0.27,0.0,0.0,-2.28,BRASS,0)
+    for x in [1.87f32,2.23] {
+        part(mut m,5,x,0.87,-3.50,0.24,0.15,0.40,0.0,0.0,0.0,0xa7c4cb,0)
+        part(mut m,2,x,1.17,-3.67,0.085,0.62,0.085,-0.43,0.0,0.0,TIMBER,0)
     }
     for x in [-2.0f32,0.0,2.0] {
         for z in [-2.0f32,0.0] {
             pot(mut m,x,0.0,z,0.94)
+            let glaze = if x < 0.0 { 0x408988u32 } else if x > 0.0 { 0x925774u32 } else { 0xe6a548u32 }
+            part(mut m,2,x,0.35,z,0.89,0.15,0.89,3.141593,0.0,0.0,glaze,0)
+            board(mut m,x+0.24,0.79,z-0.24,0.05,0.38,0.05,CEDAR)
+            board(mut m,x+0.24,0.98,z-0.24,0.29,0.18,0.048,0xffe3a6)
+            board(mut m,x+0.24,0.98,z-0.21,0.18,0.05,0.02,glaze)
+            for j in 0..5 {
+                let a = j.to_f32()*1.257+x+z
+                part(mut m,5,x+0.29*std.f32.sin(a),0.621,z+0.29*std.f32.cos(a),0.097,0.046,0.072,0.0,a,0.0,if j%2 == 0 { 0xb2764b } else { 0x895138 },0)
+            }
         }
     }
 }
