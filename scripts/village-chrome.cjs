@@ -92,6 +92,7 @@ async function play(page, name) {
     assert.ok(models.every(model=>model.length>2000),'rendered actor pixels')
     await snap('wheel')
     await key('ArrowRight')
+    assert.match(await dialog.locator('.blurb').textContent(),/Kevin, come see/)
     await key('Enter')
     assert.equal((await save()).actor,1)
     await key('c')

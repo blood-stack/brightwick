@@ -50,6 +50,8 @@ Each row defines the sole value of `{{worker}}`, the branch, worktree, preview p
 
    Model pass on 2bfb1d6 shaped both knits, adjusted hands, Kevin’s nose and Helen’s hair, rounded Filippe’s body, detailed his cap and fitted Harry’s cuffs and dark paw pads. Both new mesh tests failed first. Blood check, 91 release tests, Wasm refresh, Node suite and Vercel dry run passed. Chrome switched and moved all four on desktop, portrait and landscape. Courtyard dropped from 95,792 to 95,480 triangles across 32 groups. Integrated visual review remains with the coordinator.
 
+   Second pass on 029a8a9 refined cuffs, fingers, laces, Helen’s flower, Filippe’s pin and Harry’s expression. The wheel now uses greeting(speaker, listener, bag) with numeric IDs and reacts to vegetables, flowers, fish and meals. New greeting and wrist checks failed first. Blood check, 95 release tests, Wasm refresh, Node suite and Vercel dry run passed. Chrome switched all walkers on desktop and touch, including 320×568 with reduced motion and no scrolling. Courtyard measured 95,960 triangles (+24) across 32 groups.
+
 ### Worker prompt
 
 **Target.** A bounded feature for the active Astra low model. The raw inputs are the gameplay contract above and web/style.css. Test real state transitions, including cancellation and malformed saves. Chrome play and the focused test judge completion.
@@ -132,3 +134,5 @@ The user requested an open-asset search before every modeling pass. Poly Haven�
 Greenhouse 07ff433 (9/8/9/9/9 = 44) passed planting, watering, harvesting Turnip, crossing Rose and Frostbell, growing Aurora and completing the bouquet in all three Chrome layouts. The protected Vercel preview matched Wasm, CSS and JavaScript. Improve the distinct 3D shapes of ripe plants, show growth away from the pot menu, and make singular counts read naturally.
 
 Recipe book 79d55f9 (9/8/9/9/9 = 44) passed Snowberry Honey Cakes, persistent stars, another round and cancellation in all three layouts. The Vercel release matched all checked files. Use the harvested crop’s actual name in the kitchen. Add visible 3D preparation cues and a quicker way to try previous dishes.
+
+Walkers 6dfcfb7 (9/9/9/9/10 = 46) passed a personalized greeting, five real renders for the four identities, select, cancel, movement and persistence on all three layouts. Vercel served the checked modules and Wasm. Next use each speaker’s greeting in courtyard encounters and improve expression and silhouette at play scale.

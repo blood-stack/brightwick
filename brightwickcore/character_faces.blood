@@ -29,6 +29,13 @@ priv fn portrait(mut m: Mesh, id: i32) {
         shape(mut m, 1, s * 115.0 + 22.0, 1514.0, 181.0, 40.0, 238.0, 45.0, 0.0, s * 0.89, 0x613a2e, 0)
         shape(mut m, 1, s * 217.0, 1178.0, 159.0, 57.0, 270.0, 83.0, -0.19, s * 0.19, 0x70402f, 0)
     }
+    // A small winter blossom pinned just above the temple.
+    for i in 0..5 {
+        let a = i.to_f32() * 1.256637
+        shape(mut m, 5, -198.0 + std.f32.sin(a) * 17.0, 1420.0 + std.f32.cos(a) * 17.0,
+            166.0, 33.0, 33.0, 22.0, 0.0, 0.0, 0xc6e8ff, 0)
+    }
+    shape(mut m, 5, -198.0, 1420.0, 151.0, 26.0, 26.0, 76.0, 0.0, 0.0, 0xf5ba4f, 0)
 }
 
 // Follow the cheek curvature so the smile stays flush in profile.

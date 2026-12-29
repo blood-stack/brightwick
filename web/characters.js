@@ -2,12 +2,24 @@
 // No module-load DOM access. The host supplies ctx.root, the clock and storage.
 const names=['Kevin','Helen','Filippe','Harry']
 const slugs=['kevin','helen','filippe','harry']
+const favorites=['vegetable','flower','fish','meal']
 const blurbs=[
-  'Warm sweater, steady boots. Kevin starts every village story.',
-  'Blue wool and a bright laugh. Helen knows the pond by heart.',
-  'A scarf-wrapped seal who slides in on quiet flippers.',
-  'Golden bear, cream muzzle. Harry always sniffs out the stove first.'
+  'Let’s pick something for the soup pot.',
+  'Come see what’s blooming in the snow.',
+  'Race you to the pond! I get to slide.',
+  'Follow my nose. I smell supper!'
 ]
+const replies=[
+  'That’ll go nicely in our soup. I’ll chop!',
+  'A flower! Can I tuck it behind my ear?',
+  'What a catch! Did it put up a fight?',
+  'You cooked! I’ll find us two spoons.'
+]
+
+export function greeting(speaker,listener,bag){
+  const line=bag?.[favorites[speaker]]>0?replies[speaker]:blurbs[speaker]
+  return speaker!==listener&&names[listener] ? names[listener]+', '+line[0].toLowerCase()+line.slice(1) : line
+}
 
 const limit=9999
 
@@ -130,8 +142,12 @@ export function open(ctx){
     const character=cast[focus]
     ctx.portrait(focus,large)
     name.textContent=character.name
-    blurb.textContent=character.blurb
-    status.textContent=character.name+' selected.'
+    blurb.textContent=greeting(focus,actor,ctx.bag)
+    if(!reduced && !settled) large.animate?.(
+      [{transform:'translateY(3%) scale(.96)'},{transform:'translateY(-2%)'},{transform:'none'}],
+      {duration:240,easing:'ease-out'}
+    )
+    status.textContent=character.name+' selected. '+blurb.textContent
     walk.textContent='Walk as '+character.name
     walk.setAttribute('aria-label','Walk as '+character.name)
   }
