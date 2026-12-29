@@ -31,6 +31,10 @@ Kevin authorized publishing both role links under /brightwick/ with one shared c
 
 - [x] Test missing and invalid codes, valid entry, token reuse, takeover and restricted routes before enabling ingress.
 - [x] Add code entry and role routing, then run server, Chrome, motion and release checks.
-- [ ] Check production through Bloodstack, including rejected access and both roles. Disable the dedicated Funnel port to withdraw public access. Leave private Serve 443 intact.
+- [x] Check production through Bloodstack, including rejected access and both roles. Disable the dedicated Funnel port to withdraw public access. Leave private Serve 443 intact.
 
 Release v2.2.0 supersedes the trial-only restriction. The unprotected server originally returned 200 to an empty claim. The authenticated host now returns 401 without the code. Both public ingress addresses rejected unauthenticated requests. The motion, role, relay, server, four-context Chrome and full Blood 0.0.25 suites passed. The Wasm release fingerprint matched. Production checks follow the main push.
+
+Production build aefb77b served both role links and the solo root on both domains. Bloodstack rejected a wrong code for each role, then returned 200 for valid sign-in and session sync. Chrome confirmed both desktop sessions, wrong-code rejection without takeover and both phone-sized handoffs, with no page errors. The private host stayed online. Physical phones and mobile carriers remain untested.
+
+One saved position fell back to the plaza during the live smoke test. The game checks whether a saved spot is clear before resuming. After closing the test clients, the shared save and both original positions matched the pre-release backup byte for byte.

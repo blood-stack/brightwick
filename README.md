@@ -93,7 +93,7 @@ Press **B** and hover, drag or use the arrow keys to try a dance on your walker.
 
 Open [Kevin](https://bloodstack.dev/brightwick/kevin) or [Helen](https://bloodstack.dev/brightwick/helen) on a computer or phone. Enter the shared private code and choose **Join village**. Wi-Fi and mobile data both work without a VPN. The [regular game](https://bloodstack.dev/brightwick/) keeps using its own browser save.
 
-Each walker has one active device. Stop walking for a second before joining as the same person elsewhere. The old screen pauses and the other walker can continue. Reload and enter the code to take control again. Anyone with the code can play either role and change the village. Keep it private.
+Each walker has one active device. Stop walking for a second before joining as the same person elsewhere. The old screen pauses and the other walker can continue. Reload and enter the code to take control again. If the saved spot is blocked, you may return to the plaza. Anyone with the code can play either role and change the village. Keep it private.
 
 ### Hosting the shared village
 
