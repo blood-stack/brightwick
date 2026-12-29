@@ -271,11 +271,18 @@ priv fn view_matrix(g: Game, alpha: f32, aspect: f32, zoom: f32, blend: f32) -> 
     let (s, c) = std.f32.sin_cos(angle)
     let wide = std.f32.min(1.0,std.f32.max(0.0,(zoom-0.3)/1.5))
     if g.room != 0 {
-        let middle = p.scale(std.f32.max(0.18,1.0-zoom*0.64))
-        let center = math.Vec3.new(middle.x,0.82,middle.y)
+        // The default overview frames the entire room even as the camera orbits.
+        // Follow the active visitor only after zooming through that overview.
+        let scale = std.f32.max(0.31,std.f32.min(1.35,zoom/1.27))
+        let follow = std.f32.min(1.0,std.f32.max(0.0,(1.0-scale)*2.0))
+        let center = math.Vec3.new(p.x*follow,1.23-0.31*follow,p.y*follow)
         let eye = center.add(math.Vec3.new(12.0*s,10.6,12.0*c))
         let view = math.Mat4.look_at_rh(eye,center,math.Vec3.Y)
-        let w = std.f32.max(4.55,4.1*aspect)*std.f32.max(0.58,std.f32.min(1.45,zoom))/1.16
+        let walls = 5.43*c.abs()+4.32*s.abs()
+        let stairs = 1.30*c.abs()+5.20*s.abs()
+        let depth = 5.22*s.abs()+4.16*c.abs()
+        let rise = 1.91+depth*0.67
+        let w = std.f32.max(std.f32.max(walls,stairs),rise*aspect)*scale
         let h = w/aspect
         let m = math.Mat4.orthographic_rh_no(-w,w,-h,h,0.1,64.0).mul(view)
         return [m.x_axis.x,m.x_axis.y,m.x_axis.z,m.x_axis.w,

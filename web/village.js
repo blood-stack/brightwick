@@ -24,6 +24,12 @@ export function village(names, pause, portrait) {
   try { storage=window.localStorage } catch { /* Play in memory. */ }
   const data=progress(storage,modules)
   let game, session, room=0, action, scene, camera, prop, x=0, z=3, lastGrowthSave=0
+  let dock, sx=1, sy=1
+  function measure() {
+    dock=dialog.open && dialog.classList.contains('editor') ? dialog.getBoundingClientRect() : null
+  }
+  new ResizeObserver(measure).observe(dialog)
+  addEventListener('resize',measure)
 
   function identify() {
     switcher.querySelector('strong').textContent=names[data.actor]
@@ -66,6 +72,7 @@ export function village(names, pause, portrait) {
     session=undefined
     prior?.dispose?.()
     showCursor(null)
+    dock=null
     if (dialog.open) dialog.close()
     root.replaceChildren()
     root.className=''
@@ -110,6 +117,7 @@ export function village(names, pause, portrait) {
       }
     })
     root.focus({preventScroll:true})
+    measure()
   }
 
   function interact() {
@@ -175,9 +183,24 @@ export function village(names, pause, portrait) {
         lastGrowthSave=now
       }
     },
+    layout(input,touch) {
+      sx=sy=1
+      if(!room) return
+      if(dock) {
+        if(dock.left>innerWidth*.35) sx=(dock.left-8)/innerWidth
+        else sy=(dock.top-8)/innerHeight
+        input[5]=1.27
+      } else if(!touch) sy=Math.max(.8,1-76/innerHeight)
+      input[4]=innerWidth*sx/(innerHeight*sy)
+    },
     update(frame) {
       camera=frame.camera
-      if (session && dialog.classList.contains('editor')) {
+      if (room) {
+        // Draw into the unobstructed rectangle. Picking uses this same projection.
+        for(let i=0;i<16;i+=4) { camera[i]*=sx; camera[i+1]*=sy }
+        camera[12]+=sx-1
+        camera[13]+=1-sy
+      } else if (dock) {
         if (innerWidth<=720 && innerHeight>=innerWidth) camera[13]+=.76
         else { camera[12]-=.22; camera[13]+=.15 }
       }

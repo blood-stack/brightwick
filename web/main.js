@@ -20,7 +20,7 @@ navigator.getBattery?.().then(battery=>{
   battery.addEventListener('chargingchange',update)
   update()
 }).catch(()=>{})
-let dx=0,dz=0,drag=0,camera=cameraZoom(),stickId,orbitId,lastX
+let dx=0,dz=0,drag=0,camera=cameraZoom(),outsideCamera,stickId,orbitId,lastX
 const params = new URLSearchParams(location.search)
 const bench = params.has('bench')
 const metrics = {frames:[],ready:false}
@@ -108,7 +108,7 @@ gear.onclick=()=>settings(panel.hidden)
 addEventListener('pointerdown',e=>{
   if(!panel.hidden && !panel.contains(e.target) && !gear.contains(e.target)) settings(false)
 })
-$('#reset').onclick=()=>{ clear(); camera=cameraZoom(); if(game) try {world.reset()} catch(error){recover(error)} }
+$('#reset').onclick=()=>{ clear(); outsideCamera=undefined; camera=cameraZoom(); if(game) try {world.reset()} catch(error){recover(error)} }
 addEventListener('keydown',e=>{
   if(e.ctrlKey||e.metaKey||e.altKey) return
   if(panel.hidden && world.key(e)) return
@@ -208,10 +208,14 @@ function loop(now) {
     const turn=Math.max(-1,Math.min(1,drag))
     input[3]=held('KeyE')-held('KeyQ')+turn
     if(ticks) drag-=turn
+    // Each interior opens at overview scale, keeping the outdoor zoom for the return.
+    if(world.room && !outsideCamera) { outsideCamera=camera; camera=cameraZoom() }
+    if(!world.room && outsideCamera) { camera=outsideCamera; outsideCamera=undefined }
     input[4]=innerWidth/innerHeight
     const zoom=camera.frame(ms,reducedMotion.matches)
-    input[5]=touch.matches ? Math.max(.42,zoom*(width < height ? .68 : .74)) : zoom
-    input[8]=Number(touch.matches && width > height)
+    input[5]=touch.matches && !world.room ? Math.max(.42,zoom*(width < height ? .68 : .74)) : zoom
+    input[8]=Number(!world.room && touch.matches && width > height)
+    world.layout(input,touch.matches)
     input[6]=level
     input[7]=0
     if(bench && metrics.control) metrics.control(input,now)

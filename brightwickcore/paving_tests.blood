@@ -30,3 +30,14 @@ test "round cobbles and paired pavers keep snow seams and triangle budget" {
         }
     }
 }
+
+test "rotated rug inlays keep one unsplit center at any angle" {
+    for step in 0..8 {
+        let m = mesh()
+        part(mut m,9,0.0,0.034,0.0,0.32,0.004,0.32,0.0,step.to_f32()*0.785398,0.0,0xffdb88,0)
+        assert m.vertices.len() == 9 && m.indices.len() == 24
+        assert m.vertices[0].x == 0.0 && m.vertices[0].z == 0.0
+        let corner = m.vertices[1]
+        assert corner.x*corner.x+corner.z*corner.z > 0.04
+    }
+}

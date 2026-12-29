@@ -13,3 +13,4 @@
 - Measure pickup width on unobstructed snow in Chrome. Counting snowball samples alone cannot establish visibility under footsteps.
 - Lock benchmark quality before warm-up. A shadow-map change adds scenery draws to the first frame and skews a steady-state draw limit.
 - Complete edits before obtaining Wasm frame views. A larger plant can update the shared scene count while the old index view is still bound. Check WebGL errors immediately after growth and before any reload clears them.
+- Fit interiors against the true usable viewport and test every vertex through a turn. The front step extends beyond the room rectangle. Gate material-specific patterns by surface as well as primitive.

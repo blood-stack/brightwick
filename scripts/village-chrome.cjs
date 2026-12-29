@@ -66,6 +66,23 @@ async function play(page, name) {
   const woodLoads=()=>page.evaluate(()=>performance.getEntriesByType('resource')
     .filter(e=>new URL(e.name).pathname.endsWith('/wood-table-001.jpg') && e.decodedBodySize>0).length)
   assert.equal(await woodLoads(),0,'the courtyard starts without interior textures')
+  async function checkInterior(editing) {
+    await frame()
+    const [right,bottom]=await page.evaluate(editing=>{
+      if(!editing) return [innerWidth,innerHeight]
+      const dock=document.querySelector('#activity').getBoundingClientRect()
+      return dock.left>innerWidth*.35 ? [dock.left,innerHeight] : [innerWidth,dock.top]
+    },editing)
+    const points=await page.evaluate(()=>{
+      const m=brightwick.camera
+      const corners=[[-5.13,3.36,-4.1],[5.13,3.36,-4.1],[-5.13,0,4],[5.13,0,4],
+        [-1.2,-.34,4.96],[1.2,-.34,4.96]]
+      return corners.map(([x,y,z])=>[(1+m[0]*x+m[4]*y+m[8]*z+m[12])*innerWidth/2,
+                                      (1-m[1]*x-m[5]*y-m[9]*z-m[13])*innerHeight/2])
+    })
+    for(const [x,y] of points) assert.ok(x>=2 && y>=2 && x<=right-2 && y<=bottom-2,
+      name+' '+(editing?'editor':'walk')+' corner ('+[x,y].map(Math.round)+') outside '+[right,bottom])
+  }
   async function door(room) {
     await use('#reset')
     await frame()
@@ -81,6 +98,7 @@ async function play(page, name) {
       await checkGL('load wood grain')
     }
     await snap(room===1?'greenhouse':'house')
+    await checkInterior(false)
   }
   async function choose(id) {
     await use('#switch')
@@ -293,6 +311,7 @@ async function play(page, name) {
       await use('[data-theme="'+theme+'"]')
       assert.equal((await save()).decorating.theme,theme)
     }
+    await checkInterior(true)
     await snap('themes')
     await use('#cancel')
     await snap('furnished')

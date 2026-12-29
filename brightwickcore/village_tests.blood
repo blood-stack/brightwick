@@ -86,3 +86,24 @@ test "greenhouse has glass roof panels and the stove faces the player" {
         assert lit
     }
 }
+
+test "indoor overview contains all walls, props and steps during a full turn" {
+    for room in [1i32,2] {
+        let g = start()
+        set_room(mut g,room)
+        let m = mesh()
+        interior(mut m,room)
+        for aspect in [0.46f32,1.0,1.78,2.17] {
+            for i in 0..16 {
+                g.angle = i.to_f32()*0.39269908
+                g.old_angle = g.angle
+                let view = camera(g,1.0,aspect,1.27)
+                for v in m.vertices {
+                    let x = view[0]*v.x+view[4]*v.y+view[8]*v.z+view[12]
+                    let y = view[1]*v.x+view[5]*v.y+view[9]*v.z+view[13]
+                    assert x.abs() < 0.99 && y.abs() < 0.99
+                }
+            }
+        }
+    }
+}
