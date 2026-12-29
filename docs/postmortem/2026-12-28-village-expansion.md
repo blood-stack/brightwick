@@ -107,3 +107,15 @@ GitHub reported “Deployment rate limited — retry in 24 hours.” The integra
 The 320 px Chrome greenhouse run as Harry stopped at (−2.45, 2.56) for 16 seconds on the left path after reset. He was facing west despite the northward waypoint. Kevin and Filippe had completed the route. No applicable match came from the memory lookup. Use a headless Wasm input trace to isolate actor routing, movement collision and the snowball before changing the game or its route. The browser reproducer is `SMALL=1 SCREEN=small WALKER=3 node scripts/village-chrome.cjs http://127.0.0.1:3428 greenhouse`.
 
 The Wasm trace repeated this on one, three and six ticks per frame. The snowball stayed at (1.42, 4.33) while Filippe stood about 1.6 m from Harry. The minimum separation between their autonomous routes exceeded the 1.25 m visit and sidestep radius. This explains why walking into the invisible perimeter never made a companion move aside. A controlled plush now uses its body clearance, and two plushes resume their spacing after a switch. The two release tests failed at 2.35 m of lane position and 0.8 m of separation before the change. Both pass with the other 114 tests. The original 320 × 568 run then planted, watered, picked and exited as Harry. Helen completed the same sequence at 568 × 320 with reduced motion. Keep exercising the non-default walkers on real approaches.
+
+## Preview notice
+
+A shell filter inside a temporary JavaScript helper ended its string early, so the parser stopped before it could publish the greenhouse notice. No delivery occurred. Check the previous receipt first and separate the quoted query from the command. The memory search found no directly applicable fix.
+
+After correcting the nested quotes, the helper verified all 31 local, Wi-Fi and Tailscale files twice before one confirmed channel delivery. The deployment check reported a rate limit, so the message contained only the verified local previews.
+
+## Tailor portrait after reload
+
+The portrait Chrome pass on the merged swatches failed only at the last Kevin wheel pixel comparison. All saved outfit IDs matched. Desktop and both compact sizes passed. The memory search returned unrelated PDF guidance. Inspect the portrait rendering and frame readiness before repeating the 390 × 844 case. Preserve exact outfit checks.
+
+Forcing a quality change isolated one real problem. At 320 × 568 on Low the game drew a 347 px portrait after using 384 px on Epic. The portrait host now preserves a 384 px square only during portrait sessions, within the 2× device cap. Epic, High, Medium and Low output identical portrait pixels on the compact profiles. The initial 390 px failure did not recur when explicitly changing quality or in the full rerun. There the drawing surface remained large enough for 384 px. Its exact cause is unconfirmed. Keep the test strict and capture both PNGs in ignored test output for any future mismatch.

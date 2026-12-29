@@ -197,8 +197,11 @@ function loop(now) {
     const level=forced ? metrics.quality : adapt.step(ms,graphics.mode,gpuMs,canScale)
     const over=forced || lowPower ? 1 : adapt.overscale
     // Matched benchmarks use native resolution at quality zero.
-    const ratio=forced && level===0 && !touch.matches ? Math.min(devicePixelRatio,2)
+    const sceneRatio=forced && level===0 && !touch.matches ? Math.min(devicePixelRatio,2)
       : renderRatio(innerWidth,innerHeight,devicePixelRatio,touch.matches,level,over)
+    // Portraits share a 384 px square of the framebuffer. Keep its dimensions
+    // consistent while the wheel or mirror is open, even on Low.
+    const ratio=world.portraits ? Math.max(sceneRatio,Math.min(2,384/Math.min(innerWidth,innerHeight))) : sceneRatio
     canScale=!lowPower && level===0 && ratio<renderRatio(innerWidth,innerHeight,devicePixelRatio,touch.matches,0,1.5)
     const width=Math.max(1,Math.round(innerWidth*ratio)),height=Math.max(1,Math.round(innerHeight*ratio))
     if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height}

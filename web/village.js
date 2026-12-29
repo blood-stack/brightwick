@@ -28,7 +28,7 @@ export function village(names, pause, portrait) {
   try { storage=window.localStorage } catch { /* Play in memory. */ }
   const data=progress(storage,modules)
   let game, session, room=0, action, scene, camera, prop, x=0, z=3, lastGrowthSave=0
-  let fitting, dock, sx=1, sy=1
+  let fitting, dock, sx=1, sy=1, portraits=false
   let rewardTimer
   const pending=[]
   function countStars() {
@@ -109,6 +109,7 @@ export function village(names, pause, portrait) {
     showCursor(null)
     dock=null
     if (dialog.open) dialog.close()
+    portraits=false
     announce()
     root.replaceChildren()
     root.className=''
@@ -141,7 +142,8 @@ export function village(names, pause, portrait) {
     dialog.showModal()
     const actor=data.actor
     session=modules[id].open({
-      root,portrait,state:data[id],bag:data.bag,actor,position:{x,z},save,close,
+      root,state:data[id],bag:data.bag,actor,position:{x,z},save,close,
+      portrait(...args) { portraits=true; portrait(...args) },
       model:game.model, reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches,
       journal:()=>achievements.book(data),
       tryOn(look) {
@@ -196,6 +198,7 @@ export function village(names, pause, portrait) {
     get actor(){return data.actor},
     get room(){return room},
     get active(){return Boolean(session)},
+    get portraits(){return portraits},
     attach(next) {
       game=next
       game.select(data.actor)

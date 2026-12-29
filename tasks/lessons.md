@@ -16,3 +16,4 @@
 - Fit interiors against the true usable viewport and test every vertex through a turn. The front step extends beyond the room rectangle. Gate material-specific patterns by surface as well as primitive.
 - Check both axes of modal scroll overflow at 320 × 568 and 568 × 320. One wrapped title can hide the last button even when every item fits horizontally.
 - Check approach routes with each controlled walker. Autonomous spacing must leave room for visits, and changing walkers mid-visit must let both previous companions keep moving.
+- When verifying character parity, vary graphics quality on the smallest viewport and compare the real pixels after a reload. Record both images on failure.

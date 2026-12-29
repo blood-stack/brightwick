@@ -1,7 +1,7 @@
 // Run after building, with Google Chrome and playwright-core available.
 const {chromium}=require('playwright-core')
 const assert=require('node:assert/strict')
-const {mkdirSync}=require('node:fs')
+const {mkdirSync,writeFileSync}=require('node:fs')
 const url=new URL(process.argv[2])
 url.searchParams.set('bench','')
 const folder='captures/village/checks'
@@ -107,6 +107,20 @@ async function play(page, name) {
     await page.waitForFunction(id=>brightwick.player===id,id)
     assert.equal((await save()).actor,id)
     assert.equal(await dialog.isVisible(),false)
+  }
+  if(features.has('portrait-quality')) {
+    let expected
+    for(const level of [0,5,3,1]){
+      await page.evaluate(q=>{brightwick.quality=q},level)
+      await frame()
+      await key('c')
+      await frame()
+      const wheel=await page.locator('.seat canvas').evaluateAll(nodes=>nodes.map(c=>c.toDataURL()))
+      console.log(name,'graphics',level,await page.evaluate(()=>[document.querySelector('canvas').width,document.querySelector('.seat canvas').width]))
+      expected??=wheel
+      assert.ok(wheel.every((face,i)=>face===expected[i]),'changing graphics quality keeps identical portraits')
+      await key('Escape')
+    }
   }
   if(run('achievements')){
     const count=page.locator('#stars strong')
@@ -492,8 +506,12 @@ async function play(page, name) {
     await page.waitForFunction(()=>window.brightwick?.ready && brightwick.player===3)
     assert.deepEqual((await save()).boutique.wear,clothes)
     await key('c')
-    for(const [id,pixels] of models.entries())
-      assert.ok(await photo('.seat[data-id="'+id+'"] canvas')===pixels,'wardrobe persisted '+id)
+    for(const [id,pixels] of models.entries()) {
+      const loaded=await photo('.seat[data-id="'+id+'"] canvas')
+      if(loaded!==pixels) for(const [phase,source] of Object.entries({pixels,loaded}))
+        writeFileSync(folder+'/'+name+'-look-'+id+'-'+phase+'.png',Buffer.from(source.split(',')[1],'base64'))
+      assert.ok(loaded===pixels,'wardrobe persisted '+id)
+    }
     await snap('outfits')
     await key('Escape')
     await choose(walker)

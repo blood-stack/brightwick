@@ -14,6 +14,7 @@ export function restore(raw) {
 
 export function open(ctx) {
   const {root,state,actor}=ctx
+  root.dataset.walker=String(actor)
   const names=looks[actor]
   let selected=state.wear[actor]
   function add(parent,tag,className,text='') {
@@ -77,7 +78,7 @@ export function open(ctx) {
     buttons.forEach((button,i)=>button.setAttribute('aria-pressed',String(i===id)))
     status.textContent=cast[actor].name+' · '+names[id]
     ctx.tryOn(id)
-    wear.textContent=id===state.wear[actor]?'Keep this look':'Wear this outfit'
+    wear.textContent=id===state.wear[actor]?'Keep':'Wear'
     turn(0)
   }
   preview(selected)

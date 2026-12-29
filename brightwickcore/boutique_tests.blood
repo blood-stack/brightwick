@@ -6,17 +6,33 @@ test "boutique keeps displays inside solid fixtures and fits the room budget" {
     let back = false
     let left = false
     let right = false
+    let center = false
+    let edge = false
+    let petals = false
+    let spool = false
     for v in m.vertices {
-        if v.z < -2.54 {
+        if v.x > -3.44 && v.x < 3.44 && v.z >= -2.54 {
+            assert v.y >= 0.0 && v.y < 0.034
+            assert v.x >= -2.65 && v.x <= 2.65
+            assert v.z >= -2.12 && v.z <= 2.12
+            if v.x > 2.5 { edge = true }
+            if v.x == 0.0 && v.z == 0.0 { center = true }
+            if v.y > 0.023 && v.z > 0.9 && v.z < 1.12 { petals = true }
+        } else if v.z < -2.54 {
             assert v.z >= -3.91 && v.x > -4.75 && v.x < 4.75
             if v.y > 2.0 { back = true }
         } else {
+            if v.x > 3.46 && v.z > -0.45 && v.z < 0.2 && v.y > 1.37 { spool = true }
             assert v.z >= -1.81 && v.z <= 1.21
             assert v.x >= -4.86 && v.x <= 4.86
             assert v.x <= -3.44 || v.x >= 3.44
             if v.x < 0.0 { left = true } else { right = true }
         }
     }
+    assert center && edge && petals && spool
+    let room = mesh()
+    interior(mut room,3)
+    assert room.indices.len() < 48000
     assert back && left && right
     assert m.indices.len() < 42000
 }

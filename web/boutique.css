@@ -20,7 +20,19 @@
   .boutique-look{grid-template-columns:28px 1fr auto;gap:9px;text-align:left}
   .boutique-name{justify-self:start}
   .boutique-look[aria-pressed=true]{background:#ffdb8c;border-color:#77401d;outline:1px dashed #905832;outline-offset:-6px}
-  .boutique-number{border-radius:50%;background:#854054;color:white;line-height:26px;width:26px;text-align:center}
+  [data-walker="0"]{--original:#191921;--first:#245545;--second:#b3442c}
+  [data-walker="1"]{--original:#426fa5;--first:#962547;--second:#463e85}
+  [data-walker="2"]{--original:#241f23;--first:#203c65;--second:#673379}
+  [data-walker="3"]{--original:#f9e6cb;--first:#de9234;--second:#754038}
+  [data-look="1"]{--original:var(--first)}
+  [data-look="2"]{--original:var(--second)}
+  .boutique-number{
+    border-radius:50%;background:var(--original);color:white;line-height:26px;width:26px;text-align:center;
+    box-shadow:0 0 0 1px #774633,inset 0 -3px #40181030
+  }
+  [data-walker="3"] :is([data-look="0"],[data-look="1"]) .boutique-number{color:#41291d}
+  .boutique-look,.boutique-angle{-webkit-tap-highlight-color:transparent}
+  .boutique-angle{background:#fff1cd;color:#854054}
   .boutique-current{color:#5c402b;font-size:12px}
   .boutique-wear{background:#246654;color:#fff9ea;border-color:#194338;box-shadow:0 3px #173e32;font-weight:750}
   .boutique-wear:hover{background:#307b64}
