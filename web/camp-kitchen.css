@@ -1,0 +1,19 @@
+#activity[data-feature="camping"] .camp-kitchen{
+  position:absolute;inset:auto max(10px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));
+  margin:auto;max-width:620px;max-height:48dvh;overflow:auto;overscroll-behavior:contain;
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:10px;
+  background:#fff7e4;color:#41291d;border:2px solid #815138;border-radius:20px;box-shadow:0 4px #613625
+}
+#activity .camp-kitchen :is(h3,p){grid-column:1/-1;text-align:center;margin:0;line-height:1.25}
+#activity .camp-kitchen h3{font:bold 19px Georgia}
+#activity .camp-kitchen p{font-size:14px}
+#activity .camp-kitchen button{min-height:44px;padding:5px 8px;font:bold 15px/1.15 system-ui;touch-action:pan-y}
+#activity .camp-kitchen button:disabled{box-shadow:none;color:#715848;border:1px dashed #997961;background:#f2e6d1;font-size:13px}
+#activity .camp-kitchen :is([data-cook],[data-protein]){
+  color:#fff;background:#23634e;border-color:#164738;box-shadow:0 3px #153d32
+}
+#activity .camp-kitchen [data-cook]{grid-column:1/-1}
+#activity .camp-kitchen [data-cook]+button{grid-column:1/-1;justify-self:center}
+@media(min-width:540px){
+  #activity .camp-kitchen:has([data-recipe]){grid-template-columns:repeat(3,minmax(0,1fr))}
+}
