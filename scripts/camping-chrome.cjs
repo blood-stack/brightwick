@@ -1,0 +1,125 @@
+// Run against a built village with Google Chrome and playwright-core.
+const {chromium}=require('playwright-core')
+const assert=require('node:assert/strict')
+const {mkdirSync}=require('node:fs')
+const url=new URL(process.argv[2])
+url.searchParams.set('bench','')
+const folder='captures/camping'
+mkdirSync(folder,{recursive:true})
+
+async function walk(page,x,z) {
+  await page.evaluate(([x,z])=>{
+    const b=brightwick
+    b.control=input=>{
+      const i=b.player*4, dx=x-b.actors[i], dz=z-b.actors[i+1]
+      const d=Math.hypot(dx,dz)
+      if(d<.22) {
+        b.control=null
+        return
+      }
+      input[0]=dx/d
+      input[1]=dz/d
+      input[2]=Number(d>.65)
+    }
+  },[x,z])
+  try {
+    await page.waitForFunction(()=>!brightwick.control,null,{timeout:16000})
+  } catch(error) {
+    const poses=await page.evaluate(()=>Array.from(brightwick.actors))
+    throw new Error('Blocked walking to '+[x,z]+' at '+JSON.stringify(poses),{cause:error})
+  }
+}
+
+async function hike(page,id) {
+  const errors=[]
+  page.on('pageerror',e=>errors.push(e.message))
+  page.on('console',m=>{
+    if(/INVALID_(OPERATION|VALUE|ENUM)|WebGL.*(error|lost)|GL_OUT_OF_MEMORY/i.test(m.text())) errors.push(m.text())
+  })
+  const tap=selector=>id?page.locator(selector).tap():page.locator(selector).click()
+  const save=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('brightwick.village')))
+  const room=async number=>{
+    await page.waitForFunction(n=>window.brightwick?.ready && brightwick.room===n,number)
+    assert.equal(await page.evaluate(()=>brightwick.player),id)
+  }
+  const use=async()=>{
+    await page.keyboard.press('f')
+    await page.evaluate(()=>new Promise(requestAnimationFrame))
+  }
+  const snap=async step=>{
+    await page.screenshot({path:folder+'/'+id+'-'+step+'.png',scale:'css'})
+    assert.equal(await page.evaluate(()=>document.querySelector('canvas').getContext('webgl2').getError()),0,step)
+    assert.deepEqual(errors,[],step)
+  }
+  const x=id%2?7:-7, site=x<0?'hollow':'ridge', protein=id%2?'tofu':'sausage'
+  await page.goto(url.href)
+  await room(0)
+  await tap('#menu')
+  await tap('#camp')
+  await tap('[data-protein="'+protein+'"]')
+  await room(4)
+  assert.equal((await save()).camping.trip.protein,protein)
+  for(const [z,memory] of [[4,'tracks'],[0,'ice'],[-6,'pine']]) {
+    await walk(page,0,z)
+    await use()
+    assert.ok((await save()).campJournal.seen.includes(memory),memory)
+    if(z===0) await snap('ponds')
+  }
+  await walk(page,x,-6)
+  await walk(page,x,-2)
+  await use()
+  assert.ok((await save()).camping.trip.gathered.includes(x<0?'wood-west':'wood-east'))
+  await walk(page,x,-5)
+  await use()
+  assert.equal((await save()).camping.trip.site,site)
+  await use()
+  assert.equal((await save()).camping.trip.split,true)
+  await use()
+  const lit=await save()
+  assert.equal(lit.camping.trip.lit,true)
+  assert.notEqual(lit.place?.room,4)
+  await snap('family')
+  await page.reload()
+  await room(4)
+  assert.deepEqual((await save()).camping.trip,lit.camping.trip)
+  await use()
+  await tap('[data-recipe="skewers"]')
+  await snap('cooking')
+  for(let i=0;i<4;i++) await tap('[data-cook]')
+  await page.locator('[data-star="0"]').waitFor()
+  assert.equal((await save()).camping.trip.dish,'skewers')
+  for(let i=0;i<4;i++) await tap('[data-star="'+i+'"]')
+  await snap('fire')
+  await tap('#sleep')
+  assert.equal((await save()).camping.trip.morning,true)
+  await page.keyboard.press('g')
+  await room(0)
+  await tap('#menu')
+  await tap('#camp-book')
+  await page.locator('[data-page="sunrise"]').waitFor()
+  const home=await save()
+  assert.equal(home.camping.trip,null)
+  assert.deepEqual(home.campJournal.seen.slice().sort(),['ice','pine','stars','sunrise','supper','tent','tracks'])
+  await snap('journal')
+  console.log('🏕️',id,site,protein,page.viewportSize(),'returned home with seven memories')
+}
+
+;(async()=>{
+  const browser=await chromium.launch({channel:'chrome',headless:true,args:['--enable-gpu','--disable-dev-shm-usage']})
+  try {
+    const screens=[[1366,768],[390,844],[320,568],[568,320]]
+    for(const [id,[width,height]] of screens.entries()) {
+      const phone=id!==0
+      const context=await browser.newContext({
+        viewport:{width,height},hasTouch:phone,isMobile:phone,deviceScaleFactor:phone?2:1,
+        reducedMotion:id>=2?'reduce':'no-preference',
+        storageState:{cookies:[],origins:[{origin:url.origin,localStorage:[{
+          name:'brightwick.village',value:JSON.stringify({version:1,layout:4,actor:id})
+        }]}]}
+      })
+      context.setDefaultTimeout(10000)
+      try { await hike(await context.newPage(),id) }
+      finally { await context.close() }
+    }
+  } finally { await browser.close() }
+})().catch(error=>{console.error(error);process.exitCode=1})
