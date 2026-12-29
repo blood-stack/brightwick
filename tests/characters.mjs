@@ -315,3 +315,32 @@ for(const boy of [2,3]){
   assert.match(greeting(boy,0,{}),/^Dad,/)
   assert.match(greeting(boy,1,{}),/^Mom,/)
 }
+
+const {owner}=await import('../web/runtime.js')
+const sim=await owner(readFileSync('web/brightwick.wasm'))
+for(const player of [0,1]){
+  sim.select(player)
+  sim.reset()
+  const seen=new Set()
+  for(let i=0;i<180;i++){
+    const input=[0,0,0,0,1.6,1.27,0]
+    const f=sim.frame(input,6,1)
+    assert.ok(f.thoughts,'outdoor thoughts available')
+    assert.equal(f.thoughts[player],0)
+    for(const [id,topic] of f.thoughts.entries()) if(topic) seen.add(id)
+  }
+  assert.equal(seen.size,3)
+}
+const {conversation}=await import('../web/thoughts.js')
+for(let id=0;id<4;id++) for(let topic=1;topic<=7;topic++){
+  const {question,choices}=conversation(id,topic)
+  assert.match(question,/\?$/)
+  assert.equal(choices.length,3)
+  for(const index of [0,1]) assert.equal(new Set(choices.map(pair=>pair[index])).size,3)
+}
+assert.match(greeting(2,0,{}),/Harry/)
+assert.match(greeting(3,1,{}),/Filippe/)
+assert.match(greeting(3,2,{}),/hug/)
+assert.match(conversation(2,4,3).question,/seat for you/)
+assert.match(conversation(3,1,2).choices[1][1],/Can you hum/)
+assert.match(conversation(2,7,3).choices[1][1],/I love you/)

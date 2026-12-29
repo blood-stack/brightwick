@@ -333,6 +333,8 @@ priv fn visible(v: [f32; 16], t: [f32; 16]) -> bool {
         ptr<[f32; 16]>(base, 160).write(camera)
         let actors = ptr<[f32; 4]>(base, 96)
         for id in 0i32..4i32 {
+            let topic = if portrait == 0 && g.room == 0 { g.thought[id.to_u64()] } else { 0 }
+            ptr<u8>(base,252).write_at(id.to_u64(),topic.to_u8())
             let p = brightwickcore.pose(g, id, if chat { 1.0 } else { alpha })
             if ensemble {
                 // A story tableau uses the current wardrobe without changing the walk.

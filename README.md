@@ -114,6 +114,12 @@ The game saves automatically in this browser on this web address. **Menu → Set
 
 **Auto** starts on High and targets 60 FPS. Open Settings in the top-right menu. Choose Low, Medium, High or Epic to lock quality. Show FPS displays the counter and internal render size. It starts off for new players. The browser remembers both choices when storage is available. Escape closes an open greeting first.
 
+### What are they thinking?
+
+Outdoors, family members pause for six seconds and turn toward something they notice. A little picture above their head shows what caught their eye. Walk close enough for the green outline, then tap the cloud or press **E** when their name appears. Pick one of three answers with a tap or **1**, **2**, **3**. Each gets a different reply. Talk again during the pause to try another answer. Choices have no score and never change your save.
+
+Try watching Harry near the pond. He wants to tuck the fish in without getting his fluff wet. Filippe has a different problem. How do you show your little brother a fish without scaring it away?
+
 Helen pauses for 2.5 seconds when you approach. Walk within 1.25 meters of Harry or Filippe for a short visit. The prompt keeps the current companion in a close tie while you stand still. Tap again to close and offer the next nearby greeting. Walking, orbiting or pressing Escape also closes the bubble.
 
 Walk diagonally down and right from spawn with S + D or the stick to push the snowball. A glancing push follows your movement. Zoom in to see tiny crystals glint as the ball turns. The ball coasts, grows on fresh snow and leaves a widening track until it reaches 0.92 m in radius. Press R to clear the track and put the small ball back by the plaza. The two snowmen, their piles of snowballs and the six pines inside the fence are solid.

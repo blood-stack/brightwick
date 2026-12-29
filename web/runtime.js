@@ -79,7 +79,7 @@ export async function owner(bytes) {
     const [path,count] = new Uint32Array(b,base+224,2)
     const counts = new Uint32Array(b,base+20,3)
     const ranges = new Uint32Array(b,scene,groups*4)
-    return {room,player,revision,wardrobe,snowTrail:new Float32Array(b,path,count*3), actors:new Float32Array(b,actor,16), camera:new Float32Array(b,camera,16),
+    return {room,player,revision,wardrobe,thoughts:new Uint8Array(b,base+252,4),snowTrail:new Float32Array(b,path,count*3), actors:new Float32Array(b,actor,16), camera:new Float32Array(b,camera,16),
       vertices:new Uint8Array(b,vertex,counts[0]*36), indices:new Uint32Array(b,index,counts[2]),
       scene:ranges, objects:ranges[0]?new Uint32Array(b,objects,40):original, instances:new Float32Array(b,instances,used*16)}
   }

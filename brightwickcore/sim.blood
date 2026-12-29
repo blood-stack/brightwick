@@ -13,6 +13,7 @@ pub struct Game {
     now: [Pose; 4]
     prev: [Pose; 4]
     phase: [f32; 4] = [0.0, 0.0, 0.0, 0.0]
+    pub thought: [i32; 4] = [0; 4]
     spawn_pause: i32 = 90
     visit: [i32; 2] = [0, 0]
     route: [i32; 2] = [0, 0]
@@ -26,8 +27,9 @@ pub struct Game {
     yard: [Plot;24] = [Plot {};24]
     plot_count: u64 = 0
     furniture: [bool; 63] = [false; 63]
+    kitchen_next: [bool; 2] = [false; 2]
     waypoint: [i32; 2] = [4, 0]
-    pause: [i32; 2] = [0, 0]
+    pause: [i32; 4] = [0; 4]
     angle: f32 = 0.0
     old_angle: f32 = 0.0
     focus: math.Vec2
@@ -58,6 +60,8 @@ pub fn select_player(mut g: Game, id: i32) {
         // Finish the last patrol step before the player takes control.
         g.prev[id.to_u64()] = g.now[id.to_u64()]
     }
+    g.thought[id.to_u64()] = 0
+    g.pause[id.to_u64()] = 0
     g.player = id
     g.speed = 0.0
     g.spawn_pause = 0
@@ -174,6 +178,36 @@ priv fn move_actor(mut g: Game, id: i32, delta: math.Vec2) {
     g.now[id.to_u64()] = Pose { x: q.x, z: q.y, yaw, swing }
 }
 
+// The topic byte also identifies the landmark the walker turns towards.
+priv fn ponder(mut g: Game, id: i32) -> bool {
+    let i = id.to_u64()
+    if g.thought[i] == 0 { return false }
+    if g.pause[i] == 0 {
+        g.thought[i] = 0
+        return false
+    }
+    let p = point(g.now[i])
+    if p.distance_sq(point(g.now[g.player.to_u64()])) < 1.0 && g.speed > 0.0 {
+        g.pause[i] = 0
+        g.thought[i] = 0
+        return false
+    }
+    let target = match g.thought[i] {
+        1 => math.Vec2.new(6.0, 3.0),
+        2 => math.Vec2.new(7.0, -7.0),
+        3 => math.Vec2.new(-7.0, -7.0),
+        4 => math.Vec2.new(BENCH_X, BENCH_Z),
+        5 => math.Vec2.new(0.0, TREE_Z),
+        6 => g.snow.center,
+        _ => math.Vec2.new(0.0, -8.0)
+    }
+    let d = target.sub(p)
+    g.now[i].yaw = wrap(g.now[i].yaw + wrap(std.f32.atan2(d.x,d.y)-g.now[i].yaw)*0.18)
+    g.now[i].swing *= 0.65
+    g.pause[i] -= 1
+    return true
+}
+
 priv fn patrol(mut g: Game, id: i32) {
     let i = id.to_u64()
     let p = point(g.now[i])
@@ -190,8 +224,13 @@ priv fn patrol(mut g: Game, id: i32) {
         g.pause[i] -= 1
     } else if d.length_sq() <= 0.0225*0.0225 {
         step = d
+        g.thought[i] = g.waypoint[i]+1
+        if g.waypoint[i] == 2 {
+            if g.kitchen_next[i] { g.thought[i] = 7 }
+            g.kitchen_next[i] = !g.kitchen_next[i]
+        }
         g.waypoint[i] = (g.waypoint[i] + 1)%6
-        g.pause[i] = 105
+        g.pause[i] = 360
     } else {
         step = d.normalize_or_zero().scale(1.35/60.0)
     }
@@ -243,10 +282,15 @@ priv fn wander(mut g: Game, id: i32) {
         } else {
             [math.Vec2.new(1.9,2.55), math.Vec2.new(0.7,4.1), math.Vec2.new(0.6,1.2)]
         }
-        let d = route[g.route[index].to_u64()].sub(p)
+        let d = route[(g.route[index]%3).to_u64()].sub(p)
         step = d.normalize_or_zero().scale(stride)
         if d.length_sq() < 0.001 || !legal(g,id,p.add(step)) {
-            g.route[index] = (g.route[index]+1)%3
+            if d.length_sq() < 0.001 {
+                let topics = if id == 2 { [4i32,5,7,3,6,1,2,5,7] } else { [1i32,6,7,2,5,3,1,4,7] }
+                g.thought[id.to_u64()] = topics[g.route[index].to_u64()]
+                g.pause[id.to_u64()] = 360
+            }
+            g.route[index] = (g.route[index]+1)%9
             step = math.Vec2.ZERO
         }
     }
@@ -265,14 +309,14 @@ pub fn tick(mut g: Game, x: f32, z: f32, jog: bool, orbit: f32) {
     let motion = rotate(input.normalize_or_zero().scale(g.speed / 60.0), g.angle)
     move_actor(mut g, g.player, motion)
     if g.room == 0 {
-        if g.player != 0 { patrol(mut g, 0) }
-        if g.player != 1 { patrol(mut g, 1) }
+        if g.player != 0 && !ponder(mut g, 0) { patrol(mut g, 0) }
+        if g.player != 1 && !ponder(mut g, 1) { patrol(mut g, 1) }
         if g.speed > 0.0 { g.spawn_pause = 0 }
         if g.spawn_pause > 0 {
             g.spawn_pause -= 1
         } else {
-            if g.player != 2 { wander(mut g, 2) }
-            if g.player != 3 { wander(mut g, 3) }
+            if g.player != 2 && !ponder(mut g, 2) { wander(mut g, 2) }
+            if g.player != 3 && !ponder(mut g, 3) { wander(mut g, 3) }
         }
         roll(mut g)
     }

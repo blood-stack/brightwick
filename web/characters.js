@@ -7,14 +7,14 @@ const roles=['Dad','Mom','Big brother · 4','Little brother · 3']
 const blurbs=[
   'we only need one stone. Maybe a bridge, too.',
   'shall we grow a buttonhole for Snowball?',
-  'I’m four. I can teach you the fish wiggle!',
-  'Snowball’s hungry. Can he have my soup?'
+  'I taught Harry to whistle. We’re both still practicing.',
+  'Filippe held my paw! Now it’s warm all over!'
 ]
 const replies=[
   'I’ll chop. Save a carrot for Snowball’s nose!',
   'a flower! Shall we let Snowball wear it?',
-  'look! No feet and he can still dance!',
-  'one spoon for me. One for Snowball.'
+  'Harry gets to name this one. I named the last six.',
+  'two spoons! One for me and one for Filippe!'
 ]
 
 export function address(speaker,listener){
@@ -22,7 +22,11 @@ export function address(speaker,listener){
 }
 
 export function greeting(speaker,listener,bag){
-  const line=bag?.[favorites[speaker]]>0?replies[speaker]:blurbs[speaker]
+  let line=bag?.[favorites[speaker]]>0?replies[speaker]:blurbs[speaker]
+  if(speaker===2 && listener===3) line=bag?.fish?'look, a fish! I named it after you.':'hold my hand. I know the best puddles.'
+  if(speaker===3 && listener===2) line=bag?.meal?'I saved you the squishy middle!':'I love you a whole sky! Bear hug?'
+  if(speaker===0 && listener===1 && !bag?.vegetable) line='remember when the boys both fit in my coat?'
+  if(speaker===1 && listener===0 && !bag?.flower) line='the boys saved us a dance. Both feet ready?'
   return speaker!==listener && names[listener] ? address(speaker,listener)+', '+line
     : line[0].toUpperCase()+line.slice(1)
 }

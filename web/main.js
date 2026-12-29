@@ -1,3 +1,4 @@
+import {thoughtUI} from './thoughts.js'
 import {greeting as familyGreeting} from './characters.js'
 import {menuTime} from './daylight.js'
 import {owner,clock,cameraZoom,stickVector,nearbySpeaker} from './runtime.js'
@@ -39,13 +40,20 @@ const world = village(names,clear,(id,target,angle)=>gpu.portrait(id,target,angl
 let sceneTime=0
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
 let chatStart, target = -1, greeted = 0, orbitTimer
+const thoughts=thoughtUI(names,id=>{
+  target=id
+  talk.querySelector('strong').textContent=names[id]
+  interact()
+})
 function describeTalk() {
-  const action = greeting.hidden ? 'Talk to ' + names[target] : 'Close greeting'
+  const thinking=Boolean(thoughts.topic(target))
+  talk.classList.toggle('thinking',thinking)
+  const action = greeting.hidden ? (thinking?'Ask ':'Talk to ') + names[target] : 'Close greeting'
   talk.title = action + ' (E)'
   talk.setAttribute('aria-label',action)
   talk.setAttribute('aria-expanded',String(!greeting.hidden))
 }
-function dismiss() { greeting.hidden = true; describeTalk() }
+function dismiss() { thoughts.reset(); greeting.hidden = true; describeTalk() }
 function interact() {
   if (target<0) return
   if (!greeting.hidden) {
@@ -54,7 +62,8 @@ function interact() {
     return
   }
   greeting.querySelector('strong').textContent = names[target]
-  greeting.querySelector('em').textContent = familyGreeting(target,world.actor,world.bag)
+  if(thoughts.topic(target)) thoughts.ask(target,world.actor)
+  else greeting.querySelector('em').textContent = familyGreeting(target,world.actor,world.bag)
   if (stickId !== undefined && stick.hasPointerCapture(stickId)) {
     stick.releasePointerCapture(stickId)
     dx=dz=0
@@ -68,13 +77,17 @@ talk.onclick = greeting.onclick = interact
 
 function updateTalk(a) {
   const player=world.actor
-  let next = nearbySpeaker(a,greeted,input[0] || input[1] ? player : target,player)
+  const current=input[0] || input[1] ? player : target
+  let ordinary=0
+  for(let id=0;id<4;id++) if(!thoughts.topic(id)) ordinary|=1<<id
+  let next=nearbySpeaker(a,greeted|ordinary,current,player)
+  if(next===player) next=nearbySpeaker(a,greeted,current,player)
   if (next===player && greeted) {
     greeted = 0
     next = nearbySpeaker(a,0,player,player)
   }
   if (next===player) next=-1
-  if (next === target) return
+  if(next===target && talk.classList.contains('thinking')===Boolean(thoughts.topic(next))) return
   target = next
   talk.hidden = target<0
   talk.querySelector('strong').textContent = names[target]
@@ -179,6 +192,7 @@ addEventListener('keydown',e=>{
     return
   }
   if(e.ctrlKey||e.metaKey||e.altKey) return
+  if(!greeting.hidden && /^Digit[123]$/.test(e.code) && thoughts.choose(Number(e.code.at(-1))-1)){e.preventDefault();return}
   if(pack.matches(':popover-open')){
     if(e.code==='Escape') return
     if(e.code==='KeyM'){if(!e.repeat) pack.hidePopover();return}
@@ -328,7 +342,6 @@ function loop(now) {
         const m=data.camera
         tilt=Math.atan2(Math.hypot(m[1],m[9]),m[5])
       }
-      if (!world.active && !world.room) updateTalk(data.actors)
       world.update(data,now)
     }
     const hidden=!(camera.turned || camera.changed) || world.active || !greeting.hidden || world.dance>=0
@@ -349,7 +362,11 @@ function loop(now) {
     shot.finish(data.photo)
     gpuMs=stats.gpuMs
     graphics.sample(ms,level)
-    if(!labels.hidden) place(data)
+    const outside=!world.active && !world.room && world.dance<0 && greeting.hidden
+    const thinking=outside && data.thoughts.some(Boolean)
+    if(!labels.hidden || thinking) place(data)
+    thoughts.update(data,thinking,labels)
+    if(outside) updateTalk(data.actors)
     if(bench){
       metrics.daySeconds=data.daySeconds
       metrics.actors=data.actors

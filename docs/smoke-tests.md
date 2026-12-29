@@ -119,3 +119,7 @@ Run `node scripts/village-chrome.cjs URL daylight` on desktop, portrait and land
 ### Snow Market
 
 Run `node scripts/village-chrome.cjs URL market market-walk market-all market-saves` and repeat with `SMALL=1`. These cases visit the striped stall, rotate and paint an arch, use the map, move, return, undo and reload. Inspect the interaction images for 13 shapes. A swing or toadstool stays opaque while seated. Test a side approach to the mailbox and a photo from the swing. The overview must show the trees, fences and exits. The save scenario parks one friend while another moves a well. Check for a nearby suggestion, preserved ribbon, successful Undo and a clear walk back. Use `node tests/yard.mjs` for the 24-piece plus 160-path stress case.
+
+### Family thoughts
+
+Run `node scripts/thoughts-chrome.cjs URL` with Google Chrome and playwright-core. From the plaza, wait for Harry’s fish cloud. Check E, direct taps, all three replies, dismissal and small screens. Walk out of range and check the cloud fades. Switch to Harry and check he has no cloud. Open the camera and check that clouds disappear.
