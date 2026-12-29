@@ -12,7 +12,7 @@ Build a playable winter village in Blood, WebAssembly and WebGL2. Choose any of 
 - [x] Verify every character and loop, regressions, layouts and performance. Refresh instructions and the release module.
 - [ ] Reserve 07:30–08:00 Toronto time on December 29 for the final integration checks and one production release. Confirm the remote SHA and live bytes.
 
-The coordinator owns all shared files and production delivery. Use the six named worktrees only. Push every working feature for a verified Vercel branch preview. Keep production delivery separate. No external art, copied games, new engine, account or server-side save. No changes to the separate 0.0.26 migration. Use the pinned 0.0.25 toolchain throughout.
+The coordinator owns all shared files and production delivery. Use the six named worktrees only. Push every working feature for a verified Vercel branch preview. Keep production delivery separate. Before creating any texture or model, look up open-source options, check the license and assess visual and performance fit. Document each chosen asset. Keep the cast and world original. No copied games, new engine, account or server-side save. No changes to the separate 0.0.26 migration. Use the pinned 0.0.25 toolchain throughout.
 
 ## Shared contracts
 
@@ -125,3 +125,5 @@ Pond 4eb4b7e with the integrated release controls (9/9/9/9/9 = 45) adds a timber
 Furniture aeda0c7 (8/9/8/9/8 = 42) passed placement, rotation, moves, removal and arranging all four models in each layout. The table now has a tea setting, the lamp and vase show clear silhouettes, and asymmetric accents show rotation. Improve the camera and switch to a true 3D placement preview next.
 
 Paving 75e310f (9/8/9/9/9 = 44) passed painting, replacement, undo, replay, reload and erasure with keys and touch. Eight triangles per tile keep 160 edits inside the full courtyard budget. Add patterns and continuous strokes after checking the new camera.
+
+The user requested an open-asset search before every modeling pass. Poly Haven’s CC0 Wood Table 001 fits the warm kitchen. The photograph supplies grain while the shader keeps Brightwick’s palette. The Chrome materials test first timed out waiting for the absent map. It then confirmed zero texture requests in the courtyard and one in the kitchen at all three sizes, with no WebGL errors. Desktop comparison showed finer grain on the floor and worktop. The room framing still crops the hood and outer cabinets on short and narrow screens.

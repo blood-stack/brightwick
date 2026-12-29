@@ -14,6 +14,8 @@ Enter the glass conservatory to grow flowers, cook a timed meal at the stove, fi
 - [WebAssembly](docs/contract.md) exposes one allocation so the renderer can read actor poses and mesh data directly.
 - [WebGL2](web/renderer.js) draws repeated geometry in batches. [JavaScript](web/main.js) handles input, camera controls and frame timing independently of the simulation.
 
+The kitchen uses [Wood Table 001](https://polyhaven.com/a/wood_table_001) from Poly Haven, photographed by Dimitrios Savva and processed by Rico Cilliers, under [CC0](https://polyhaven.com/license). The game loads the local 1K diffuse JPEG on first entry to the house. Its red channel adds grain to the floorboards and cabinetry. A solid tint keeps the room playable if the file is unavailable.
+
 [Run locally](#run-locally) · [Controls](#controls) · [Verify](#verify) · [Mobile](#mobile) · [Version history](#version-history) · [Optional Linux service](#optional-linux-service)
 
 ## Run locally

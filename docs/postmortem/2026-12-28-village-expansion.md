@@ -57,3 +57,9 @@ The first end-to-end keyboard test cast successfully, hooked a fish, then failed
 The release lookup covered a different terminal. Forwarding keyup allowed desktop to land a catch. Touch then failed on the separate long-press path. The pointer filter measured 600 ms from pointerdown, shorter than a reeling hold. Inspect the generated click after pointerup and make the same release survive a long press.
 
 The touch lookup concerned a different X11 issue. A focused test reproduced the extra click 1,701 ms after pressing. Filter pointer clicks by input type and click count, preserving assistive activation. The same test passed. A separate test showed that tapping the illustrated pond did nothing despite the hint. The scene now shares the button's press and release handlers. Chrome passed casting, cancelling, hooking, easing, catching, recasting and reloading on desktop, portrait and landscape. The preview CLI verified Wasm and both wheel files against the pushed SHA. Production matched all 25 files without a toolbar.
+
+## Open assets
+
+Quaternius lists the Ultimate Food Pack under CC0. The published storage provider returned a quota page for individual OBJ assets and the license text. No response was treated as a model. Check alternative independently licensed assets, verify provenance and compare with the existing procedural meshes. The downloaded Poly Haven Wood Table 001 texture matched the published hash and byte count.
+
+The kitchen now uses that verified 215,573-byte texture. Its SHA-256 is `460dd08d240f4a1f02982415048c3c5c200f385db212da18dc7e2df68bf4d0be`. Chrome verified that walking outdoors does not fetch it. Entering the house loaded the image locally and produced no WebGL errors at desktop, portrait and landscape sizes. The food models remain original until an alternative passes the same provenance and visual checks.

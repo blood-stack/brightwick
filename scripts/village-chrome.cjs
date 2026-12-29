@@ -54,6 +54,9 @@ async function play(page, name) {
   const dialog=page.locator('#activity')
   const use=selector=>name==='desktop'?page.locator(selector).click():page.locator(selector).tap()
   const frame=()=>page.evaluate(()=>new Promise(requestAnimationFrame))
+  const woodLoads=()=>page.evaluate(()=>performance.getEntriesByType('resource')
+    .filter(e=>new URL(e.name).pathname.endsWith('/wood-table-001.jpg') && e.decodedBodySize>0).length)
+  assert.equal(await woodLoads(),0,'the courtyard starts without interior textures')
   async function door(room) {
     await use('#reset')
     await frame()
@@ -61,6 +64,13 @@ async function play(page, name) {
     await snap('door'+room)
     await use('#action')
     await page.waitForFunction(place=>brightwick.room===place,room)
+    if(room===2 && run('materials')) {
+      await page.waitForFunction(()=>performance.getEntriesByType('resource')
+        .some(e=>e.name.endsWith('/wood-table-001.jpg')),{},{timeout:3000})
+      assert.equal(await woodLoads(),1,'the kitchen lazily loads one local wood texture')
+      await frame()
+      assert.equal(await page.evaluate(()=>document.querySelector('canvas').getContext('webgl2').getError()),0)
+    }
     await snap(room===1?'greenhouse':'house')
   }
   async function choose(id) {
@@ -169,7 +179,7 @@ async function play(page, name) {
     await page.waitForFunction(()=>brightwick.room===0)
     console.log(name,'entered conservatory, grew, reopened, picked, replanted and left')
   }
-  if(run('cooking') || run('decorating')) await door(2)
+  if(run('cooking') || run('decorating') || run('materials')) await door(2)
   if(run('cooking')){
     await walk(page,[-2.96,1.15],[-2.96,-1.72])
     await use('#action')

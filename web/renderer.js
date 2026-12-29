@@ -70,7 +70,7 @@ in vec3 world, shade, lightUV, fill, lighting;
 in vec2 cloth, localXZ;
 flat in int tile;
 
-uniform sampler2D fabric, grainMap;
+uniform sampler2D fabric, grainMap, woodMap;
 uniform sampler2DShadow depthMap;
 uniform float time;
 uniform int quality;
@@ -121,6 +121,19 @@ vec3 cottage() {
     vec2 p = world.xz;
     float powder = .66*noiseAt(p*3.) + .34*noiseAt(p*22.);
     return shade - vec3(.14,.095,.045)*(1.-powder);
+  }
+  if(room==2 && tile==17) {
+    // Cut adjacent floorboards from different parts of the same grain.
+    vec2 st = cloth.yx*vec2(.38,1.);
+    float bevel = 0.;
+    if(world.y < 0. && world.y > -.012) {
+      float board = floor(world.x*2.);
+      float cut = noiseAt(vec2(34.+board,17.));
+      st = world.xz*vec2(.45,.25)+vec2(.21,.75)*cut;
+      float join = abs(fract(st.y)-.5);
+      bevel = .19*(1.-smoothstep(.0005,max(.003,fwidth(st.y)),join));
+    }
+    return shade*(.79 + .77*texture(woodMap,st).r - bevel);
   }
   // Follow each timber's long axis, including the sloping rafters.
   vec2 p = (tile==21 ? cloth.yx : cloth)*vec2(6.,13.);
@@ -384,11 +397,29 @@ export function renderer(gl, data, profile = false) {
   }
   gl.texImage2D(tex,0,gl.R8,256,256,0,gl.RED,gl.UNSIGNED_BYTE,noise)
   gl.texParameteri(tex,gl.TEXTURE_MIN_FILTER,gl.LINEAR)
+  // A complete neutral texture also covers slow or unavailable image loads.
+  const wood = gl.createTexture()
+  gl.activeTexture(gl.TEXTURE3)
+  gl.bindTexture(tex,wood)
+  gl.texImage2D(tex,0,gl.R8,1,1,0,gl.RED,gl.UNSIGNED_BYTE,new Uint8Array([70]))
+  gl.texParameteri(tex,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR)
+  let plank
+  function loadWood() {
+    plank = new Image()
+    plank.onload = () => {
+      gl.activeTexture(gl.TEXTURE3)
+      gl.texImage2D(tex,0,gl.R8,gl.RED,gl.UNSIGNED_BYTE,plank)
+      gl.generateMipmap(tex)
+      gl.activeTexture(gl.TEXTURE1)
+    }
+    plank.src = new URL('./wood-table-001.jpg',import.meta.url)
+  }
   for (const surface of [main,pines,ball]) {
     gl.useProgram(surface)
     gl.uniform1i(gl.getUniformLocation(surface, 'fabric'), 0)
     gl.uniform1i(gl.getUniformLocation(surface, 'depthMap'), 1)
     gl.uniform1i(gl.getUniformLocation(surface, 'grainMap'), 2)
+    gl.uniform1i(gl.getUniformLocation(surface, 'woodMap'), 3)
   }
   const framebuffer = gl.createFramebuffer()
   const depth = gl.createTexture()
@@ -513,6 +544,7 @@ export function renderer(gl, data, profile = false) {
   }
 
   function draw(data, seconds, level, probeGPU = false) {
+    if (data.room===2 && !plank) loadWood()
     stats.gpuMs = null
     const timing = (profile || probeGPU) && startTimer()
     const settings = preset(level)
@@ -616,6 +648,8 @@ export function renderer(gl, data, profile = false) {
     gl.deleteTexture(depth)
     gl.deleteTexture(fabric)
     gl.deleteTexture(grain)
+    if(plank) plank.onload=null
+    gl.deleteTexture(wood)
   }
   return {draw, portrait, dispose}
 }

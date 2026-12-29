@@ -9,6 +9,9 @@ the expected failure, implement the feature and verify the result.
 
 Preserve Brightwick's cozy winter identity, original artwork,
 existing controls, accessibility and performance.
+Before making any texture or model from scratch, look up open-source
+options, verify their licenses and assess fit. Refine the 3D models on
+each pass. Report the sources checked and credit anything you use.
 
 Support all four playable characters, desktop and touch input,
 and the shared local save system.
