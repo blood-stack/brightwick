@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict'
+import {twist,orbit} from '../web/twist.js'
+import {frameActivity} from '../web/scene.js'
 import {open} from '../web/photo.js'
 
 const controls=new Map()
@@ -18,7 +20,7 @@ const get=id=>root.querySelector(id)
 let shots=0
 const session=open({root,capture:async()=>{ shots++ }})
 function view() {
-  const frame={camera:[2,0,0,0,0,3,0,0,0,0,4,0,.25,-.5,0,1]}
+  const frame={actors:[2,3],player:0,camera:[2,0,0,0,0,3,0,0,0,0,4,0,.25,-.5,0,1]}
   session.view(frame,400,200)
   return frame
 }
@@ -39,6 +41,34 @@ key('Home')
 assert.deepEqual(view(),start)
 const scene=get('.photo-scene')
 const pointer=(pointerId,clientX,clientY=0)=>({pointerId,clientX,clientY,button:0})
+const turn=twist(pointer(0,-20),pointer(1,20),pointer(0,0,-30),pointer(1,0,50))
+assert.equal(turn.yaw,Math.PI/2)
+assert.equal(turn.scale,2)
+assert.ok(turn.pitch>0)
+const matrix=new Float32Array(16)
+frameActivity(matrix,640,400,[1,.7,2],[6,4],{yaw:.7,tilt:.46})
+const project=()=>[0,1,2].map(i=>2*matrix[i]+.875*matrix[i+4]+3*matrix[i+8]+matrix[i+12])
+const before=project()
+const applied=orbit(matrix,2,.875,3,.8,5)
+assert.ok(applied>0 && applied<1)
+assert.ok(project().every((v,i)=>Math.abs(v-before[i])<1e-6))
+key('KeyE')
+assert.notEqual(view().camera[8],0)
+assert.deepEqual(view(),view())
+key('KeyW')
+assert.notEqual(view().camera[9],0)
+key('Home')
+assert.deepEqual(view(),start)
+scene.onpointerdown(pointer(1,0))
+scene.onpointerdown(pointer(2,50))
+scene.onpointermove(pointer(2,0,50))
+assert.ok(Math.abs(view().camera[8])>1)
+scene.onpointerup(pointer(2,0,50))
+const lifted=view()
+scene.onpointermove(pointer(1,0))
+assert.deepEqual(view(),lifted)
+scene.onpointercancel(pointer(1,0))
+key('Home')
 scene.onpointerdown(pointer(1,0))
 scene.onpointermove(pointer(1,100,50))
 assert.deepEqual(view().camera.slice(12),[.75,-1,0,1])
