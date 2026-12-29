@@ -8,7 +8,7 @@
 #story img{width:98px;display:block;filter:none}
 #story small{display:block;font:750 12px/1.2 system-ui}
 #story small strong{color:#1d6154}
-#activity[data-feature="story"] #story-photo{
+#activity #play-photo,#activity[data-feature="story"] #story-photo{
   position:fixed;right:max(70px,calc(env(safe-area-inset-right) + 70px));top:max(14px,env(safe-area-inset-top));
   width:44px;height:44px;color:#195548;background:#fffae9;border:2px solid #815138;box-shadow:0 3px #613625
 }

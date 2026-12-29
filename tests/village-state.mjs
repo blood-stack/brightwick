@@ -171,13 +171,14 @@ assert.equal(kept.find(t=>t.color===0xd9a45f)?.turn,2)
 
 // A newer writer adds fields and array entries while retaining the known schema.
 const features={paving}
-for(const id of ['achievements','characters','boutique','greenhouse','decorating','cooking','fishing'])
+for(const id of ['playground','achievements','characters','boutique','greenhouse','decorating','cooking','fishing'])
   features[id]=await import('../web/'+id+'.js')
 features.story=await import('../web/snow-ball.js')
 const extensions={
   version:1,layout:3,actor:2,bag:{flower:2,acorn:4,fish:-5},sledding:{version:3,score:84},
   place:{room:0,x:2,z:4,yaw:0,tilt:.6},
   achievements:{earned:['stone','skate'],ribbons:{silver:12}},
+  playground:{scores:[2,0,3]},
   characters:{walks:[0,1,0,2,31]},boutique:{wear:[1,1,2,2,7]},
   fishing:{total:1,records:[2,0,0,0,0,0,121],trophy:{kind:9}},
   greenhouse:{version:1,picked:['rose','anemone'],pots:[{seed:'rose',stage:'dry',hybrid:'ice'}]},
@@ -207,6 +208,7 @@ old.paving.tiles.shift()
 old.decorating.pieces[0].turn=3
 assert.ok(old.save())
 const restored=JSON.parse(local[key])
+assert.deepEqual(restored.playground,extensions.playground,'scores for future snowmen survive')
 assert.deepEqual(restored.sledding,extensions.sledding,'an unknown feature survives an older writer')
 assert.deepEqual(restored.bag,{flower:3,acorn:4,fish:0,vegetable:0,meal:0})
 assert.equal(restored.actor,1)

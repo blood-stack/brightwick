@@ -14,7 +14,7 @@ const store={getItem(){return this.value},setItem(key,value){this.value=value}}
 const read=()=>progress(store,modules)
 const {update,book,mask}=achievements
 let data=read()
-assert.equal(book(data).length,6)
+assert.equal(book(data).length,7)
 assert.ok(book(data).every(page=>page.goals.length===3))
 assert.equal(mask(data),0)
 assert.deepEqual(update(data),[])
@@ -71,4 +71,14 @@ data.cooking.meals=1
 update(data)
 assert.equal(data.save(),false)
 assert.equal(store.value,'{"version":2,"achievements":{}}')
-console.log('18 village and minigame stars, retroactive progress, no duplicate awards and safe saves passed')
+
+const players=progress({getItem:()=>null},modules)
+players.playground={scores:[1,0]}
+assert.deepEqual(update(players).map(g=>g.id),['snowball'])
+players.playground.scores=[3,0]
+assert.deepEqual(update(players).map(g=>g.id),['rally'])
+players.playground.scores=[3,2]
+assert.deepEqual(update(players).map(g=>g.id),['twins'])
+assert.equal(mask(players),0x1c0000)
+assert.deepEqual(update(players),[])
+console.log('21 village and minigame stars, retroactive progress, no duplicate awards and safe saves passed')

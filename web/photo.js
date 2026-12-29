@@ -157,7 +157,10 @@ export function open({root,capture,canCopy=false}) {
       height=h
       const {camera:m,actors,player}=frame
       if(yaw || pitch) {
-        if(frame.ensemble) {
+        if(frame.photoCenter) {
+          pitch=orbit(m,...frame.photoCenter,yaw,pitch)
+          frame.staged=false
+        } else if(frame.ensemble) {
           pitch=orbit(m,0,.96,frame.room?2.28:7.22,yaw,pitch)
           frame.staged=false
         } else pitch=orbit(m,actors[player*4],player<2?.875:.52,actors[player*4+1],yaw,pitch)

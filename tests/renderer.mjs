@@ -139,7 +139,7 @@ function observe(room,items=[],stars=0) {
     return Array.from(fades,(amount,i)=>amount>.5?i:-1).filter(i=>i!==-1)
   }
 }
-for(const stars of [0,0x3ffff]) {
+for(const stars of [0,0x1fffff]) {
   const outside=observe(0,[],stars)
   assert.deepEqual(outside(0,6,0),[3],'the entire tree fades, including attached awards')
   assert.deepEqual(outside(0,6,Math.PI,1.1),[],'clear view after turning')

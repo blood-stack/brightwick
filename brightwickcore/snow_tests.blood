@@ -131,3 +131,18 @@ test "a growing snowball stops at the south tree" {
     assert g.snow.center.y > 8.0 && g.snow.center.y+g.snow.size <= TREE_Z-1.45
     assert clear(g.snow.center,g.snow.size)
 }
+
+test "a diagonal push lets Helen reach the tree with the ball at her side" {
+    let g = start()
+    select_player(mut g,1)
+    let goal = math.Vec2.new(0.0,7.72)
+    for _ in 0..180 {
+        let delta = goal.sub(point(g.now[1]))
+        if delta.length_sq() < 0.22*0.22 { break }
+        let stick = delta.normalize_or_zero()
+        tick(mut g,stick.x,stick.y,delta.length() > 0.65,0.0)
+        assert clear(g.snow.center,g.snow.size)
+        assert point(g.now[1]).distance(g.snow.center) >= g.snow.size+radius(1)-0.00001
+    }
+    assert point(g.now[1]).distance(goal) < 0.22
+}

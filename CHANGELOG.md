@@ -1,5 +1,11 @@
 # Brightwick changelog
 
+## v1.9.0
+
+- Share the bench with any friend, change seats for a picture, shake snow off the firs or send a wish up the Christmas tree.
+- Catch three throws in a row at either snowman. A new page of three stars brings the tree to 21 ornaments. Scores and later save fields survive a reload.
+- Push the rolling snowball around the curved tree base when approaching at an angle. This clears Helen’s route to the party.
+
 ## v1.8.0
 
 - Spend a five-minute day in Brightwick. Sunlit snow warms to peach, then cottage windows, garlands and the tree light the night. Only the menu shows the time.

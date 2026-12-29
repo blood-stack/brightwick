@@ -6,12 +6,12 @@
   border:2px solid #ffeebd;box-shadow:0 3px 9px #2422195c
 }
 #activity[data-feature="achievements"]{
-  margin:auto 20px auto auto;width:min(355px,calc(100vw - 18px));
+  margin:auto 20px auto auto;width:min(366px,calc(100vw - 18px));
   padding:0 12px 12px;border:3px solid #713724
 }
 #activity[data-feature="achievements"]::backdrop{background:transparent}
 #activity[data-feature="achievements"] .activity-head{padding:7px 3px}
-#activity .star-tabs{display:grid;grid-template-columns:repeat(6,1fr);gap:2px}
+#activity .star-tabs{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
 #activity .star-tabs button{
   min-height:44px;border-radius:14px;border:1px solid #e1bc83;
   background:#f7e6c6;box-shadow:0 2px #c39660;color:#704722
@@ -40,4 +40,11 @@
 @media(prefers-reduced-motion:no-preference){
   #star-toast:not([hidden]){animation:earned .23s ease-out}
   @keyframes earned{from{opacity:0;transform:translateY(10px)}}
+}
+
+@media(max-width:360px),(orientation:landscape) and (max-width:620px){
+  #activity .star-tabs{grid-template-columns:repeat(4,1fr)}
+  #activity[data-feature="achievements"]{padding-bottom:7px}
+  .star-goal{min-height:37px;font-size:13px}
+  #activity .star-page h3{margin:7px 3px 2px}
 }

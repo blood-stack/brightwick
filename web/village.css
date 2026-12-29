@@ -78,3 +78,22 @@ body:has(#activity[open]) :is(header,#tools,#stick,#talk,#action,#labels,#contro
   background:#1d614e;color:#fffbe8;font:750 14px system-ui;box-shadow:0 0 0 3px #194c40,0 3px 9px #153e3655
 }
 #activity #cancel.done:hover{background:#34775f}
+#activity #play-next{
+  position:absolute;left:50%;translate:-50% 0;bottom:max(18px,env(safe-area-inset-bottom));
+  min-width:136px;min-height:50px;padding:0 22px;white-space:nowrap;
+  border:2px solid #ffe8b2;border-radius:28px;color:#fff8df;background:#20584b;
+  box-shadow:0 0 0 3px #674027,0 5px 10px #3f315455;font:750 16px system-ui
+}
+#activity #play-next.waiting{background:#fff5da;color:#674127}
+#activity #play-next.ready{color:#194939;background:#ffda72;outline:3px solid #fffbe9;outline-offset:3px}
+@media(prefers-reduced-motion:no-preference){
+  #activity #play-next.ready{scale:1.1;transition:scale .11s ease-out}
+}
+#activity #play-next[data-score]::before{
+  content:"○ ○ ○";position:absolute;bottom:calc(100% + 8px);left:50%;translate:-50% 0;
+  font:800 15px/1.4 system-ui;letter-spacing:2px;color:#ffd755;white-space:nowrap;
+  border-radius:18px;background:#164d45ed;padding:0 9px 2px
+}
+#activity #play-next[data-score="1"]::before{content:"★ ○ ○"}
+#activity #play-next[data-score="2"]::before{content:"★ ★ ○"}
+#activity #play-next[data-score="3"]::before{content:"★ ★ ★"}

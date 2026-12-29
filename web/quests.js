@@ -81,6 +81,12 @@ export function recommend(data,room=0) {
     const friend=cast.find(c=>!data.characters.walks[c.id])
     add('characters','walk-'+friend.slug,'Walk as '+friend.name,'Choose '+friend.name+' as your walker')
   }
+  if(!room && data.playground && (open.has('snowball') || open.has('rally') || open.has('twins'))) {
+    const [left,right]=data.playground.scores
+    const x=left && !right?9.5:-9.5
+    add('snowplay','catch-snow',!left && !right?'Play catch':!left || !right?'Meet the other snowman':'Catch three in a row',
+      'Tap when the button turns gold',[x,0])
+  }
   if(room) list.push({id:'exit',label:'Go outside',tip:'Leave through the front door',feature:'exit',room,x:0,z:2.85})
   return list.slice(0,5)
 }

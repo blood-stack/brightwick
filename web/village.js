@@ -2,6 +2,7 @@ import {advanceDay} from './daylight.js'
 import {progress,saveKey,groundCell,activityAt} from './village-state.js'
 import * as story from './snow-ball.js'
 import * as party from './party.js'
+import * as playground from './playground.js'
 import {guide} from './guide.js'
 import * as greenhouse from './greenhouse.js'
 import * as photo from './photo.js'
@@ -15,9 +16,9 @@ import * as achievements from './achievements.js'
 import * as boutique from './boutique.js'
 import * as characters from './characters.js'
 
-const modules = {story,greenhouse,cooking,fishing,decorating,paving,characters,boutique,achievements}
+const modules = {playground,story,greenhouse,cooking,fishing,decorating,paving,characters,boutique,achievements}
 const titles = {
-  story:'The Snow Ball',photo:'Camera',emotes:'Dance',achievements:'Village stars',boutique:'Snowdrop Tailors',greenhouse:'Winter blooms',cooking:'Hearth kitchen',fishing:'Lily pond',
+  playground:'Winter play',story:'The Snow Ball',photo:'Camera',emotes:'Dance',achievements:'Village stars',boutique:'Snowdrop Tailors',greenhouse:'Winter blooms',cooking:'Hearth kitchen',fishing:'Lily pond',
   decorating:'Furnish the house',paving:'Lay a path',characters:'Choose a walker'
 }
 const verbs = {
@@ -37,7 +38,7 @@ export function village(names, pause, portrait, shutter) {
   const directions=guide(data,pause)
   let game, session, room=0, action, scene, camera, prop, x=0, z=3, lastGrowthSave=0
   let fitting, dock, sx=1, sy=1, portraits=false
-  let rewardTimer, dancing, heldDance, heldScene, ready=false, moving=false, lastWalkSave=0
+  let landmark, rewardTimer, dancing, heldDance, heldScene, ready=false, moving=false, lastWalkSave=0
   const cancel=$('#cancel'), heading=$('#activity-title')
   const status=$('#save-status'), unsaved=$('#unsaved')
   if(data.newer()) {
@@ -71,8 +72,8 @@ export function village(names, pause, portrait, shutter) {
     invitation.querySelector('strong').textContent=total+'/4'
     invitation.setAttribute('aria-label','The Snow Ball story, '+total+' of 4 favors')
     const count=data.achievements.earned.length
-    stars.querySelector('strong').textContent=count+' / 18'
-    stars.setAttribute('aria-label','Achievements, '+count+' of 18 stars')
+    stars.querySelector('strong').textContent=count+' / '+achievements.total
+    stars.setAttribute('aria-label','Achievements, '+count+' of '+achievements.total+' stars')
   }
   function announce() {
     if(dialog.open || !pending.length) return
@@ -198,7 +199,7 @@ export function village(names, pause, portrait, shutter) {
     pause()
     toast.hidden=true
     dialog.dataset.feature=id
-    dialog.classList.toggle('in-world',['greenhouse','boutique','cooking','emotes','fishing','photo','story'].includes(id))
+    dialog.classList.toggle('in-world',['greenhouse','boutique','cooking','emotes','fishing','photo','story','playground'].includes(id))
     dialog.classList.toggle('editor',id==='paving'||id==='decorating')
     finishCue(false)
     heading.textContent=id==='paving' && !data.story.done.includes('kevin')?'Tap the snow':titles[id]
@@ -208,16 +209,16 @@ export function village(names, pause, portrait, shutter) {
     session=feature.open({
       root,state:data[id],bag:data.bag,actor,position:game.position(),save,close,
       capture:shutter.capture,canCopy:shutter.canCopy,
-      village:data,finale,
+      village:data,finale,landmark,
       follow(target) {
         close()
         if(target===action || (target==='paving' && !room) || (target==='decorating' && room===2)) open(target)
         else directions.follow(target,room)
       },
-      groupPhoto(pose) {
+      groupPhoto(view,stage=10) {
         close()
         open('photo')
-        heldScene=pose
+        heldScene={view,stage}
       },
       portrait(...args) { portraits=true; portrait(...args) },
       model:game.model, reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches,
@@ -251,6 +252,7 @@ export function village(names, pause, portrait, shutter) {
   function interact() {
     if (!action || !game) return
     if (action==='party') open('story',true)
+    else if (landmark) open('playground')
     else if (action==='exit') moveTo(0)
     else if (action==='enter-greenhouse') moveTo(1)
     else if (action==='enter-house') moveTo(2)
@@ -356,7 +358,7 @@ export function village(names, pause, portrait, shutter) {
         if(directions.active) directions.stop()
       }
       if(!session && !dancing) directions.stage(input,game)
-      if(session?.tableau || heldScene) input[7]=10
+      if(session?.tableau || heldScene) input[7]=session?.tableau??heldScene.stage
       else if(this.photo) input[7]=heldDance?9:8
       else if(dancing || (session && dialog.dataset.feature==='emotes')) input[7]=7
       if(!session?.pose) return
@@ -394,9 +396,9 @@ export function village(names, pause, portrait, shutter) {
         respond(frame,index,elapsed,reduced)
         emotes.focus(frame,innerWidth,innerHeight,elapsed,reduced)
       }
-      heldScene?.(frame,innerWidth,innerHeight)
+      heldScene?.view(frame,innerWidth,innerHeight)
       session?.view?.(frame,innerWidth,innerHeight)
-      if(session?.pose || frame.ensemble) return
+      if(session?.pose || session?.tableau || heldScene) return
       const px=x,pz=z
       x=frame.actors[data.actor*4]
       z=frame.actors[data.actor*4+1]
@@ -406,12 +408,14 @@ export function village(names, pause, portrait, shutter) {
         lastWalkSave=now
       }
       moving=walking
-      const next=!room && story.ready(data) && Math.hypot(x,z-7.4)<1.2 ? 'party' : activityAt(room,x,z)
+      const partyHere=!room && story.ready(data) && Math.hypot(x,z-7.4)<1.2
+      landmark=room || partyHere ? null : playground.nearby(x,z)
+      const next=partyHere?'party':activityAt(room,x,z,landmark??null)
       if (action!==next) {
         action=next
         act.hidden=!next
         leave.hidden=!room || next==='exit'
-        act.querySelector('strong').textContent=next==='party' && data.story.seen.includes('party')?'Dance again':verbs[next]??''
+        act.querySelector('strong').textContent=next==='party' && data.story.seen.includes('party')?'Dance again':landmark?.verb??verbs[next]??''
       }
       if(!session && !dancing) directions.view(frame,action,x,z)
       if (prop) showCursor(prop)

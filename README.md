@@ -16,7 +16,7 @@ You can play for a few minutes on a phone or settle in at a keyboard. Everyone s
 2. **Follow the compass.** The arrow turns with your camera. Tap it or press **N** for a quick look. Walk to skip. A heart means you’ve arrived. Try the glowing button. For Kevin’s first stone, choose **Menu → Paths**, tap the snow and choose **Done**.
 3. **Grow your first Frostbell.** Enter the glass greenhouse on the left. Walk to the pots. Choose a seed, tap an empty pot and tap again to water. Come back in eight seconds of play to pick the bloom.
 4. **Make tea.** Leave with **Exit** or **G**. In the middle cottage, approach the stove. Deselect the snowberry and choose a petal and honey. Tap the pot, then stir as the marker crosses gold. A miss costs no ingredients.
-5. **Find your first star.** Open **Menu → ★** or press **J**. Each of the five activities has three goals. Three more span the village. Every star lights an ornament on the tree.
+5. **Find your first star.** Open **Menu → ★** or press **J**. Grow flowers, cook, fish, decorate, pave or play catch. Each activity has three goals, with three more for the village. Collect all 21. Every star lights an ornament on the tree.
 
 ## Join the Snow Ball
 
@@ -38,6 +38,9 @@ A day lasts five minutes. Open **Menu** to see the village clock. Try the pond i
 | Greenhouse | Pick a Rose and a Frostbell to unlock Aurora. Plant a turnip for the kitchen. |
 | Middle cottage | Tap the guest portrait to pick a recipe. Open **Menu → Decorate** away from the stove to place a chair, turn a table or fill a vase. |
 | Snowdrop Tailors on the right | Try a swatch, turn your walker in the mirror and choose **Wear**. Each friend keeps their own outfit. |
+| Snowmen | Walk up to either snowman. Choose **Play catch** and tap when the button turns gold. Can you return three throws in a row? |
+| Bench on the left | Choose **Sit together**. Tap the name to invite a different friend. Use the camera for a portrait. |
+| Snowy firs | Shake the branches for a shower of snow. Visit the big tree to make a wish. |
 | Plaza | Open **Menu → Paths** to lay a trail. Switch materials, turn a stone or undo a placement. |
 
 Press **B** and hover, drag or use the arrow keys to try a dance on your walker. Choose a move, then press **V** to freeze the pose for a photo. On a phone, both actions live in **Menu**. Hide the controls and save a postcard.

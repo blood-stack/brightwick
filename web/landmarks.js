@@ -7,3 +7,15 @@ export const pines=[
   [-13,-5,.85],[13,-5,1],[-13.4,6.8,1.25],
   [13.9,6.2,1.12],[-6.3,8.9,.96],[6.8,9.2,1.2]
 ]
+
+const toys=[
+  {kind:'bench',verb:'Sit together',...bench},
+  {kind:'wish',verb:'Make a wish',x:0,z:10,reach:3.12},
+  ...snowmen.map(([x,z],index)=>({kind:'snowplay',verb:'Play catch',x,z,index,reach:1.78})),
+  ...pines.map(([x,z,scale],index)=>({kind:'fir',verb:'Shake the snow',x,z,scale,index,reach:1.32+scale}))
+]
+export function nearby(x,z) {
+  return toys.find(toy=>toy.kind==='bench'
+    ? Math.hypot(Math.max(0,Math.abs(x-toy.x)-toy.rx),Math.max(0,Math.abs(z-toy.z)-toy.rz))<1.2
+    : Math.hypot(x-toy.x,z-toy.z)<toy.reach)
+}

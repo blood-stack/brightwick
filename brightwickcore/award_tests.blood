@@ -14,3 +14,12 @@ test "each village achievement hangs one distinct low cost star on the tree" {
         assert v.x.abs() < 1.65 && v.y > 0.68 && v.y < 4.65 && v.z > 7.9 && v.z < 10.0
     }
 }
+
+test "three new snowball achievements fill the other side of the tree" {
+    let m = mesh()
+    award_stars(mut m,1835008)
+    assert m.indices.len() == 288
+    for v in m.vertices {
+        assert v.x.abs() < 1.65 && v.y > 0.68 && v.y < 4.65 && v.z > 10.0 && v.z < 12.0
+    }
+}

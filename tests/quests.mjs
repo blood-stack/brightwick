@@ -54,6 +54,14 @@ data.greenhouse.picked.push('rose')
 assert.match(check(1)[0].label,/Aurora/)
 data.achievements.earned=modules.achievements.book(data).flatMap(p=>p.goals.map(g=>g.id))
 assert.deepEqual(check(),[])
+const earned=data.achievements.earned
+data.achievements.earned=earned.filter(id=>id!=='twins')
+data.playground={scores:[0,3]}
+assert.equal(check()[0].feature,'snowplay')
+assert.equal(check()[0].x,-9.5)
+data.playground.scores=[3,0]
+assert.equal(check()[0].x,9.5)
+data.achievements.earned=earned
 assert.deepEqual(check(2).map(q=>q.feature),['exit'])
 data.achievements.earned=data.achievements.earned.filter(id=>id!=='tailor')
 assert.equal(check()[0].feature,'boutique')
@@ -112,6 +120,7 @@ for(const {room,x,z,feature} of targets.values()) {
     walk(-2.2,-4.45)
     walk(x,-4.45)
   }
+  if(feature==='snowplay') walk(0,0)
   if(feature==='fishing') {
     walk(0,6.25)
     walk(x,6.25)

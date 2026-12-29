@@ -327,3 +327,29 @@ A 320 × 568 view fills more of its crop with the warm cottage and the plaza. Th
 After adding the five-minute clock to the shared snapshot, the existing desktop two-tab restart test timed out waiting for the confirmed restart to load. The same flow passed in v1.7.1. Investigate whether a clock-only write makes another tab stale. The memory match was a Discord event cache rather than browser storage. Keep stale-tab protection strict and separate cosmetic time from ownership of the village.
 
 The original clock-only writer changed the serialized save even with identical progress. After coupling saved time to real checkpoints, the exact-byte test and all five Chrome two-tab runs passed. The door walkthrough now checks for a single visible action and verifies the outdoor scene afterward. Daylight frames showed 6,207 to 8,818 blue-white snow samples in 16,000 pixels. Distinct warm and cool palettes and morning after a full cycle passed on each layout.
+
+### A seventh star page wrapped to Greenhouse
+
+After tapping all seven tabs in the small Chrome check, Right Arrow selected Greenhouse from the last tab. The journal still used modulo six and only listened to the first six digits. The geometry ceiling test still requested 18 stars. The memory search returned an unrelated PDF toolbar entry. Tie keyboard wrap and hotkeys to the journal itself and render the real number of awards in the budget test.
+
+### Ghost bench in a photo
+
+Desktop and 320-pixel screenshots showed a pale transparent seat and footprints across the slats despite successful controls. The regular foot-to-camera sightline begins inside the seat when posing, so it treated the bench itself as an obstruction. The memory search suggested a camera-file ordering entry unrelated to 3D sightlines. Test the real fade mask in a seat and keep the moving camera able to look through obstructions.
+
+### Snowman tip skimmed the pond
+
+The Wasm route to (9.5, 0.2) stalled when jogging across the top edge of the pond. The direct Chrome route at z = 0.02 succeeded. The memory search returned a sandbox entry that does not apply to world navigation. Exercise the open avenue and aim the recommendation into the same aisle.
+
+A later three-quarter seat view moved the snowman out of the middle of the portrait but placed a nearby tree over the second friend. Both seats need horizontal clearance from the projected silhouettes of the foreground pines. The memory match about a console prompt was unrelated.
+
+Keyboard navigation now wraps by the real number of tabs and the all-awards render measures 95,452 triangles. The 21-star walkthrough passed at all five sizes. The bench mask failed before seating bypassed the walking ray. A second projection check rejected the tree-obstructed angle and passed with both seats clear. The right and left snowman destinations now use z = 0 and all 16 quest routes passed with real movement.
+
+Helen’s portrait walk with a changed seat angle later exposed a separate stall on the jog from the plaza toward the Christmas tree. The memory result was about server errors and was unrelated. Reproduce the precise position from the failed route before changing either the fixture or the movement math.
+
+The Wasm route reproduced all three low-tick stalls. Blood refused a partial display title as an unknown target and ran zero tests, so use the full release suite for native evidence. The closest memory about Linux keyboard controls does not apply.
+
+The ball now projects an angled push onto the tree tangent. Direct pushes through the trunk still stop. All 48 tree routes and 137 Blood tests passed after the change. Helen reached the invitation with touch controls. Short-screen touch tests exposed stars against the boots. A clearance assertion now guards that space. A synthetic third snowman score also failed the forward-save check until the writer retained trailing score slots.
+
+The full playground browser process ended with signal 143 after two successful layouts and a third start. No browser assertion appeared. The closest audio memory is unrelated. Retest landscape as a standalone invocation. Do not count an interrupted run as verification.
+
+Standalone landscape and desktop reload checks both exited successfully and printed all playground assertions. Repeated the desktop, portrait and landscape story and photo checks separately.

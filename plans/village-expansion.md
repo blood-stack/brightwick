@@ -308,3 +308,5 @@ v1.7.0 · The Snow Ball. Enjoyment 9, visuals 9, clarity 9, response 9, integrat
 v1.7.1 · Forward saves (9/9/10/10/10). Five Chrome layouts passed the two-load test and protected newer greenhouse data. Compatible older readers retain extra saves and allow ordinary play. Incompatible ones keep the original document untouched.
 
 v1.8.0 · Five-minute winter day (9/10/10/9/10 = 48). Clock only in the menu, gentle effects on physical surfaces, brighter walkers in the plaza, frozen portraits and a frame-tested glow pass. A full five-minute browser run and an unassisted five-activity run in short landscape both reached the intended end. Keep the village readable at night as outdoor decorations arrive.
+
+v1.9.0 · Bench portraits (9/10/9/10/10 = 48) and snow catch (9/9/10/9/10 = 47). Added fir flurries and floating wishes without adding a walking control. Improved the seat angle, moved short-screen cues and cleared the ball snag on Helen’s way to the tree. Five layouts passed the interactions. Three original layouts also passed group and solo photos. All 21 ornaments fit within the measured 95,452 triangle scene.

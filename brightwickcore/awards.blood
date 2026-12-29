@@ -30,13 +30,15 @@ pub fn quest_star(mut m: Mesh) {
 
 pub fn award_stars(mut m: Mesh, earned: i32) {
     let bits = earned
-    for tier in 0i32..6i32 {
-        let row = tier.to_f32()
+    // Keep the original six front rows in save order. Play awards face south.
+    for tier in 0i32..7i32 {
+        let row = if tier == 6 { 2.0f32 } else { tier.to_f32() }
         let r = (1.46-row*0.196)*1.05
         for j in -1i32..2i32 {
             if bits%2 == 1 {
                 let a = j.to_f32()*(0.52+0.036*row)
-                let z = TREE_Z-r*std.f32.cos(a)
+                let side = if tier == 6 { 1.0f32 } else { -1.0f32 }
+                let z = TREE_Z+side*r*std.f32.cos(a)
                 folded_star(mut m,r*std.f32.sin(a),1.03+row*0.58,z,0.17-row*0.010,
                     if tier == 5 { 0x062c5bc9 } else { 0x06178cdf })
             }

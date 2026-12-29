@@ -67,7 +67,7 @@ export async function owner(bytes) {
       if (wear.length!==4 || !wear.every(id=>[0,1,2].includes(id))) throw Error('Unknown outfit')
       wardrobe=wear.reduce((code,id,i)=>code | (id << (i*2)),0)
     }
-    e.arrange(base,place,n,wardrobe,stars & 0x3ffff,variant)
+    e.arrange(base,place,n,wardrobe,stars & 0x1fffff,variant)
     if (room!==place) tracks=undefined
     room=place
     revision++

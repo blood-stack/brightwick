@@ -137,6 +137,7 @@ async function play(page, name) {
     await key('Escape')
     console.log(name,'whole day and photograph pause passed',elapsed)
   }
+  if(features.has('playground')) await require('./playground-chrome.cjs')({page,name,use,key,frame,snap,save,walk,dialog,choose,walker})
   if(features.has('daylight')) await require('./daylight-chrome.cjs')({page,name,tap,use,key,snap,frame,save,door})
   if(features.has('story')) await require('./story-chrome.cjs')({page,name,tap,use,key,dialog,snap,save,frame,walk,door})
   if(features.has('saves')) await require('./save-chrome.cjs')({page,name,use,key,frame,snap,walk,door,choose,save})
@@ -263,11 +264,11 @@ async function play(page, name) {
   }
   if(run('achievements')){
     const count=page.locator('#stars strong')
-    assert.equal(await count.textContent(),'0 / 18')
+    assert.equal(await count.textContent(),'0 / 21')
     await use('#stars')
     await frame()
     assert.equal(await dialog.getAttribute('data-feature'),'achievements')
-    assert.equal(await page.locator('.star-tabs button').count(),6)
+    assert.equal(await page.locator('.star-tabs button').count(),7)
     const pose=await page.evaluate(()=>{
       const {camera:m,actors:a}=brightwick
       const bottom=innerWidth>innerHeight ? innerHeight : document.querySelector('#activity').getBoundingClientRect().top
@@ -283,7 +284,7 @@ async function play(page, name) {
     assert.ok(pose.feet.every(([x,y,z],i)=>x>(pose.feet[i-1]?.[0]??0) && x<page.viewportSize().width &&
       y>0 && y<pose.bottom-3 && Math.abs(z)<1),'all four walkers fit in screen order')
     await snap('stars')
-    for(const id of ['village','greenhouse','cooking','fishing','decorating','paving']) {
+    for(const id of ['village','greenhouse','cooking','fishing','decorating','paving','playground']) {
       await use('.star-tabs [data-page="'+id+'"]')
       assert.equal(await page.locator('.star-goal').count(),3)
       const fits=await dialog.evaluate(d=>[d.scrollWidth-d.clientWidth,d.scrollHeight-d.clientHeight])
@@ -298,13 +299,13 @@ async function play(page, name) {
       await key('ArrowDown')
       await key('Enter')
       await key('Escape')
-      assert.equal(await count.textContent(),'1 / 18')
+      assert.equal(await count.textContent(),'1 / 21')
       assert.ok(await page.locator('#star-toast').isVisible())
       await page.waitForFunction(()=>document.querySelector('#star-toast').getAnimations().length===0)
       await snap('earned')
       await page.reload()
       await page.waitForFunction(()=>window.brightwick?.ready)
-      assert.equal(await count.textContent(),'1 / 18')
+      assert.equal(await count.textContent(),'1 / 21')
       assert.ok(!await page.locator('#star-toast').isVisible())
       await page.evaluate(()=>{
         const pots=Array.from({length:6},()=>({stage:'ready',seed:'rose'}))
@@ -313,12 +314,12 @@ async function play(page, name) {
         localStorage.setItem('brightwick.village',JSON.stringify({version:1,
           fishing:{total:9,records:[1,2,3,4,5,6]},cooking:{meals:3,best:{pine:2,snowberry:3,honey:1}},
           greenhouse:{picked:['frostbell','rose','aurora'],pots},characters:{walks:[1,1,1,1]},
-          decorating:{pieces},paving:{tiles},boutique:{wear:[1,2,1,2]}}))
+          decorating:{pieces},paving:{tiles},boutique:{wear:[1,2,1,2]},playground:{scores:[3,1]}}))
       })
       await page.reload()
       await page.waitForFunction(()=>window.brightwick?.ready)
-      assert.equal(await count.textContent(),'18 / 18')
-      assert.equal((await save()).achievements.earned.length,18)
+      assert.equal(await count.textContent(),'21 / 21')
+      assert.equal((await save()).achievements.earned.length,21)
       await key('j')
       await frame()
       assert.ok(await page.evaluate(()=>[0,1,2,3].every(i=>
@@ -327,7 +328,7 @@ async function play(page, name) {
       assert.equal(await dialog.locator('[data-earned=true]').count(),3)
       await use('#cancel')
       await checkGL('achievement stars')
-      console.log(name,'earned, saved and restored all 18 stars')
+      console.log(name,'earned, saved and restored all 21 stars')
     }
   }
   if(run('characters')){

@@ -29,6 +29,7 @@ const vertex = attributes + layer + `
 layout(location=8) in uint joint;
 uniform mat4 joints[24];
 uniform float fades[40];
+uniform vec2 snowBounce;
 flat out float fade;
 out vec3 world, shade, lightUV;
 out vec3 fill, lighting;
@@ -43,6 +44,8 @@ void main() {
   else if(joint<=24u) transform=joints[joint-1u];
   else fade=fades[joint-25u];
   world = (transform*vec4(position,1.)).xyz;
+  if(snowBounce.y>0. && float(joint)==snowBounce.x)
+    world.y+=snowBounce.y*(.16-world.y*.065);
   vec3 surface = normalize(mat3(transform)*normal);
   tile = int(tint.a * 255. + .5);
   shade = tint.rgb;
@@ -357,6 +360,7 @@ export function renderer(gl, data, profile = false) {
   const multisample=gl.getParameter(gl.SAMPLES)>=4
   const main = program(gl, vertex, fragment(false))
   const fades = gl.getUniformLocation(main,'fades[0]')
+  const bounce=gl.getUniformLocation(main,'snowBounce')
   const ball = program(gl, ballVertex, ballFragment)
   const ballCamera = gl.getUniformLocation(ball, 'camera')
   const ballEye = gl.getUniformLocation(ball, 'eyeDir')
@@ -704,6 +708,7 @@ export function renderer(gl, data, profile = false) {
     gl.uniform1i(room, data.room)
     gl.uniform2f(day,sunset,night)
     gl.uniform1fv(fades,stats.fades)
+    gl.uniform2f(bounce,29+(data.snowBounce?.index??0),data.snowBounce?.amount??0)
     if(multisample) gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE)
     batch(scene,0)
     batch(scene,2)

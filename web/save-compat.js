@@ -1,6 +1,6 @@
 // Extra fields live only on the wire. Gameplay sees the result of restore().
 const object=v=>v!==null && typeof v==='object' && !Array.isArray(v)
-const extraSlots=new Set(['wear','walks','records','pots'])
+const extraSlots=new Set(['wear','walks','records','pots','scores'])
 const permanent=new Set(['done','seen','picked','earned'])
 
 function extendList(key,now,prior) {

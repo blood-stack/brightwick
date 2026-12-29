@@ -35,6 +35,20 @@ fn pushed_snow(g: Game, id: i32, p: math.Vec2) -> math.Vec2 {
                 next = p.add(next.sub(p).normalize_or_zero().scale(gap+0.01))
             }
             if snow_clear(g,id,next) { return next }
+            // A glance off the round trunk rolls along its edge. Keep a
+            // straight push stationary and never jump to the far side.
+            let tree = math.Vec2.new(0.0,TREE_Z)
+            let contact = 1.45+g.snow.size
+            if next.distance_sq(tree) < contact*contact {
+                let normal = g.snow.center.sub(tree).normalize_or_zero()
+                let side = math.Vec2.new(-normal.y,normal.x)
+                let across = away.dot(side)
+                if across.abs() > 0.05 {
+                    let stride = step.length()
+                    let slide = g.snow.center.add(side.scale(if across < 0.0 { -stride } else { stride }))
+                    if slide.distance_sq(p) >= gap*gap && snow_clear(g,id,slide) { return slide }
+                }
+            }
         }
     }
     if away.length_sq() >= gap*gap { return g.snow.center }

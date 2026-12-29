@@ -4,6 +4,9 @@ Build the module, open the preview in Chrome and check the game before collectin
 
 | Action | Expected |
 |---|---|
+| Approach the bench and invite all three friends. Take a photo and return to walking. | Both friends and their boots stay in frame. Their walking spots stay unchanged. |
+| Miss a throw, replay, then tap on gold three times. Catch at the other snowman and reload. | The ball splats after a miss. The next round earns three catches. All three snowman stars survive reload. |
+| Shake a fir, walk away and approach the tree as Helen. | Flakes tumble, movement cancels and the snowball rolls around the base. The tree offers a wish or a party. |
 | Walk into the house, switch to Harry, step away from the door and reload | Harry appears in the same room near the saved spot. Exit returns to the middle door. R returns to the plaza without losing Harry. |
 | In a disposable profile, try Settings → Start over… and cancel with the red button, Escape, Enter and a tap outside | Each exit preserves the save. The red button starts focused. Settings can reopen immediately. |
 | Open a second tab. In the first choose Erase and start fresh, then close the older tab | Only the current village resets. Graphics settings remain. The old tab warns you to reload and cannot bring the village back. |

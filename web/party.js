@@ -92,7 +92,7 @@ export function open(ctx) {
   show((ctx.finale && scene(data,'party')) || next(data) ||
     (ready(data)?scene(data,'party'):invite(request().actorId)))
   return {
-    tableau:true,
+    tableau:10,
     frame(now){
       if(last!=null) elapsed+=Math.max(0,Math.min(now-last,100))
       last=now
