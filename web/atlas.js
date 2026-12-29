@@ -215,12 +215,9 @@ export function atlas() {
     c.save()
     c.translate(256,256)
     c.scale(side,1)
-    ellipse(63,-8,16,13,'#09090b')
-    stroke('M0 12 Q23 27 36 10','#09090b',5)
+    stroke('M0 10 Q23 29 36 10','#09090b',5)
     stroke('M91 23 L128 31 M94 33 L115 45','#09090b',7)
     c.restore()
   }
-  c.fillStyle = '#09090b'
-  c.fill(new Path2D('M247 258 Q247 254 256 254 Q265 254 265 258 Q264 266 256 270 Q248 266 247 258 Z'))
   return canvas
 }

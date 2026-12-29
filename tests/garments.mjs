@@ -32,7 +32,7 @@ function paint(){
   const canvas=atlas()
   assert.deepEqual([canvas.width,canvas.height],[2048,1024])
   assert.deepEqual(labels,['THE','POETS','BUILD-A-BEAR','EST. 1997'])
-  assert.deepEqual(eyes,[[16,13,'#09090b'],[16,13,'#09090b']])
+  assert.deepEqual(eyes,[],'Filippe’s modeled eyes have no painted duplicates')
   assert.equal(stack.length,0)
   return cells
 }

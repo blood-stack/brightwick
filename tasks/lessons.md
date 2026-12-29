@@ -27,3 +27,4 @@
 - Check the Blood version in the release guide before running native parity tests. Another checkout can use a newer math dependency.
 - Check foreground pixel colors against each material. Red clothing and warm wood share a hue, so sample the gaps between the legs too.
 - Test an expedition from both the cottage and courtyard. A movement reset must preserve the outing, and indoor coordinates must never become an outdoor checkpoint.
+- Preserve the seal’s floor contact curve when rounding his silhouette. Check every dance with tests/emotes.mjs before shipping.

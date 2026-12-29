@@ -77,3 +77,11 @@ Review the greenhouse, stove, pond, wardrobe, decorating, paths, market, playgro
 - Chrome returned all four leaders home with seven memories at 1366×768, 390×844, 320×568 and 568×320. The last two used reduced motion. Both camps, both proteins, the story, a camera turn and the cottage reset/reload path passed. These are emulated phone sizes.
 - The first camera turn hid Kevin behind a fir. Lower crowns cleared the view. The README shows the corrected in-game photo. Trail messages now credit the writer of each memory.
 - Publish from the verified integration with the latest main, tag v2.1.0 and compare both public routes with the tag using scripts/verify-live.mjs. Keep other work in progress separate. Roll back the complete camping change including deploy/brightwick.wasm and its fingerprint together.
+
+## Walk-in tent extension
+
+- [ ] Add a cosy interior with four bedrolls. Enter a pitched tent from either clearing, choose any bag and return outside. Allow sleep before cooking and on repeat visits.
+- [ ] Use a 15-second tuck-in, sleep and wake sequence. Flip the visible time between day and night only on completion, keep cooking progress and award the sunrise page on waking to daylight. Remember the phase on reload and leave the village clock alone.
+- [ ] Check four leaders, all bags, two successive sleeps, early exit, reload, both sites, reduced motion, Chrome and release bytes.
+
+The forest worker owns tent mesh and bedrolls, the memories worker owns the sleeping poses, and the supper worker owns phase changes and save validation. The lead owns room entry, walking, controls, host rendering, browser checks, integration and release. Keep the ABI and home checkpoint safe. Use the merged plush Filippe model from 254ac05. Restore the same source, deploy bundle and build inputs together on rollback.

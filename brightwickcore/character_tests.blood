@@ -234,6 +234,25 @@ test "Filippe has full lower cheeks and a flat bucket crown" {
     assert cheek && crown
 }
 
+test "Filippe has a rounded shirt, a projecting nose and two bead eyes" {
+    let m = mesh()
+    character(mut m, 2, 0)
+    character(mut m, 2, 1)
+    let belly = false
+    let nose = false
+    let left = false
+    let right = false
+    for v in m.vertices {
+        if v.rgba >> 24 == 3 && v.y > 0.2 && v.y < 0.28 && v.x.abs() > 0.255 { belly = true }
+        if v.rgba == 0x0b0909 {
+            if v.z > 0.3 && v.x.abs() < 0.02 { nose = true }
+            if v.z > 0.265 && v.x < -0.075 { left = true }
+            if v.z > 0.265 && v.x > 0.075 { right = true }
+        }
+    }
+    assert belly && nose && left && right
+}
+
 test "Filippe has two white stripes from each shoulder to the cuff" {
     for joint in [2i32, 3i32] {
         let m = mesh()
