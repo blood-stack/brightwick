@@ -407,3 +407,7 @@ A trace of the phone test showed three real stick movements and resets between t
 At 568 × 320 the two vertically stacked buttons had pushed a fish label behind Done. With a single row for those two actions the result starts at y=75, below the close control. The same Harry run displayed 633 g, reopened the journal, recast and returned to the finale.
 
 For evening light the stationary comparison first failed at 9 calls versus 8. One premultiplied point draw now covers flakes, smoke and additive glow. Both times of day use 8 calls. Window and tree colors, photo overrides, the warm room and the return to morning passed in three Chrome layouts.
+
+### Hosted preview check
+
+The protected Vercel preview returned 10,916 bytes for the expected 10,753-byte page. The stale export finding did not match. The full tagged-candidate HTML was an exact prefix, followed by a single 163-byte Vercel feedback script with a deployment ID. The WebAssembly, JavaScript and fishing stylesheet matched directly. Check the provider addition separately for a protected preview. Keep production verification byte-for-byte on both hosts.

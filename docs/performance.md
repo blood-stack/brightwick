@@ -95,7 +95,7 @@ Chrome on the GTX 1070, zoomed-out 1366 × 768 courtyard. The daylight check sam
 
 ## Outdoor market and 2.0 release checks
 
-The v1.9.4 integrated preview ran three two-minute 2560 × 1440 headless Chrome samples on the GTX 1070 with `scripts/chrome.cjs --headless --measure` and the local game URL as the first argument. Each scene peaked at 77,118 measured triangles and 11 draws in this route. The extra pass relative to the ten-draw courtyard budget includes the lit village. This is a local result for the preview. The 2.0 candidate changed editor occupancy, saves and the catch panel afterward.
+The v1.9.4 integrated preview ran three two-minute 2560 × 1440 headless Chrome samples on the GTX 1070 with `node scripts/chrome.cjs URL --headless --measure`, using the local game URL. Each scene peaked at 77,118 measured triangles and 11 draws in this route. The extra pass relative to the ten-draw courtyard budget includes the lit village. This is a local result for the preview. The 2.0 candidate changed editor occupancy, saves and the catch panel afterward.
 
 | Run | Animation callbacks per second | p99 interval | p95 GPU | Dropped trace events |
 | --- | ---: | ---: | ---: | ---: |
@@ -106,3 +106,15 @@ The v1.9.4 integrated preview ran three two-minute 2560 × 1440 headless Chrome 
 The 2.0 WebAssembly stress scene reached 98,388 triangles with 160 path tiles, 24 of the most expensive arches, 21 ornaments and the high-cost outfits. This separate geometry check covers the 99,796-triangle cap. It does not measure frame pacing in a full yard. The release candidate also completed an unaccelerated 300.014 s daylight cycle and held the light while taking a photo.
 
 The release candidate then combined the night lights with the snow and chimney smoke point draw. The same 1366 × 768 evening view that had taken nine calls uses eight, matching morning. Median GPU time was 0.45 ms by day and 0.89 ms at night. The daylight check now requires the two views to have equal draw counts and stay within the ten-call limit.
+
+## Brightwick 2.0.0 playback
+
+The same three two-minute samples on the GTX 1070 used the playable code from `6ddc291`. With the lights batched, each run peaked at 10 draws and 77,118 triangles. The browser rendered at 2560 × 1440. These are local headless Chrome measurements. Callback rates describe frame scheduling. The trace counts dropped frames separately.
+
+| Run | Animation callbacks per second | p99 interval | p95 GPU | Dropped trace events |
+| --- | ---: | ---: | ---: | ---: |
+| 1 | 59.93 | 16.8 ms | 1.70 ms | 9 |
+| 2 | 59.97 | 16.8 ms | 1.83 ms | 5 |
+| 3 | 59.98 | 16.8 ms | 1.89 ms | 3 |
+
+Run `pnpm pns` and pass the printed local address as `URL` to the command above. The raw frame data lands in `captures/run-1.json` through `captures/run-3.json`. Check physical phones separately.

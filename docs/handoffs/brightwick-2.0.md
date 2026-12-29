@@ -4,7 +4,7 @@
 
 ## First visit
 
-Start in the plaza. Tap the compass for a short camera cue. Choose any friend and help with four favors in any order. Try the free market stall below the bench, the greenhouse, the pond and the stove. Follow the lights back to the tree for the dance. Take a group photo and move to return to play.
+Start in the plaza. Tap the compass for a short camera cue. Choose any friend and help with four favors in any order. Try the free market stall below the bench, the greenhouse, the pond and the stove. Follow the lights back to the tree for the dance. Take a group photo. Use **×** or **Escape** to close Photo and return to play. Movement keys adjust the camera while Photo is open.
 
 ## What to check
 

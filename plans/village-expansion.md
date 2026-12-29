@@ -333,3 +333,9 @@ v2.0.0 · Release review (9/9/10/10/10 = 48). All four walkers earned the four f
 The unaccelerated day lasted 300.014 seconds. The evening view now shares its particle draw with morning. See [costs](../docs/performance.md) for scope and limits. Blood 0.0.25 passed 142 release tests. The browser suite covered context restoration and stage transitions on the GTX 1070. Physical phones remain a separate check.
 
 After the preview passes, push the annotated v2.0.0 tag and fast-forward main. Require the Vercel production SHA and both hosted file sets to match before publishing the release notes or sending a live announcement. The [handoff](../docs/handoffs/brightwick-2.0.md) has recovery steps.
+
+### Release evidence
+
+The independent check confirmed all three fixes and caught an inaccurate camera instruction. The story test closes Photo with the close control, and the keyboard handler closes it on Escape. The handoff now matches those controls. Keep the final evidence update documentation-only so the playable preview and public build remain identical.
+
+The protected preview of `6ddc291` served the expected game HTML followed by Vercel’s feedback script. The game modules and Wasm matched the local build. All three two-minute 1440p reruns peaked at 10 draw calls and 77,118 triangles. The [full results](../docs/performance.md#brightwick-200-playback) keep frame timing separate from the maximum-yard geometry test. Production checks still require the entire page to match.
