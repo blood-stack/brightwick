@@ -67,6 +67,7 @@ console.log('Camp saves, both proteins, five recipes, replay and early exit pass
 // Native buttons keep the same interaction for touch and keyboard activation.
 const doc={createElement:()=>({
   ownerDocument:doc,children:[],dataset:{},focus(){},setAttribute(){},
+  insertAdjacentHTML(_,markup){this.art=markup},
   append(child){this.children.push(child)},
   replaceChildren(child){this.children=[child]}
 })}
@@ -74,7 +75,10 @@ const root=doc.createElement()
 const controls=()=>root.children[0].children
 for(const protein of ['sausage','tofu']) {
   pack(root,id=>start(state,id))
-  controls().find(b=>b.dataset.protein===protein).onclick()
+  const choice=controls().find(b=>b.dataset.protein===protein)
+  assert.match(choice.art,/<svg aria-hidden="true"/)
+  assert.notEqual(controls()[2].art,controls()[3].art)
+  choice.onclick()
   assert.equal(state.trip.protein,protein)
   for(const id of ['wood-east','berry','nut','greens','mushroom']) act(state,'gather',id)
   act(state,'pitch','ridge')
@@ -93,11 +97,15 @@ for(const protein of ['sausage','tofu']) {
     assert.deepEqual(served,[])
     pick()
     const next=controls().find(b=>b.dataset.cook)
+    const frames=new Set()
     for(const name of ['Kevin','Helen','Filippe','Harry']) {
+      frames.add(next.art)
+      if(recipe.id==='skewers') assert.ok(next.art.includes(choice.art))
       assert.ok(next.textContent.includes(name))
       assert.deepEqual(served,[])
       next.onclick()
     }
+    assert.equal(frames.size,4)
     next.onclick()
     assert.deepEqual(served,[recipe.id])
   }
