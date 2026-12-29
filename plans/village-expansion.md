@@ -1,0 +1,91 @@
+# Brightwick village expansion
+
+Build a playable winter village in Blood, WebAssembly and WebGL2. Choose any of four walkers, grow flowers, cook a meal, fish at the pond, furnish the house and lay paths. Keep the characters, art, music and world original.
+
+## Starting point and scope
+
+- [x] Inspect main at f8cc98b, the existing web runtime, renderer, 32-group ABI, simulation, lessons, graphics plan and deployment contract. Keep the upgrade checkout and all existing untracked references intact.
+- [x] Check the baseline and publish the six assignments locally with the [worker prompt](../prompts/village-expansion.md).
+- [ ] Establish shared state, controls, scenery and save contracts before independent work.
+- [ ] Exercise each MVP, then improve accepted features with the same workers.
+- [ ] Integrate walkable rooms, collision, player routing, camera, saved scenery and shadows.
+- [ ] Verify every character and loop, regressions, layouts and performance. Refresh instructions and the release module.
+- [ ] Reserve 07:30–08:00 Toronto time on December 29 for the final integration checks and one production release. Confirm the remote SHA and live bytes.
+
+The coordinator owns all shared files and production delivery. Use the six named worktrees only. Keep branch commits local until the integrated release. No external art, copied games, new engine, account or server-side save. No changes to the separate 0.0.26 migration. Use the pinned 0.0.25 toolchain throughout.
+
+## Shared contracts
+
+Each card owns exactly `web/<worker>.js`, `web/<worker>.css` and `tests/<worker>.mjs`. All other files are off limits. Each card depends only on these interfaces and the existing game style. The coordinator integrates modules as ES namespaces and links the stylesheets. No dependencies. No module-load DOM access.
+
+- Export `restore(raw)` returning a fresh validated JSON-compatible feature state with defaults for missing, corrupt or partial saves. Bound arrays and counts. Never trust saved HTML. Export `open(ctx)` which fills `ctx.root` and returns an object with any of `key(event)`, `point(x,z,commit)`, `frame(nowMs)`, `dispose()`. Return true from key for a handled key. Use performance time for challenges, pause when hidden and clean up on dispose. The coordinator owns Escape, cancel, event routing, prompts, game clocks, focus and DOM cleanup.
+- `ctx.root` is the feature content div inside #activity, with data-feature set to the card ID on #activity. Use real buttons, text labels, visible focus, keyboard and touch. Scope CSS to `#activity[data-feature="<worker>"]`. The host supplies a heading and close button, a cream panel up to 380 CSS px wide, a scrolling body, and a compact dock for the two editors. The global span and section styling is for world labels and menus. Use divs and small or strong for inline text, or reset those styles. Match warm timber, honey, pine green, soft snow and original hand-drawn motifs. Use reduced-motion preferences.
+- `ctx.state` is this module's mutable restored state. `ctx.actor` is 0 Kevin, 1 Helen, 2 Filippe, 3 Harry. `ctx.bag` holds shared integer counts for `flower`, `vegetable`, `fish` and `meal`, initially zero. Each game must have endless free starter choices. Call `ctx.save()` after a committed change to persist state and bag and refresh scenery. `ctx.close()` cancels transient work. `ctx.choose(id)` selects an actor and closes. No direct localStorage writes.
+- Editors use integer world meters. `ctx.position` is the player's current {x,z}. `ctx.allowed(x,z)` checks floor, doors, fixtures and player clearance. Enforce these checks on every edit and maintain unique occupied cells. Host filters unsafe loads. `ctx.preview(prop)` accepts a single prop with optional boolean invalid, or null to clear. `point(x,z,commit)` receives rounded hover or tap coordinates. Support arrows and Enter too. Use a preview before placement. Export `scenery(state)` returning an array of {kind,x,z,turn,color}, turn = 0..3 quarter turns, color = integer 0xRRGGBB, optional defaults 0 and 0xffffff. Host draws in Blood. Path tiles are flat and never solid. Furniture is one cell per object.
+- Greenhouse scenery uses six pot centers x = −2, 0, 2 on each z = −2, 0, in row-major order, from the back. Return plants for occupied pots only. House floor edits use x = −4..4 and z = −3..3. Central aisle x = 0, entrance, kitchen and player are reserved. Courtyard edits use x,z = −11..11 with existing obstructions and both doors protected. Never write outside the grid. Host owns the exact collision checks.
+- The coordinator wires entrance prompts at the left greenhouse (−7,−5) and middle house (0,−6), the pond (6,3), pots, kitchen and exits. Keyboard shortcuts are C for the wheel, F for the nearest activity, P for paths or furniture, and Escape to cancel. Tap E and held Q/E keep chat and orbit. Every feature is reachable by touch. Reset movement independently of progress. A versioned save stores selection, bag and restored feature states. Preserve incompatible future saves and keep playing in memory when storage fails.
+
+## Worker cards
+
+Each row defines the sole value of `{{worker}}`, the branch, worktree, preview port and done-check (exit 0). Start in that worktree. First write the stated check and run it without the implementation, then implement the smallest complete loop and rerun it. Return changed files, RED and GREEN output with exits, limitations and next improvement. Commit with the listed subject. Only the coordinator starts the preview, verifies it in Chrome and sends a milestone.
+
+| Worker | Branch | Worktree | Port | Done-check |
+|---|---|---|---|---|
+| greenhouse | swarm/greenhouse | .worktrees/greenhouse | 3421 | node tests/greenhouse.mjs |
+| cooking | swarm/cooking | .worktrees/cooking | 3422 | node tests/cooking.mjs |
+| fishing | swarm/fishing | .worktrees/fishing | 3423 | node tests/fishing.mjs |
+| decorating | swarm/decorating | .worktrees/decorating | 3424 | node tests/decorating.mjs |
+| paving | swarm/paving | .worktrees/paving | 3425 | node tests/paving.mjs |
+| characters | swarm/characters | .worktrees/characters | 3426 | node tests/characters.mjs |
+
+1. **greenhouse** — Plant, water, grow and harvest flowers from six pots. Show distinct stages, add one flower once, then allow replanting. Test no dry harvest, reload during growth, completed harvest, invalid saves and replay. Use scenery kinds sprout, bloom or vegetable. Commit `feat: grow flowers in the greenhouse`. Next consider breeding, rare flowers, vegetables and winter arrangements.
+2. **cooking** — Choose ingredients, start a timed challenge, stop in a visible target zone to cook a meal and record a recipe. Test an early miss, a win, no double reward, cancellation, safe reload and replay. Starter ingredients are free. Commit `feat: cook timed meals at the stove`. Next try combinations with fish and vegetables and animate preparation.
+3. **fishing** — Cast, wait for a bite, hook on cue, then reel and release to manage visible tension. Record the catch and add fish to the bag. Test early, late, snapped line, success, cancellation, reload and recast with deterministic time. Commit `feat: fish at the winter pond`. Next add a collection, rarity, bait and different shores.
+4. **decorating** — Preview and place, rotate, move and remove a chair, table, lamp or vase in the house. Use those lowercase kinds. Cap at 24 pieces. Test protected cells, occupied targets, moving without loss, every operation, reload, cancel and replay. Commit `feat: arrange house furniture`. Next add furniture collections, flower displays, wallpaper, lighting and room themes.
+5. **paving** — Preview, paint, replace and erase up to 160 courtyard tiles. Use kind path with selectable colors. Test repeated painting, replacement, erase, protected areas, bounds, cancellation and reload. Commit `feat: lay editable courtyard paths`. Next add curved borders, materials, patterns and undo.
+6. **characters** — Present radial illustrated choices for Kevin, Helen, Filippe and Harry. Show the selected actor, allow key navigation, direct 1–4 keys, Enter, mouse and touch. Use ctx.choose, keep selection in the host. Test stable IDs, navigation, cancellation and all choices. Commit `feat: select any village character`. Next refine transitions, expression and personal interactions.
+
+### Worker prompt
+
+**Target.** A bounded feature for the approved 1214-eco model. The raw inputs are the gameplay contract above and web/style.css. Test real state transitions, including cancellation and malformed saves. Chrome play and the focused test judge completion.
+
+**Success criteria.** The row's command passes after an observed failure. Every input method can complete and repeat the feature. No writes outside owned files.
+
+**External context.** Read this plan, [runtime](../web/runtime.js), [style](../web/style.css) and [ABI](../docs/contract.md). Shared integration and release work are out of scope.
+
+**Optimized prompt.** [Saved template](../prompts/village-expansion.md). Launch in the matching directory using the row's ID as worker, for example:
+
+```sh
+worker=greenhouse
+opencode run -m opendesign/deepseek-v4.1-flash-eco --format json --title "Brightwick $worker" "$(sed "s/{{worker}}/$worker/g" prompts/village-expansion.md)"
+```
+
+**Adapter notes.** Record the session ID from JSON and resume it with `--session` for revisions. Run at most five workers in parallel at elevated host load. Worker calls and branch-local commits are authorized by the approved plan. Do not publish intermediate builds.
+
+**Eval set.** Complete, cancel mid-action, reopen, replay, restore damaged data and switch players. Verify each editor at protected cells. Keep fresh device dimensions for integration.
+
+**Optimization log.** Kept the supplied template. Clarified shared ownership, preview responsibility and reporting. No model comparison was necessary.
+
+**Residual risks.** A module check cannot establish room access, layout or shadow correctness. Only the coordinator can accept a slice after the integrated browser checks.
+
+## Prior art
+
+The approved references were checked on GitHub. Use original implementations throughout.
+
+| Repository | Stars | Language | Latest push | License | Technique | Avoid |
+|---|---:|---|---|---|---|---|
+| [Harvest Hollow](https://github.com/KrasimirKralev/harvest-hollow/blob/main/shared/rules/actions/farming.js#L86) | 28 | JS | Dec 25 | MIT | plot state, nearby effects | external assets |
+| [Hook a Fish](https://github.com/dammafra/hook-a-fish/blob/main/src/components/FishingRod.tsx#L43) | 44 | TS | Oct 20 | AGPL-3.0 | bite phases, ideas only | code and assets |
+| [Three.js](https://github.com/mrdoob/three.js/blob/dev/examples/webgl_interactive_voxelpainter.html#L137) | 123238 | JS | Dec 29 | MIT | ground projection and grid preview | engine dependency |
+
+## Review and verification
+
+- [ ] Independently play every candidate. Score enjoyment, visual quality, clarity, responsiveness and integration from 0–10 each. Reject broken builds regardless of total. Continue on the same session until at least 42/50 with no category under seven, then expand. Notify the designated Discord channel via Jarvis for every verified playable slice with checked local, Wi-Fi and Tailscale links. Keep private routing details outside the repository.
+- [ ] Complete, cancel and replay all five activities with all four walkers. Test room edges, fixtures, blocked cells and exits. Reload and switch without losing progress. Deny storage and load corrupt or future data. Reset movement only.
+- [ ] Verify existing conversations, orbit, footprints, snowball, adaptive graphics, touch and context recovery. Compare against the existing 99,796 courtyard triangle budget and ten steady calls. Check the two rooms and edits visually.
+- [ ] Run `blood check`, `blood test --release`, `pnpm refresh-wasm`, `pnpm test` and `node scripts/prepare.mjs --vercel --dry-run`. Run the existing Chrome script against the local port with and without `--mobile`. Check desktop, portrait and landscape with the real controls.
+- [ ] Confirm GitHub main, the Vercel deployment SHA, HTML, modules and Wasm on https://brightwick-hp.vercel.app/. Revert the integrated change or restore the prior Ready deployment if necessary. Leave browser saves intact on rollback.
+
+### Progress
+
+The initial compiler picked up a separate upgrade. With Blood 0.0.25 on PATH, check, 84 release tests, build, all six Node checks and the Vercel dry run exited 0. The 30,000-tick run reported 63,106 vertices, 199,650 indices and 98,720 full-scene triangles. GitHub and Vercel both identify the current repository and main branch. The plan and prompt commit precedes implementation.
