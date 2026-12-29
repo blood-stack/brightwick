@@ -181,9 +181,13 @@
 
   #activity[data-feature="paving"] .pp-palette {
     grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: 4px;
+    gap: 2px;
   }
 
+  #activity[data-feature="paving"] .pp-color {
+    padding-inline: 0;
+    justify-content: center;
+  }
   #activity[data-feature="paving"] button {
     min-height: 44px;
     padding-inline: 4px;
@@ -194,4 +198,12 @@
   #activity[data-feature="paving"] button {
     transition: none;
   }
+}
+
+@media (max-width:780px) and (orientation:landscape), (max-width:319px) {
+  #activity[data-feature="paving"] .pp-palette {
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:5px;
+  }
+  #activity[data-feature="paving"] .pp-footer button {font-size:12px;padding-inline:4px}
 }

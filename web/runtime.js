@@ -33,7 +33,7 @@ export function cameraZoom() {
   }
 }
 
-const families = ['garden','kitchen','fish','tackle','guide']
+const families = ['garden','kitchen','fish','tackle','guide','decor']
 const kinds = ['','path','sprout','bloom','vegetable','chair','table','lamp','vase']
 
 export async function owner(bytes) {
@@ -94,9 +94,9 @@ export async function owner(bytes) {
       return place?.room===room && [place.x,place.z,place.yaw].every(Number.isFinite)
         && Boolean(e.resume_walk(base,place.x,place.z,place.yaw))
     },
-    model(family,id) {
+    model(family,id,turn=0,color=0xffffff) {
       if (!Number.isInteger(id) || id<0 || id>255) throw Error('Invalid model index')
-      const start=e.model(base,families.indexOf(family),id)
+      const start=e.model(base,families.indexOf(family),id,turn,color)
       if (!start) throw Error('Unknown model '+family+' '+id)
       const b=e.memory.buffer
       const [nv,ni]=new Uint32Array(b,start,2)

@@ -26,9 +26,12 @@ const kitchen = (x, z) => Math.hypot(x + 3, z + 3) <= 2
 function reserved(x, z) {
   if (x === 0) return 'the central aisle'
   if (z >= 2) return 'the entrance'
-  if (kitchen(x, z)) return 'the kitchen'
+  if (z === -3) return 'the rear fixtures'
+  if ((x < 0 && z <= -2) || kitchen(x, z)) return 'the kitchen'
   return null
 }
+
+export const finish = state => Object.keys(themes).indexOf(themeOf(state.theme))
 
 function validPiece(item) {
   if (!item || typeof item !== 'object') return null
@@ -85,10 +88,10 @@ export function open(ctx) {
 
   const root = ctx.root
   let done = false
-  let kind = 'chair'
+  let kind = 'chair', turn = 0
   let selected = null
   let moving = false
-  let message = 'Chair ready. Tap a warm floor tile to place it.'
+  let message = 'Chair ready. Tap the floor to place.'
   let cursor = null
   let statusNode = null
   let paletteNode = null
@@ -117,7 +120,7 @@ export function open(ctx) {
     let distance = Infinity
     for (let z = -3; z <= 3; z++) {
       for (let x = -4; x <= 4; x++) {
-        if (!inBounds(x, z) || blockedReason(x, z) || pieceAt(x, z)) continue
+        if (!canPlace(x,z)) continue
         const next = (x - px) * (x - px) + (z - pz) * (z - pz)
         if (next < distance) {
           distance = next
@@ -147,10 +150,10 @@ export function open(ctx) {
     const there = pieceAt(cursor.x, cursor.z)
     if (moving && selected) {
       const invalid = there !== selected && !canPlace(cursor.x, cursor.z)
-      return {kind: selected.kind, x: cursor.x, z: cursor.z, turn: selected.turn, color: tint(ctx.state, selected), invalid}
+      return {kind: selected.kind, x: cursor.x, z: cursor.z, turn: selected.turn, color: tint(ctx.state, selected), invalid, occupied: there===selected}
     }
-    if (there) return {kind: there.kind, x: there.x, z: there.z, turn: there.turn, color: tint(ctx.state, there), invalid: false}
-    return {kind, x: cursor.x, z: cursor.z, turn: 0, color: tint(ctx.state, {kind}), invalid: !canPlace(cursor.x, cursor.z)}
+    if (there) return {kind: there.kind, x: there.x, z: there.z, turn: there.turn, color: tint(ctx.state, there), invalid: false, occupied:true}
+    return {kind, x: cursor.x, z: cursor.z, turn, color: tint(ctx.state, {kind}), invalid: ctx.state.pieces.length >= cap || !canPlace(cursor.x, cursor.z)}
   }
 
   function publishPreview() {
@@ -175,7 +178,7 @@ export function open(ctx) {
       cell.setAttribute('tabindex', active ? '0' : '-1')
     }
     for (const [name, button] of Object.entries(actions)) {
-      button.disabled = name === 'rotate' || name === 'move' || name === 'remove' ? !selected : false
+      button.disabled = name !== 'rotate' && !selected
       if (name === 'move') {
         button.setAttribute('aria-pressed', String(moving))
         button.textContent = moving ? 'Cancel move' : 'Move'
@@ -274,7 +277,7 @@ export function open(ctx) {
     floor.open = Boolean(wasOpen)
     floor.appendChild(el('summary', '', 'Floor map'))
     floor.appendChild(gridNode)
-    root.appendChild(floor)
+
 
     const bar = el('div', 'decor-actions')
     bar.setAttribute('role', 'group')
@@ -289,8 +292,9 @@ export function open(ctx) {
       bar.appendChild(button)
     }
     root.appendChild(bar)
+    root.appendChild(floor)
     if (selected?.kind === 'vase' && !moving && (selected.bouquet || ctx.bag?.flower > 0)) {
-      const arrange = el('button', 'decor-action decor-arrange', selected.bouquet ? 'Restore winter blooms' : 'Arrange greenhouse blooms · Free')
+      const arrange = el('button', 'decor-action decor-arrange', selected.bouquet ? 'Winter blooms' : 'Add your flowers')
       arrange.type = 'button'
       arrange.addEventListener('click', () => {
         if (done || selected?.kind !== 'vase') return
@@ -328,9 +332,11 @@ export function open(ctx) {
     if (done || !kindNames[name]) return false
     const hadVase = selected?.kind === 'vase'
     kind = name
+    if (!cursor || pieceAt(cursor.x,cursor.z)) cursor = startCell()
+    turn = 0
     selected = null
     moving = false
-    setMessage(`${kindNames[name]} ready. Tap a warm floor tile to place it.`)
+    setMessage(`${kindNames[name]} ready. Tap the floor to place.`)
     if (hadVase) render()
     else paint()
     return true
@@ -339,7 +345,9 @@ export function open(ctx) {
   function rotate() {
     if (done) return false
     if (!selected) {
-      setMessage('Tap a piece to select it, then rotate.')
+      turn = (turn + 1) & 3
+      if (!cursor || pieceAt(cursor.x,cursor.z)) cursor=startCell()
+      paint()
       return true
     }
     selected.turn = (selected.turn + 1) & 3
@@ -413,7 +421,7 @@ export function open(ctx) {
       selected.x = x
       selected.z = z
       moving = false
-      saved(`Moved the ${kindNames[selected.kind].toLowerCase()} to x ${x}, z ${z}.`)
+      saved(`${kindNames[selected.kind]} moved.`)
       return true
     }
     if (there) {
@@ -421,7 +429,7 @@ export function open(ctx) {
       moving = false
       setMessage(there.kind === 'vase' && !there.bouquet && !ctx.bag?.flower
         ? 'Harvest a greenhouse flower to unlock a bouquet.'
-        : `${kindNames[there.kind]} selected. Rotate, move or remove it.`)
+        : `${kindNames[there.kind]} selected. `)
       render()
       return true
     }
@@ -441,11 +449,11 @@ export function open(ctx) {
       paint()
       return false
     }
-    const piece = {kind, x, z, turn: 0}
+    const piece = {kind, x, z, turn}
     ctx.state.pieces.push(piece)
     selected = piece
     cursor = {x, z}
-    saved(`Placed the ${kindNames[kind].toLowerCase()} at x ${x}, z ${z}.`)
+    saved(`${kindNames[kind]} placed.`)
     return true
   }
 
@@ -474,7 +482,10 @@ export function open(ctx) {
       else if (code === 'ArrowRight') step(1, 0)
       else if (code === 'ArrowUp') step(0, -1)
       else if (code === 'ArrowDown') step(0, 1)
-      else if (code === 'Enter' || code === 'NumpadEnter' || code === 'Space') commitCell(cursor.x, cursor.z)
+      else if (code === 'Enter' || code === 'NumpadEnter' || code === 'Space') {
+        if (cursor) commitCell(cursor.x, cursor.z)
+        else { cursor=startCell(); paint() }
+      }
       else if (code === 'KeyR') rotate()
       else if (code === 'KeyM') toggleMove()
       else if (code === 'Delete' || code === 'Backspace') remove()

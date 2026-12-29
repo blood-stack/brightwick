@@ -359,3 +359,15 @@ Standalone landscape and desktop reload checks both exited successfully and prin
 A timing probe waited 30 seconds for the metrics object on an ordinary game URL. The matching upstream-stall memory does not apply. Only an explicit bench query exposes the object. Keep the benchmark within the existing Chrome checks and avoid exposing debug state in ordinary play.
 
 The corrected comparison sampled nine warm runs per build. Atlas construction plus full readback took a median of 50.1 ms before and 57 ms after. The retained atlas test reports construction and hair-only readback separately from hashing. No production metrics changed.
+
+### House placement and input
+
+Review of the furnishing editor found a null cursor after leaving the grid and an unchecked Enter path. It also found that a full room or a host-blocked tile could show a valid ghost. The memory about Linux modifier keys does not match. Reproduce against the editor harness and guard the same placement predicate that commits use. Verify that menu input and storage warnings remain visible on small screens.
+
+Regression tests also caught the last placed chair’s turn leaking into a fresh chair. The launcher memory did not apply. Keep the preview turn separate from an existing piece and retain the check that the next chair faces forward.
+
+The short landscape capture showed the six paint swatches touching each other and their chips drifting to the right. The remembered content-box problem is similar, but this layout uses grid tracks with a higher-specificity desktop padding rule. Measure the individual hit regions and centers in the compact browser before changing this rule.
+
+The compact paint test measured 29 px wide buttons with off-center chips. The old editor also hid the newer-save warning. Keeping the same warning in the active modal fixed the standalone 320×568 probe. A proposed compact floor control suppressed keyboard focus. A wrapper input memory does not apply here. Keep arrow navigation opening the map and place the optional map below the direct actions.
+
+All five layouts passed the continuous five-cell stroke, one undo, turn and drop checks. The compact tests also covered cancellation and a future feature version in the editor. Restoring the keyboard map opening fixed the focus assertion and keeping the draft orientation separate kept existing tests green.

@@ -213,6 +213,7 @@ export function open(ctx) {
       color: state.tool === 'erase' ? (state.tiles[index]?.color ?? state.color) : state.color
     }
     if (!valid) prop.invalid = true
+    if (state.tool==='erase' || (index>=0 && state.tiles[index].color===state.color && pattern(state.tiles[index])===turn)) prop.occupied=true
     try { ctx.preview?.(prop) } catch { /* The host owns preview rendering. */ }
   }
 

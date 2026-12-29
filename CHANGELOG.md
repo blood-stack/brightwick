@@ -1,5 +1,11 @@
 # Brightwick changelog
 
+## v1.9.3
+
+- Turn a chair before setting it down. Drag furniture onto the floor to preview it and release to place. Pine, Cranberry and Moonlit now change the walls and lanterns too.
+- Drag across the snow for a continuous trail. Undo removes the whole stroke. Short screens get two rows of larger paint buttons.
+- Keep save warnings visible while editing. Prevent off-grid keyboard placement and keep the rear counter, aisle and stove clear.
+
 ## v1.9.2
 
 - Look for carved flowers, a lidded pot or pink thread to find the greenhouse, kitchen and tailor from the wide paths. The same signs face the side lanes.

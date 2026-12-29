@@ -1,0 +1,25 @@
+namespace brightwickcore
+
+test "cottage finishes frame the window with two glowing sconces inside the room budget" {
+    let previous: u32 = 0
+    for theme in 0i32..3i32 {
+        let m = mesh()
+        room_finish(mut m,theme)
+        assert m.indices.len() < 3000
+        let left = false
+        let right = false
+        for v in m.vertices {
+            assert v.x.abs() > 1.27 && v.x.abs() < 4.93
+            assert v.y > 0.31 && v.y < 3.16
+            assert v.z > -3.94 && v.z < -3.49
+            if v.rgba >> 24 == 6 {
+                if v.x < 0.0 { left = true } else { right = true }
+            }
+        }
+        assert left && right
+        assert m.vertices[0].rgba != previous
+        previous = m.vertices[0].rgba
+        interior(mut m,2)
+        assert m.indices.len() < 45000
+    }
+}

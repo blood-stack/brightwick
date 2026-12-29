@@ -25,7 +25,7 @@ priv fn ptr<T>(base: u32, offset: u32) -> std.ffi.MutPtr<T> needs { std.Unsafe }
 
 // Scratch space is copied by the host before another model is requested.
 // Room geometry, draw groups, shadows and game state remain unchanged.
-@export("model") pub fn model(base: u32, family: i32, kind: i32) -> u32 {
+@export("model") pub fn model(base: u32, family: i32, kind: i32, turn: i32, color: u32) -> u32 {
     let m = brightwickcore.mesh()
     if family == 0 && kind >= 0 && kind < 3 {
         brightwickcore.garden_tool(mut m,kind)
@@ -39,6 +39,8 @@ priv fn ptr<T>(base: u32, offset: u32) -> std.ffi.MutPtr<T> needs { std.Unsafe }
         brightwickcore.tackle(mut m,kind)
     } else if family == 4 && kind == 0 {
         brightwickcore.quest_star(mut m)
+    } else if family == 5 && (kind == 1 || (kind >= 5 && kind <= 8)) {
+        brightwickcore.furniture(mut m,kind,0.0,0.0,turn & 3,color & 0xffffff)
     } else { return 0 }
     let nv = m.vertices.len().to_u32()
     let ni = m.indices.len().to_u32()
@@ -180,7 +182,7 @@ priv fn write_objects(base: u32, m: brightwickcore.Mesh) needs { std.Unsafe } {
         brightwickcore.set_room(mut g,room)
         let props = ptr<[i32;5]>(base,PROPS)
         let m = brightwickcore.mesh()
-        if room != 0 { brightwickcore.interior(mut m,room) }
+        if room != 0 { brightwickcore.finished_interior(mut m,room,variant) }
         else if variant == 1 || stars > 0 { brightwickcore.courtyard(mut m,variant != 1,stars) }
         for i in 0i32..count {
             let item = props.read_at(i.to_u64())

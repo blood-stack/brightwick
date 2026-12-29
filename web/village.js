@@ -1,5 +1,6 @@
 import {advanceDay} from './daylight.js'
-import {progress,saveKey,groundCell,activityAt} from './village-state.js'
+import {placement,bindPlacement} from './placement.js'
+import {progress,saveKey,activityAt} from './village-state.js'
 import * as story from './snow-ball.js'
 import * as party from './party.js'
 import * as playground from './playground.js'
@@ -19,7 +20,7 @@ import * as characters from './characters.js'
 const modules = {playground,story,greenhouse,cooking,fishing,decorating,paving,characters,boutique,achievements}
 const titles = {
   playground:'Winter play',story:'The Snow Ball',photo:'Camera',emotes:'Dance',achievements:'Village stars',boutique:'Snowdrop Tailors',greenhouse:'Winter blooms',cooking:'Hearth kitchen',fishing:'Lily pond',
-  decorating:'Furnish the house',paving:'Lay a path',characters:'Choose a walker'
+  decorating:'Furnish',paving:'Lay a path',characters:'Choose a walker'
 }
 const verbs = {
   party:'Start Snow Ball','enter-boutique':'Enter clothing shop',boutique:'Try on outfits',
@@ -104,7 +105,7 @@ export function village(names, pause, portrait, shutter) {
     const next=id ? modules[id].scenery(data[id]) : []
     const wear=fitting??data.boutique.wear
     const awards=room?0:achievements.mask(data)
-    const variant=Number(dialog.open && dialog.dataset.feature==='fishing')
+    const variant=room===2?decorating.finish(data.decorating):Number(dialog.open && dialog.dataset.feature==='fishing')
     const signature=room+JSON.stringify([next,wear,awards,variant])
     if (scene===signature) return
     game.arrange(room,next,wear,awards,variant)
@@ -135,9 +136,12 @@ export function village(names, pause, portrait, shutter) {
     arrange()
   }
 
+  let previewOf, ghost, unbind
   function showCursor(next) {
+    if(prop!==next) ghost=previewOf?.(next)
     prop=next
     preview.toggleAttribute('hidden',!next)
+    preview.classList.toggle('ghost',Boolean(ghost))
     if (!prop || !camera) return
     const m=camera
     const points=[]
@@ -152,6 +156,8 @@ export function village(names, pause, portrait, shutter) {
   }
 
   function close() {
+    unbind?.()
+    unbind=previewOf=ghost=undefined
     const prior=session
     session=undefined
     prior?.dispose?.()
@@ -165,6 +171,7 @@ export function village(names, pause, portrait, shutter) {
     dock=null
     if (dialog.open) {
       if(action==='party') action=null
+      document.body.append(unsaved)
       dialog.close()
       if(dialog.dataset.feature==='fishing') arrange()
     }
@@ -203,6 +210,8 @@ export function village(names, pause, portrait, shutter) {
     dialog.classList.toggle('editor',id==='paving'||id==='decorating')
     finishCue(false)
     heading.textContent=id==='paving' && !data.story.done.includes('kevin')?'Tap the snow':titles[id]
+    if(dialog.classList.contains('editor')) previewOf=placement(game.model)
+    if(id!=='photo') dialog.append(unsaved)
     dialog.showModal()
     if(id==='fishing') arrange()
     const actor=data.actor
@@ -245,6 +254,7 @@ export function village(names, pause, portrait, shutter) {
         return game.allowed(room,px,pz) && (!room || Math.abs(px-x)>.8 || Math.abs(pz-z)>.8)
       }
     })
+    if(session?.point) unbind=bindPlacement(dialog,session,()=>camera)
     root.focus({preventScroll:true})
     measure()
   }
@@ -270,15 +280,6 @@ export function village(names, pause, portrait, shutter) {
   act.onclick=interact
   cancel.onclick=close
   dialog.oncancel=e=>{e.preventDefault();close()}
-  function pick(event,commit) {
-    if (!session?.point || !dialog.classList.contains('editor') || !camera) return
-    const bounds=dialog.getBoundingClientRect()
-    if (event.clientX>=bounds.left && event.clientX<=bounds.right && event.clientY>=bounds.top && event.clientY<=bounds.bottom) return
-    const cell=groundCell(camera,event.clientX*2/innerWidth-1,1-event.clientY*2/innerHeight)
-    if (cell) session.point(...cell,commit)
-  }
-  dialog.onpointermove=e=>pick(e,false)
-  dialog.onclick=e=>{ if(e.target===dialog) pick(e,true) }
   identify()
   return {
     get lineup(){return !room && session?.lineup},
@@ -419,6 +420,7 @@ export function village(names, pause, portrait, shutter) {
       }
       if(!session && !dancing) directions.view(frame,action,x,z)
       if (prop) showCursor(prop)
+      if(ghost) frame.parts=[ghost]
     }
   }
 }
