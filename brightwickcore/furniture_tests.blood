@@ -24,3 +24,12 @@ test "furniture stays grounded inside one cell and turns its asymmetric details"
         }
     }
 }
+
+test "greenhouse bouquets add leaves within the cell and mesh budget" {
+    for tint in [0x37947au32,0xc65065,0x9183ce] {
+        let m = mesh()
+        furniture(mut m,8,0.0,0.0,0,tint)
+        assert m.indices.len() > 780*3 && m.indices.len() < 900*3
+        for v in m.vertices { assert v.x.abs() < 0.5 && v.z.abs() < 0.5 }
+    }
+}

@@ -3,9 +3,6 @@
   margin:0 0 4px;color:#246654;font:800 12px/1.2 system-ui;
   letter-spacing:.08em;text-transform:uppercase;
 }
-#activity[data-feature="decorating"] .decor-help{
-  margin:0 0 9px;color:#6b4a34;font:600 12.5px/1.45 system-ui;
-}
 #activity[data-feature="decorating"] .decor-palette{
   display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:0 0 9px;
 }
@@ -115,3 +112,31 @@
   #activity[data-feature="decorating"] .decor-action{transition:none}
   #activity[data-feature="decorating"] .decor-cell:active{transform:none}
 }
+#activity[data-feature="decorating"] .decor-themes{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-bottom:7px
+}
+#activity[data-feature="decorating"] .decor-theme{
+  --swatch:#326556;display:flex;justify-content:center;align-items:center;gap:4px;
+  padding:0 2px;border:1px solid var(--swatch);border-radius:18px;box-shadow:none;
+  background:#fff9eb;color:#492f28;font:700 11px/1 system-ui;cursor:pointer
+}
+#activity[data-feature="decorating"] .decor-theme[data-theme="cranberry"]{--swatch:#99334c}
+#activity[data-feature="decorating"] .decor-theme[data-theme="moonlit"]{--swatch:#565e98}
+#activity[data-feature="decorating"] .decor-theme::before{
+  content:"";width:10px;height:10px;border-radius:50%;background:var(--swatch)
+}
+#activity[data-feature="decorating"] .decor-theme[aria-pressed="true"]{
+  background:var(--swatch);color:white
+}
+#activity[data-feature="decorating"] .decor-theme[aria-pressed="true"]::before{
+  content:"✓";line-height:10px
+}
+#activity[data-feature="decorating"] .decor-arrange{width:100%;margin-bottom:7px;color:#71304a}
+@media(max-height:740px),(max-width:720px){
+  #activity[data-feature="decorating"] :is(.decor-actor,.decor-foot){display:none}
+  #activity[data-feature="decorating"] .decor-kind{min-height:44px}
+  #activity[data-feature="decorating"] .decor-kind svg{width:19px;height:19px}
+  #activity[data-feature="decorating"] .decor-status{padding:3px 6px;min-height:0}
+  #activity[data-feature="decorating"] .decor-action{min-height:42px;padding-inline:3px}
+}
+#activity[data-feature="decorating"] .decor-floor summary{cursor:pointer;color:#6b4a34;font:700 12px system-ui;padding:7px 0 10px}

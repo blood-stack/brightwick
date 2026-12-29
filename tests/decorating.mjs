@@ -299,4 +299,30 @@ for (let actor = 0; actor < 4; actor++) {
   walker.controller.dispose()
 }
 
-console.log('Decorating editor, saves, every input and replay passed')
+
+assert.equal(restore({theme: '__proto__'}).theme, 'pine')
+const room = fresh()
+const decor = room.ctx
+assert.equal(room.controller.key({code: "Enter", target: {tagName: "SUMMARY"}}), false)
+const themes = () => byClass(decor.root, 'decor-theme')
+assert.equal(themes().length, 3)
+click(byClass(decor.root, 'decor-kind')[3])
+room.controller.point(2, 0, true)
+assert.equal(byClass(decor.root, 'decor-arrange').length, 0)
+decor.bag.flower = 1
+room.controller.point(2, 0, true)
+const paints = new Set()
+for (const theme of ['pine','cranberry','moonlit']) {
+  click(themes().find(b => b.dataset.theme === theme))
+  assert.equal(restore(decor.state).theme, theme)
+  paints.add(scenery(decor.state)[0].color)
+}
+assert.equal(paints.size, 3)
+click(byClass(decor.root, 'decor-arrange')[0])
+assert.equal(decor.bag.flower, 1)
+assert.equal(restore(decor.state).pieces[0].bouquet, true)
+assert.equal(scenery(decor.state)[0].color, 0x9183ce)
+assert.equal(room.stats.previews.at(-1).color, 0x9183ce)
+click(byClass(decor.root, 'decor-arrange')[0])
+assert.equal(restore(decor.state).pieces[0].bouquet, undefined)
+console.log('Decorating editor, themes, bouquets, saves, inputs and replay passed')
