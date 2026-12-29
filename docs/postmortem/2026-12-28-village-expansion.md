@@ -35,3 +35,9 @@ The initial paving state test passed, but the screenshot showed no cursor. The n
 ## Timing and touch
 
 The first cooking pass completed on desktop and portrait. On a short landscape layout the tap on the hot band left no saved meal. A test that only checks the meter would not have caught this. Inspect the initial screen, clipping, event timing and the saved result before accepting this build.
+
+The timing lookup returned an unrelated video workflow. A screenshot showed the meter and button both visible. The selector-based wait could return late in the short target interval. A frame-based check followed by a genuine click or touch passed all three layouts without changing the recipe or success condition.
+
+## Concurrent release
+
+While the character model test was red, a second writer committed the shared integration and the new test on preview/village in 62c3441. Preserve that commit, attach the matching model implementation immediately and verify the complete tree before publishing a preview. Keep the requested final release checks independent.

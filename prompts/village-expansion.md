@@ -18,6 +18,8 @@ codes, visual evidence, limitations and proposed next improvement.
 State which checks still require the integrated game. Astra owns the
 preview servers, browser verification, messages, shared files and release.
 
-Commit only your assigned files. Never push or merge. Do not launch
-other workers or access private configuration or external services.
+Use Astra low. Commit only your assigned files. Push a complete, tested
+feature branch for Vercel after the required fetch, rebase and checks.
+For modules needing shared integration, have Astra push the working branch.
+Do not merge, publish production, launch workers or access private data.
 Wait for Astra's next refinement request.

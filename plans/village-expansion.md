@@ -12,11 +12,11 @@ Build a playable winter village in Blood, WebAssembly and WebGL2. Choose any of 
 - [x] Verify every character and loop, regressions, layouts and performance. Refresh instructions and the release module.
 - [ ] Reserve 07:30–08:00 Toronto time on December 29 for the final integration checks and one production release. Confirm the remote SHA and live bytes.
 
-The coordinator owns all shared files and production delivery. Use the six named worktrees only. Keep branch commits local until the integrated release. No external art, copied games, new engine, account or server-side save. No changes to the separate 0.0.26 migration. Use the pinned 0.0.25 toolchain throughout.
+The coordinator owns all shared files and production delivery. Use the six named worktrees only. Push every working feature for a verified Vercel branch preview. Keep production delivery separate. No external art, copied games, new engine, account or server-side save. No changes to the separate 0.0.26 migration. Use the pinned 0.0.25 toolchain throughout.
 
 ## Shared contracts
 
-Each card owns exactly `web/<worker>.js`, `web/<worker>.css` and `tests/<worker>.mjs`. All other files are off limits. Each card depends only on these interfaces and the existing game style. The coordinator integrates modules as ES namespaces and links the stylesheets. No dependencies. No module-load DOM access.
+Each MVP card owns `web/<worker>.js`, `web/<worker>.css` and `tests/<worker>.mjs`. The model pass also owns the named Blood file and its focused tests. Coordinate release fingerprints and plan notes before pushing. Each card depends only on these interfaces and the existing game style. The coordinator integrates modules as ES namespaces and links the stylesheets. No dependencies. No module-load DOM access.
 
 - Export `restore(raw)` returning a fresh validated JSON-compatible feature state with defaults for missing, corrupt or partial saves. Bound arrays and counts. Never trust saved HTML. Export `open(ctx)` which fills `ctx.root` and returns an object with any of `key(event)`, `point(x,z,commit)`, `frame(nowMs)`, `dispose()`. Return true from key for a handled key. Use performance time for challenges, pause when hidden and clean up on dispose. The coordinator owns Escape, cancel, event routing, prompts, game clocks, focus and DOM cleanup.
 - `ctx.root` is the feature content div inside #activity, with data-feature set to the card ID on #activity. Use real buttons, text labels, visible focus, keyboard and touch. Scope CSS to `#activity[data-feature="<worker>"]`. The host supplies a heading and close button, a cream panel up to 380 CSS px wide, a scrolling body, and a compact dock for the two editors. The global span and section styling is for world labels and menus. Use divs and small or strong for inline text, or reset those styles. Match warm timber, honey, pine green, soft snow and original hand-drawn motifs. Use reduced-motion preferences.
@@ -43,24 +43,21 @@ Each row defines the sole value of `{{worker}}`, the branch, worktree, preview p
 3. **fishing** — Cast, wait for a bite, hook on cue, then reel and release to manage visible tension. Record the catch and add fish to the bag. Test early, late, snapped line, success, cancellation, reload and recast with deterministic time. Commit `feat: fish at the winter pond`. Next add a collection, rarity, bait and different shores.
 4. **decorating** — Preview and place, rotate, move and remove a chair, table, lamp or vase in the house. Use those lowercase kinds. Cap at 24 pieces. Test protected cells, occupied targets, moving without loss, every operation, reload, cancel and replay. Commit `feat: arrange house furniture`. Next add furniture collections, flower displays, wallpaper, lighting and room themes.
 5. **paving** — Preview, paint, replace and erase up to 160 courtyard tiles. Use kind path with selectable colors. Test repeated painting, replacement, erase, protected areas, bounds, cancellation and reload. Commit `feat: lay editable courtyard paths`. Next add curved borders, materials, patterns and undo.
-6. **characters** — Present radial illustrated choices for Kevin, Helen, Filippe and Harry. Show the selected actor, allow key navigation, direct 1–4 keys, Enter, mouse and touch. Use ctx.choose, keep selection in the host. Test stable IDs, navigation, cancellation and all choices. Commit `feat: select any village character`. Next refine transitions, expression and personal interactions.
+6. **characters** — Present a radial wheel with live game models for Kevin, Helen, Filippe and Harry. Show the selected actor, allow key navigation, direct 1–4 keys, Enter, mouse and touch. Use ctx.choose, keep selection in the host. Test stable IDs, navigation, cancellation and all choices. Commit `feat: select any village character`. Next refine transitions, expression and personal interactions.
 
 ### Worker prompt
 
-**Target.** A bounded feature for the approved 1214-eco model. The raw inputs are the gameplay contract above and web/style.css. Test real state transitions, including cancellation and malformed saves. Chrome play and the focused test judge completion.
+**Target.** A bounded feature for the active Astra low model. The raw inputs are the gameplay contract above and web/style.css. Test real state transitions, including cancellation and malformed saves. Chrome play and the focused test judge completion.
 
 **Success criteria.** The row's command passes after an observed failure. Every input method can complete and repeat the feature. No writes outside owned files.
 
 **External context.** Read this plan, [runtime](../web/runtime.js), [style](../web/style.css) and [ABI](../docs/contract.md). Shared integration and release work are out of scope.
 
-**Optimized prompt.** [Saved template](../prompts/village-expansion.md). Launch in the matching directory using the row's ID as worker, for example:
+**Optimized prompt.** [Saved template](../prompts/village-expansion.md).
 
-```sh
-worker=greenhouse
-opencode run -m opendesign/deepseek-v4.1-flash-eco --format json --title "Brightwick $worker" "$(sed "s/{{worker}}/$worker/g" prompts/village-expansion.md)"
-```
+**Adapter notes.** The six original eco sessions delivered the initial modules. The user then selected Astra low for every worker. Continue from the saved branch checkpoints on the same six worktrees, with up to three concurrent writers. Preserve previous results. Push working feature branches after fetching, rebasing and checking the deployment fingerprint. The coordinator publishes dependent slices on the playable integration branch and verifies the Vercel SHA. Production stays separate.
 
-**Adapter notes.** Record the session ID from JSON and resume it with `--session` for revisions. Run at most five workers in parallel at elevated host load. Worker calls and branch-local commits are authorized by the approved plan. Do not publish intermediate builds.
+**Model work.** Conservatory and plants belong to greenhouse, hearth and cabinetry to cooking, pond to fishing, standalone furniture to decorating, path material and borders to paving, bodies and faces to characters. The coordinator owns lighting, camera, renderer, shared rooms, ABI and interaction. Use the game meshes in all character selection views.
 
 **Eval set.** Complete, cancel mid-action, reopen, replay, restore damaged data and switch players. Verify each editor at protected cells. Keep fresh device dimensions for integration.
 
@@ -93,3 +90,18 @@ The initial compiler picked up a separate upgrade. With Blood 0.0.25 on PATH, ch
 The shared contract commit adds validated version-one storage, floor projection and location prompts. `node tests/village-state.mjs` exited 1 with the missing module, then 0. The test covers an untouched future version, malformed input, storage failure and a tilted camera. The six workers can now start.
 
 On December 28 the captain asked for the production release ahead of the reserved window. Blood 0.0.25 check exited 0, release tests ran 89/89, the Wasm rebuild and all eight village Node checks exited 0, and the Vercel dry run verified the release. `scripts/village-chrome.cjs` passed walker switching, path edits, the conservatory and cooking on desktop, portrait and landscape with hardware WebGL2 on the GTX 1070. Fishing and decorating rely on their focused Node checks plus the integrated village check.
+
+
+### Playable previews
+
+The first integration combined the six module branches one by one. Each focused test and the existing Node suite passed after its merge. The shared scene recorded 95,792 triangles across 32 groups and the native suite passed 89 tests. A concurrent release commit included the new character test before its implementation. The replacement wheel now renders the exact six joint ranges from each walker with the game shader and fabric atlas. The test first found four missing models and now confirms all four IDs. Chrome on desktop, portrait and landscape verified five rendered views, four distinct images, movement, cancellation, reset and reload. No separate illustration remains.
+
+| Candidate | Enjoyment | Visual | Clarity | Response | Integration | Total | Decision |
+|---|---:|---:|---:|---:|---:|---:|---|
+| Paving MVP | 8 | 8 | 8 | 9 | 9 | 42 | Paint, replace, erase and reload verified. Develop materials and undo. |
+| Character wheel MVP | 8 | 6 | 8 | 9 | 8 | 39 | Replace illustrated portraits with game models. |
+| Character wheel with game models | 9 | 9 | 9 | 9 | 10 | 46 | All four match. Improve the actual models. |
+| Greenhouse MVP | 8 | 7 | 9 | 9 | 9 | 42 | Completed on three layouts. Improve repeated pots and plant variety. |
+| Cooking MVP | 8 | 8 | 9 | 9 | 9 | 43 | Completed with honey on three layouts. Improve the room and stove. |
+
+Each verified milestone has three checked preview URLs in the designated channel. Keep private addresses and receipts outside this repository.

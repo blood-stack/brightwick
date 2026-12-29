@@ -2,7 +2,7 @@
 
 ## v1.2.0
 
-- Play as Kevin, Helen, Filippe or Harry. Press C or tap your name to open the walker wheel.
+- Play as Kevin, Helen, Filippe or Harry. Press C or tap your name to see their actual game models in the walker wheel.
 - Grow flowers in the conservatory, cook timed meals at the stove, fish at the winter pond, furnish the house and lay coloured courtyard paths. Press F for the nearest activity and P for paths or furniture.
 - Doors lead into the glass conservatory and the furnished house. Paths and furniture edits are checked against the floor, fixtures and player clearance.
 - Progress now persists: the chosen walker, the shared flower, vegetable, fish and meal bag, house and courtyard edits survive reload when storage is available. Reset still returns the snowball and the walker to the courtyard spawn.

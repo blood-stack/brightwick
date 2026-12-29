@@ -1,14 +1,14 @@
 /* Radial walker picker. Every rule stays inside the host's activity panel. */
 #activity[data-feature="characters"] .characters{
-  --seat:clamp(60px,18vw,76px);
-  --dial:min(100%,calc(var(--seat)*3.95));
-  --medal:calc(var(--seat)*1.5);
+  --seat:clamp(64px,20vw,84px);
+  --dial:min(96%,calc(var(--seat)*3.85));
+  --medal:calc(var(--seat)*1.86);
   --spin:0deg;
   display:flex;flex-direction:column;gap:8px;min-width:0;max-width:100%;
   touch-action:pan-y;color:#41291d
 }
 #activity[data-feature="characters"] .ring{
-  position:relative;width:var(--dial);aspect-ratio:1;margin:0 auto 18px;flex:none
+  position:relative;width:var(--dial);aspect-ratio:1;margin:11px auto 18px;flex:none
 }
 #activity[data-feature="characters"] .beacon{
   position:absolute;left:50%;top:50%;translate:-50% -50%;
@@ -111,8 +111,13 @@
   box-shadow:0 1.5px #613625
 }
 @media(max-height:520px){
+  #activity[data-feature="characters"]{width:min(592px,96vw)}
   #activity[data-feature="characters"] .characters{
-    --seat:56px;--dial:216px;--medal:82px;gap:6px
+    --seat:62px;--dial:222px;--medal:108px;gap:14px;
+    display:grid;grid-template-columns:1fr 1fr;align-items:center
+  }
+  #activity[data-feature="characters"] .hint{
+    display:none
   }
   #activity[data-feature="characters"] .name{
     font-size:17px

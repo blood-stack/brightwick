@@ -28,7 +28,7 @@ if (bench) window.brightwick=metrics
 
 const talk = $('#talk'), greeting = $('#greeting')
 const names = ['Kevin', 'Helen', 'Filippe', 'Harry']
-const world = village(names,clear)
+const world = village(names,clear,(id,target)=>gpu.portrait(id,target))
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
 let chatStart, target = -1, greeted = 0, orbitTimer
 function describeTalk() {

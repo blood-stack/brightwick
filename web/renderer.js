@@ -161,7 +161,7 @@ void main() {
     albedo *= sampleColor.rgb;
   }
   float lit = 1.;
-  if(max(abs(lightUV.x-.5),abs(lightUV.y-.5)) < .499) {
+  if(room>=0 && max(abs(lightUV.x-.5),abs(lightUV.y-.5)) < .499) {
     lit = texture(depthMap,lightUV - vec3(0.,0.,.0018));
   }
   vec3 rgb;
@@ -185,7 +185,7 @@ void main() {
     rgb = albedo*(fill + vec3(.42,.355,.255)*lit*lighting.x);
     rgb += vec3(.115,.15,.19)*lighting.y + lit*lighting.z;
   }
-  if(room!=0) {
+  if(room>0) {
     vec2 fromLamp = world.xz-vec2(-3.,-3.1);
     float warmth = 1./(1.+dot(fromLamp,fromLamp)*.4);
     rgb *= room==2 ? vec3(1.08,1.,.93)+vec3(.35,.16,.04)*warmth : vec3(.99,1.045,.985);
@@ -354,6 +354,10 @@ export function renderer(gl, data, profile = false) {
   gl.enableVertexAttribArray(8)
   gl.vertexAttribIPointer(8,1,gl.UNSIGNED_BYTE,0,0)
   const actorStart = data.scene[32], actorCount = data.scene[124]+data.scene[125]-actorStart
+  const cast=Array.from({length:4},(_,id)=>{
+    const row=32+id*24, start=data.scene[row]
+    return {start,count:data.scene[row+20]+data.scene[row+21]-start}
+  })
   const instances = upload(gl.ARRAY_BUFFER, 2048*64, gl.DYNAMIC_DRAW)
   for (let i = 4; i < 8; i++) gl.vertexAttribDivisor(i, 1)
   function offset(first) {
@@ -462,6 +466,52 @@ export function renderer(gl, data, profile = false) {
     return true
   }
 
+  // One neutral pose from the same six joint ranges, shader, atlas and vertex
+  // buffers as a walking actor. Draw before the world clears the back buffer.
+  const portraits=new Map()
+  function portrait(id,target) {
+    portraits.set(target,id)
+  }
+  function drawPortraits(data) {
+    const size=Math.min(384,gl.drawingBufferWidth,gl.drawingBufferHeight)
+    const rest=new Float32Array(24*16)
+    for(let j=0;j<24;j++) for(let i=0;i<4;i++) rest[j*16+i*5]=1
+    gl.useProgram(main)
+    gl.uniformMatrix4fv(joints,false,rest)
+    gl.uniform1i(room,-1)
+    gl.uniform3f(eye,0,.16,.987)
+    gl.viewport(0,0,size,size)
+    gl.enable(gl.SCISSOR_TEST)
+    gl.scissor(0,0,size,size)
+    gl.clearColor(1,.98,.91,1)
+    const xyz=new Float32Array(data.vertices.buffer,data.vertices.byteOffset,data.vertices.length/4)
+    for(const [target,id] of portraits){
+      if(!target.isConnected) continue
+      const actor=cast[id]
+      if(!actor.image){
+        let high=-Infinity,low=Infinity,half=0
+        for(let i=actor.start;i<actor.start+actor.count;i++){
+          const v=data.indices[i]*9
+          const y=.987*xyz[v+1]-.16*xyz[v+2]
+          high=Math.max(high,y)
+          low=Math.min(low,y)
+          half=Math.max(half,Math.abs(xyz[v]))
+        }
+        const scale=.89/Math.max(half,(high-low)/2)
+        gl.uniformMatrix4fv(camera,false,[scale,0,0,0,0,.987*scale,-.016,0,0,-.16*scale,-.0987,0,0,-(high+low)*scale/2,0,1])
+        gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
+        gl.drawElements(gl.TRIANGLES,actor.count,gl.UNSIGNED_INT,actor.start*4)
+        actor.image=document.createElement('canvas')
+        actor.image.width=actor.image.height=size
+        actor.image.getContext('2d').drawImage(gl.canvas,0,gl.drawingBufferHeight-size,size,size,0,0,size,size)
+      }
+      target.width=target.height=actor.image.width
+      target.getContext('2d').drawImage(actor.image,0,0)
+    }
+    gl.disable(gl.SCISSOR_TEST)
+    portraits.clear()
+  }
+
   function draw(data, seconds, level, probeGPU = false) {
     stats.gpuMs = null
     const timing = (profile || probeGPU) && startTimer()
@@ -476,6 +526,7 @@ export function renderer(gl, data, profile = false) {
     const {scene, camera: m} = data
     const jointOffset = scene[34]*16
     gl.bufferSubData(gl.ARRAY_BUFFER, 0, data.instances, 0, jointOffset)
+    if(portraits.size) drawPortraits(data)
     gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight)
     if (data.room) gl.clearColor(.12,.22,.25,1)
     else gl.clearColor(.69, .83, .95, 1)
@@ -509,9 +560,8 @@ export function renderer(gl, data, profile = false) {
       gl.useProgram(main)
     }
     gl.uniformMatrix4fv(joints, false, data.instances, jointOffset, 24*16)
-    const row = 32 + data.player*24
-    const first = data.room ? scene[row] : actorStart
-    const count = data.room ? scene[row+20]+scene[row+21]-first : actorCount
+    const first = data.room ? cast[data.player].start : actorStart
+    const count = data.room ? cast[data.player].count : actorCount
     gl.drawElements(gl.TRIANGLES,count,gl.UNSIGNED_INT,first*4)
     stats.calls++
     stats.triangles += count/3
@@ -567,5 +617,5 @@ export function renderer(gl, data, profile = false) {
     gl.deleteTexture(fabric)
     gl.deleteTexture(grain)
   }
-  return {draw, dispose}
+  return {draw, portrait, dispose}
 }

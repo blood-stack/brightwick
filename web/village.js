@@ -16,7 +16,7 @@ const verbs = {
   greenhouse:'Tend flowers', cooking:'Cook a meal', fishing:'Go fishing',exit:'Go outside'
 }
 
-export function village(names, pause) {
+export function village(names, pause, portrait) {
   const $ = selector=>document.querySelector(selector)
   const dialog=$('#activity'), root=$('#activity-body'), act=$('#action'), edit=$('#edit')
   const switcher=$('#switch'), leave=$('#leave'), preview=$('#preview')
@@ -68,6 +68,9 @@ export function village(names, pause) {
     showCursor(null)
     if (dialog.open) dialog.close()
     root.replaceChildren()
+    root.className=''
+    root.removeAttribute('style')
+    for (const key of Object.keys(root.dataset)) delete root.dataset[key]
     pause()
   }
 
@@ -93,7 +96,7 @@ export function village(names, pause) {
     dialog.showModal()
     const actor=data.actor
     session=modules[id].open({
-      root,state:data[id],bag:data.bag,actor,position:{x,z},save,close,
+      root,portrait,state:data[id],bag:data.bag,actor,position:{x,z},save,close,
       choose(next) {
         game.select(next)
         data.actor=next
