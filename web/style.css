@@ -144,6 +144,27 @@ fieldset label:has(:focus-visible){outline:3px solid #ad4729;outline-offset:1px}
 fieldset input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
 #active{font-weight:600}
 #show-fps{width:20px;height:20px;accent-color:#236451;cursor:pointer}
+.save-row{display:flex;align-items:center;justify-content:space-between;border-top:1px solid #e4cfae;padding:6px 0}
+#save-status{font-weight:700}
+#start-over,#restart button{font:700 14px system-ui;width:auto;padding:0 14px}
+#start-over,#start-fresh{border:1px solid #b09077;border-radius:14px;box-shadow:none}
+#restart{
+  background:#fff7e4;color:#41291d;border:2px solid #815138;border-radius:26px;
+  padding:20px;width:min(370px,calc(100vw - 24px));max-height:calc(100dvh - 20px);
+  box-shadow:0 5px #613625,0 15px 44px #2714224a;overflow:auto;text-align:center
+}
+#restart,#restart *{touch-action:pan-y}
+#restart::backdrop{background:#17213291}
+#restart h2{font:700 24px Georgia;margin:0}
+#restart p{margin:10px 0 16px;line-height:1.4;font-size:14px}
+#restart-error{color:#a32a26}
+#restart #keep-village{
+  width:100%;min-height:56px;height:auto;background:#b52d35;color:white;
+  font-size:16px;border:2px solid #81232a;box-shadow:0 3px #81232a;border-radius:18px
+}
+#restart #keep-village:hover{background:#a0232c}
+#restart button:focus-visible{outline:3px solid #175b4f;outline-offset:4px}
+#start-fresh{margin:16px auto 0}
 
 @media(max-height:415px) and (min-width:500px){
   #graphics{

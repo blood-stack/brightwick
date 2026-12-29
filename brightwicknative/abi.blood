@@ -63,6 +63,24 @@ priv fn ptr<T>(base: u32, offset: u32) -> std.ffi.MutPtr<T> needs { std.Unsafe }
     }
 }
 
+@export("position") pub fn position(base: u32) -> u32 {
+    provide { std.Unsafe } {
+        let p = brightwickcore.walk_checkpoint(ptr<brightwickcore.Game>(base,STATE).read())
+        ptr<[f32;3]>(base,MODEL).write([p.x,p.z,p.yaw])
+    }
+    base+MODEL
+}
+
+@export("resume_walk") pub fn resume_walk(base: u32, x: f32, z: f32, yaw: f32) -> i32 {
+    provide { std.Unsafe } {
+        let state = ptr<brightwickcore.Game>(base,STATE)
+        let g = state.read()
+        let restored = brightwickcore.resume_walk(mut g,x,z,yaw)
+        state.write(g)
+        if restored { 1 } else { 0 }
+    }
+}
+
 @export("aim") pub fn aim(base: u32, delta: f32, tilt: f32, home: i32) {
     provide { std.Unsafe } {
         let state = ptr<brightwickcore.Game>(base,STATE)

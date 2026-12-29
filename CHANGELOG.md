@@ -1,5 +1,11 @@
 # Brightwick changelog
 
+## v1.5.0
+
+- Come back to your walker’s last safe spot, even inside a cottage. Changes save locally as you play. An older tab warns you before it can overwrite a newer village.
+- Choose Start over in Settings for a fresh village. The big red Cancel button keeps your progress. Returning to the plaza still leaves your belongings alone.
+- Follow the beginner’s guide from a first flower to a pot of tea. See all four friends on the new link preview.
+
 ## v1.4.0
 
 - Turn the camera all the way around while walking or taking a photo. Drag, twist, pinch or tilt, then tap the center icon or press Home to restore your view.

@@ -87,3 +87,52 @@ for(const yaw of [0,.4,-.7]){
   const hit=groundPoint(m,m[0]*x+m[4]*y+m[8]*z+m[12],m[1]*x+m[5]*y+m[9]*z+m[13],y)
   assert.ok(Math.hypot(hit[0]-x,hit[1]-z)<.00001,'aim at a point on the water without rounding')
 }
+
+// Only confirmed restarts retire this tab. A late pagehide must never undo
+// a reset or overwrite a different tab's village.
+const local={...storage,[key]:undefined,other:'unrelated','brightwick.quality':'Epic'}
+const run=progress(local,modules)
+run.actor=1
+run.fishing.caught=8
+run.place={room:2,x:1.5,z:-1.1,yaw:2.8}
+assert.equal(run.save(),true)
+const stale=progress(local,modules)
+assert.deepEqual(stale.place,run.place,'retain a safe walk checkpoint')
+run.fishing.caught++
+assert.equal(run.save(),true)
+assert.equal(stale.save(),false,'do not replace a later autosave')
+assert.equal(stale.restart(),false,'stale confirmation cannot erase later progress')
+let writes=0
+local.setItem=(k,v)=>{ writes++; local[k]=v }
+assert.ok(run.save())
+assert.ok(run.save())
+assert.equal(writes,0,'unchanged snapshots need no storage writes')
+const beforeRestart=local[key]
+assert.equal(JSON.parse(beforeRestart).fishing.caught,9)
+local.setItem=()=>{throw Error('quota exceeded')}
+assert.equal(run.restart(),false)
+assert.equal(local[key],beforeRestart)
+local.setItem=storage.setItem
+assert.equal(run.save(),true)
+assert.equal(run.restart(),true)
+assert.equal(run.save(),false,'old page cannot resurrect the village')
+assert.equal(local.other,'unrelated')
+assert.equal(local['brightwick.quality'],'Epic')
+const fresh=progress(local,modules)
+assert.equal(fresh.actor,0)
+assert.equal(fresh.fishing.caught,0)
+assert.equal(fresh.place,null)
+for(const place of [{room:1,x:3,z:null,yaw:1},{room:9,x:0,z:0,yaw:0},{room:1,x:13,z:0,yaw:0},
+  {room:0,x:1,z:1,yaw:'bad'},false,'bad',[]]) {
+  local[key]=JSON.stringify({version:1,place})
+  assert.equal(progress(local,modules).place,null)
+}
+local[key]='{"version":3,"actor":1}'
+assert.equal(progress(local,modules).restart(),false)
+assert.equal(local[key],'{"version":3,"actor":1}')
+local[key]='{"version":1,"layout":3,"actor":1}'
+assert.equal(progress(local,modules).save(),false,'preserve a later layout')
+assert.equal(progress(local,modules).restart(),false)
+assert.equal(local[key],'{"version":1,"layout":3,"actor":1}')
+assert.equal(blocked.restart(),false)
+console.log('Autosave checkpoint, stale tab protection, restart isolation and blocked storage passed')

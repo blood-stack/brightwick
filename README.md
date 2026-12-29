@@ -1,34 +1,43 @@
 # Brightwick
 
-[Play Brightwick](https://brightwick-hp.vercel.app/) · Explore a snowy courtyard in a 3D browser game built with Blood.
+[**Play Brightwick**](https://bloodstack.dev/brightwick/) · A cozy 3D winter village for your browser.
 
-Walk through the village as Kevin, Helen, Filippe or Harry, push a snowball past the pond and stop to chat with the companions. Follow their footprints before they fade in six seconds, or zoom in to see both tips of Filippe’s tail lift as he waddles.
+[![Four friends in Brightwick’s snowy plaza, with three cottages and a fishing pond](assets/courtyard.jpg)](https://bloodstack.dev/brightwick/)
 
-Enter the glass conservatory to grow flowers, cook a timed meal at the stove, fish at the winter pond, furnish the house and lay coloured paths across the courtyard. Visit Snowdrop Tailors in the right cottage. Each walker can try two new outfits or change back into their original clothes. Your walker, outfits, bag and edits persist across reloads when browser storage is available.
+Help Kevin, Helen, Filippe and Harry get ready for the Snow Ball. One round guest has taken the invitation quite literally. Give the snowball a nudge on the way to the pond, grow something for supper or dress up for a dance under the tree.
 
-[![Kevin and his companions by the decorated tree, cottages and pond](assets/courtyard.jpg)](https://brightwick-hp.vercel.app/)
+You can play for a few minutes on a phone or settle in at a keyboard. Everyone shares the same garden, kitchen and bag, so you can pick a flower as Helen and put it in a vase as Kevin.
 
-## Tech stack and why chosen
+[First steps](#your-first-five-minutes) · [Controls](#controls) · [Saving](#saving-your-village) · [Run locally](#local-setup) · [Verify](#verification-commands) · [Version history](#version-history)
 
-- [Blood](https://github.com/anomalyco/blood) generates the village meshes and runs the simulation at 60 Hz. The [same core](brightwickcore/) runs in native tests and in the browser.
-- [WebAssembly](docs/contract.md) exposes one allocation so the renderer can read actor poses and mesh data directly.
-- [WebGL2](web/renderer.js) draws repeated geometry in batches. [JavaScript](web/main.js) handles input, camera controls and frame timing independently of the simulation.
+## Your first five minutes
 
-The kitchen and tailor shop use [Wood Table 001](https://polyhaven.com/a/wood_table_001) from Poly Haven, photographed by Dimitrios Savva and processed by Rico Cilliers, under [CC0](https://polyhaven.com/license). The game loads the local 1K diffuse JPEG on first entry to the house. Its red channel adds grain to the floorboards and cabinetry. A solid tint keeps the room playable if the file is unavailable.
+1. **Pick a friend.** Tap your name or press **C**. Drag the stick or use **WASD** to walk. Push the stick to its rim or hold **Shift** to jog.
+2. **Follow the gold arrow.** Tap the quest or press **N** to see where to go. Moving skips the preview. At the door, tap the prompt or press **F**.
+3. **Grow your first Frostbell.** Enter the glass greenhouse on the left. Walk to the pots. Choose a seed, tap an empty pot and tap again to water. Come back in eight seconds of play to pick the bloom.
+4. **Make tea.** Leave with **Exit** or **G**. In the middle cottage, approach the stove. Deselect the snowberry and choose a petal and honey. Tap the pot, then stir as the marker crosses gold. A miss costs no ingredients.
+5. **Find your first star.** Open **Menu → ★** or press **J**. Each of the five activities has three goals. Three more span the village. Every star lights an ornament on the tree.
 
-[Run locally](#run-locally) · [Controls](#controls) · [Verify](#verify) · [Mobile](#mobile) · [Version history](#version-history) · [Optional Linux service](#optional-linux-service)
+## What to try next
 
-## Run locally
+| Where | Try this |
+| --- | --- |
+| Pond on the right | Tap the water, wait for a splash and hook the fish. Hold to reel and release before the line turns red. Try both the landing and the reeds. |
+| Greenhouse | Pick a Rose and a Frostbell to unlock Aurora. Plant a turnip for the kitchen. |
+| Middle cottage | Tap the guest portrait to pick a recipe. Open **Menu → Decorate** away from the stove to place a chair, turn a table or fill a vase. |
+| Snowdrop Tailors on the right | Try a swatch, turn your walker in the mirror and choose **Wear**. Each friend keeps their own outfit. |
+| Plaza | Open **Menu → Paths** to lay a trail. Switch materials, turn a stone or undo a placement. |
 
-From a checkout, use Blood 0.0.25, wasm-ld-19, Node.js 22 and pnpm. Set `BLOOD_WASM_LD` to use a different compatible linker. The lockfile pins Blood’s math package.
+Press **B** to dance, then **V** to freeze the pose for a photo. On a phone, both actions live in **Menu**. Try a sunset, hide the controls and save a postcard.
 
-```sh
-pnpm pns
-```
+## Saving your village
 
-Open the printed URL in a browser with WebGL2 enabled. The launcher builds missing or stale WebAssembly, finds a free port and serves only `web/`. Reload after changing Blood sources. Run `pnpm build` after changing the compiler.
+The game saves automatically in this browser on this web address. **Menu → Settings** shows **Saved locally** when it works. Open the same link in the same browser to come back. Local, Wi-Fi, Tailscale and public links keep separate saves.
 
-The server listens on all interfaces by default. Use the Wi-Fi link on the same network or the Phone link with Tailscale connected. Restart after changing networks. For local access only, run `pnpm pns --host 127.0.0.1`. Both `pnpm dev` and `pnpm start` use the same launcher.
+- Your walker, outfits, bag, garden, recipes, catches, decorations, paths and stars stay with you. You return to your last safe spot. If something blocks it, you start at a safe entry.
+- **Home** centers the camera. **R** or the circular arrow brings you back to the plaza with your progress intact.
+- **Settings → Start over…** opens a warning. The large red **Cancel — keep my village** button, Escape and a tap outside all go back safely. **Erase and start fresh** clears only this village and keeps graphics settings.
+- If saving is blocked, you can still play. A stale tab cannot overwrite a newer save. Reload that tab to pick up changes.
 
 ## Controls
 
@@ -56,16 +65,16 @@ The server listens on all interfaces by default. Use the Wi-Fi link on the same 
 | Center camera | Home | Tap the crosshair after changing the view |
 | Zoom | Scroll down to zoom in, up to zoom out, or use + / − | Menu → + / − |
 | Toggle names | L | Menu → speech bubble |
-| Reset | R | Menu → circular arrow |
+| Return to the plaza | R | Menu → circular arrow |
 | Settings | Esc | Menu → Settings |
 
 **Auto** starts on High and targets 60 FPS. Open Settings in the top-right menu. Choose Low, Medium, High or Epic to lock quality. Show FPS displays the counter and internal render size. It starts off for new players. The browser remembers both choices when storage is available. Escape closes an open greeting first.
 
 Helen pauses for 2.5 seconds when you approach. Walk within 1.25 meters of Harry or Filippe for a short visit. The prompt keeps the current companion in a close tie while you stand still. Tap again to close and offer the next nearby greeting. Walking, orbiting or pressing Escape also closes the bubble.
 
-Walk diagonally down and right from spawn with S + D or the stick to push the snowball. A glancing push follows your movement. Zoom in to see tiny crystals glint as the ball turns. The ball coasts, grows on fresh snow and leaves a widening track until it reaches 0.92 m in radius. Reset clears the track and returns the small ball to the plaza. The two snowmen, their piles of snowballs and the six pines inside the fence are solid.
+Walk diagonally down and right from spawn with S + D or the stick to push the snowball. A glancing push follows your movement. Zoom in to see tiny crystals glint as the ball turns. The ball coasts, grows on fresh snow and leaves a widening track until it reaches 0.92 m in radius. Press R to clear the track and put the small ball back by the plaza. The two snowmen, their piles of snowballs and the six pines inside the fence are solid.
 
-![Filippe greets Kevin beside the presents under the tree](assets/filippe.jpg)
+![Filippe greets Kevin on the snowy plaza](assets/filippe.jpg)
 
 The compass points to a suggested activity. Tap it to see the location for a moment, or move to skip. Reduced motion keeps your view still. When you reach a destination a short tip appears. Try a different suggestion with the arrow beside the quest during the preview. Following a quest never spends supplies.
 
@@ -75,17 +84,35 @@ The pond has two fishing spots. Cast toward the landing or try the reeds on the 
 
 Walk straight from the plaza to the center door. The holiday tree stands at the south end, below the plaza. If a roof, branch or wall hides the walker it turns translucent. Step clear to restore it. The camera reset keeps your position, and R resets movement without deleting progress.
 
-Earn 18 stars to decorate the village tree. Each game has three goals. Try picking every flower, serving a perfect dish, finding all six fish, arranging a vase or joining eight stones. Choose all four walkers, dress them and earn a star in every activity for the three village goals. Opening the stars outdoors gathers the whole group for a moment.
+Open the star book outdoors to gather all four walkers for a moment.
 
-A versioned save in browser storage keeps the chosen walker, each walker’s confirmed outfit, earned stars, the shared flower, vegetable, fish and meal bag, the greenhouse pots, the recipes, the house furniture and the courtyard paths. Corrupt, partial or future saves fall back to safe defaults, and the game keeps playing in memory when storage is unavailable. Switching tabs clears input but not progress. A graphics reset or WebAssembly trap starts a fresh village.
+## Tech Stack and Why It Was Chosen
 
-## Verify
+- [Blood](https://github.com/anomalyco/blood) generates the village meshes and runs the simulation at 60 Hz. The [same core](brightwickcore/) runs in native tests and in the browser.
+- [WebAssembly](docs/contract.md) exposes one allocation so the renderer can read actor poses and mesh data directly.
+- [WebGL2](web/renderer.js) draws repeated geometry in batches. [JavaScript](web/main.js) handles input, camera controls and frame timing independently of the simulation.
+
+The kitchen and tailor shop use [Wood Table 001](https://polyhaven.com/a/wood_table_001) from Poly Haven, photographed by Dimitrios Savva and processed by Rico Cilliers, under [CC0](https://polyhaven.com/license). The game loads the local 1K diffuse JPEG on first entry to the house. Its red channel adds grain to the floorboards and cabinetry. A solid tint keeps the room playable if the file is unavailable.
+
+## Local Setup
+
+From a checkout, use Blood 0.0.25, wasm-ld-19, Node.js 22 and pnpm. Set `BLOOD_WASM_LD` to use a different compatible linker. The lockfile pins Blood’s math package.
+
+```sh
+pnpm pns
+```
+
+Open the printed URL in a browser with WebGL2 enabled. The launcher builds missing or stale WebAssembly, finds a free port and serves only `web/`. Reload after changing Blood sources. Run `pnpm build` after changing the compiler.
+
+The server listens on all interfaces by default. Use the Wi-Fi link on the same network or the Phone link with Tailscale connected. Restart after changing networks. For local access only, run `pnpm pns --host 127.0.0.1`. Both `pnpm dev` and `pnpm start` use the same launcher.
+
+## Verification Commands
 
 Run `blood check`, `blood test --release`, `pnpm build` and `pnpm test` in order. The final command compares native and Wasm actor poses after 30,000 ticks. For the native timing alone use `blood run brightwick.main --release`. It prints JSON. CPU timings cannot establish display performance.
 
 For optional browser checks, make playwright-core available to Node and install Google Chrome. Run `node scripts/chrome.cjs http://127.0.0.1:3002` with your printed port. Append `--measure` to run three two-minute 1440p samples. Keep Chrome visible and in the foreground during measurements.
 
-Run `node scripts/village-chrome.cjs http://127.0.0.1:3002` for all five activities, the camera, fitting room and both wheels in desktop, portrait and landscape Chrome. Append `orbit` for a full turn, combined gestures, camera reset, and visibility through a tree, roof and indoor wall. Set `NO_MSAA=1` to test the single-sample graphics path. Append `guide` for the quiet HUD, menu, quest tips, skipping and persistence checks. Append `atlas portrait-quality boutique` to check repeated graphics loads and compare all four graphics levels, twelve looks and saved wheel images. Set `SMALL=1` to run at 320 × 568 and 568 × 320. Append `greenhouse` to check planting, watering, harvesting and growth while walking. Set `REDUCED=1` to skip the moving can and drops. Choose one size with `SCREEN=portrait` and one active walker with `WALKER=2` (Filippe). Watered plants grow during play. Hidden tabs pause growth. Screenshots and raw metrics go to the ignored captures/ directory. See the [manual checks](docs/smoke-tests.md), [ABI](docs/contract.md) and [village plan](plans/village-expansion.md).
+Run `node scripts/village-chrome.cjs http://127.0.0.1:3002` for all five activities, the camera, fitting room and both wheels in desktop, portrait and landscape Chrome. Append `saves` to test returning to a room, cancelling a restart, a rejected write and two tabs sharing a save in a disposable profile. Append `orbit` for a full turn, combined gestures, camera reset, and visibility through a tree, roof and indoor wall. Set `NO_MSAA=1` to test the single-sample graphics path. Append `guide` for the quiet HUD, menu, quest tips, skipping and persistence checks. Append `atlas portrait-quality boutique` to check repeated graphics loads and compare all four graphics levels, twelve looks and saved wheel images. Set `SMALL=1` to run at 320 × 568 and 568 × 320. Append `greenhouse` to check planting, watering, harvesting and growth while walking. Set `REDUCED=1` to skip the moving can and drops. Choose one size with `SCREEN=portrait` and one active walker with `WALKER=2` (Filippe). Watered plants grow during play. Hidden tabs pause growth. Screenshots and raw metrics go to the ignored captures/ directory. See the [manual checks](docs/smoke-tests.md), [ABI](docs/contract.md) and [village plan](plans/village-expansion.md).
 
 The [performance record](docs/performance.md) covers the GTX 1070 trial, frame pacing and the limits of the measurements.
 
@@ -101,17 +128,19 @@ Append `--mobile` to the Chrome check for the touch layouts. This exercises a de
 
 The Vercel project `brightwick-hp` publishes `web/` from `blood-stack/brightwick` on `main`. Run `pnpm refresh-wasm` after changing Blood sources, workspace files or package.json. Commit both files in `deploy/` with the change. The Vercel build verifies the source and module fingerprints before copying the module into the site.
 
-Run `node scripts/prepare.mjs --vercel --dry-run` to verify the release locally and `node tests/preview.mjs` to check stale releases.
+Run `node scripts/prepare.mjs --vercel --dry-run` to verify the release locally and `node tests/preview.mjs` to check for stale releases. After deployment, run `node scripts/verify-live.mjs v1.5.0` with the new tag. It compares the bytes served at both public addresses with the tagged files.
+
+To refresh the public images, start the local game, then run `node scripts/social-preview.cjs http://127.0.0.1:3002/` with the printed port. It opens a clean Google Chrome profile, captures the courtyard and greeting and uses a real group portrait for the link preview. Review the three images under `assets/`. The next build copies the card to the site. GitHub’s own social preview is a separate repository setting.
 
 ## Version history
 
-Each verified playable build has a matching browser tab, changelog entry and Git tag. The original is v1.0.0. Use a patch for refinements, a minor for new gameplay and a major for a substantial overhaul. A tag on the preview branch identifies a tested build and can precede its production rollout.
+Each verified playable build has a matching browser tab, changelog entry and Git tag. The original is v1.0.0. Use a patch for refinements, a minor for new gameplay and a major for a substantial overhaul. For each minor or major release, refresh this beginner’s guide, merge the tagged build to main and push. Confirm the production deployment matches the tag and check the live build on both [Bloodstack](https://bloodstack.dev/brightwick/) and [Vercel](https://brightwick-hp.vercel.app/).
 
 Run `scripts/executable_brightwick-version --changelog` for all versions, newest first. Use `--md` to preview [CHANGELOG.md](CHANGELOG.md) in the terminal. With Python Rich installed, the terminal renders headings and bullets. Piping the output or running without Rich gives Markdown source. Both flags work offline.
 
 For each version bump, prepend a `## vX.Y.Z` heading and a bullet per change in the same commit. Keep previous versions. The watcher falls back to courtyard trial notes or a Git summary while a new entry is pending.
 
-## Optional Linux service
+## Daily Use of the Optional Linux Service
 
 Run `scripts/executable_brightwick-version` with Python 3.10+ to watch the verified preview every two seconds. It prints the live version, nearest Git tag, the matching changelog entry and build-specific links when they change. After a failed probe it warns once, retries every two seconds and reprints verified links on recovery. A failed single check exits with code 3. Open the new link to reload. Use `--once` for a single check, `--json` for automation, `--plain` for ASCII or `--quiet` for status only. Test with `python3 tests/test_brightwick_version.py` while the service runs.
 

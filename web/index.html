@@ -2,7 +2,19 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Brightwick 1.4.0 · Winter Village</title>
+<title>Brightwick 1.5.0 · Winter Village</title>
+<meta name="description" content="Play a cozy 3D village game in your browser. Grow flowers, cook for friends, fish through winter and dance in the snow.">
+<link rel="canonical" href="https://bloodstack.dev/brightwick/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://bloodstack.dev/brightwick/">
+<meta property="og:title" content="Brightwick · Grow, cook and dance">
+<meta property="og:description" content="Four friends, five activities and a snowball that keeps getting bigger. Play in your browser with touch or a keyboard.">
+<meta property="og:image" content="https://bloodstack.dev/brightwick/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="Kevin, Helen, Filippe and Harry gathered under Brightwick’s holiday tree.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://bloodstack.dev/brightwick/social-preview.png">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="village.css">
@@ -65,7 +77,7 @@
     </div>
     <div class="utilities">
       <button id="names" title="Names (L)" aria-label="Toggle names" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 5h18v12h-8l-5 4v-4H3zM7 10h10M7 13h6"/></svg></button>
-      <button id="reset" title="Reset (R)" aria-label="Reset village"><svg viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 7M4 5v6h6"/></svg></button>
+      <button id="reset" title="Return to the plaza (R)" aria-label="Return to the plaza"><svg viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 7M4 5v6h6"/></svg></button>
       <button id="out" aria-label="Zoom out">−</button>
       <button id="in" aria-label="Zoom in">+</button>
     </div>
@@ -81,7 +93,17 @@
     <label><input type="radio" name="quality" value="Epic">Epic</label>
   </fieldset>
   <label>Show FPS<input id="show-fps" type="checkbox"></label>
+  <div class="save-row"><small id="save-status" role="status"></small>
+    <button id="start-over" aria-haspopup="dialog">Start over…</button>
+  </div>
 </section>
+<dialog id="restart" aria-labelledby="restart-title" aria-describedby="restart-warning">
+  <h2 id="restart-title">Start a new village?</h2>
+  <p id="restart-warning">This erases your progress, outfits and village edits in this browser. You can’t undo it.</p>
+  <p id="restart-error" role="alert" hidden>Couldn’t replace your save. Reload to check the latest village.</p>
+  <button id="keep-village" autofocus>Cancel — keep my village</button>
+  <button id="start-fresh">Erase and start fresh</button>
+</dialog>
 <section id="controls" hidden><div class="touch"><b>Quest</b> Tap the arrow<br><b>Menu</b> Tap ☰<br><b>Walkers</b> Tap your name<br><b>Activity</b> Tap the prompt<br><b>Walk</b> Drag the pad<br><b>Jog</b> Push to the rim<br><b>Talk</b> Tap the chat button<br><b>Turn</b> Swipe or twist<br><b>Tilt</b> Slide two fingers<br><b>Zoom</b> Pinch</div><div class="keyboard"><b>Quest</b> N<br><b>Menu</b> M<br><b>Photo</b> V<br><b>Dance</b> B<br><b>Stars</b> J<br><b>Walkers</b> C<br><b>Activity</b> F<br><b>Edit</b> P<br><b>Exit</b> G<br><b>Walk</b> WASD or arrows<br><b>Jog</b> Shift<br><b>Talk</b> Tap E<br><b>Orbit</b> Q / E or drag<br><b>Tilt</b> Page Up / Down<br><b>Center</b> Home<br><b>Zoom</b> Wheel ↓ in, ↑ out or + / −<br><b>Names</b> L<br><b>Reset</b> R<br><b>Settings</b> Esc</div></section>
 <div id="tools">
   <button id="switch" title="Choose a walker (C)" aria-haspopup="dialog" aria-keyshortcuts="C">

@@ -115,6 +115,7 @@ async function play(page, name) {
   }
   const walker=Number(process.env.WALKER??0)
   assert.ok([0,1,2,3].includes(walker))
+  if(features.has('saves')) await require('./save-chrome.cjs')({page,name,use,key,frame,snap,walk,door,choose,save})
   if(features.has('guide')) {
     if(walker) {
       await choose(walker)
@@ -887,8 +888,9 @@ async function play(page, name) {
     assert.ok(screens.length,'unknown screen')
     for(const [name,width,height] of screens) {
       const phone=name!=='desktop'
-      const page=await browser.newPage({viewport:{width,height},hasTouch:phone,isMobile:phone,deviceScaleFactor:phone?2:1})
-      page.setDefaultTimeout(10000)
+      const context=await browser.newContext({viewport:{width,height},hasTouch:phone,isMobile:phone,deviceScaleFactor:phone?2:1})
+      context.setDefaultTimeout(10000)
+      const page=await context.newPage()
       if(process.env.NO_MSAA) await page.addInitScript(()=>{
         const context=HTMLCanvasElement.prototype.getContext
         HTMLCanvasElement.prototype.getContext=function(type,options) {
@@ -897,7 +899,7 @@ async function play(page, name) {
       })
       if(process.env.REDUCED) await page.emulateMedia({reducedMotion:'reduce'})
       await play(page,name)
-      await page.close()
+      await context.close()
     }
   } finally { await browser.close() }
 })().catch(error=>{console.error(error);process.exitCode=1})

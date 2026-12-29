@@ -9,13 +9,28 @@ const cli = (...args) => spawnSync(process.execPath, ['scripts/brightwick-url.mj
 assert.match(cli('--help').stdout, /Usage: brightwick-url/)
 assert.equal(cli('--bogus').status, 2)
 
+const page=readFileSync('web/index.html','utf8')
+const homepage='https://bloodstack.dev/brightwick/'
+assert.ok(page.includes('<link rel="canonical" href="'+homepage+'">'),'the public game has a canonical route')
+for(const tag of ['og:title','og:description','og:image','og:url','og:image:alt','twitter:card','twitter:image']) {
+  assert.ok(page.includes('="'+tag+'" content="'),'missing '+tag)
+}
+assert.ok(page.includes('property="og:url" content="'+homepage+'"'))
+assert.ok(page.includes('property="og:image" content="'+homepage+'social-preview.png"'))
+const image=readFileSync('assets/social-preview.png')
+assert.ok(image.length<1_000_000)
+assert.deepEqual([image.readUInt32BE(16),image.readUInt32BE(20)],[1280,640])
+for(const [,p] of readFileSync('README.md','utf8').matchAll(/!\[[^\]]*\]\((assets\/[^)]+)\)/g))
+  assert.ok(readFileSync(p).length>1000,'missing screenshot '+p)
+
 const root = mkdtempSync(join(tmpdir(), 'brightwick-'))
 const cwd = process.cwd()
 const moduleURL = pathToFileURL('scripts/prepare.mjs')
 try {
   process.chdir(root)
-  for (const dir of ['brightwicknative','brightwickcore','web']) mkdirSync(dir)
+  for (const dir of ['brightwicknative','brightwickcore','web','assets']) mkdirSync(dir)
   for (const path of ['workspace.blood','package.json','package.lock']) writeFileSync(path, '')
+  writeFileSync('assets/social-preview.png',image)
   writeFileSync('brightwickcore/model.blood', 'one')
   writeFileSync('blood', `#!/bin/sh
 echo build >> builds
@@ -35,6 +50,7 @@ cat brightwickcore/model.blood > "$output"
   writeFileSync('deploy/brightwick.inputs', readFileSync('.blood/brightwick.inputs'))
   rmSync('web/brightwick.wasm')
   prepareVercel()
+  assert.deepEqual(readFileSync('web/social-preview.png'),image,'release includes the tracked card')
   assert.equal(output(), 'one')
   writeFileSync('deploy/brightwick.wasm', 'wrong')
   assert.throws(() => prepareVercel(), /refresh-wasm/)
@@ -77,3 +93,15 @@ for (const flag of ['--json','--quiet','--plain']) {
   if (flag === '--quiet') assert.equal(result.stdout, '')
   if (flag === '--plain') assert.equal(result.stdout, 'web/brightwick.wasm would build\n')
 }
+
+// A 200 or a matching title alone does not prove a proxy has the new assets.
+const {verifyRelease}=await import('../scripts/verify-live.mjs')
+const files=new Map([['index.html',Buffer.from('new')],['brightwick.wasm',Buffer.from('fresh')]])
+const urls=[]
+assert.equal(await verifyRelease(homepage,files,url=>{
+  urls.push(String(url))
+  return new Response(String(url)===homepage?'new':'fresh')
+}),2)
+assert.deepEqual(urls,[homepage,homepage+'brightwick.wasm'])
+await assert.rejects(verifyRelease(homepage,files,()=>new Response('new')),/brightwick.wasm/)
+await assert.rejects(verifyRelease(homepage,files,()=>new Response('new',{status:404})),/404/)

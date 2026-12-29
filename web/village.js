@@ -1,4 +1,4 @@
-import {progress,groundCell,activityAt} from './village-state.js'
+import {progress,saveKey,groundCell,activityAt} from './village-state.js'
 import {guide} from './guide.js'
 import * as greenhouse from './greenhouse.js'
 import * as photo from './photo.js'
@@ -34,7 +34,21 @@ export function village(names, pause, portrait, shutter) {
   const directions=guide(data,pause)
   let game, session, room=0, action, scene, camera, prop, x=0, z=3, lastGrowthSave=0
   let fitting, dock, sx=1, sy=1, portraits=false
-  let rewardTimer, dancing, heldDance
+  let rewardTimer, dancing, heldDance, ready=false, moving=false, lastWalkSave=0
+  const status=$('#save-status'), unsaved=$('#unsaved')
+  function persist() {
+    if(!ready) return
+    data.place=game.position()
+    const saved=data.save()
+    if(unsaved.hidden!==saved || !status.textContent || !saved) {
+      unsaved.hidden=saved
+      status.textContent=saved?'Saved locally':data.stale()?'Reload to save':'Not saved'
+      if(!saved) unsaved.textContent=data.stale()?'Save changed in another tab. Reload to continue.':'Playing without saving'
+    }
+  }
+  addEventListener('pagehide',persist)
+  addEventListener('storage',e=>{if(e.key===saveKey || e.key===null) persist()})
+  document.addEventListener('visibilitychange',()=>{if(document.hidden) persist()})
   function stopDance() {
     if(!dancing) return
     dancing=undefined
@@ -56,7 +70,7 @@ export function village(names, pause, portrait, shutter) {
   }
   // Older saves receive credit silently. Awards are permanent, even if a
   // player later picks the flowers or changes the layout.
-  if(achievements.update(data).length && !data.save()) $('#unsaved').hidden=false
+  achievements.update(data)
   countStars()
   function measure() {
     dock=dialog.open && dialog.classList.contains('editor') ? dialog.getBoundingClientRect() : null
@@ -89,7 +103,7 @@ export function village(names, pause, portrait, shutter) {
       pending.push(...gained)
       announce()
     }
-    if (!data.save()) $('#unsaved').hidden=false
+    persist()
     directions.refresh(room)
     arrange()
   }
@@ -147,6 +161,7 @@ export function village(names, pause, portrait, shutter) {
     edit.title=room===2?'Decorate (P)':'Lay paths (P)'
     document.body.dataset.room=['outside','greenhouse','house','boutique'][room]
     arrange()
+    persist()
   }
 
   function open(id) {
@@ -235,11 +250,25 @@ export function village(names, pause, portrait, shutter) {
     get portraits(){return portraits},
     get photo(){return session && dialog.dataset.feature==='photo'},
     attach(next) {
+      ready=false
       game=next
       game.select(data.actor)
       if(data.actor) game.reset()
       scene=undefined
       moveTo(0)
+    },
+    resume() {
+      if(data.place) {
+        if(data.place.room) moveTo(data.place.room)
+        game.resume(data.place)
+      }
+      ready=true
+      persist()
+    },
+    restart() {
+      if(!ready || !data.restart()) return false
+      ready=false
+      return true
     },
     reset(){game.reset();moveTo(0)},
     close,
@@ -303,7 +332,7 @@ export function village(names, pause, portrait, shutter) {
       } else if(!touch) sy=Math.max(.8,1-76/innerHeight)
       input[4]=innerWidth*sx/(innerHeight*sy)
     },
-    update(frame) {
+    update(frame,now) {
       camera=frame.camera
       if (room) {
         // Draw into the unobstructed rectangle. Picking uses this same projection.
@@ -322,8 +351,15 @@ export function village(names, pause, portrait, shutter) {
       }
       session?.view?.(frame,innerWidth,innerHeight)
       if(session?.pose) return
+      const px=x,pz=z
       x=frame.actors[data.actor*4]
       z=frame.actors[data.actor*4+1]
+      const walking=!frame.staged && !session && (x!==px || z!==pz)
+      if((moving && !walking) || (walking && now-lastWalkSave>=1500)) {
+        persist()
+        lastWalkSave=now
+      }
+      moving=walking
       const next=activityAt(room,x,z)
       if (action!==next) {
         action=next

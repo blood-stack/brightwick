@@ -4,6 +4,9 @@ Build the module, open the preview in Chrome and check the game before collectin
 
 | Action | Expected |
 |---|---|
+| Walk into the house, switch to Harry, step away from the door and reload | Harry appears in the same room near the saved spot. Exit returns to the middle door. R returns to the plaza without losing Harry. |
+| In a disposable profile, try Settings → Start over… and cancel with the red button, Escape, Enter and a tap outside | Each exit preserves the save. The red button starts focused. Settings can reopen immediately. |
+| Open a second tab. In the first choose Erase and start fresh, then close the older tab | Only the current village resets. Graphics settings remain. The old tab warns you to reload and cannot bring the village back. |
 | Start a fresh game, open the menu, close it and tap the gold quest arrow | The compact walking view shows one goal. The menu reveals tools. A short view points to the glasshouse. Tap again, walk or press Escape to skip. Reduced motion holds the camera still. |
 | Enter the glasshouse, approach the planters, plant one seed, then save and reload | Only one exit prompt appears at the door. A brief tip appears by the pots. The new suggestion is Water a seed. |
 | Walk toward the holiday tree and lower the camera. Take a photo, then turn around. Approach the center cottage and rotate behind its roof. Repeat at the rear wall indoors. | Obstructions fade to a quarter of their original opacity while crossing the walker. Floor, paving and nearby buildings stay solid. The photo matches the scene. |

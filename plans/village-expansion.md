@@ -10,7 +10,7 @@ Build a playable winter village in Blood, WebAssembly and WebGL2. Choose any of 
 - [x] Exercise each MVP, then improve accepted features with the same workers.
 - [x] Integrate walkable rooms, collision, player routing, camera, saved scenery and shadows.
 - [x] Verify every character and loop, regressions, layouts and performance. Refresh instructions and the release module.
-- [ ] Reserve 07:30–08:00 Toronto time on December 29 for the final integration checks and one production release. Confirm the remote SHA and live bytes.
+- [ ] Reserve 07:30–08:00 Toronto time on December 29 for final integration, release checks and production verification. Release every minor or major as it passes, including earlier in the session.
 
 The coordinator owns all shared files and production delivery. Use the assigned worktrees only. Push every working feature for a verified Vercel branch preview. Keep production delivery separate. Before creating any texture or model, look up open-source options, check the license and assess visual and performance fit. Document each chosen asset. Keep the cast and world original. No copied games, new engine, account or server-side save. No changes to the separate 0.0.26 migration. Use the pinned 0.0.25 toolchain throughout.
 
@@ -46,7 +46,7 @@ The user prefers direct play with less text and fewer menus. Keep the real world
 - [x] Camera — open with V or the camera icon. Pan, pinch, zoom, recenter, frame with optional thirds, change the light and filters, hide all controls and copy a PNG or save a clean picture through the browser. Check the actual PNG, accessible keyboard commands and return to play.
 - [x] Minimal HUD — keep the current quest, menu, walker and nearby interactions visible. Open one compact menu for less frequent actions. Keep hotkeys and an opt-in frame meter.
 - [x] Dances — repeat until interrupted, hold the camera on the performer and let a nearby friend wave once.
-- [ ] Orbit — twist, pinch and tilt the village and camera view, with desktop controls, a reset and continuous motion at the angle seam.
+- [x] Orbit — twist, pinch and tilt the village and camera view, with desktop controls, a reset and continuous motion at the angle seam.
 - [x] Quests — offer a recommended next action from saved progress. Use a short, skippable view of its location, a world marker and a single tip when needed. Test all four walkers, replay, skipping, input interruption and reduced motion.
 - [x] Make indoor and outdoor destinations easy to find, with the character as the focus.
 - [x] Emotes — press B or use a touch wheel to start an original dance right where the player stands. Test all walkers and reduced motion.
@@ -264,3 +264,20 @@ v1.3.0 · Guided play 0fa537e (9/9/10/10/10 = 48). A two-and-a-half second look 
 v1.3.1 · Dance loop 68de5eb (9/9/10/10/10 = 48). A real-time Chrome check showed the old camera returning after four beats. Each of the five screen sizes now repeats the dance in a steady frame. All four walkers passed, including reduced motion on short landscape and a photo session for Helen with four verified PNG files. The math checks exercise 1,000 repeat cycles, stable framing after one hour and an idle friend replying only once. The movement, interaction, Escape and photo checks all pass. All 124 native tests and the full Node suite passed. The guide version’s desktop benchmark was at 2560 × 1440, as corrected above.
 
 v1.4.0 · Camera and courtyard 03d107f (9/10/9/10/10 = 48). All three doorways now face a clear plaza. The tree sits south of the group. Camera tilt, continuous heading, combined touch gestures, reset and a translucent foreground work indoors and out. The first reverse-angle frame hid Kevin. The corrected renderer passed pixel checks behind the tree, the same tree in a photo, a roof and an interior wall on all five screen sizes. Single-sample graphics and direct taps after a two-finger turn also passed. The full scene uses 96,508 triangles and 98,868 with all awards, fitted clothes and 160 paths. See the [camera review](village-photo-orbit.md) for timings and rollback.
+
+### Minor release cadence and next independent checks
+
+The latest tagged minor goes to main immediately after verification. Each later minor or major gets the updated beginner’s guide, changelog, tag, fast-forward integration, GitHub SHA check and live byte checks through both Vercel and Bloodstack. Release preparation still reserves the last half hour of the session. Continue sending each playable improvement with all three verified local routes.
+
+| Goal | Owner and files | Acceptance |
+| --- | --- | --- |
+| New players can tell cottages apart from the plaza | Cottages owns the exterior in world.blood and dedicated exterior tests | Four viewpoints, doors and performance intact |
+| An optional cooking challenge for returning players | Cooking owns cooking.js, cooking.css and cooking.mjs | A regular supper still takes one good stir, guest series rewards clean play |
+| Friends ask for earned favors | Story owns snow-ball.js and snow-ball.mjs | Starter supplies give no credit, one actionable favor, any order |
+| Safe saves, integration, scene controls and releases | Coordinator owns host files and release checklist | Reload, cancel, restart, group scenes, live version |
+
+Each worker writes their own plan and updates their own branch. The coordinator refreshes the combined Wasm and evaluates the actual 3D scene before accepting a candidate.
+
+The first release under the new cadence fast-forwarded main to v1.4.0. Both public routes matched all 45 tagged files after the provider accepted the production deployment. Send a distinct live announcement with the version, Bloodstack play link and three verified preview links after each verified production release. Branch preview notices stay separate.
+
+v1.5.0 · Local saves and the beginner’s guide (9/9/10/10/10 = 48). The four walkers resumed safely, including all rooms and doorways. Five Chrome layouts passed four ways to cancel, rejected writes, delayed tab closure and a real restart retaining graphics settings. The public guide shows the actual game. Card and release tests rejected missing metadata, stale assets and broken responses before the verified build.

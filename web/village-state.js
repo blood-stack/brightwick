@@ -1,11 +1,13 @@
-const key = 'brightwick.village'
+export const saveKey = 'brightwick.village'
 const version = 1
 
 export function progress(storage, modules) {
-  let raw, writable = true
+  const key=saveKey
+  let raw, snapshot, writable = true
   try {
-    raw = JSON.parse(storage.getItem(key) ?? 'null')
-    if (raw?.version !== version) {
+    snapshot=storage.getItem(key) ?? null
+    raw = JSON.parse(snapshot ?? 'null')
+    if (raw?.version !== version || raw.layout>2) {
       writable = raw?.version == null
       raw = null
     }
@@ -23,14 +25,31 @@ export function progress(storage, modules) {
     const count = raw?.bag?.[item]
     if (Number.isSafeInteger(count) && count > 0) bag[item] = Math.min(9999,count)
   }
+  const place=raw?.place
+  let stale=false
+  function write(value) {
+    if(!writable) return false
+    try {
+      // A pagehide from an older tab must not resurrect a restarted village.
+      stale=(storage.getItem(key)??null)!==snapshot
+      if(stale) return false
+      const next=JSON.stringify(value)
+      if(next!==snapshot) storage.setItem(key,next)
+      snapshot=next
+      return true
+    } catch { return false }
+  }
   const data = {
     version, layout:2, bag, actor: [0,1,2,3].includes(raw?.actor) ? raw.actor : 0,
-    save() {
-      if (!writable) return false
-      try {
-        storage.setItem(key,JSON.stringify(data))
-        return true
-      } catch { return false }
+    place: [0,1,2,3].includes(place?.room) && [place.x,place.z,place.yaw].every(Number.isFinite)
+      && Math.abs(place.x)<=12 && Math.abs(place.z)<=12 && Math.abs(place.yaw)<=Math.PI+.0001
+      ? {room:place.room,x:place.x,z:place.z,yaw:place.yaw} : null,
+    save() { return write(data) },
+    stale() { return stale },
+    restart() {
+      if(!write({version,layout:2})) return false
+      writable=false
+      return true
     }
   }
   for (const [id,feature] of Object.entries(modules)) data[id] = feature.restore(raw?.[id])

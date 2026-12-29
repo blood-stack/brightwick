@@ -135,7 +135,27 @@ function settings(open) {
   } else menu.focus()
 }
 gear.onclick=()=>settings(panel.hidden)
+const restart=$('#restart')
+$('#start-over').onclick=()=>{
+  $('#restart-error').hidden=true
+  settings(false)
+  restart.showModal()
+}
+$('#keep-village').onclick=()=>restart.close()
+restart.onclick=e=>{
+  if(e.target!==restart) return
+  const b=restart.getBoundingClientRect()
+  if(e.clientX<b.left || e.clientX>b.right || e.clientY<b.top || e.clientY>b.bottom) restart.close()
+}
+$('#start-fresh').onclick=()=>{
+  if(world.restart()) location.reload()
+  else {
+    $('#restart-error').hidden=false
+    $('#keep-village').focus()
+  }
+}
 addEventListener('pointerdown',e=>{
+  if(restart.open) return
   if(!panel.hidden && !panel.contains(e.target) && !gear.contains(e.target)) settings(false)
   if(!controls.hidden && !controls.contains(e.target)) $('#help').click()
 })
@@ -146,6 +166,7 @@ recenter.onclick=()=>{
 }
 $('#reset').onclick=()=>{ clear(); outsideCamera=undefined; camera=cameraZoom(); if(game) try {world.reset()} catch(error){recover(error)} }
 addEventListener('keydown',e=>{
+  if(restart.open) return
   if(world.photo && (e.ctrlKey || e.metaKey) && !e.altKey && ['KeyC','KeyS'].includes(e.code)) {
     world.key(e)
     return
@@ -300,7 +321,7 @@ function loop(now) {
         tilt=Math.atan2(Math.hypot(m[1],m[9]),m[5])
       }
       if (!world.active && !world.room) updateTalk(data.actors)
-      world.update(data)
+      world.update(data,now)
     }
     const hidden=!(camera.turned || camera.changed) || world.active || !greeting.hidden || world.dance>=0
     if(recenter.hidden!==hidden) recenter.hidden=hidden
@@ -355,6 +376,7 @@ async function boot(){
     input[6]=0
     clear()
     gpu=renderer(gl,game.frame(input,0,1),bench)
+    world.resume()
     message.hidden=true
     const ready=performance.now()
     raf=requestAnimationFrame(now=>loop(Math.max(now,ready)))

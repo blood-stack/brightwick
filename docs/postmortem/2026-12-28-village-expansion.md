@@ -239,3 +239,41 @@ The installed copy matched deploy/brightwick.wasm. Both the 14-destination quest
 The desktop orbit benchmark passed with 600 callbacks. The mobile regression then timed out waiting for the menu’s reset button to become visible. The new contextual camera button is near the menu. Observe touches and popover state during a walk-and-turn sequence before changing input handling. No matching memory entry surfaced.
 
 A trace recorded menu pointer-down and pointer-up 79 ms after the second finger lifted. There was no click even after another 380 ms. The menu now takes one in-bounds touch release and suppresses its duplicate synthetic click. Native keyboard and mouse activation remain. Ten consecutive immediate taps opened the menu, as did both compact rotation suites. The legacy phone regression then passed in portrait and landscape with 240 callbacks each.
+
+### Minor releases on both public URLs · December 29
+
+The fast-forward of main to v1.4.0 (dba5b66) passed the release checks. The GitHub integration reported the daily deployment limit and both the project domain and the Bloodstack proxy still served v1.2.0. The signed-in Vercel project is linked to this repository on main. Check the supported promotion path for the existing verified preview and verify both URLs independently. A Git tag or a preview alone cannot prove production is current.
+
+The supported promotion request also hit the free daily deployment limit. A preview promotion needs a fresh build. Retain the verified SHA and wait for actual available capacity without changing the account, project or plan.
+
+### Reopening Settings after cancelling a restart
+
+The first 320 × 568 touch run reached the red button but the next open timed out on a hidden Start over control. The native close event is deferred, so Settings could disappear after the next action had checked its visibility. No matching memory entry. Close the sheet synchronously on entry to the confirmation, return focus to Menu and recheck immediate interaction after all four exits.
+
+All four cancellation paths and the quota rejection passed after closing Settings synchronously. The two-tab check then hit the test harness’s implicit one-page context. The prior tab visibility finding is about visibility, not ownership. Create an explicit isolated context for each viewport so two real tabs can share its save.
+
+The first harness edit set the timeout on the page before constructing it. The earlier tab finding does recommend a shared context, which is the right place for that timeout too. Move the existing ten-second timeout to the explicit context and check both pages.
+
+The explicit context passed the 320 × 568 run. The other four viewports also passed. The older tab’s delayed pagehide left the new village and previous graphics preference intact.
+
+### README contract after the skill rename
+
+The local README checker reported missing skill metadata after the legacy skill merged into gh-publish. The contract and screenshots guide both exist in the installed successor. The missing README gate fallback is applicable only if the checker cannot load that successor directly. Check its documented override and verify the actual local and public surfaces.
+
+The helper loaded the installed gh-publish reference via README_SKILL_DIR. Its earlier recruiter-oriented hierarchy requires a technology section before any play section. Follow the requested game guide order. Check the links, controls, screenshots and setup independently and keep the general-purpose helper unchanged.
+
+### Capturing a greeting after reset
+
+The first capture pressed E immediately after Home. The reset clears the nearby speaker until the next render and the greeting remained hidden. Existing memory did not match this game state. Use the visible Talk to Filippe button to wait for and open the live conversation. Check all generated images before publishing.
+
+The named Talk button fixed the capture. Both 1440 × 880 screenshots and the 1280 × 640 group card rendered correctly. OCR read the game name and the exact hook.
+
+### GitHub preview settings
+
+The first Chrome settings attempt reported no selected page. The game capture uses a separate disposable context. Inventory the browser’s actual selection before attempting to use an authenticated repository setting. No relevant memory finding for this error.
+
+The tab was open but unselected. Selecting it explicitly exposed GitHub’s Sign in link. The repository is public, but its settings require a signed-in browser. The authenticated CLI can update the public description and topics. It cannot verify a custom preview image in the account UI.
+
+### Verified recovery for the first minor
+
+With capacity available, requesting a production deployment from the pushed main commit returned a Git source pinned to dba5b66. Vercel marked it Ready. The release verifier compared 45 out of 45 files successfully on both domains. It had previously matched v1.2.0 and rejected v1.4.0. Keep deploying from the public main SHA when a quota-delayed job needs resubmission, verify the resulting Git source and each route, then announce the live version.

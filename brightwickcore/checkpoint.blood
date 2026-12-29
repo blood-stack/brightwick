@@ -1,0 +1,33 @@
+namespace brightwickcore
+
+// Camera close-ups and interpolated angles are display state only.
+pub fn walk_checkpoint(g: Game) -> Pose { g.now[g.player.to_u64()] }
+
+// Restore after start_as, set_room and furnishing. Never push the ball on load.
+pub fn resume_walk(mut g: Game, x: f32, z: f32, yaw: f32) -> bool {
+    if g.room != 0 {
+        g.doorway = Pose { x:(g.room-2).to_f32()*7.0, z:if g.room == 2 { -5.0 } else { -4.0 } }
+    }
+    if !(x.abs() <= 12.0 && z.abs() <= 12.0 && yaw.abs() <= 3.14159265) { return false }
+    let p = math.Vec2.new(x,z)
+    if g.room != 0 {
+        if !room_clear(g,p) { return false }
+    } else {
+        let r = radius(g.player)
+        let gap = r + g.snow.size
+        if !clear(p,r) || p.distance_sq(g.snow.center) < gap*gap { return false }
+        for id in 0i32..4i32 {
+            let spacing = r + radius(id)
+            if id != g.player && p.distance_sq(point(g.now[id.to_u64()])) < spacing*spacing { return false }
+        }
+    }
+    let i = g.player.to_u64()
+    g.now[i] = Pose { x,z,yaw }
+    g.prev[i] = g.now[i]
+    g.phase[i] = 0.0
+    g.speed = 0.0
+    g.focus = p
+    g.old_focus = p
+    g.old_angle = g.angle
+    true
+}

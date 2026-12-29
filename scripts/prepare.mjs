@@ -8,6 +8,7 @@ import {parseArgs, promisify} from 'node:util'
 
 const output = 'web/brightwick.wasm'
 const stamp = '.blood/brightwick.inputs'
+const publishCard = () => copyFileSync('assets/social-preview.png','web/social-preview.png')
 const run = promisify(execFile)
 let pending
 
@@ -31,6 +32,7 @@ export function prepareVercel(dryRun = false) {
     throw new Error('Stale Wasm release. Run pnpm refresh-wasm and commit deploy/.')
   if (dryRun) return 'verified'
   copyFileSync(release, output)
+  publishCard()
   return 'installed'
 }
 
@@ -80,6 +82,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   } else {
     try {
       const status = flags.vercel ? prepareVercel(flags['dry-run']) : await prepare(flags.force, flags['dry-run'])
+      if (!flags.vercel && !flags['dry-run']) publishCard()
       if (!flags.quiet) console.log(flags.json ? JSON.stringify({status,output}) : (flags.plain ? '' : '🧱 ') + output + ' ' + status)
     } catch (error) {
       console.error((flags.plain ? '' : '❌ ') + (flags.vercel ? 'Brightwick release verification failed.' : 'Brightwick build failed. Check blood and wasm-ld-19.'), error.stderr || error.message)

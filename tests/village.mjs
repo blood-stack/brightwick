@@ -24,6 +24,33 @@ for(let id=0;id<4;id++) {
 console.log('Four active walkers and conversations passed')
 
 const idle=[0,0,0,0,1.6,1.27,0]
+for(let id=0;id<4;id++) {
+  engine.select(id)
+  engine.reset()
+  const spot={room:0,x:-2,z:4,yaw:-1.25}
+  assert.equal(engine.resume(spot),true)
+  assert.deepEqual(engine.position(),spot)
+  for(const stage of [1,5,6,7,-(id===0?1:4)]) {
+    engine.frame([...idle,stage],0,1)
+    assert.deepEqual(engine.position(),spot,'a staged pose must never replace a walk')
+  }
+  for(const invalid of [null,{...spot,x:NaN},{...spot,room:1},{...spot,x:0,z:10}]) {
+    assert.equal(engine.resume(invalid),false)
+    assert.deepEqual(engine.position(),spot)
+  }
+  for(const room of [1,2,3]) {
+    engine.arrange(room,[{kind:'chair',x:2,z:1}])
+    if(room===2)assert.equal(engine.resume({room,x:2,z:1,yaw:0}),false)
+    const inside={room,x:0,z:1,yaw:.75}
+    assert.equal(engine.resume(inside),true)
+    assert.deepEqual(engine.position(),inside)
+    engine.arrange(0,[])
+    const {x,z}=engine.position()
+    assert.deepEqual([x,z],[(room-2)*7,room===2?-5:-4])
+  }
+}
+console.log('Wasm walk resumes for all four walkers without persisting staged poses')
+engine.select(0)
 engine.reset()
 const outdoors=engine.frame(idle,0,1).scene[1]
 assert.ok(!engine.allowed(0,-7,-4) && !engine.allowed(0,0,-5))

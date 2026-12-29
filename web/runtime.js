@@ -84,6 +84,15 @@ export async function owner(bytes) {
   }
   return {
     arrange, allowed,
+    position() {
+      const start=e.position(base)
+      const [x,z,yaw]=new Float32Array(e.memory.buffer,start,3)
+      return {room,x,z,yaw}
+    },
+    resume(place) {
+      return place?.room===room && [place.x,place.z,place.yaw].every(Number.isFinite)
+        && Boolean(e.resume_walk(base,place.x,place.z,place.yaw))
+    },
     model(family,id) {
       if (!Number.isInteger(id) || id<0 || id>255) throw Error('Invalid model index')
       const start=e.model(base,families.indexOf(family),id)
