@@ -1,0 +1,63 @@
+namespace brightwickcore
+
+test "forest loop stays open for each leader, companions turn and village poses return" {
+    for leader in 0i32..4i32 {
+        let g = start_as(leader)
+        let village = g.now
+        set_room(mut g,4)
+        let i = leader.to_u64()
+        assert g.now[i].x == 0.0 && g.now[i].z == 8.0
+        for target in [math.Vec2.new(-6.0,5.0),math.Vec2.new(-7.0,3.0),math.Vec2.new(-8.0,1.0),
+                       math.Vec2.new(-7.0,-2.0),math.Vec2.new(-7.0,-6.0),math.Vec2.new(0.0,-6.0),
+                       math.Vec2.new(7.0,-6.0),math.Vec2.new(7.0,-2.0),math.Vec2.new(8.0,1.0),
+                       math.Vec2.new(7.0,3.0),math.Vec2.new(6.0,5.0),math.Vec2.new(0.0,8.0),
+                       math.Vec2.new(0.0,4.0),math.Vec2.ZERO,math.Vec2.new(0.0,-6.0)] {
+            for step in 0..180 {
+                let delta = target.sub(point(g.now[i]))
+                if delta.length() < 0.08 { break }
+                let dir = delta.normalize_or_zero()
+                tick(mut g,dir.x,dir.y,true,0.0)
+            }
+            assert point(g.now[i]).sub(target).length() < 0.08
+            for id in 0u64..4u64 {
+                let p = point(g.now[id])
+                assert p.sub(target).length() < 3.4 && room_clear(g,p)
+                if id != i { assert p.sub(target).length() > 0.6 }
+            }
+        }
+        select_player(mut g,(leader+1)%4)
+        assert walk_checkpoint(g).z < -5.9
+        set_room(mut g,0)
+        for id in 0u64..4u64 {
+            assert point(g.now[id]) == point(village[id])
+            assert point(g.prev[id]) == point(village[id])
+        }
+    }
+}
+
+test "forest ice stops the whole family before either bank" {
+    for side in [-1.0f32,1.0] {
+        let g = start()
+        set_room(mut g,4)
+        for step in 0..126 { tick(mut g,0.0,-1.0,true,0.0) }
+        for step in 0..90 { tick(mut g,side,0.0,true,0.0) }
+        assert g.now[0].x*side > 0.5 && g.now[0].x*side < 0.7
+        assert !room_clear(g,math.Vec2.new(side*3.0,0.0))
+    }
+}
+
+test "forest mesh reserves room for cast and camp props and both clearings can resume" {
+    let m = mesh()
+    forest(mut m)
+    assert m.vertices.len() > 1000 && m.vertices.len() < 60000
+    assert m.indices.len() < 180000 && m.objects.len() <= 40
+    let g = start()
+    set_room(mut g,4)
+    for x in [-7.0f32,7.0] {
+        assert forest_spawn(mut g,x,-6.0,3.14159265)
+        assert !forest_spawn(mut g,3.0,0.0,0.0)
+        for id in 0u64..4u64 {
+            assert g.now[id].x == x && g.now[id].z >= -6.0 && g.now[id].z < -3.0
+        }
+    }
+}

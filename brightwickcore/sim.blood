@@ -21,6 +21,9 @@ pub struct Game {
     pub player: i32 = 0
     pub room: i32 = 0
     doorway: Pose = Pose { x:0.0,z:0.0 }
+    village: [Pose; 4] = [Pose { x:0.0,z:0.0 };4]
+    hikers: [i32; 4] = [0,1,2,3]
+    steps: [math.Vec2; 28] = [math.Vec2.ZERO;28]
     outdoor_angle: f32 = 0.0
     outdoor_tilt: f32 = 0.0
     tilt: f32 = 0.0
@@ -52,6 +55,12 @@ pub fn start_as(id: i32) -> Game {
 pub fn select_player(mut g: Game, id: i32) {
     assert id >= 0 && id < 4
     if g.room != 0 {
+        if g.room == 4 {
+            for slot in 1u64..4u64 {
+                if g.hikers[slot] == id { g.hikers[slot] = g.player }
+            }
+            g.hikers[0] = id
+        }
         let visitor = g.now[g.player.to_u64()]
         g.now[g.player.to_u64()] = g.now[id.to_u64()]
         g.now[id.to_u64()] = visitor
@@ -308,6 +317,7 @@ pub fn tick(mut g: Game, x: f32, z: f32, jog: bool, orbit: f32) {
     g.speed = std.f32.min(g.speed + 0.64, target)
     let motion = rotate(input.normalize_or_zero().scale(g.speed / 60.0), g.angle)
     move_actor(mut g, g.player, motion)
+    if g.room == 4 { follow_trail(mut g) }
     if g.room == 0 {
         if g.player != 0 && !ponder(mut g, 0) { patrol(mut g, 0) }
         if g.player != 1 && !ponder(mut g, 1) { patrol(mut g, 1) }
@@ -390,7 +400,7 @@ priv fn view_matrix(g: Game, alpha: f32, aspect: f32, zoom: f32, blend: f32) -> 
     let p = g.old_focus.lerp(g.focus, alpha)
     let (s, c) = std.f32.sin_cos(angle)
     let wide = std.f32.min(1.0,std.f32.max(0.0,(zoom-0.3)/1.5))
-    if g.room != 0 {
+    if g.room != 0 && g.room != 4 {
         // The default overview frames the entire room even as the camera orbits.
         // Follow the active visitor only after zooming through that overview.
         let scale = std.f32.max(0.31,std.f32.min(1.35,zoom/1.27))

@@ -1,0 +1,130 @@
+namespace brightwickcore
+
+fn forest_clear(p: math.Vec2) -> bool {
+    p.x.abs() <= 10.25 && p.y >= -9.0 && p.y <= 11.5 &&
+        p.distance_sq(math.Vec2.new(3.0,0.0)) >= 2.35*2.35 &&
+        p.distance_sq(math.Vec2.new(-3.0,0.0)) >= 2.35*2.35
+}
+
+pub fn forest_spawn(mut g: Game, x: f32, z: f32, yaw: f32) -> bool {
+    if g.room != 4 || !(yaw.abs() <= 3.14159265) { return false }
+    let origin = math.Vec2.new(x,z)
+    for i in 0u64..28u64 {
+        if !forest_clear(math.Vec2.new(x,z+i.to_f32()*0.1)) { return false }
+    }
+    for i in 0u64..28u64 { g.steps[i] = math.Vec2.new(x,z+i.to_f32()*0.1) }
+    for slot in 0u64..4u64 {
+        let id = (g.player+slot.to_i32())%4
+        g.hikers[slot] = id
+        g.now[id.to_u64()] = Pose { x,z:g.steps[slot*9].y,yaw }
+    }
+    g.prev = g.now
+    g.focus = origin
+    g.old_focus = origin
+    g.old_angle = g.angle
+    g.speed = 0.0
+    true
+}
+
+// Sample by distance so slow walks and jogging keep the same spacing.
+fn follow_trail(mut g: Game) {
+    let head = point(g.now[g.player.to_u64()])
+    let delta = head.sub(g.steps[0])
+    let distance = delta.length()
+    if distance >= 0.1 {
+        for i in 1u64..28u64 { g.steps[28-i] = g.steps[27-i] }
+        g.steps[0] = g.steps[1].add(delta.scale(0.1/distance))
+    }
+    let t = head.sub(g.steps[0]).length()*10.0
+    for slot in 1u64..4u64 {
+        let id = g.hikers[slot]
+        let index = slot*9
+        let target = g.steps[index].lerp(g.steps[index-1],t)
+        move_actor(mut g,id,target.sub(point(g.now[id.to_u64()])))
+    }
+}
+
+priv fn forest_fir(mut m: Mesh, x: f32, z: f32, scale: f32) {
+    let first = m.vertices.len()
+    pine_trunk(mut m,false)
+    for tier in 0..4 {
+        let h = tier.to_f32()
+        pine_layer(mut m,8,0.65+h*0.85,1.56-h*0.29,x+h*0.97,tier == 3)
+    }
+    for i in first..m.vertices.len() {
+        let v = m.vertices[i]
+        v.x = x+scale*v.x
+        v.z = z+scale*v.z
+        v.y *= scale
+        m.vertices[i] = v
+    }
+}
+
+priv fn frozen_pool(mut m: Mesh, side: f32) {
+    let x = side*3.0
+    part(mut m,2,x,0.006,0.0,4.1,0.032,4.1,0.0,0.0,0.0,0x9ed9ef,0)
+    part(mut m,2,x,0.019,0.0,3.67,0.029,3.67,0.0,0.21,0.0,0x56b5db,0)
+    part(mut m,2,x,0.028,-0.12,3.05,0.026,2.78,0.0,0.38,0.0,0x459cca,0)
+    for j in 0..16 {
+        let a = j.to_f32()*0.392699+side*0.15
+        let (s,c) = std.f32.sin_cos(a)
+        let h = if j%3 == 0 { 0.49f32 } else { 0.26f32 }
+        let px = x+1.94*s
+        let pz = 1.94*c
+        part(mut m,5,px,0.01,pz,1.02,h,0.51,0.0,a,0.0,0x81a8bd,0)
+        part(mut m,5,px,h*0.34,pz,0.97,h*0.66,0.50,0.0,a,0.0,0xf7fbff,0)
+    }
+    for dir in [-1.0f32,1.0] {
+        let a = dir*side
+        part(mut m,0,x+0.54*a,0.05,0.75*dir,1.2,0.009,0.044,0.0,side*0.41,0.0,0xc3f6ff,0)
+        part(mut m,0,x-0.31*a,0.05,0.84*dir,0.69,0.009,0.039,0.0,-side*0.51,0.0,0xd8fcff,0)
+        part(mut m,0,x-0.14*a,0.05,0.71*dir,0.59,0.009,0.029,0.0,-side*1.09,0.0,0xd8fcff,0)
+        for i in 0..3 {
+            let k = i.to_f32()
+            part(mut m,5,x+a*(1.19-k*0.13),0.047,dir*(0.15-k*0.24),0.38-k*0.06,0.012,0.086,0.0,0.11,0.0,0x96deef,0)
+        }
+    }
+}
+
+priv fn snow_path(mut m: Mesh, x: f32, z: f32, dx: f32, dz: f32, n: i32) {
+    let yaw = std.f32.atan2(dx,dz)
+    let (s,c) = std.f32.sin_cos(yaw)
+    for i in 0i32..n {
+        let k = i.to_f32()
+        let t = k/n.to_f32()
+        let wave = std.f32.sin(k*1.47+x)*0.14
+        let px = x+dx*t+wave*c
+        let pz = z+dz*t-wave*s
+        part(mut m,9,px,-0.008,pz,1.92+wave,0.03,1.79,0.0,yaw,0.0,0xb5cedc,0)
+        let edge = if i%2 == 0 { 0.72f32 } else { -0.72f32 }
+        part(mut m,5,px+c*edge,0.003,pz-s*edge,0.45,0.057,0.69,0.0,yaw,0.0,0xe9f3fa,0)
+        part(mut m,9,px+c*edge*0.48,0.01,pz-s*edge*0.48,0.12,0.01,0.24,0.0,yaw+wave,0.0,0x9abaca,0)
+    }
+}
+
+pub fn forest(mut m: Mesh) {
+    part(mut m,0,0.0,-0.26,0.0,80.0,0.5,80.0,0.0,0.0,0.0,0xe2eff7,0)
+    snow_path(mut m,0.0,8.0,0.0,-14.0,20)
+    for side in [-1.0f32,1.0] {
+        frozen_pool(mut m,side)
+        snow_path(mut m,0.0,8.0,6.0*side,-3.0,10)
+        snow_path(mut m,6.0*side,5.0,2.0*side,-4.0,7)
+        snow_path(mut m,8.0*side,1.0,-side,-3.0,5)
+        snow_path(mut m,7.0*side,-2.0,0.0,-4.0,6)
+        snow_path(mut m,7.0*side,-6.0,-7.0*side,0.0,10)
+        part(mut m,2,7.0*side,-0.02,-6.0,5.68,0.064,5.45,0.0,0.26,0.0,0xc5dce7,0)
+        for j in 0..10 {
+            let k = j.to_f32()
+            let wave = std.f32.sin(k*2.71+side)
+            forest_fir(mut m,side*(11.9+0.52*wave),-9.5+k*2.34,0.91+0.28*wave)
+            forest_fir(mut m,side*(0.78+k*1.56),-11.0+wave,0.96+wave*0.35)
+            forest_fir(mut m,side*(0.5+k*1.65),-14.0-wave,1.36-wave*0.35)
+            forest_fir(mut m,side*(1.1+k*1.51),14.6+wave,0.47+wave*0.12)
+            let x = side*(10.84+wave*0.21)
+            let z = -8.0+k*2.06
+            part(mut m,5,x,0.09,z,1.13,0.88,1.45,0.0,wave,0.0,0x557885,0)
+            part(mut m,5,x,0.39,z,1.05,0.44,1.42,0.0,wave,0.0,0xf9fdff,0)
+        }
+    }
+    end_object(mut m)
+}
