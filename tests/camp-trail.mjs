@@ -64,3 +64,23 @@ trail.use(nearbyCamp(trip,0,0))
 assert.match(note.textContent,/^Kevin · I drew the path/)
 assert.deepEqual(data.campJournal.seen,['ice'])
 trail.leave()
+
+for(let id=0;id<4;id++){
+  game.select(id)
+  const village=frame().actors.slice()
+  const side=id%2?1:-1
+  game.arrange(4,[],undefined,0,side)
+  const door=nearbyCamp({site:side>0?'ridge':'hollow',gathered:[]},side*7+2.5,-6.4)
+  assert.equal(door?.action,'enter')
+  game.arrange(5,[])
+  const inside=frame()
+  assert.equal(inside.scene[27],4)
+  assert.equal(inside.room,5)
+  assert.ok(game.model('camp',22+id).indices.length)
+  assert.equal(game.resume({room:5,x:0,z:0,yaw:0}),false)
+  game.arrange(4,[],undefined,0,side)
+  assert.equal(frame().actors[4*id],side*7)
+  game.arrange(0,[])
+  assert.deepEqual(frame().actors,village)
+}
+console.log('⛺ All four sleeping bags, both tent doors and home checkpoints passed')

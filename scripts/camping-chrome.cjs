@@ -113,8 +113,21 @@ async function hike(page,id) {
     await page.keyboard.press('Escape')
     await use()
   }
-  await tap('#sleep')
-  assert.equal((await save()).camping.trip.morning,true)
+  await tap('#enter-tent')
+  await room(5)
+  await snap('tent')
+  assert.equal(await page.locator('#sleeping-bags button').count(),4)
+  const before=Date.now()
+  await tap('#sleeping-bags button:nth-child('+(id+1)+')')
+  await page.locator('.deep-sleep').waitFor()
+  await page.waitForTimeout(5200)
+  await snap('sleeping')
+  assert.equal((await save()).camping.trip.phase,undefined)
+  await page.waitForFunction(()=>brightwick.room===4,null,{timeout:16000})
+  assert.ok(Date.now()-before>=14500 && Date.now()-before<=20000)
+  assert.equal((await save()).camping.trip.phase,'day')
+  assert.equal(await page.evaluate(()=>brightwick.daySeconds),290)
+  await snap('awake')
   await page.keyboard.press('g')
   await room(0)
   await tap('#menu')
@@ -125,6 +138,46 @@ async function hike(page,id) {
   assert.deepEqual(home.campJournal.seen.slice().sort(),['ice','pine','stars','sunrise','supper','tent','tracks'])
   await snap('journal')
   console.log('🏕️',id,site,protein,page.viewportSize(),'returned home with seven memories')
+}
+
+async function tent(browser){
+  const seed={version:1,layout:4,actor:2,camping:{version:1,trip:{protein:'tofu',site:'ridge'}}}
+  const ctx=await browser.newContext({viewport:{width:1060,height:680},storageState:{cookies:[],origins:[{
+    origin:url.origin,localStorage:[{name:'brightwick.village',value:JSON.stringify(seed)}]
+  }]}})
+  try{
+    const page=await ctx.newPage()
+    const room=n=>page.waitForFunction(r=>window.brightwick?.ready && brightwick.room===r,n,{timeout:20000})
+    const phase=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('brightwick.village')).camping.trip.phase)
+    await page.goto(url.href)
+    await room(4)
+    for(const expected of ['night','day']){
+      await walk(page,9.38,-4.8)
+      await walk(page,9.38,-6.4)
+      await page.keyboard.press('f')
+      await room(5)
+      await walk(page,-2.35,1.3)
+      assert.equal(await page.locator('#action strong').textContent(),'Sleep · Kevin')
+      if(expected==='night'){
+        await page.keyboard.press('f')
+        await page.locator('.deep-sleep').waitFor()
+        await page.keyboard.press('Escape')
+        assert.equal(await phase(),undefined)
+        await page.screenshot({path:folder+'/inside.png'})
+      }
+      await page.keyboard.press('f')
+      await page.locator('.deep-sleep').waitFor()
+      await page.waitForTimeout(5000)
+      await page.screenshot({path:folder+'/'+expected+'-nap.png'})
+      await room(4)
+      assert.equal(await phase(),expected)
+      await page.reload()
+      await room(4)
+      assert.equal(await phase(),expected)
+      assert.equal(await page.evaluate(()=>brightwick.daySeconds),expected==='night'?151:290)
+    }
+    console.log('⛺ Tent door, aisle, cancel, two sleeps without supper and reloads passed')
+  }finally{await ctx.close()}
 }
 
 async function recovery(browser){
@@ -161,10 +214,13 @@ async function recovery(browser){
 ;(async()=>{
   const browser=await chromium.launch({channel:'chrome',headless:true,args:['--enable-gpu','--disable-dev-shm-usage']})
   try {
+    if(process.argv.includes('--tent')) return await tent(browser)
     await recovery(browser)
     if(process.argv.includes('--recovery')) return
     const screens=[[1366,768],[390,844],[320,568],[568,320]]
     for(const [id,[width,height]] of screens.entries()) {
+      const only=process.argv.find(s=>s.startsWith('--leader='))
+      if(only && only!=='--leader='+id) continue
       const phone=id!==0
       const context=await browser.newContext({
         viewport:{width,height},hasTouch:phone,isMobile:phone,deviceScaleFactor:phone?2:1,

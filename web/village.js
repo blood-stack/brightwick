@@ -1,3 +1,4 @@
+import {nearestBag} from './camp-sleep.js'
 import * as camping from './camping.js'
 import * as campJournal from './camp-journal.js'
 import {campX,expedition,nearbyCamp} from './camp-trail.js'
@@ -58,9 +59,18 @@ export function village(names, pause, portrait, shutter) {
     open('photo')
     heldScene={view,stage}
   }})
+  const bags=$('#sleeping-bags')
+  for(const name of names){
+    const button=document.createElement('button')
+    button.title='Sleep together in '+name+'’s sleeping bag'
+    button.setAttribute('aria-label',name+'’s sleeping bag · Sleep together')
+    button.textContent='☾'
+    button.onclick=()=>{if(room===5) open('camping','sleep')}
+    bags.append(button)
+  }
   function persist() {
     if(!ready || data.newer()) return
-    if(room!==4) data.place=game.position()
+    if(room<4) data.place=game.position()
     const saved=data.save()
     if(unsaved.hidden!==saved || !status.textContent || !saved) {
       unsaved.hidden=saved
@@ -212,27 +222,29 @@ export function village(names, pause, portrait, shutter) {
         place=2
       }
     }
-    if(place===4){
+    if(place===5) trip.tent(game.model)
+    if(place===4 && room!==5){
       if(ready) data.place=game.position()
       // The native forest parks the entire outdoor cast, including the walker in the doorway.
       if(room===2) game.arrange(0,[])
       trip.enter(game.model)
     }
     room=place
+    bags.hidden=room!==5
     $('#camp').hidden=room!==0 && room!==2
-    $('#emote').hidden=room===4
-    $('#stars').hidden=room===4
-    leave.querySelector('strong').textContent=room===4?'Home':'Exit'
-    leave.title=room===4?'Return home (G)':'Go outside (G)'
+    $('#emote').hidden=room>=4
+    $('#stars').hidden=room>=4
+    leave.querySelector('strong').textContent=room===4?'Home':room===5?'Camp':'Exit'
+    leave.title=room===4?'Return home (G)':room===5?'Return to camp (G)':'Go outside (G)'
     directions.refresh(room,true)
     action=null
     act.hidden=true
     leave.hidden=room===0
     $('#market').hidden=room!==0
-    edit.hidden=room===1 || room===3 || room===4
+    edit.hidden=room===1 || room===3 || room>=4
     edit.querySelector('strong').textContent=room===2?'Decorate':'Paths'
     edit.title=room===2?'Decorate (P)':'Lay paths (P)'
-    document.body.dataset.room=['outside','greenhouse','house','boutique','forest'][room]
+    document.body.dataset.room=['outside','greenhouse','house','boutique','forest','tent'][room]
     arrange()
     if(returning && place===2) game.resume(data.place)
     persist()
@@ -245,7 +257,8 @@ export function village(names, pause, portrait, shutter) {
   }
 
   function open(id,finale=false) {
-    if(room===4 && !['camping','characters','photo'].includes(id)) return
+    if(room>=4 && !['camping','characters','photo'].includes(id)) return
+    if(room===5 && id==='photo') return
     const feature=id==='camping'?{open:()=>trip.panel(finale)}:id==='story'?party:id==='photo' ? photo : id==='emotes' ? emotes : modules[id]
     if (!game || session || !feature?.open) return
     if(id==='photo') heldDance=dancing
@@ -318,6 +331,7 @@ export function village(names, pause, portrait, shutter) {
 
   function interact() {
     if (!action || !game) return
+    if(room===5) return open('camping','sleep')
     if(room===4){
       const target=nearbyCamp(data.camping.trip,x,z)
       if(target && target.id===action) trip.use(target)
@@ -342,7 +356,7 @@ export function village(names, pause, portrait, shutter) {
   switcher.onclick=()=>open('characters')
   $('#market').onclick=()=>open('market')
   edit.onclick=()=>open(room===2?'decorating':'paving')
-  leave.onclick=()=>moveTo(0)
+  leave.onclick=()=>moveTo(room===5?4:0)
   act.onclick=interact
   cancel.onclick=close
   dialog.oncancel=e=>{e.preventDefault();close()}
@@ -360,7 +374,7 @@ export function village(names, pause, portrait, shutter) {
     get room(){return room},
     get daySeconds(){
       const t=data.camping.trip
-      return room!==4?data.daySeconds:t.morning?267:t.lit?151:t.site?97:47
+      return room<4?data.daySeconds:camping.night(t)?151:t.phase==='day'?290:t.site?90:47
     },
     get active(){return Boolean(session) || directions.active},
     get portraits(){return portraits},
@@ -390,7 +404,7 @@ export function village(names, pause, portrait, shutter) {
       ready=false
       return true
     },
-    reset(){if(room===4) trailCheckpoint(); else {game.reset();moveTo(0)}},
+    reset(){if(room===5) moveTo(4); else if(room===4) trailCheckpoint(); else {game.reset();moveTo(0)}},
     close,
     release(e) {
       if(dialog.dataset.feature==='fishing') session?.key?.(e)
@@ -434,6 +448,7 @@ export function village(names, pause, portrait, shutter) {
       }
     },
     stage(input) {
+      if(room===5) input[3]=0
       if(input[0] || input[1] || input[3]) {
         stopDance()
         if(directions.active) directions.stop()
@@ -483,6 +498,16 @@ export function village(names, pause, portrait, shutter) {
       }
       if(!session?.grouping) heldScene?.view(frame,innerWidth,innerHeight)
       session?.view?.(frame,innerWidth,innerHeight)
+      if(room===5){
+        if(!session?.view) trip.inside(frame,bags.children)
+        const id=nearestBag(frame.actors[data.actor*4])
+        if(action!==names[id]){
+          action=names[id]
+          act.hidden=false
+          act.querySelector('strong').textContent='Sleep · '+names[id]
+        }
+        return
+      }
       if(room===4){
         if(!session && !directions.active){
           x=frame.actors[data.actor*4]

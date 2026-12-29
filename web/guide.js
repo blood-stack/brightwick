@@ -72,7 +72,7 @@ export function guide(data,pause) {
       show()
     },
     refresh(room,reset=false) {
-      list=room===4?campQuests(data.camping.trip):storyQuests(data,room,recommend(data,room),preferred)
+      list=room===5?[]:room===4?campQuests(data.camping.trip):storyQuests(data,room,recommend(data,room),preferred)
       const carry=chosen && room && current?.room===0 && doors[current.feature]
       if(carry) chosen=list.find(q=>q.feature===current.feature)?.id
       else if(reset || !list.some(q=>q.id===chosen)) chosen=undefined

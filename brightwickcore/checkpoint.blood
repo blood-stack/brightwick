@@ -5,6 +5,7 @@ pub fn walk_checkpoint(g: Game) -> Pose { g.now[g.player.to_u64()] }
 
 // Restore after start_as, set_room and furnishing. Never push the ball on load.
 pub fn resume_walk(mut g: Game, x: f32, z: f32, yaw: f32) -> bool {
+    if g.room == 5 { return false }
     if g.room == 4 { return forest_spawn(mut g,x,z,yaw) }
     if g.room != 0 {
         g.doorway = Pose { x:(g.room-2).to_f32()*7.0, z:if g.room == 2 { -5.0 } else { -4.0 } }

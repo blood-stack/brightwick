@@ -49,7 +49,8 @@ Harry packed four bowls. Filippe packed a map. Take Kevin, Helen and the boys in
 2. Follow the centre path to snow hares, two frozen ponds and a tall fir. Tap the nearby action or press **F** to save a memory. Walk around the ice on either side to find berries, mushrooms, greens and pine nuts.
 3. Gather a bundle of wood on either side trail. Follow the compass to Lantern Hollow on the left or Starlight Ridge on the right. Pitch the tent, chop the wood and light the fire. You can also choose a site first and collect wood later.
 4. Choose one of five vegan dishes. Each missing ingredient appears beside its recipe. Tap through the four family jobs at your own pace. Watch everyone lift their plates and eat.
-5. Light four stars, take a photo, or choose **Story**. Close the scene to keep walking. Come back to **Sit together** or choose **Sleep till dawn** when you’re ready.
+5. Light four stars, take a photo, or choose **Story**. Close the scene to keep walking. Come back to **Sit together** whenever you like.
+6. Walk to the tent door or choose **Enter tent** by the fire. Tap the moon on any of the four bags, or walk to one and press **F**. Everyone tucks in for 15 seconds and wakes up outside. A daytime nap brings out the stars. A night’s sleep brings morning. You can sleep as soon as the tent is up and repeat as often as you like. **Esc** cancels a nap. **Camp** or **G** steps outside without sleeping.
 
 **Menu → Journal** keeps seven illustrated memories and hints for unfinished pages. Nothing depends on a random drop. Switch leaders with **C**. **R** returns the family to the trailhead or pitched tent. Reloading does the same. **Home** on the trail or **G** ends the outing and clears trip supplies. Your village bag, recipes, Snow Ball and stars stay separate.
 
@@ -172,7 +173,7 @@ The server listens on all interfaces by default. Use the Wi-Fi link on the same 
 
 Run `blood check`, `blood test --release`, `pnpm build` and `pnpm test` in order. The final command compares native and Wasm actor poses after 30,000 ticks. For the native timing alone use `blood run brightwick.main --release`. It prints JSON. CPU timings cannot establish display performance.
 
-For the family hike, run `node scripts/camping-chrome.cjs http://127.0.0.1:3002` with your printed port, Google Chrome and playwright-core available to Node. The check uses disposable saves and writes screenshots under `captures/camping/`. Append `--recovery` for the kitchen return check alone.
+For the family hike, run `node scripts/camping-chrome.cjs http://127.0.0.1:3002` with your printed port, Google Chrome and playwright-core available to Node. Add `--tent` for the daytime nap, cancellation and repeat sleep checks, or `--leader=0` through `--leader=3` to run one viewport at a time. The check uses disposable saves and writes screenshots under `captures/camping/`. Append `--recovery` for the kitchen return check alone.
 
 For optional browser checks, make playwright-core available to Node and install Google Chrome. Run `node scripts/chrome.cjs http://127.0.0.1:3002` with your printed port. Append `--measure` to run three two-minute 1440p samples. Keep Chrome visible and in the foreground during measurements.
 

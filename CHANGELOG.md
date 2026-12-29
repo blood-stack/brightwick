@@ -2,6 +2,7 @@
 
 ## v2.1.0
 
+- Walk into a lantern-lit tent and choose any of four sleeping bags. Sleep together for 15 seconds and wake outside at night or in the morning. Repeat whenever you like.
 - Take the whole family on an overnight hike. Switch leaders, follow snowy evergreen trails around two icy ponds and choose either clearing.
 - Pack vegan protein, forage, gather and chop wood, pitch a tent and cook one of five meals for four.
 - Share supper under string lights, tell a story, connect the stars, save a fireside photo and wake up at dawn. Discover seven illustrated journal pages across repeat trips.

@@ -21,7 +21,7 @@ const vertex = attributes + `
 layout(location=8) in uint joint;
 uniform mat4 joints[24];
 uniform vec2 snowBounce;
-uniform bool smiling;
+uniform bool smiling, asleep;
 out vec3 world, shade, lightUV;
 out vec3 fill, lighting;
 uniform vec3 eyeDir;
@@ -32,6 +32,16 @@ void main() {
   mat4 transform = model;
   if(joint!=0u) transform=joints[joint-1u];
   vec3 local = position;
+  // The plush eyes are raised beads, including a small white highlight.
+  if(asleep && (joint==14u || joint==20u)) {
+    vec2 pupil=joint==14u ? vec2(.101,.564) : vec2(.076,.664);
+    vec2 d=vec2(abs(position.x),position.y)-pupil;
+    if(abs(d.x)<.04 && abs(d.y)<.045 && position.z>.15 &&
+       (tint.r<.16 || min(tint.r,min(tint.g,tint.b))>.99)) {
+      local.y=pupil.y+.16*d.y+11.*d.x*d.x;
+      if(tint.r>.9) local.z-=.045;
+    }
+  }
   // Lift the corners of the existing mouth meshes, including Helen's teeth.
   if(smiling && ((joint==2u || joint==8u) &&
       (distance(tint.rgb,vec3(89.,28.,34.)/255.)<.005 ||
@@ -89,7 +99,7 @@ in vec2 cloth, localXZ;
 flat in int tile;
 
 uniform sampler2D fabric, grainMap, woodMap;
-uniform bool smiling;
+uniform bool smiling, asleep;
 uniform sampler2DShadow depthMap;
 uniform float time;
 uniform int quality;
@@ -200,6 +210,17 @@ void main() {
     }
     vec4 sampleColor = texture(fabric,uv,-.45);
     ${cutout ? 'if(tile==15 && sampleColor.a < .5) discard;' : ''}
+    if(asleep && (tile==8 || tile==9)) {
+      // Keep the brows and glasses while replacing each painted eye with a lid.
+      vec2 d=(cloth-vec2(tile==8?.375:.625,.75))*vec2(2048.,1024.);
+      if(tile==8) d.x*=2.;
+      d=vec2(abs(d.x),d.y)-(tile==8?vec2(76.,-16.):vec2(68.,-2.));
+      if(abs(d.x)<40. && abs(d.y)<24.) {
+        vec3 skin=(tile==8 ? vec3(232.,170.,137.) : vec3(241.,180.,142.))/255.;
+        float lid=length(vec2(max(abs(d.x)-27.,0.),d.y-4.+.009*d.x*d.x));
+        sampleColor.rgb=mix(vec3(.20,.11,.12),skin,smoothstep(2.,5.,lid));
+      }
+    }
     albedo *= sampleColor.rgb;
   }
   float lit = 1.;
@@ -236,6 +257,9 @@ void main() {
       vec3 delta=world-vec3(campFire,.58,-6.);
       rgb+=(albedo+.24)*vec3(1.,.46,.14)*1.38/(1.+dot(delta,delta)*.56);
     }
+  } else if(room==5) {
+    float glow=1./(1.+.28*dot(world.xz,world.xz));
+    rgb*=mix(vec3(1.09,1.,.94),vec3(.95,.81,.83),daylight.y)+glow*vec3(.25,.16,.08);
   } else if(room>0) {
     rgb*=mix(vec3(1.),vec3(1.025,.948,.902),daylight.y);
     vec2 fromLamp = world.xz-vec2(-3.,-3.1);
@@ -318,6 +342,7 @@ function program(gl, vs, fs) {
 
 export function renderer(gl, data, profile = false) {
   const main = program(gl, vertex, fragment(false))
+  const asleep=gl.getUniformLocation(main,'asleep')
   const smiling=gl.getUniformLocation(main,'smiling')
   const bounce=gl.getUniformLocation(main,'snowBounce')
   const ball = program(gl, ballVertex, ballFragment)
@@ -616,7 +641,8 @@ export function renderer(gl, data, profile = false) {
     if(portraits.size) drawPortraits(data)
     gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight)
     const {sunset,night}=daylight(data.photo?.light?0:data.daySeconds??0)
-    if (data.room && data.room!==4) gl.clearColor(.12,.22,.25,1)
+    if (data.room===5) gl.clearColor(.14,.096,.16,1)
+    else if (data.room && data.room!==4) gl.clearColor(.12,.22,.25,1)
     else gl.clearColor(.69+sunset*.23-night*.622,.83-sunset*.18-night*.709,.95-sunset*.42-night*.686,1)
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
     gl.useProgram(main)
@@ -630,6 +656,7 @@ export function renderer(gl, data, profile = false) {
     gl.uniform1i(room, data.room)
     gl.uniform1f(campFire,data.campFire??0)
     gl.uniform2f(day,sunset,night)
+    gl.uniform1i(asleep,Number(!!data.asleep))
     gl.uniform1i(smiling,Number(!!data.smiling))
     gl.uniform2f(bounce,29+(data.snowBounce?.index??0),data.snowBounce?.amount??0)
     batch(scene,0)
@@ -654,7 +681,7 @@ export function renderer(gl, data, profile = false) {
       gl.useProgram(main)
     }
     gl.uniformMatrix4fv(joints, false, data.instances, jointOffset, 24*16)
-    const solo = data.room && data.room!==4 && !data.ensemble
+    const solo = data.room && data.room<4 && !data.ensemble
     const first = solo ? cast[data.player].start : actorStart
     const count = solo ? cast[data.player].count : actorCount
     gl.drawElements(gl.TRIANGLES,count,gl.UNSIGNED_INT,first*4)

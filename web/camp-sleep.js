@@ -1,4 +1,4 @@
-import {modelAt} from './scene.js'
+import {modelAt,frameActivity,anchor} from './scene.js'
 
 // Bed X, face centre, resting height, hip and shoulder pivots in cast order.
 const beds=[
@@ -19,6 +19,7 @@ export function sleepTogether(frame,ms,reduced,covers){
   frame.actors=frame.actors.slice()
   const {actors,scene,instances:m}=frame
   const time=Math.min(ms,15000-ms)
+  frame.asleep=time>(reduced?0:2900)
   beds.forEach(([bed,face,rest,hip,shoulder],id)=>{
     const t=reduced && time>0?3200:time-id*85
     const walk=ease(t/1450), sit=ease((t-1350)/620), lie=ease((t-1770)/850)
@@ -60,4 +61,24 @@ export function sleepTogether(frame,ms,reduced,covers){
         x+s*depth,y,z+c*depth,1],scene[34]*16+id*96+j*16)
     }
   })
+}
+
+// Use the same projection for the four tappable bags and the sleeping poses.
+export function tentView(frame,covers,buttons,ms,reduced){
+  const resting=ms!==undefined
+  frame.parts=[]
+  const zoom=resting?(reduced?1:ease(Math.min(ms,15000-ms)/2300)):0
+  frameActivity(frame.camera,innerWidth,innerHeight,[0,1-.72*zoom,-.12-.53*zoom],
+    [8.7-1.9*zoom,6.95-2.8*zoom],{tilt:.88+.29*zoom,top:resting?24:10,bottom:resting?62:54})
+  if(resting) return sleepTogether(frame,ms,reduced,covers)
+  beds.forEach(([x],id)=>{
+    const duvet=modelAt(covers[id],x,0,-.65)
+    duvet.matrix[5]=.38
+    frame.parts.push(duvet)
+    anchor(buttons[id],frame.camera,x,.32,-.32)
+  })
+}
+
+export function nearestBag(x){
+  return beds.reduce((best,[bed],id)=>Math.abs(x-bed)<Math.abs(x-beds[best][0])?id:best,0)
 }

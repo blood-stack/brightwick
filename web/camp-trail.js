@@ -1,5 +1,6 @@
 import {modelAt} from './scene.js'
-import {act,start,recipes} from './camping.js'
+import {tentView} from './camp-sleep.js'
+import {act,start,recipes,night} from './camping.js'
 import {pack,cook} from './camp-kitchen.js'
 import {remember,memories,journal} from './camp-journal.js'
 import {conversation,sitTogether,eatTogether} from './camp-family.js'
@@ -17,7 +18,6 @@ const wood=t=>t.gathered.some(id=>id.startsWith('wood-'))
 export const campX=t=>t.site==='ridge'?7:-7
 const site=id=>id==='hollow'||id==='ridge'
 function atCamp(t){
-  if(t.morning) return ['leave','Head home']
   if(t.dish) return ['sit','Sit together']
   if(t.lit) return ['cook','Cook supper']
   if(t.split) return ['light','Light the fire']
@@ -26,6 +26,8 @@ function atCamp(t){
 }
 
 export function nearbyCamp(t,x,z){
+  if(t.site && Math.hypot(x-campX(t)-2.5,z+8.4)<=2.45)
+    return {id:'tent',verb:'Enter tent',action:'enter'}
   for(const [id,a,b,verb,model,note] of stops){
     if(Math.hypot(a-x,b-z)>2) continue
     if(site(id)){
@@ -35,7 +37,7 @@ export function nearbyCamp(t,x,z){
       return {id,verb:label,action}
     }
     if(memories.some(m=>m.id===id)) return {id,verb,action:'look'}
-    if(!t.morning && !t.gathered.includes(id)) return {id,verb,action:'gather',note}
+    if(!t.gathered.includes(id)) return {id,verb,action:'gather',note}
   }
 }
 
@@ -53,7 +55,7 @@ export function expedition({data,save,moveTo,open,close,root,photo}){
   const {camping:state,campJournal:book}=data
   const message=document.querySelector('#trail-note')
   const reduced=matchMedia('(prefers-reduced-motion:reduce)')
-  let models, timer, splitAt=-Infinity
+  let models, covers, timer, splitAt=-Infinity
   function note(text){
     clearTimeout(timer)
     message.textContent=text
@@ -66,11 +68,11 @@ export function expedition({data,save,moveTo,open,close,root,photo}){
     note(memory.author+' · '+memory.note)
   }
   function use({action,id,note:line}){
+    if(action==='enter') return moveTo(5)
     if(action==='sit'||action==='cook') return open('camping',action)
     if(action==='hint') return note('Filippe · There’s a fallen log just south of camp.')
     if(action==='look') found(id)
     else if(!act(state,action,id)) return
-    else if(action==='leave') return moveTo(0)
     else if(action==='pitch') found('tent')
     else if(action==='split'){
       splitAt=performance.now()
@@ -81,6 +83,26 @@ export function expedition({data,save,moveTo,open,close,root,photo}){
   }
   function panel(mode){
     const t=state.trip
+    if(mode==='sleep'){
+      const start=performance.now(), dawn=night(t)
+      root.innerHTML='<div class="deep-sleep"><div role="status"></div><progress max="15000" value="0" aria-label="Family sleep"></progress></div>'
+      const meter=root.querySelector('progress'), words=root.querySelector('[role=status]')
+      let last
+      return {frame(now){
+        const ms=Math.max(0,now-start)
+        meter.value=ms
+        const line=ms<3100?'Four sleepy heads…':ms<12000?(dawn?'Sleeping until sunrise':'Sleeping until moonrise'):(dawn?'Good morning, campers!':'The stars are out!')
+        if(last!==line) words.textContent=last=line
+        if(ms>=15000 && act(state,'sleep')){
+          moveTo(4)
+          if(dawn) found('sunrise')
+          else note('Filippe · Look, Harry! Our tent is full of starlight.')
+          save()
+        }
+      },view(frame){
+        tentView(frame,covers,null,meter.value,reduced.matches)
+      }}
+    }
     if(mode==='journal') journal(root,book)
     else if(!t) pack(root,protein=>{
       if(start(state,protein)) moveTo(4)
@@ -96,14 +118,9 @@ export function expedition({data,save,moveTo,open,close,root,photo}){
       conversation(root,()=>{if(remember(book,'stars')) save()})
       const actions=document.createElement('div')
       actions.className='camp-actions'
-      actions.innerHTML='<button id="sleep">Sleep till dawn</button><button id="camp-photo">Photo</button>'
+      actions.innerHTML='<button id="enter-tent">Enter tent</button><button id="camp-photo">Photo</button>'
       root.append(actions)
-      actions.querySelector('#sleep').onclick=()=>{
-        if(!act(state,'sleep')) return
-        close()
-        found('sunrise')
-        save()
-      }
+      actions.querySelector('#enter-tent').onclick=()=>moveTo(5)
       actions.querySelector('#camp-photo').onclick=()=>{
         const held=performance.now()
         photo((frame,w,h)=>view(frame,w,h,held),8)
@@ -141,26 +158,31 @@ export function expedition({data,save,moveTo,open,close,root,photo}){
     add(20,x,.02,-8.05)
     add(13,x,.02,-7.24)
     add(5,x,.025,-6)
-    if(t.lit && !t.morning){
+    if(t.lit){
       frame.campFire=x
       add(6,x,.2,-6,1+.045*Math.sin(clock*7),.12*Math.sin(clock*4))
       for(let i=0;i<5;i++){
         const t=(clock*.52+i*.2)%1
         add(6,x+Math.sin(4*t+i)*.24,.65+t*.88,-6+.14*Math.cos(i),.06*(1-t))
       }
-    } else if(wood(t) && !t.morning){
+    } else if(wood(t)){
       add(7,x-.95,.03,-6)
       const swing=reduced.matches?1:Math.min(1,(now-splitAt)/550)
       add(15,x-1.38,.15,-6,1,0,t.split?-.22-1.02*swing:.41)
     }
   }
-  return {panel,use,draw,enter(model){
+  return {panel,use,draw,inside(frame,buttons){
+    tentView(frame,covers,buttons)
+  },tent(model){
+    message.hidden=true
+    covers??=Array.from({length:4},(_,i)=>model('camp',22+i))
+  },enter(model){
     models=Array.from({length:22},(_,i)=>model('camp',i))
     if(!state.trip.site) note('Filippe · Both side trails have firewood. Follow the tracks between them!')
   },leave(){
     clearTimeout(timer)
     message.hidden=true
-    models=undefined
+    models=covers=undefined
     act(state,'leave')
   }}
 }

@@ -53,3 +53,7 @@ for(let t=250;t<15000;t+=250){
     for(const offset of [0,4,8]) assert.ok(Math.abs(Math.hypot(...m.slice(k+offset,k+offset+3))-1)<1e-6)
   }
 }
+assert.equal(sample(1000).asleep,false)
+assert.equal(sleep.asleep,true)
+assert.equal(sample(300,true).asleep,true)
+assert.equal(sample(14500).asleep,false)

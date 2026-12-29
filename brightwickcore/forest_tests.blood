@@ -113,3 +113,24 @@ test "foreground firs below the fireside portrait on the first camera turn" {
         }
     }
 }
+
+test "each hiker can walk between the beds and leave without losing the village" {
+    for leader in 0i32..4i32 {
+        let g = start_as(leader)
+        let before = g.now
+        set_room(mut g,4)
+        set_room(mut g,5)
+        let i = leader.to_u64()
+        assert g.now[i].z >= 1.0 && g.now[i].z < 2.0
+        for id in 0u64..4u64 { assert room_clear(g,point(g.now[id])) }
+        for side in [-1.0f32,1.0] {
+            for step in 0..130 { tick(mut g,side,0.0,true,0.0) }
+            assert side*g.now[i].x >= 2.45 && side*g.now[i].x < 3.6
+        }
+        for step in 0..90 { tick(mut g,0.0,-1.0,true,0.0) }
+        assert g.now[i].z >= 0.95
+        set_room(mut g,4)
+        set_room(mut g,0)
+        for id in 0u64..4u64 { assert point(g.now[id]) == point(before[id]) }
+    }
+}

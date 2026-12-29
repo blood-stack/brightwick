@@ -80,8 +80,8 @@ Review the greenhouse, stove, pond, wardrobe, decorating, paths, market, playgro
 
 ## Walk-in tent extension
 
-- [ ] Add a cosy interior with four bedrolls. Enter a pitched tent from either clearing, choose any bag and return outside. Allow sleep before cooking and on repeat visits.
-- [ ] Use a 15-second tuck-in, sleep and wake sequence. Flip the visible time between day and night only on completion, keep cooking progress and award the sunrise page on waking to daylight. Remember the phase on reload and leave the village clock alone.
+- [x] Add a cosy interior with four bedrolls. Enter a pitched tent from either clearing, choose any bag and return outside. Allow sleep before cooking and on repeat visits.
+- [x] Use a 15-second tuck-in, sleep and wake sequence. Flip the visible time between day and night only on completion, keep cooking progress and award the sunrise page on waking to daylight. Remember the phase on reload and leave the village clock alone.
 - [ ] Check four leaders, all bags, two successive sleeps, early exit, reload, both sites, reduced motion, Chrome and release bytes.
 
 The forest worker owns tent mesh and bedrolls, the memories worker owns the sleeping poses, and the supper worker owns phase changes and save validation. The lead owns room entry, walking, controls, host rendering, browser checks, integration and release. Keep the ABI and home checkpoint safe. Use the merged plush Filippe model from 254ac05. Restore the same source, deploy bundle and build inputs together on rollback.
