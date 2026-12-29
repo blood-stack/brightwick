@@ -158,7 +158,11 @@ test "Harry has bare paws and blue fabric soles" {
         let sole = false
         for v in m.vertices {
             if v.rgba == 0x609bd4 { fur = true }
-            if v.rgba == 0x997329 && v.z > 0.15 { sole = true }
+            if joint >= 4 { assert v.z.abs() < 0.10 }
+            if v.rgba == 0x997329 {
+                assert v.y < 0.002
+                if v.y.abs() < 0.001 { sole = true }
+            }
             assert v.rgba != 0x273353
         }
         assert fur && (joint < 4 || sole)

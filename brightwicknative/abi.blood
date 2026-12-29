@@ -279,7 +279,8 @@ priv fn joint_matrix(p: brightwickcore.Pose, id: i32, joint: i32, hello: f32) ->
         return [x.x,x.y,x.z,0.0, y.x,y.y,y.z,0.0, z.x,z.y,z.z,0.0,
                 p.x+offset.x,offset.y,p.z+offset.z,1.0]
     }
-    let angle = match joint { 2 | 5 => p.swing, 3 | 4 => -p.swing, 1 => p.swing * 0.08, _ => 0.0 }
+    let stride = if id == 3 { p.swing * 0.5 } else { p.swing }
+    let angle = match joint { 2 => p.swing, 3 => -p.swing, 4 => -stride, 5 => stride, 1 => p.swing * 0.08, _ => 0.0 }
     let (s,c) = std.f32.sin_cos(p.yaw)
     let (a,b) = std.f32.sin_cos(angle)
     let dy = v[1]*(1.0-b) + v[2]*a

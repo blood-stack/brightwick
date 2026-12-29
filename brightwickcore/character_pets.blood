@@ -55,7 +55,16 @@ priv fn bear(mut m: Mesh, joint: i32, s: f32, wool: u32, trim: u32) {
     } else {
         shape(mut m, 2, s * 97.0, 184.0, 0.0, 170.0, 152.0, 190.0, 0.0, 0.0, 0xf9e6cb, 0)
         band(mut m, s * 97.0, 163.0, 0.0, 174.0, 32.0, 194.0, 0xead3b7)
-        oval(mut m, s * 97.0, 82.0, 36.0, 182.0, 164.0, 246.0, 0xd49b60)
-        oval(mut m, s * 97.0, 82.0, 146.0, 134.0, 120.0, 42.0, 0x297399)
+        // Flatten the paw around the fabric so only a lifted foot reveals it.
+        let start = m.vertices.len()
+        shape(mut m, 7, s * 97.0, 65.0, 0.0, 182.0, 184.0, 192.0, 0.0, 0.0, 0xd49b60, 0)
+        for i in start..m.vertices.len() {
+            let v = m.vertices[i]
+            if v.y < 0.001 {
+                v.y = 0.001
+                m.vertices[i] = v
+            }
+        }
+        band(mut m, s * 97.0, 0.5, 0.0, 112.0, 1.0, 120.0, 0x297399)
     }
 }
