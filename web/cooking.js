@@ -22,11 +22,25 @@ const DISHES = {
   pine: 'Pine Nut Porridge',
   snowberry: 'Snowberry Compote',
 }
+const SPECIALS = {
+  'honey,snowberry': 'Snowberry Honey Cakes',
+  'pine,snowberry': 'Snowberry Crumble',
+  'honey,pine': 'Pine Nut Brittle',
+  'honey,pine,snowberry': 'Snowcap Breakfast Buns',
+  'flower,honey': 'Frost Blossom Tea',
+  'honey,vegetable': 'Honey Roasted Squash',
+  'pine,vegetable': 'Stuffed Winter Squash',
+  'fish,pine': 'Nut-Crusted Trout',
+  'fish,vegetable': 'Squash & Trout Chowder',
+  'fish,honey,vegetable': 'Honey-Glazed Trout Bake',
+  'fish,snowberry,vegetable': 'Snowberry Pond Trout Stew',
+}
+const recipeKey = ids => [...ids].sort().join(',')
 const LEAD = ['fish', 'vegetable', 'flower', 'honey', 'pine', 'snowberry']
 const CHEFS = ['Kevin', 'Helen', 'Filippe', 'Harry']
 const ROUNDS = [0.62, 0.38, 0.75, 0.45, 0.55]
-const PERIOD = 2400
-const HALF = 0.09
+const PERIOD = 4000
+const HALF = 0.13
 const RECIPE_LIMIT = 24
 const MEAL_LIMIT = 9999
 
@@ -48,11 +62,28 @@ export function restore(raw) {
       if (name && ingredients.length) recipes.push({name, ingredients, stars})
     }
   }
-  return {meals, recipes}
+  // The rolling meal history is also the migration source for older saves.
+  const best = {}
+  if (raw?.best && typeof raw.best === 'object') {
+    for (const key of Object.keys(raw.best).slice(0, 41)) {
+      const ids = key.split(',')
+      const stars = raw.best[key]
+      if (ids.length <= 3 && new Set(ids).size === ids.length && ids.every(id => IDS.includes(id))
+          && Number.isInteger(stars) && stars >= 1 && stars <= 3) best[recipeKey(ids)] = stars
+    }
+  }
+  for (const {ingredients, stars} of recipes) {
+    const key = recipeKey(ingredients)
+    best[key] = Math.max(best[key] || 0, stars)
+  }
+  return Object.keys(best).length ? {meals, recipes, best} : {meals, recipes}
 }
 
 function dishName(ids) {
   const used = [...new Set(ids.filter(id => IDS.includes(id)))].slice(0, 3)
+  const special = SPECIALS[recipeKey(used)]
+  if (special) return special
+  used.sort()
   const lead = LEAD.find(id => used.includes(id)) ?? 'snowberry'
   const extras = used.filter(id => id !== lead).map(id => LABELS[id])
   const name = extras.length ? `${DISHES[lead]} with ${extras.join(' and ')}` : DISHES[lead]
@@ -80,7 +111,8 @@ const STOVE = '<svg viewBox="0 0 96 96" role="img" aria-label="A cast-iron stove
   '<path d="M24 46c2-8 12-10 24-10s22 2 24 10" fill="#e8804b" stroke="#815138" stroke-width="4" stroke-linejoin="round"/>' +
   '<path d="M24 40h48" stroke="#815138" stroke-width="3"/>' +
   '<ellipse cx="48" cy="40" rx="22" ry="6" fill="#d9614d" stroke="#815138" stroke-width="3.4"/>' +
-  '<path d="M40 23c-3-4 3-6 0-10M48 23c-3-4 3-6 0-10M56 23c-3-4 3-6 0-10" class="cook-steam" stroke="#fff7e4" stroke-width="2.4" stroke-linecap="round" fill="none"/>' +
+  '<path class="cook-spoon" d="M47 40 66 14" stroke="#815138" stroke-width="5" stroke-linecap="round"/>' +
+  '<path d="M40 23c-3-4 3-6 0-10M48 23c-3-4 3-6 0-10M56 23c-3-4 3-6 0-10" class="cook-steam" stroke="#b47b51" stroke-width="2.4" stroke-linecap="round" fill="none"/>' +
   '<path d="M14 60c-2-2-2-5 0-7M82 60c2-2 2-5 0-7" stroke="#9fc7dd" stroke-width="2" fill="none"/>' +
   '</svg>'
 
@@ -90,7 +122,6 @@ export function open(ctx) {
   if (!ctx?.root) throw Error('Cooking needs a content root')
   const root = ctx.root
   const doc = root.ownerDocument
-  const view = doc.defaultView ?? null
   const bag = ctx.bag ?? (ctx.bag = {flower: 0, vegetable: 0, fish: 0, meal: 0})
   // Repair the host's restored state in place so the host keeps saving the same object.
   let state
@@ -98,9 +129,11 @@ export function open(ctx) {
     const clean = restore(ctx.state)
     ctx.state.meals = clean.meals
     ctx.state.recipes = clean.recipes
+    ctx.state.best = clean.best ?? {}
     state = ctx.state
   } else state = ctx.state = restore(undefined)
   const recipeBook = state.recipes
+  const best = state.best ??= {}
 
   const picks = new Set(['snowberry'])
   let picksView = ['snowberry']
@@ -110,10 +143,7 @@ export function open(ctx) {
   let round = 0
   let target = ROUNDS[0]
   let hot = false
-  let announced = false
   let disposed = false
-  let hostAt = -Infinity
-  let waiting = 0
   let note = 'Pick a fixing, light the stove, then stir into the golden band.'
 
   const make = (tag, className, text) => {
@@ -149,7 +179,8 @@ export function open(ctx) {
     const words = make('div', 'cook-words')
     const name = make('div', 'cook-name', item.label)
     const noteLine = make('div', 'cook-small', item.blurb)
-    words.append(name, noteLine)
+    words.append(name)
+    if (BASKET[item.id]) words.append(noteLine)
     chip.append(icon, words)
     chip.addEventListener('click', () => toggle(item.id))
     if (BASKET[item.id]) basket.append(chip)
@@ -212,21 +243,23 @@ export function open(ctx) {
 
   function sync() {
     picksView = [...picks]
+    panel.className = phase === 'cooking' ? 'cook is-cooking' : 'cook'
+    const previous = best[recipeKey(picks)]
+    dishLabel.textContent = previous ? `Best ${STARS[previous]}` : 'New recipe'
     chef.textContent = `${CHEFS[ctx.actor] ?? CHEFS[0]} at the hearth`
     badge.textContent = recipeBook.length === 0 && state.meals === 0
       ? 'No meals yet'
       : `${state.meals} ${state.meals === 1 ? 'meal' : 'meals'} cooked`
     for (const [id, entry] of chips) {
       const can = available(id)
-      entry.chip.disabled = !can
+      entry.chip.disabled = !can || phase === 'cooking'
       entry.chip.setAttribute('aria-pressed', String(picks.has(id)))
       if (BASKET[id]) {
         const count = bagCount(BASKET[id])
-        entry.note.textContent = count ? `${count} in the basket` : 'none in the basket'
+        entry.note.textContent = count ? `${count} in the basket` : INGREDIENTS.find(item => item.id === id).blurb
       }
     }
-    dish.textContent = ''
-    dish.append(dishLabel, make('strong', 'cook-dish-name', `Tonight: ${dishName([...picks])}`))
+    dish.replaceChildren(dishLabel, make('strong', 'cook-dish-name', picks.size ? dishName(picksView) : 'Choose ingredients or start with snowberry'))
     action.textContent = phase === 'cooking' ? 'Stir and serve' : phase === 'done' ? 'Cook another meal' : phase === 'miss' ? 'Stir again' : 'Light the stove'
     action.className = `cook-action${phase === 'cooking' ? ' is-stir' : ''}`
     cancel.hidden = phase !== 'cooking'
@@ -234,12 +267,18 @@ export function open(ctx) {
     lane.className = `cook-track${phase === 'cooking' ? ' is-live' : ''}${hot && phase === 'cooking' ? ' is-hot' : ''}`
     noteLine.textContent = note
     recipes.replaceChildren()
-    if (!recipeBook.length) recipes.append(make('li', 'cook-empty', 'Nothing simmering yet. Your first dish lands here.'))
-    else for (const recipe of recipeBook.slice(0, 5)) {
+    const keys = Object.keys(best)
+    shelfTitle.textContent = `Recipe book · ${keys.length} / 41`
+    shelfHint.textContent = 'Best stirs stay in your book. Aim for the center for three stars.'
+    if (!keys.length) recipes.append(make('li', 'cook-empty', 'Nothing simmering yet. Your first dish lands here.'))
+    else for (const key of keys.reverse()) {
+      const ids = key.split(',')
+      const missing = ids.filter(id => !available(id))
       const row = make('li', 'cook-recipe')
-      const title = make('strong', 'cook-recipe-name', recipe.name)
-      const stars = make('small', 'cook-recipe-stars', STARS[recipe.stars])
-      const extras = make('small', 'cook-recipe-fixings', recipe.ingredients.map(id => LABELS[id]).join(', '))
+      const title = make('strong', 'cook-recipe-name', dishName(ids))
+      const stars = make('small', 'cook-recipe-stars', STARS[best[key]])
+      stars.setAttribute('aria-label', `${best[key]} of 3 stars`)
+      const extras = make('small', 'cook-recipe-fixings', ids.map(id => LABELS[id]).join(' + ') + (missing.length ? ' · Gather ' + missing.map(id => LABELS[id]).join(' and ') : ''))
       row.append(title, stars, extras)
       recipes.append(row)
     }
@@ -259,18 +298,15 @@ export function open(ctx) {
     const inside = Math.abs(pos - target) <= HALF
     if (inside !== hot) {
       hot = inside
+      noteLine.textContent = inside ? 'Stir now!' : note
       lane.className = `cook-track is-live${hot ? ' is-hot' : ''}`
-    }
-    if (inside && !announced) {
-      announced = true
-      note = 'The ladle is in the golden band — stir now.'
-      noteLine.textContent = note
     }
   }
 
   // --- timing --------------------------------------------------------------
   function advance(now) {
     if (phase !== 'cooking' || disposed || !Number.isFinite(now)) return
+    if (doc.hidden) { last = undefined; return }
     if (last === undefined) { last = now; return }
     const delta = now - last
     last = now
@@ -279,42 +315,17 @@ export function open(ctx) {
     elapsed += Math.min(delta, 100)
   }
 
-  function drive() {
-    if (waiting || disposed || phase !== 'cooking') return
-    const raf = view?.requestAnimationFrame
-    if (typeof raf !== 'function') return
-    const hostTime = () => view.performance?.now?.() ?? Infinity
-    const step = now => {
-      waiting = 0
-      if (disposed || phase !== 'cooking') return
-      // The coordinator normally calls frame() each tick; only run unaided.
-      if (hostTime() - hostAt < 250) {
-        waiting = raf(step)
-        return
-      }
-      advance(now)
-      paint()
-      waiting = raf(step)
-    }
-    waiting = raf(step)
-  }
-
-  function halt() {
-    if (!waiting) return
-    if (typeof view?.cancelAnimationFrame === 'function') view.cancelAnimationFrame(waiting)
-    waiting = 0
-  }
-
   // --- actions -------------------------------------------------------------
   function toggle(id) {
     if (phase === 'cooking' || disposed || !available(id)) return
     if (picks.has(id)) picks.delete(id)
     else if (picks.size < 3) picks.add(id)
+    note = picks.size === 3 ? 'Three ingredients selected. Remove one to swap.' : 'Aim for the center of the gold band for three stars.'
     sync()
   }
 
   function start() {
-    if (disposed || phase === 'cooking') return
+    if (disposed || doc.hidden || phase === 'cooking') return
     for (const id of [...picks]) if (!available(id)) picks.delete(id)
     if (!picks.size) picks.add('snowberry')
     round++
@@ -323,26 +334,25 @@ export function open(ctx) {
     elapsed = 0
     last = undefined
     hot = false
-    announced = false
-    note = 'Stir gently. Stop when the ladle crosses the golden band.'
+    note = 'Tap Stir and serve when the marker reaches gold.'
     sync()
+    root.closest?.('dialog')?.scrollTo(0, 0)
     paint()
-    drive()
   }
 
   function stop() {
-    if (disposed || phase !== 'cooking') return
+    if (disposed || doc.hidden || phase !== 'cooking') return
     const pos = position()
     if (Math.abs(pos - target) > HALF) {
       phase = 'miss'
       hot = false
-      note = pos < target - HALF
+      note = (pos < target - HALF) === (elapsed % PERIOD < PERIOD / 2)
         ? 'A little early — the band was still ahead. Nothing lost; stir when you are ready.'
         : 'A little late — the band slipped past. Nothing lost; stir when you are ready.'
-      halt()
       sync()
       paint()
       action.focus?.()
+      noteLine.scrollIntoView?.({block: 'nearest'})
       return
     }
     serve(pos)
@@ -361,16 +371,21 @@ export function open(ctx) {
     const name = dishName(used)
     state.meals = Math.min(MEAL_LIMIT, state.meals + 1)
     bag.meal = Math.min(MEAL_LIMIT, bagCount('meal') + 1)
+    const key = recipeKey(used)
+    const rating = Math.max(best[key] || 0, stars)
+    delete best[key]
+    best[key] = rating
+    if (!picks.size) picks.add('snowberry')
     recipeBook.unshift({name, ingredients: used.slice(0, 3), stars})
     recipeBook.splice(RECIPE_LIMIT)
     phase = 'done'
     hot = false
-    note = `${CHEFS[ctx.actor] ?? CHEFS[0]} serves ${name}. ${STARS[stars]} ${stars === 3 ? 'A perfect stir.' : 'A cozy plate all the same.'}`
-    halt()
+    note = `${CHEFS[ctx.actor] ?? CHEFS[0]} serves ${name}. ${STARS[stars]} ${stars === 3 ? 'A perfect stir.' : 'Try the center for three stars.'}`
     save()
     sync()
     paint()
     action.focus?.()
+    noteLine.scrollIntoView?.({block: 'nearest'})
   }
 
   function walkAway() {
@@ -379,10 +394,10 @@ export function open(ctx) {
     elapsed = 0
     hot = false
     note = 'You step back from the stove. Nothing was lost.'
-    halt()
     sync()
     paint()
     action.focus?.()
+    noteLine.scrollIntoView?.({block: 'nearest'})
   }
 
   function save() {
@@ -390,7 +405,7 @@ export function open(ctx) {
   }
 
   function key(event) {
-    if (disposed || !event) return false
+    if (disposed || !event || event.repeat) return false
     const code = event.code || event.key
     if (code !== 'Space' && code !== ' ' && code !== 'Enter' && code !== 'NumpadEnter') return false
     let node = event.target
@@ -403,20 +418,18 @@ export function open(ctx) {
     return true
   }
 
-  // The host calls frame() with performance time; the fallback loop only wakes
-  // when that stops. Either way the same elapsed accumulator moves the ladle.
   function frame(now) {
     if (disposed) return null
-    hostAt = view?.performance?.now?.() ?? -Infinity
-    advance(now)
-    paint()
+    if (phase === 'cooking') {
+      advance(now)
+      paint()
+    }
     return {phase, pos: position(), target, elapsed, picks: picksView, note}
   }
 
   function dispose() {
     if (disposed) return
     disposed = true
-    halt()
     doc.removeEventListener?.('visibilitychange', visibility)
     root.replaceChildren?.()
   }
