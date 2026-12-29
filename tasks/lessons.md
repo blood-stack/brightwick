@@ -26,3 +26,4 @@
 - Treat compatible item metadata as belonging to the actual saved piece. Follow it through moves and Undo without giving it to another object on the same square.
 - Check the Blood version in the release guide before running native parity tests. Another checkout can use a newer math dependency.
 - Check foreground pixel colors against each material. Red clothing and warm wood share a hue, so sample the gaps between the legs too.
+- Preserve the seal’s floor contact curve when rounding his silhouette. Check every dance with tests/emotes.mjs before shipping.
