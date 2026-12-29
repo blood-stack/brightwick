@@ -1,0 +1,64 @@
+namespace brightwickcore
+
+test "resuming a walk snaps the camera and leaves friends and progress intact" {
+    for id in 0i32..4i32 {
+        let g = start_as(id)
+        let before = g.now
+        g.picked = 17
+        assert resume_walk(mut g,-2.0,4.0,-1.25)
+        assert g.picked == 17 && g.speed == 0.0
+        for j in 0u64..4u64 {
+            if j != id.to_u64() { assert point(g.now[j]) == point(before[j]) }
+        }
+        let p = pose(g,id,0.0)
+        assert p.x == -2.0 && p.z == 4.0 && p.yaw == -1.25
+        assert g.focus == point(p)
+        let a = camera(g,0.0,1.6,1.0)
+        tick(mut g,0.0,0.0,false,0.0)
+        let b = camera(g,1.0,1.6,1.0)
+        for k in 0u64..16u64 { assert a[k] == b[k] }
+    }
+}
+
+test "resuming rejects malformed saves and blocked outdoor positions" {
+    let g = start()
+    let nan = std.f32.sqrt(-1.0)
+    for bad in [nan,99.0,-99.0] {
+        assert !resume_walk(mut g,bad,0.0,0.0)
+        assert !resume_walk(mut g,0.0,bad,0.0)
+        assert !resume_walk(mut g,0.0,0.0,bad)
+    }
+    assert !resume_walk(mut g,0.0,0.0,3.15)
+    assert !resume_walk(mut g,1.55,3.0,0.0)
+    assert !resume_walk(mut g,1.4,4.4,0.0)
+    assert !resume_walk(mut g,6.0,3.0,0.0)
+    assert !resume_walk(mut g,0.0,10.0,0.0)
+    assert !resume_walk(mut g,-7.0,-7.0,0.0)
+    assert g.snow.center == BALL_START && point(g.now[0]) == math.Vec2.new(0.0,3.0)
+}
+
+test "every room rejects fixtures and exits at its own door after either restore result" {
+    for room in 1i32..4i32 {
+        for id in 0i32..4i32 {
+            for valid in [true,false] {
+                let g = start_as(id)
+                set_room(mut g,room)
+                furnish(mut g,2,1)
+                assert !resume_walk(mut g,5.0,1.0,0.0)
+                if room == 1 { assert !resume_walk(mut g,0.0,0.0,0.0) }
+                if room == 2 {
+                    assert !resume_walk(mut g,2.0,1.0,0.0)
+                    assert !resume_walk(mut g,-3.0,-3.0,0.0)
+                }
+                if room == 3 { assert !resume_walk(mut g,4.0,0.0,0.0) }
+                assert pose(g,id,1.0).z == 2.85
+                if valid { assert resume_walk(mut g,0.0,1.0,3.14159265) }
+                set_room(mut g,0)
+                let p = pose(g,id,0.0)
+                assert p.x == (room-2).to_f32()*7.0
+                assert p.z == (if room == 2 { -5.0 } else { -4.0 })
+                assert clear(point(p),radius(id))
+            }
+        }
+    }
+}
