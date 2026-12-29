@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import {restore,remember,memories,journal} from '../web/camp-journal.js'
-import {sitTogether,conversation} from '../web/camp-family.js'
+import {sitTogether,conversation,eatTogether} from '../web/camp-family.js'
 
 const ids=['tracks','ice','pine','tent','supper','stars','sunrise']
 assert.deepEqual(memories.map(m=>m.id),ids)
@@ -91,3 +91,43 @@ for(const x of [-7,7]) for(const [w,h] of [[320,568],[568,320],[1280,720]]){
   assert.notDeepEqual(pose(1,false),pose(5000,false))
   assert.ok(base.instances.every(v=>!v) && base.actors.every(v=>!v))
 }
+
+function meal(ms,reduced=false){
+  const frame={scene:new Uint32Array(128),instances:new Float32Array(28*16),
+    actors:new Float32Array(16),camera:new Float32Array(16),parts:['fire']}
+  frame.scene[27]=frame.scene[34]=4
+  sitTogether(frame,320,568,7,-6,ms,reduced)
+  const seated=frame.instances.slice()
+  eatTogether(frame,7,-6,ms,reduced,'meal')
+  assert.equal(frame.parts.length,5)
+  assert.equal(frame.parts[0],'fire')
+  for(let i=0;i<4;i++){
+    const {mesh,matrix}=frame.parts[i+1]
+    assert.equal(mesh,'meal')
+    assert.equal(matrix[12],frame.actors[4*i])
+    assert.ok(matrix[14]>frame.actors[4*i+1])
+    const start=64+i*96
+    assert.deepEqual(frame.instances.slice(start+64,start+96),seated.slice(start+64,start+96))
+    for(let k=start+16;k<start+64;k+=16){
+      const joint=frame.instances.slice(k,k+16)
+      assert.ok(joint.every(Number.isFinite))
+      for(const j of [0,4,8]) assert.ok(Math.abs(Math.hypot(...joint.slice(j,j+3))-1)<1e-6)
+    }
+  }
+  return frame
+}
+assert.deepEqual(meal(0,true),meal(1760,true))
+const rest=meal(0), bites=Array.from({length:81},(_,i)=>meal(i*100))
+assert.deepEqual(rest.parts,meal(8000).parts)
+const peaks=new Set()
+for(let id=0;id<4;id++){
+  const heights=bites.map(f=>f.parts[id+1].matrix[13])
+  const peak=heights.indexOf(Math.max(...heights))
+  assert.ok(heights[peak]-heights[0]>.1)
+  peaks.add(peak)
+  for(const joint of [1,2,3]){
+    const k=(4+id*6+joint)*16
+    assert.notDeepEqual(bites[peak].instances.slice(k,k+12),rest.instances.slice(k,k+12))
+  }
+}
+assert.equal(peaks.size,4)
