@@ -1,0 +1,43 @@
+namespace brightwickcore
+
+test "tent has a lit ridge, open approach and four low pillows above separate mats" {
+    let m = mesh()
+    tent(mut m)
+    let lights = 0i32
+    let ridge = false
+    for v in m.vertices {
+        if v.rgba >> 24 == 6 { lights += 1 }
+        if v.z < -2.7 && v.y > 3.0 { ridge = true }
+        if v.z > 0.7 && v.x.abs() < 3.0 { assert v.y < 0.1 }
+    }
+    assert lights > 100 && ridge && m.objects.len() <= 40
+    for x in [-2.4f32,-0.8,0.8,2.4] {
+        let pillow = false
+        for v in m.vertices {
+            if (v.x-x).abs() < 0.01 && (v.z+1.48).abs() < 0.01 && (v.y-0.22).abs() < 0.005 { pillow = true }
+        }
+        assert pillow
+    }
+    for group in 0i32..8i32 { world(mut m,group) }
+    for id in 0i32..4i32 {
+        for joint in 0i32..6i32 { dressed(mut m,id,joint,2) }
+    }
+    assert m.vertices.len() <= 250000 && m.indices.len() <= 600000
+}
+
+test "each quilt covers the shoulders to the feet and fits model scratch" {
+    for id in 0i32..4i32 {
+        let m = mesh()
+        sleeping_bag(mut m,id)
+        assert m.vertices.len()*36+m.indices.len()*4+8 <= 384*1024
+        let crest = false
+        let toe = false
+        for v in m.vertices {
+            assert v.x.abs() <= 0.651 && v.z >= -0.391 && v.z <= 1.291
+            assert v.y >= 0.0 && v.y < 0.76
+            if v.y >= 0.71 && v.z < -0.24 { crest = true }
+            if v.y > 0.60 && v.z > 1.15 { toe = true }
+        }
+        assert crest && toe
+    }
+}
