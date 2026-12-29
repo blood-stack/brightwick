@@ -1,5 +1,13 @@
 # Brightwick changelog
 
+## v1.3.0
+
+- Tap the quest arrow or press N to see the next stop. Walk or tap again to skip the short camera tour. Suggestions follow your flowers, catches, recipes and rooms.
+- Open the menu with M or the top-right button for photos, dances, stars, decorating and settings. The frame counter starts hidden.
+- Grow new flowers and double-yield turnips. Aim a cast at either bank, cook from the 3D plates and earn 18 stars for the tree.
+- Try twelve fitted looks at Snowdrop Tailors, turn on the rug and keep a different outfit for each walker.
+- Choose one of six dances and take a photo with lighting and filters. Download a clean PNG or copy it from a secure browser page.
+
 ## v1.2.0
 
 - Play as Kevin, Helen, Filippe or Harry. Press C or tap your name to see their actual game models in the walker wheel.

@@ -34,34 +34,38 @@ The server listens on all interfaces by default. Use the Wi-Fi link on the same 
 
 | Action | Keyboard or mouse | Touch |
 |---|---|---|
+| Recommended quest | N | Tap the gold arrow. Tap again to skip or use › to change goals |
+| Menu | M | Tap ☰ at the top right |
 | Move | WASD or arrows | Drag the stick |
 | Jog | Hold Shift | Push to the outer edge |
 | Swap walker | C | Tap your name |
-| Dance | B, then 1–6 or arrows and Enter | Tap the smile and choose a gesture, or drag from the center |
-| Camera | V, arrows to pan, + / − or scroll to zoom, Home to reset | Tap the camera, drag to pan, pinch to zoom, double tap to reset |
+| Dance | B, then 1–6 or arrows and Enter | Open Menu → Dance and choose a gesture, or drag from the center |
+| Camera | V, arrows to pan, + / − or scroll to zoom, Home to reset | Open Menu → Photo, drag to pan, pinch to zoom, double tap to reset |
 | Photo | G for grid, H hides controls, Space saves a PNG | Tap the eye to hide the controls, tap the scene to bring them back |
-| Achievements | J | Tap the gold star |
+| Achievements | J | Menu → gold star |
 | Activity | F near a door, pot, stove or the pond | Tap the prompt |
 | Tend a planter | Click the pot or select it with arrows and Enter | Pick a seed, tap the 3D pot and water it |
 | Cook at the stove | Click plates, then the pot. Stir with Space on gold | Tap up to three plates, start at the pot and tap again on gold |
 | Fish at the pond | Click the water or press Space. Hold to reel, release to ease | Tap the water to cast, tap at the splash and lift your finger before the line turns red |
-| Paths or furniture | P | Tap Paths or Decorate |
+| Paths or furniture | P | Menu → Paths or Decorate |
 | Try on clothes | F inside the tailor shop, 1–3 to preview, Q / E to turn, Enter to wear | Tap Try on outfits, pick a swatch, drag the walker or mirror and tap Wear |
 | Leave a room | G or walk back through the door | Tap Exit |
 | Talk | Tap E within 2.5 m of a companion | Tap on or just outside the round chat button |
 | Orbit | Hold Q or E, or drag | Drag the scene |
-| Zoom | Scroll down to zoom in, up to zoom out, or use + / − | Tap + / − |
-| Toggle names | L | Speech bubble |
-| Reset | R | Circular arrow |
-| Settings | Esc or gear | Gear |
+| Zoom | Scroll down to zoom in, up to zoom out, or use + / − | Menu → + / − |
+| Toggle names | L | Menu → speech bubble |
+| Reset | R | Menu → circular arrow |
+| Settings | Esc | Menu → Settings |
 
-**Auto** starts on High and targets 60 FPS. The gear opens graphics settings under the top-right controls. Choose Low, Medium, High or Epic to lock quality. Show FPS toggles the counter and internal render size. The browser remembers both choices when storage is available. Escape closes an open greeting first.
+**Auto** starts on High and targets 60 FPS. Open Settings in the top-right menu. Choose Low, Medium, High or Epic to lock quality. Show FPS displays the counter and internal render size. It starts off for new players. The browser remembers both choices when storage is available. Escape closes an open greeting first.
 
 Helen pauses for 2.5 seconds when you approach. Walk within 1.25 meters of Harry or Filippe for a short visit. The prompt keeps the current companion in a close tie while you stand still. Tap again to close and offer the next nearby greeting. Walking, orbiting or pressing Escape also closes the bubble.
 
 Walk diagonally down and right from spawn with S + D or the stick to push the snowball. A glancing push follows your movement. Zoom in to see tiny crystals glint as the ball turns. The ball coasts, grows on fresh snow and leaves a widening track until it reaches 0.92 m in radius. Reset clears the track and returns the small ball to the plaza. The two snowmen, their piles of snowballs and the six pines inside the fence are solid.
 
 ![Filippe greets Kevin beside the presents under the tree](assets/filippe.jpg)
+
+The compass points to a suggested activity. Tap it to see the location for a moment, or move to skip. Reduced motion keeps your view still. When you reach a destination a short tip appears. Try a different suggestion with the arrow beside the quest during the preview. Following a quest never spends supplies.
 
 Open the camera during a dance to freeze a pose. Try Sunset or Moonlight, adjust the sun slider and choose a filter. **Save** starts a PNG download in your browser. **Copy** writes an image to the clipboard on [supported secure pages](https://developer.mozilla.org/en-US/docs/Web/API/Clipboard/write), including localhost and HTTPS. Use Save on an HTTP phone link. Controls, names and framing lines stay out of the image. The game never uploads pictures.
 
@@ -77,7 +81,7 @@ Run `blood check`, `blood test --release`, `pnpm build` and `pnpm test` in order
 
 For optional browser checks, make playwright-core available to Node and install Google Chrome. Run `node scripts/chrome.cjs http://127.0.0.1:3002` with your printed port. Append `--measure` to run three two-minute 1440p samples. Keep Chrome visible and in the foreground during measurements.
 
-Run `node scripts/village-chrome.cjs http://127.0.0.1:3002` for all five activities, the camera, fitting room and both wheels in desktop, portrait and landscape Chrome. Append `atlas portrait-quality boutique` to check repeated graphics loads and compare all four graphics levels, twelve looks and saved wheel images. Set `SMALL=1` to run at 320 × 568 and 568 × 320. Append `greenhouse` to check planting, watering, harvesting and growth while walking. Set `REDUCED=1` to skip the moving can and drops. Choose one size with `SCREEN=portrait` and one active walker with `WALKER=2` (Filippe). Watered plants grow during play. Hidden tabs pause growth. Screenshots and raw metrics go to the ignored captures/ directory. See the [manual checks](docs/smoke-tests.md), [ABI](docs/contract.md) and [village plan](plans/village-expansion.md).
+Run `node scripts/village-chrome.cjs http://127.0.0.1:3002` for all five activities, the camera, fitting room and both wheels in desktop, portrait and landscape Chrome. Append `guide` for the quiet HUD, menu, quest tips, skipping and persistence checks. Append `atlas portrait-quality boutique` to check repeated graphics loads and compare all four graphics levels, twelve looks and saved wheel images. Set `SMALL=1` to run at 320 × 568 and 568 × 320. Append `greenhouse` to check planting, watering, harvesting and growth while walking. Set `REDUCED=1` to skip the moving can and drops. Choose one size with `SCREEN=portrait` and one active walker with `WALKER=2` (Filippe). Watered plants grow during play. Hidden tabs pause growth. Screenshots and raw metrics go to the ignored captures/ directory. See the [manual checks](docs/smoke-tests.md), [ABI](docs/contract.md) and [village plan](plans/village-expansion.md).
 
 The [performance record](docs/performance.md) covers the GTX 1070 trial, frame pacing and the limits of the measurements.
 
@@ -97,7 +101,7 @@ Run `node scripts/prepare.mjs --vercel --dry-run` to verify the release locally 
 
 ## Version history
 
-Visual versions appear in the browser tab and Git tags. The original is v1.0.0. Increment the patch for each visual trial, the minor for a successful trial that passes visual and performance checks, and the major for a substantial visual upgrade. Reset smaller numbers on promotion.
+Each verified playable build has a matching browser tab, changelog entry and Git tag. The original is v1.0.0. Use a patch for refinements, a minor for new gameplay and a major for a substantial overhaul. A tag on the preview branch identifies a tested build and can precede its production rollout.
 
 Run `scripts/executable_brightwick-version --changelog` for all versions, newest first. Use `--md` to preview [CHANGELOG.md](CHANGELOG.md) in the terminal. With Python Rich installed, the terminal renders headings and bullets. Piping the output or running without Rich gives Markdown source. Both flags work offline.
 

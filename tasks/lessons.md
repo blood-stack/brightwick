@@ -20,3 +20,4 @@
 - Keep resets independent of mesh revisions. The outdoor geometry and shadow map should change only for real scenery, wardrobe or graphics edits.
 - Stress glancing contact at different tick counts. Stepping along a blocked snowball can keep the lane open when neither axis alone is legal.
 - For atlas consistency test fresh page contexts as well as repeated canvas builds. Seeded grain can still differ by one colour step between rendering paths.
+- Preserve merge topology when rebasing a feature built from the integrated preview. Flattening the earlier feature merges can replay generated Wasm inputs against the wrong sources.

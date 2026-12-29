@@ -11,6 +11,7 @@ const touch = matchMedia('(any-pointer: coarse)')
 const keys = new Set()
 const input = [0,0,0,0,1,1,0]
 const panel=$('#graphics'), gear=$('#settings'), controls=$('#controls')
+const pack=$('#pack'), menu=$('#menu')
 const graphics=graphicsSettings(canvas,panel,$('#fps'))
 const adapt=qualityControl()
 let game, gpu, step, gpuMs, previous, raf, generation=0, retries=0
@@ -95,6 +96,17 @@ function clear() {
   previous=undefined
   step=clock()
 }
+pack.addEventListener('beforetoggle',e=>{
+  if(e.newState!=='open') return
+  if(!panel.hidden) settings(false)
+  if(!controls.hidden) $('#help').click()
+  dismiss()
+  releaseInput()
+})
+pack.addEventListener('click',e=>{
+  const button=e.target.closest('button')
+  if(button && !['in','out','unpack'].includes(button.id)) pack.hidePopover()
+},true)
 $('#in').onclick=()=>camera.magnify(.8)
 $('#out').onclick=()=>camera.magnify(1.25)
 $('#names').onclick=()=>$('#names').setAttribute('aria-pressed',String(!(labels.hidden=!labels.hidden)))
@@ -107,11 +119,12 @@ function settings(open) {
     dismiss()
     releaseInput()
     panel.querySelector(':checked').focus()
-  } else gear.focus()
+  } else menu.focus()
 }
 gear.onclick=()=>settings(panel.hidden)
 addEventListener('pointerdown',e=>{
   if(!panel.hidden && !panel.contains(e.target) && !gear.contains(e.target)) settings(false)
+  if(!controls.hidden && !controls.contains(e.target)) $('#help').click()
 })
 $('#reset').onclick=()=>{ clear(); outsideCamera=undefined; camera=cameraZoom(); if(game) try {world.reset()} catch(error){recover(error)} }
 addEventListener('keydown',e=>{
@@ -120,7 +133,15 @@ addEventListener('keydown',e=>{
     return
   }
   if(e.ctrlKey||e.metaKey||e.altKey) return
+  if(pack.matches(':popover-open')){
+    if(e.code==='Escape') return
+    if(e.code==='KeyM'){if(!e.repeat) pack.hidePopover();return}
+    if(e.code==='Tab' || e.code==='Enter' || e.code==='Space') return
+    pack.hidePopover()
+  }
+  if(!controls.hidden && e.code==='Escape') { $('#help').click();return }
   if(panel.hidden && world.key(e)) return
+  if(e.code==='KeyM' && !e.repeat){menu.click();return}
   if(e.repeat) return
   if(e.code==='Escape') {
     if(!greeting.hidden) dismiss()
@@ -149,9 +170,10 @@ addEventListener('keyup',e=>{
 })
 addEventListener('blur',clear)
 document.addEventListener('visibilitychange',clear)
-canvas.onwheel=e=>camera.wheel(e.deltaY)
+canvas.onwheel=e=>{world.stopDance();camera.wheel(e.deltaY)}
 canvas.onpointerdown=e=>{
   if(orbitId!==undefined) return
+  world.stopDance()
   orbitId=e.pointerId
   canvas.setPointerCapture(orbitId)
   lastX=e.clientX

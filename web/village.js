@@ -1,4 +1,5 @@
 import {progress,groundCell,activityAt} from './village-state.js'
+import {guide} from './guide.js'
 import * as greenhouse from './greenhouse.js'
 import * as photo from './photo.js'
 import * as emotes from './emotes.js'
@@ -29,6 +30,7 @@ export function village(names, pause, portrait, shutter) {
   let storage
   try { storage=window.localStorage } catch { /* Play in memory. */ }
   const data=progress(storage,modules)
+  const directions=guide(data,pause)
   let game, session, room=0, action, scene, camera, prop, x=0, z=3, lastGrowthSave=0
   let fitting, dock, sx=1, sy=1, portraits=false
   let rewardTimer, dancing, heldDance
@@ -82,6 +84,7 @@ export function village(names, pause, portrait, shutter) {
       announce()
     }
     if (!data.save()) $('#unsaved').hidden=false
+    directions.refresh(room)
     arrange()
   }
 
@@ -129,6 +132,7 @@ export function village(names, pause, portrait, shutter) {
   function moveTo(place) {
     close()
     room=place
+    directions.refresh(room,true)
     action=null
     act.hidden=true
     leave.hidden=room===0
@@ -215,14 +219,15 @@ export function village(names, pause, portrait, shutter) {
     get lineup(){return !room && session?.lineup},
     get actor(){return data.actor},
     get dance(){return dancing?.index??-1},
-    stopDance(){dancing=undefined},
+    stopDance(){dancing=undefined;directions.stop()},
     get room(){return room},
-    get active(){return Boolean(session)},
+    get active(){return Boolean(session) || directions.active},
     get portraits(){return portraits},
     get photo(){return session && dialog.dataset.feature==='photo'},
     attach(next) {
       game=next
       game.select(data.actor)
+      if(data.actor) game.reset()
       scene=undefined
       moveTo(0)
     },
@@ -239,7 +244,9 @@ export function village(names, pause, portrait, shutter) {
         return true
       }
       if (e.repeat) return false
-      if (e.code==='Escape' && dancing) dancing=undefined
+      if (e.code==='Escape' && directions.active) directions.stop()
+      else if (e.code==='KeyN') $('#quest').click()
+      else if (e.code==='Escape' && dancing) dancing=undefined
       else if (e.code==='KeyV') $('#camera').click()
       else if (e.code==='KeyB') $('#emote').click()
       else if (e.code==='KeyJ') stars.click()
@@ -261,7 +268,11 @@ export function village(names, pause, portrait, shutter) {
       }
     },
     stage(input) {
-      if(input[0] || input[1] || input[3]) dancing=undefined
+      if(input[0] || input[1] || input[3]) {
+        dancing=undefined
+        if(directions.active) directions.stop()
+      }
+      if(!session && !dancing) directions.stage(input,game)
       if(this.photo) input[7]=heldDance?9:8
       else if(dancing || (session && dialog.dataset.feature==='emotes')) input[7]=7
       if(!session?.pose) return
@@ -306,8 +317,10 @@ export function village(names, pause, portrait, shutter) {
       if (action!==next) {
         action=next
         act.hidden=!next
+        leave.hidden=!room || next==='exit'
         act.querySelector('strong').textContent=verbs[next]??''
       }
+      if(!session && !dancing) directions.view(frame,action,x,z)
       if (prop) showCursor(prop)
     }
   }

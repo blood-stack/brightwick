@@ -36,6 +36,8 @@ priv fn ptr<T>(base: u32, offset: u32) -> std.ffi.MutPtr<T> needs { std.Unsafe }
         brightwickcore.catch_model(mut m,kind)
     } else if family == 3 && kind >= 0 && kind < 5 {
         brightwickcore.tackle(mut m,kind)
+    } else if family == 4 && kind == 0 {
+        brightwickcore.quest_star(mut m)
     } else { return 0 }
     let nv = m.vertices.len().to_u32()
     let ni = m.indices.len().to_u32()
@@ -54,7 +56,9 @@ priv fn ptr<T>(base: u32, offset: u32) -> std.ffi.MutPtr<T> needs { std.Unsafe }
 
 @export("reset") pub fn reset(base: u32) {
     provide { std.Unsafe } {
-        ptr<brightwickcore.Game>(base, STATE).write(brightwickcore.start())
+        let state = ptr<brightwickcore.Game>(base, STATE)
+        let id = state.read().player
+        state.write(brightwickcore.start_as(id))
     }
 }
 

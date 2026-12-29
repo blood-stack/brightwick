@@ -1,0 +1,25 @@
+#guide{display:flex;gap:6px;position:relative;align-items:center}
+#guide[hidden],#another[hidden],#quest-tip[hidden],
+body:has(#activity[open],#greeting:not([hidden]),#graphics:not([hidden]),#controls:not([hidden])) #guide,
+body:has(#pack:popover-open) #guide,body[data-dancing] #guide{display:none}
+#quest{
+  border:2px solid #ffedc3;background:#23574df2;color:#fff5d9;display:flex;gap:6px;width:auto;
+  padding:0 14px 0 8px;font:700 14px system-ui;box-shadow:0 2px #153f35,0 4px 9px #24314335
+}
+#quest svg{width:25px;stroke:#81432b;stroke-width:1.6px}
+#quest:hover,#quest[aria-pressed=true]{background:#327764}
+#guide.arrived #quest{border-color:#ffcd66}
+#another{font:700 31px/1 Georgia;padding:0 0 6px 2px}
+#quest-tip{
+  position:absolute;top:54px;left:1px;width:max-content;max-width:min(245px,75vw);
+  border-radius:16px;padding:7px 12px;color:#533222;background:#fff9e9;
+  font:700 14px/1.35 system-ui;box-shadow:0 2px 5px #45292f38
+}
+#quest:focus-visible,#another:focus-visible{outline:3px solid #ffed98;outline-offset:3px}
+@media(max-width:365px){
+  #quest{font-size:12px;max-width:calc(100vw - 130px);padding-right:10px}
+  #quest svg{flex:none}
+}
+
+body:has(#quest[aria-pressed=true]) :is(#tools,#action,#labels,#talk){visibility:hidden}
+body:has(#quest[aria-pressed=true]) #stick{opacity:.35}

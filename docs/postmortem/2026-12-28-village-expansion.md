@@ -185,3 +185,21 @@ The narrow-screen trace recorded pointer down and up on the plus icon, with no c
 The first desktop and narrow phone exports used the right dimensions but the monochrome file failed the nonblank check. Chrome reported GL_INVALID_OPERATION copying an opaque default framebuffer to an RGBA texture. The final image matched the broken preview, so agreement alone was insufficient. The memory search found no matching graphics issue. Align the texture format with the RGB canvas and check both distinct colors and local contrast for every download.
 
 Changing the temporary image format to RGB8 restored all four exported images with no GL errors. The camera regression samples downloaded PNG colors against the final WebGL buffer and requires a minimum contrast range. It checks warm sunset, blue moonlight and a neutral monochrome image across all five sizes. The actual Chrome clipboard also contained a matching PNG. HTTP Wi-Fi and Tailscale sessions offered the local download and passed all four image checks.
+
+## Preview branch ancestry and recipe suggestions
+
+The photo worker reported a generated input conflict while preparing 03d107f. Plain rebase replayed a merged pond branch even with the upstream already included. No published history or world files were lost. The existing fetch-before-ancestry guidance applies. The worker will abort the replay, fetch and rebase preserving merge topology. Verify the pushed SHA before integration.
+
+The quest audit found that a turnip already used with snowberry was suggested again because the stored recipe uses sorted ingredient names. No saves changed. Check a real restored mixed recipe, compare the canonical key and leave the cooking scores intact. No matching advice appeared in the memory search.
+
+## Arrival guidance
+
+At 320 × 568, walking into the greenhouse showed a second exit action beside Exit. The tip also disappeared as soon as the walker reached the pots. The input path was hiding all tips on every walking frame. No relevant memory entry appeared. Cover one exit and a visible arrival hint in Chrome, then separate cutscene interruption from movement through an interaction zone.
+
+The photo push resolved at 03d107f after a merge-preserving rebase with bfd11dc as the direct parent. The canonical recipe key and distinct reed-bank test now pass alongside full-vase and full-path recommendations. The Chrome arrival assertion initially failed in the small portrait layout. Walking now cancels only an active camera tour. One exit and a visible arrival tip passed at all five sizes.
+
+## Quest framing immediately after reset
+
+The expanded Harry and Filippe checks showed a small camera translation after reset, including on a reduced-motion phone. The first two tests used Kevin, whose starting position matches the camera. No matching past incident surfaced. Inspect the actual reset and follow paths. Verify that a reset centers the selected walker immediately and preserves the intentional easing on a normal character switch.
+
+All four walkers now initialize both camera samples at their real spawn on reset. A new Wasm assertion reproduced the offset for Helen. The corrected test checks the first frame and six ticks later. The Harry, Filippe and Helen walkthroughs then passed, including skip, reload and reduced motion.

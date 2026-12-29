@@ -23,7 +23,9 @@ codes, visual evidence, limitations and proposed next improvement.
 State which checks still require the integrated game. Astra owns the
 preview servers, browser verification, messages, shared files and release.
 
-Use Astra low. Commit only your assigned files. Push a complete, tested
+Use Astra low. The coordinator runs at most two workers at a time.
+Compare each change against the current best. Keep control, visual
+clarity, fun and repeat play in view. Commit only your assigned files. Push a complete, tested
 feature branch for Vercel after the required fetch, rebase and checks.
 For modules needing shared integration, have Astra push the working branch.
 Do not merge, publish production, launch workers or access private data.

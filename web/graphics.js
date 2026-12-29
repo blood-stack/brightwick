@@ -89,7 +89,7 @@ export function graphicsSettings(canvas, panel, label) {
       radio.checked=true
       mode=saved
     }
-    toggle.checked=localStorage.getItem('brightwick.fps')!=='0'
+    toggle.checked=localStorage.getItem('brightwick.fps')==='1'
   } catch {}
   label.hidden=!toggle.checked
   active.hidden=mode!=='auto'

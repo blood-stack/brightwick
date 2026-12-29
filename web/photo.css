@@ -1,10 +1,5 @@
 #camera{padding:0;color:#23594d}
 #camera svg{width:27px}
-@media(max-width:404px){
-  #badges{gap:5px}
-  #badges #stars{width:44px;justify-content:center;padding:0}
-  #badges #stars strong{display:none}
-}
 #activity[data-feature=photo] .photo-scene{
   position:absolute;inset:0;cursor:grab;touch-action:none
 }

@@ -4,11 +4,13 @@ Build the module, open the preview in Chrome and check the game before collectin
 
 | Action | Expected |
 |---|---|
-| Tap the camera or press V while walking or dancing. Drag, pinch, use the wheel, try Home and change lighting. | The village pauses. Framing resets without changing light. Tap the eye or press H to hide all controls. Tap the scene to show them again. |
+| Start a fresh game, open the menu, close it and tap the gold quest arrow | The compact walking view shows one goal. The menu reveals tools. A short view points to the glasshouse. Tap again, walk or press Escape to skip. Reduced motion holds the camera still. |
+| Enter the glasshouse, approach the planters, plant one seed, then save and reload | Only one exit prompt appears at the door. A brief tip appears by the pots. The new suggestion is Water a seed. |
+| Choose Menu → Photo or press V while walking or dancing. Drag, pinch, use the wheel, try Home and change lighting. | The village pauses. Framing resets without changing light. Tap the eye or press H to hide all controls. Tap the scene to show them again. |
 | Save a photo with the grid on. Copy one on localhost or HTTPS and paste into an image editor. | Both images match the view without controls or grid. Save also works over an ordinary HTTP phone link. Closing restores play. |
 | Stand by the pond and tap a point on the water. Stop, pick a lure and cast again. | The walker stands on the dock. Just one rod and float appear. A tap near the east bank selects the reeds. Cancel restores the original pose and display rod. |
 | Hook at the splash, alternate reeling and easing, then inspect the journal. | The hook cue stays visible. The line connects to the float. The catch stays in 3D until the next cast. Confirm one new kitchen fish after reload. |
-| Open the smile or press B and choose Snow hop. Move the stick, switch walkers and try again. | The selected walker and outfit stay on the ground between jumps. Walking or Escape ends the gesture. With reduced motion the walker waves gently. Positions and footprints survive. |
+| Choose Menu → Dance or press B and choose Snow hop. Move the stick, switch walkers and try again. | The selected walker and outfit stay on the ground between jumps. Walking or Escape ends the gesture. With reduced motion the walker waves gently. Positions and footprints survive. |
 | Walk to the right cottage with the striped awning and step up to the mirror | The shop offers three looks for your walker. Turn the mirror and cancel a fitting. The wheel still shows the previous outfit. |
 | Wear an outfit, choose another walker and reload the page | Each fitted walker keeps their own outfit both in play and on the wheel. The exit and both aisles stay clear. |
 | Run `scripts/executable_brightwick-version` and open the phone link | Tab version matches Live. Each changed build prints a fresh link. After a failed probe, expect one warning and clean headers when links return, even for an unchanged build. |
@@ -16,7 +18,7 @@ Build the module, open the preview in Chrome and check the game before collectin
 | Run `scripts/executable_brightwick-version --changelog`, then repeat with `--md` | Both exit after showing every version newest first. The Markdown preview shows headings and bullets. Piped output matches CHANGELOG.md. |
 | From reset, walk diagonally forward left or right briefly, stop for a second and tap E | Left selects Filippe, right selects Harry. They stay at least 1.6 m apart, approach within 1.25 m and move slower than half Helen’s pace. Running away never teleports them. |
 | Watch Filippe from behind and from the side, then greet him | Two rounded white tips fan out behind the coat. His shoulders rock, front flippers alternate and both tips lift together. The pose settles when he stops. |
-| Press Esc or tap the gear, try Low through Epic, turn off Show FPS and reload | The top-right counter shows measured FPS and buffer size by default. Each preset changes rendering cost. Epic stays selected and the counter stays hidden after reload. |
+| Press Esc or choose Menu → Settings, try Low through Epic, enable then disable Show FPS and reload | The counter starts off. When enabled it shows measured FPS and buffer size. Each preset changes rendering cost. Epic stays selected and the counter stays hidden after reload. |
 | Return to Auto, enable Show FPS, then close with Esc | Settings shows the active preset. Under sustained load the buffer shrinks. Clean windows allow gradual recovery. Switching tabs does not trigger a quality drop. Esc during chat closes only the greeting. |
 | Open Controls on desktop and phone | − and + sit directly below Reset and Controls. The help panel opens below both rows. |
 | Scroll, press + or −, or tap either zoom button repeatedly. Press R mid-zoom. | Steps blend smoothly. Scroll down to zoom in and up to zoom out. Five − taps undo one + tap away from the limits. Reset restores the starting view immediately. Reduced motion skips easing. |
@@ -79,7 +81,7 @@ Enter the glasshouse, walk forward and choose Tend flowers. Tap each 3D planter 
 
 ### Village stars
 
-Lay one stone. Close the editor, verify one First stone celebration and reopen the game. Press J or the star. Check each of six tabs. The first path award stays filled after erasing the stone. Outdoors, the four walkers pose together before the tree. Close the view and check that they have not moved. Run the focused `achievements` Chrome check to exercise migration from a save that predates awards.
+Lay one stone. Close the editor, verify one First stone celebration and reopen the game. Press J or choose the star in the menu. Check each of six tabs. The first path award stays filled after erasing the stone. Outdoors, the four walkers pose together before the tree. Close the view and check that they have not moved. Run the focused `achievements` Chrome check to exercise migration from a save that predates awards.
 
 ### Character gestures
 

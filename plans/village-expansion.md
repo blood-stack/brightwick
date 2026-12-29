@@ -12,7 +12,20 @@ Build a playable winter village in Blood, WebAssembly and WebGL2. Choose any of 
 - [x] Verify every character and loop, regressions, layouts and performance. Refresh instructions and the release module.
 - [ ] Reserve 07:30–08:00 Toronto time on December 29 for the final integration checks and one production release. Confirm the remote SHA and live bytes.
 
-The coordinator owns all shared files and production delivery. Use the eight assigned worktrees only. Push every working feature for a verified Vercel branch preview. Keep production delivery separate. Before creating any texture or model, look up open-source options, check the license and assess visual and performance fit. Document each chosen asset. Keep the cast and world original. No copied games, new engine, account or server-side save. No changes to the separate 0.0.26 migration. Use the pinned 0.0.25 toolchain throughout.
+The coordinator owns all shared files and production delivery. Use the assigned worktrees only. Push every working feature for a verified Vercel branch preview. Keep production delivery separate. Before creating any texture or model, look up open-source options, check the license and assess visual and performance fit. Document each chosen asset. Keep the cast and world original. No copied games, new engine, account or server-side save. No changes to the separate 0.0.26 migration. Use the pinned 0.0.25 toolchain throughout.
+
+## Playable versions
+
+The user requested versions, Git tags and changelog entries for working builds. Tag the accepted integrated commit only after verification. The published v1.2.0 homepage, JavaScript and Wasm matched 2bfb1d6. Start the new playable series with v1.3.0 for the quest guide and smaller HUD. Use a patch for refinements, a minor for gameplay and a major for a substantial overhaul. Leave rejected prototypes untagged.
+
+## Overnight refinement loop
+
+The user capped the swarm at two active Astra low workers on December 29 UTC. Stay within two even during reviews. Alternate texture and model improvements with short gameplay experiments. Compare every candidate with the strongest accepted version for enjoyment, appearance, clarity, response and integration. Keep the better version. Reject regressions even with a high score. Run independent browser checks before announcing a playable milestone.
+
+| Track | Worker and ownership | Accept when |
+|---|---|---|
+| Texture | characters, web/atlas.js, garment tests and matching plan | Cloth reads as knit close up and at phone size. Hair pixels stay stable. Verify 12 outfits and original faces. |
+| Mechanics | fishing, web/fishing.js, web/pond.js, web/fishing.css, fishing tests and matching plan | Aiming at a moving school rewards skill. Keep ordinary casts, pressure, recovery, accessible controls, catch records and free replay. |
 
 ## Play and menu review
 
@@ -28,8 +41,11 @@ The user prefers direct play with less text and fewer menus. Keep the real world
 - [ ] Furniture and paths — show a model before committing, touch to place or drag to pave. Keep rotation, protected cells and undo.
 - [x] Walkers and tailor shop — keep the same model and clothes on the rug, in the mirror and on the wheel.
 - [x] Camera — open with V or the camera icon. Pan, pinch, zoom, recenter, frame with optional thirds, change the light and filters, hide all controls and copy a PNG or save a clean picture through the browser. Check the actual PNG, accessible keyboard commands and return to play.
-- [ ] Quests — offer a recommended next action from saved progress. Use a short, skippable view of its location, a world marker and a single tip when needed. Test all four walkers, replay, skipping, input interruption and reduced motion.
-- [ ] Make indoor and outdoor destinations easy to find, with the character as the focus.
+- [x] Minimal HUD — keep the current quest, menu, walker and nearby interactions visible. Open one compact menu for less frequent actions. Keep hotkeys and an opt-in frame meter.
+- [ ] Dances — repeat until interrupted, hold the camera on the performer and let a nearby friend wave once.
+- [ ] Orbit — twist, pinch and tilt the village and camera view, with desktop controls, a reset and continuous motion at the angle seam.
+- [x] Quests — offer a recommended next action from saved progress. Use a short, skippable view of its location, a world marker and a single tip when needed. Test all four walkers, replay, skipping, input interruption and reduced motion.
+- [x] Make indoor and outdoor destinations easy to find, with the character as the focus.
 - [x] Emotes — press B or use a touch wheel to start an original dance right where the player stands. Test all walkers and reduced motion.
 - [ ] Use the existing WebGL2 shader and one shared set of on-demand props. Leave idle courtyard counts unchanged. Check every input path and the smallest phone sizes.
 
@@ -239,3 +255,5 @@ The fishing pass checked the [Animated Fish Pack](https://quaternius.com/packs/a
 On the dock d4015db (9/9/9/9/10 = 46). Tap near the landing or the reeds. The real float arcs out, a fish approaches and a splash marks the bite. Land the fish, change bait and recast without leaving the dock. The two compact phone runs and the three standard layouts passed tap, stop, gold lure, hook, release, landing, bait change, recast and reload. The reduced-motion run also landed a fish with Filippe. Native checks passed all 124 tests and the Node suite tested both line anchors and exact cast positions for all four walkers. The active rod replaces its parked counterpart until close.
 
 Camera 0121e54 (9/9/9/10/10 = 47). Dragging, pinch, wheel, recentering, thirds, freezing a dance and a clean view support quick picture taking. The 124 native tests and Node suite passed. Chrome checked controls, all filters and twenty PNG downloads over five viewport sizes. Pixel comparisons also passed for image clipboard copies and for direct downloads on the two HTTP phone hosts. Vercel rate limited the standalone camera worker and the previous integrated pond commit. The standalone quest worker 0fa537e deployed and the Wasm and JavaScript bytes matched.
+
+v1.3.0 · Guided play 0fa537e (9/9/10/10/10 = 48). A two-and-a-half second look at a real door or activity replaces a list of instructions. A gold compass tracks the goal. One compact menu holds the tools. The host verified 14 reachable targets, all four walkers, five layouts, movement and Escape interruptions, first planting, reloading, one exit and reduced motion. All 124 Blood release tests and the full Node suite passed. At 1366 × 768 the orbit check measured 600 callbacks in 10 seconds with a 16.8 ms p99 and 1.92 ms GPU p95. Phone layouts recorded 240 callbacks each in four seconds. Full review and rollback notes are in [village quests](village-quests.md).

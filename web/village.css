@@ -13,7 +13,7 @@
 #action:hover{background:#367a62}
 body:has(#action:not([hidden])) #talk:not([hidden]){bottom:clamp(94px,calc(5vh + 74px),142px)}
 body:has(#greeting:not([hidden])) :is(#tools,#action),
-body:has(#activity[open]) :is(header,#tools,#stick,#talk,#action,#labels,#controls){display:none}
+body:has(#activity[open]) :is(header,#tools,#stick,#talk,#action,#labels,#controls,#unsaved){display:none}
 #preview{width:100vw;height:100dvh;position:fixed;inset:0;pointer-events:none;overflow:visible}
 #preview polygon{stroke:white;stroke-width:2.5;stroke-linejoin:round;fill-opacity:.67;filter:drop-shadow(0 2px 2px #1029298c)}
 #preview.invalid polygon{stroke:#ffe2c4;stroke-dasharray:6 3}

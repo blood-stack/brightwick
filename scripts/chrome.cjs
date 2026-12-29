@@ -102,14 +102,17 @@ async function greetings(page, touch) {
       assert.ok(await page.locator('nav').isVisible())
     }
   }
+  await page.locator('#menu').click()
   await page.locator('#reset').click()
   await check('Filippe')
   await check('Harry')
   // Turnaround places Helen next to Kevin, independent of her patrol timing.
   await page.evaluate(()=>{ brightwick.control=a=>{a[7]=1} })
+  await page.locator('#menu').click()
   await page.locator('#reset').click()
   await check('Helen')
   await page.evaluate(()=>{ brightwick.control=null })
+  await page.locator('#menu').click()
   await page.locator('#reset').click()
   await page.waitForFunction(()=>brightwick.actors[0]===0,null,{timeout:2000})
   if(!touch) {
@@ -128,8 +131,10 @@ async function graphics(page) {
   const panel = page.locator('#graphics')
   const meter = page.locator('#fps')
   assert.equal(await panel.count(),1,'settings panel')
-  await page.waitForFunction(()=>/\d+ FPS +\d+ × \d+/.test(document.querySelector('#fps').textContent))
+  assert.ok(await meter.isHidden(),'keep FPS hidden until enabled')
   await page.keyboard.press('Escape')
+  await page.getByLabel('Show FPS').check()
+  await page.waitForFunction(()=>/\d+ FPS +\d+ × \d+/.test(document.querySelector('#fps').textContent))
   assert.ok(await panel.isVisible())
   assert.ok(await page.getByRole('radio',{name:/Auto/}).isChecked())
   let previous = 0
@@ -142,6 +147,7 @@ async function graphics(page) {
   await page.getByLabel('Show FPS').uncheck()
   assert.ok(await meter.isHidden())
   await page.reload()
+  await page.locator('#menu').click()
   await page.locator('#settings').click()
   assert.ok(await page.getByRole('radio',{name:'Epic'}).isChecked())
   assert.ok(await meter.isHidden())
@@ -277,6 +283,7 @@ async function verify(page) {
       for(const [width,height,name] of [[390,844,'mobile'],[844,390,'landscape']]){
         await phone.setViewportSize({width,height})
         await greetings(phone,true)
+        await phone.locator('#menu').tap()
         await phone.locator('#reset').tap()
         await phone.waitForTimeout(400)
         const stick=await phone.locator('#stick').boundingBox()
@@ -293,6 +300,7 @@ async function verify(page) {
         await phone.waitForFunction(()=>Math.abs(brightwick.actors[0])>.002)
         await dispatch('touchEnd')
         await phone.waitForFunction(()=>!document.querySelector('#stick i').style.transform)
+        await phone.locator('#menu').tap()
         await phone.locator('#reset').tap()
         await phone.evaluate(()=>{brightwick.frames=[]; brightwick.record=true})
         await phone.waitForTimeout(4000)

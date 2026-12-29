@@ -37,7 +37,7 @@ const SPECIALS = {
   'fish,honey,vegetable': 'Honey-Glazed Fish Bake',
   'fish,snowberry,vegetable': 'Snowberry Pond Fish Stew',
 }
-const recipeKey = ids => [...ids].sort().join(',')
+export const recipeKey = ids => [...ids].sort().join(',')
 const LEAD = ['fish', 'vegetable', 'flower', 'honey', 'pine', 'snowberry']
 const CHEFS = ['Kevin', 'Helen', 'Filippe', 'Harry']
 const ORDERS = ['pine,snowberry', 'honey,pine', 'honey,pine,snowberry', 'honey,snowberry']

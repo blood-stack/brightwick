@@ -28,7 +28,7 @@ export function cameraZoom() {
   }
 }
 
-const families = ['garden','kitchen','fish','tackle']
+const families = ['garden','kitchen','fish','tackle','guide']
 const kinds = ['','path','sprout','bloom','vegetable','chair','table','lamp','vase']
 
 export async function owner(bytes) {
@@ -90,7 +90,6 @@ export async function owner(bytes) {
     reset() {
       e.reset(base)
       tracks=undefined
-      if(player) e.select_player(base,player)
       if(room) arrange(0,[])
     },
     select(id) {

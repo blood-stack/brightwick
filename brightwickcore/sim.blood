@@ -33,11 +33,14 @@ pub struct Game {
     snow: Snowball = Snowball {}
 }
 
-pub fn start() -> Game {
+pub fn start() -> Game { start_as(0) }
+
+pub fn start_as(id: i32) -> Game {
+    assert id >= 0 && id < 4
     let actors = [Pose { x: 0.0, z: 3.0 }, Pose { x: 1.55, z: 3.0 },
                   Pose { x: -0.8, z: 2.0 }, Pose { x: 0.85, z: 2.0 }]
-    let focus = math.Vec2.new(0.0, 3.0)
-    Game { now: actors, prev: actors, focus, old_focus: focus }
+    let focus = point(actors[id.to_u64()])
+    Game { now: actors, prev: actors, player: id, focus, old_focus: focus }
 }
 
 pub fn select_player(mut g: Game, id: i32) {

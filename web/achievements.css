@@ -1,8 +1,3 @@
-#badges{position:absolute;left:2px;top:clamp(51px,15vw,72px);display:flex;gap:7px}
-#stars{
-  width:auto;
-  display:flex;gap:6px;padding:0 12px 0 7px;font:700 14px system-ui
-}
 #stars svg{width:27px;stroke:#974914;stroke-width:2}
 #star-toast{
   position:fixed;left:50%;bottom:max(108px,17dvh);translate:-50% 0;
@@ -38,7 +33,6 @@
   #star-toast{bottom:auto;top:max(144px,env(safe-area-inset-top))}
 }
 @media(max-height:480px) and (orientation:landscape){
-  #badges{top:49px}
   #activity[data-feature="achievements"]{margin-right:10px;width:min(342px,56vw)}
   #activity .star-page h3{margin:9px 3px 2px}
   .star-goal{min-height:39px}

@@ -23,6 +23,11 @@ priv fn folded_star(mut m: Mesh, x: f32, y: f32, z: f32, radius: f32, tint: u32)
     part(mut m,0,x,y+radius+0.034,z,0.018,0.09,0.018,0.0,0.0,0.0,0xd69a41,0)
 }
 
+// The same folded star marks the next stop before it hangs on the tree.
+pub fn quest_star(mut m: Mesh) {
+    folded_star(mut m,0.0,0.0,0.0,0.28,0x06178cdf)
+}
+
 pub fn award_stars(mut m: Mesh, earned: i32) {
     let bits = earned
     for tier in 0i32..6i32 {
