@@ -1,7 +1,7 @@
 namespace brightwickcore
 
 test "camp props fit the model buffer and their staging footprints" {
-    for kind in 0i32..16i32 {
+    for kind in 0i32..22i32 {
         let m = mesh()
         camp_prop(mut m,kind)
         assert m.indices.len() > 0 && m.indices.len()%3 == 0
@@ -12,7 +12,13 @@ test "camp props fit the model buffer and their staging footprints" {
         let low = 10.0f32
         let high = -10.0f32
         let depth = 0.0f32
+        let center_light = false
+        let outer_light = false
         for v in m.vertices {
+            if kind == 20 && v.rgba >> 24 == 6 {
+                if v.x > -0.06 && v.x < 0.06 && v.y > 2.12 && v.y < 2.21 { center_light = true }
+                if v.x > 1.95 && v.y > 2.30 { outer_light = true }
+            }
             if v.x < left { left = v.x }
             if v.x > right { right = v.x }
             if v.y < low { low = v.y }
@@ -36,8 +42,14 @@ test "camp props fit the model buffer and their staging footprints" {
             else if kind == 13 {
                 assert width > 4.09 && width < 4.11 && high > 0.549 && high < 0.551
                 assert depth > 0.41 && depth < 0.43
-            } else if kind == 14 { assert width > 0.51 && width < 0.53 }
-            else { assert high > 0.5 && high < 0.9 && width < 0.45 }
+            } else if kind == 15 { assert high > 0.5 && high < 0.9 && width < 0.45 }
+            else if kind <= 19 {
+                assert width > 0.51 && width < 0.53 && depth > 0.25 && depth < 0.27
+                assert high > 0.12 && high < 0.28
+            } else if kind == 20 {
+                assert width > 4.98 && width < 5.16 && high > 2.5 && high < 2.61
+                assert center_light && outer_light
+            } else { assert width > 0.59 && width < 0.91 && high > 0.43 && high < 0.49 }
         }
     }
 }
