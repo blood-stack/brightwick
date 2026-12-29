@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {cast,restore,open,scenery} from '../web/characters.js'
+import {cast,restore,open,scenery,greeting} from '../web/characters.js'
 
 // A small element stub keeps the module honest: it may only use plain DOM calls,
 // never module-load DOM access, localStorage or its own animation frame loop.
@@ -57,10 +57,10 @@ function artOf(seat){
   const portrait=elements(seat).find(el=>el.className==='portrait')
   return portrait.children[0]?.dataset.actor
 }
-function mount({actor=0,state}={}){
+function mount({actor=0,state,bag}={}){
   const {root}=makeRoot()
   const calls={choose:[],save:0,close:0}
-  const ctx={root,actor,state,portrait(id,canvas){assert.equal(canvas.tagName,'CANVAS');canvas.dataset.actor=id},choose(id){calls.choose.push(id)},save(){calls.save++;return true},close(){calls.close++}}
+  const ctx={root,actor,state,bag,portrait(id,canvas){assert.equal(canvas.tagName,'CANVAS');canvas.dataset.actor=id},choose(id){calls.choose.push(id)},save(){calls.save++;return true},close(){calls.close++}}
   const activity=open(ctx)
   return {root,ctx,activity,calls}
 }
@@ -295,4 +295,18 @@ assert.ok(!/localStorage/.test(source),'no direct storage writes')
 assert.ok(!/requestAnimationFrame/.test(source),'the host clock drives frames')
 assert.ok(/export function restore/.test(source) && /export function open/.test(source))
 
-console.log('Character selection passed for Kevin, Helen, Filippe and Harry')
+for(const [id,item] of ['vegetable','flower','fish','meal'].entries()){
+  const listener=(id+1)%4
+  const bag={[item]:1}
+  const line=greeting(id,listener,bag)
+  assert.ok(line.includes(cast[listener].name))
+  assert.notEqual(line,greeting(id,listener,{}))
+  assert.ok(line.length<=70)
+  const wheel=mount({actor:listener,bag})
+  wheel.activity.key({code:'ArrowLeft'})
+  assert.equal(byClass(wheel.root,'blurb')[0].textContent,line)
+  assert.equal(byClass(wheel.root,'art').length,5)
+  wheel.activity.dispose()
+}
+
+console.log('Character selection and greetings passed for Kevin, Helen, Filippe and Harry')

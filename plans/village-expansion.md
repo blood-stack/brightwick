@@ -49,6 +49,8 @@ Each row defines the sole value of `{{worker}}`, the branch, worktree, preview p
 
    Model pass on 2bfb1d6 shaped both knits, adjusted hands, Kevin’s nose and Helen’s hair, rounded Filippe’s body, detailed his cap and fitted Harry’s cuffs and dark paw pads. Both new mesh tests failed first. Blood check, 91 release tests, Wasm refresh, Node suite and Vercel dry run passed. Chrome switched and moved all four on desktop, portrait and landscape. Courtyard dropped from 95,792 to 95,480 triangles across 32 groups. Integrated visual review remains with the coordinator.
 
+   Second pass on 029a8a9 refined cuffs, fingers, laces, Helen’s flower, Filippe’s pin and Harry’s expression. The wheel now uses greeting(speaker, listener, bag) with numeric IDs and reacts to vegetables, flowers, fish and meals. New greeting and wrist checks failed first. Blood check, 95 release tests, Wasm refresh, Node suite and Vercel dry run passed. Chrome switched all walkers on desktop and touch, including 320×568 with reduced motion and no scrolling. Courtyard measured 95,960 triangles (+24) across 32 groups.
+
 ### Worker prompt
 
 **Target.** A bounded feature for the active Astra low model. The raw inputs are the gameplay contract above and web/style.css. Test real state transitions, including cancellation and malformed saves. Chrome play and the focused test judge completion.

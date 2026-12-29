@@ -160,3 +160,23 @@ test "Harry shows dark palm and toe pads on both paws" {
         assert palm && toes
     }
 }
+
+test "sweater cuffs overlap the wrists at rest and in a wave" {
+    for id in 0..2 {
+        for joint in [2i32, 3i32] {
+            let m = mesh()
+            character(mut m, id.to_i32(), joint)
+            let wave = id == 1 && joint == 3
+            let angle: f32 = if wave { 2.72 } else if joint == 2 { -0.22 } else { 0.22 }
+            let trim: u32 = if id == 0 { 0x161111 } else { 0xbd9870 }
+            let cuff: f32 = -2.0
+            let wrist: f32 = 2.0
+            for v in m.vertices {
+                let along = v.x * std.f32.sin(angle) - v.y * std.f32.cos(angle)
+                if v.rgba == 0x99c3ff && along < wrist { wrist = along }
+                if v.rgba == trim && along > cuff { cuff = along }
+            }
+            assert cuff > wrist + 0.025
+        }
+    }
+}

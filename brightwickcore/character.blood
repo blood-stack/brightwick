@@ -91,14 +91,14 @@ priv fn sleeve(mut m: Mesh, id: i32, x: f32, y: f32, s: f32) {
     let wool: u32 = if blue { 0x5989ba } else { 0x191921 }
     let wave = blue && s > 0.0
     oval(mut m, x, y, 0.0, 148.0, 143.0, 158.0, wool)
-    shape(mut m, 2, x + s * 38.0, y - 89.0, 0.0, 141.0, 215.0, 152.0, 0.0, s * 0.37, wool, 0)
+    shape(mut m, 2, x + s * 38.0, y - 89.0, 0.0, 142.0, 196.0, 153.0, 0.0, s * 0.37, wool, 0)
     let elbow = x + s * 76.0
     oval(mut m, elbow, y - 182.0, 0.0, 141.0, 140.0, 152.0, wool)
     let angle: f32 = if wave { 2.72 } else { s * 0.22 }
     let dx = std.f32.sin(angle)
     let dy = -std.f32.cos(angle)
     let z: f32 = if wave { 93.0 } else { 15.0 }
-    shape(mut m, 2, elbow + 100.0 * dx, y - 182.0 + 100.0 * dy, z, 138.0, 225.0, 146.0, -0.18, angle, wool, 0)
+    shape(mut m, 2, elbow + 100.0 * dx, y - 182.0 + 100.0 * dy, z, 140.0, 212.0, 149.0, -0.18, angle, wool, 0)
     if blue {
         for i in 0..3 {
             let t = 34.0 + i.to_f32() * 55.0
@@ -106,15 +106,15 @@ priv fn sleeve(mut m: Mesh, id: i32, x: f32, y: f32, s: f32) {
             shape(mut m, 2, elbow + dx * t, y - 182.0 + dy * t, z + (t - 100.0) * 0.18, 141.0, 14.0, 149.0, -0.18, angle, stripe, 0)
         }
     }
-    shape(mut m, 2, elbow + dx * 222.0, y - 182.0 + dy * 222.0, z + 22.0, 118.0, 60.0, 127.0, -0.18, angle, trim, 0)
-    let hand = elbow + dx * 302.0
-    let palm = y - 182.0 + dy * 302.0
-    oval(mut m, hand, palm, z + 37.0, 97.0, 125.0, 87.0, 0xffc399)
+    shape(mut m, 2, elbow + dx * 222.0, y - 182.0 + dy * 222.0, z + 22.0, 129.0, 77.0, 135.0, -0.18, angle, trim, 0)
+    let hand = elbow + dx * 294.0
+    let palm = y - 182.0 + dy * 294.0
+    oval(mut m, hand, palm, z + 37.0, 102.0, 128.0, 91.0, 0xffc399)
     oval(mut m, hand - s * 40.0, palm, z + 68.0, 41.0, 73.0, 45.0, 0xffc399)
     for i in 0..4 {
         let k = i.to_f32() - 1.5
         let spread: f32 = if wave { 25.0 } else { 21.0 }
-        shape(mut m, 1, hand + spread * k, palm + dy * 56.0, z + 39.0, 25.0, 83.0 - k * k * 10.0, 37.0, 0.0, -dy * k * 0.16, 0xffc399, 0)
+        shape(mut m, 1, hand + spread * k, palm + dy * 56.0, z + 39.0, 29.0, 78.0 - k * k * 10.0, 37.0, 0.0, -dy * k * 0.16, 0xffc399, 0)
     }
 }
 
@@ -148,10 +148,10 @@ priv fn sneaker(mut m: Mesh, x: f32, s: f32, k: f32) {
     band(mut m, x, 109.0 * k, 0.0, 163.0 * k, 150.0 * k, 184.0 * k, 0xb12931)
     band(mut m, x, 196.0 * k, 0.0, 164.0 * k, 43.0 * k, 190.0 * k, 0x271e24)
     oval(mut m, x, 143.0 * k, 86.0 * k, 107.0 * k, 140.0 * k, 72.0 * k, 0x31242a)
-    for i in 0..4 {
+    for i in 0..3 {
         let t = i.to_f32()
-        shape(mut m, 2, x, (119.0 + 17.0 * t) * k, (165.0 - 13.0 * t) * k,
-            13.0 * k, 108.0 * k, 12.0 * k, 0.0, 1.57, 0xfff8ef, 0)
+        shape(mut m, 2, x, (120.0 + 21.0 * t) * k, (164.0 - 19.0 * t) * k,
+            15.0 * k, 103.0 * k, 12.0 * k, 0.0, 1.57, 0xfff8ef, 0)
     }
     shape(mut m, 1, x + s * 79.0 * k, 95.0 * k, 36.0 * k, 16.0 * k, 41.0 * k, 164.0 * k, 0.37, 0.0, 0x271e24, 0)
 }
