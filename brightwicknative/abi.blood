@@ -32,6 +32,10 @@ priv fn ptr<T>(base: u32, offset: u32) -> std.ffi.MutPtr<T> needs { std.Unsafe }
         brightwickcore.kitchen_prop(mut m,kind)
     } else if family == 1 && kind >= 9 && kind < 15 {
         brightwickcore.supper(mut m,kind-9)
+    } else if family == 2 && kind >= 0 && kind < 6 {
+        brightwickcore.catch_model(mut m,kind)
+    } else if family == 3 && kind >= 0 && kind < 5 {
+        brightwickcore.tackle(mut m,kind)
     } else { return 0 }
     let nv = m.vertices.len().to_u32()
     let ni = m.indices.len().to_u32()
@@ -125,7 +129,7 @@ priv fn wardrobe(base: u32, looks: i32) needs { std.Unsafe } {
     if brightwickcore.placeable(room,x,z) { 1 } else { 0 }
 }
 
-@export("arrange") pub fn arrange(base: u32, room: i32, count: i32, looks: i32, stars: i32) {
+@export("arrange") pub fn arrange(base: u32, room: i32, count: i32, looks: i32, stars: i32, variant: i32) {
     assert count >= 0 && count <= 160
     provide { std.Unsafe } {
         let state = ptr<brightwickcore.Game>(base,STATE)
@@ -135,6 +139,7 @@ priv fn wardrobe(base: u32, looks: i32) needs { std.Unsafe } {
         let props = ptr<[i32;5]>(base,PROPS)
         let m = brightwickcore.mesh()
         if room != 0 { brightwickcore.interior(mut m,room) }
+        else if variant == 1 { brightwickcore.courtyard(mut m,false) }
         for i in 0i32..count {
             let item = props.read_at(i.to_u64())
             let k = item[0]

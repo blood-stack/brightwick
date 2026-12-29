@@ -689,16 +689,39 @@ async function play(page, name) {
     await frame()
     await walk(page,[0,5.5],[3,5.5],[3,3.68])
     await use('#action')
-    await use('.fw-scene')
+    await frame()
+    assert.ok(await dialog.evaluate(el=>el.classList.contains('in-world')),'fish in the real courtyard')
+    assert.equal(await page.locator('svg.fw-scene').count(),0)
+    const playerAtDock=await page.evaluate(()=>brightwick.actors[brightwick.player*4])
+    assert.ok(playerAtDock>3.54 && playerAtDock<4.6,'stands on the dock')
+    const castPoint=async(x,z)=>{
+      const aim=await page.evaluate(([x,z])=>{
+        const m=brightwick.camera
+        const px=(1+m[0]*x+m[4]*.024+m[8]*z+m[12])*innerWidth*.5
+        const py=(1-m[1]*x-m[5]*.024-m[9]*z-m[13])*innerHeight*.5
+        return {px,py,water:document.elementFromPoint(px,py)?.className}
+      },[x,z])
+      assert.equal(aim.water,'fw-scene')
+      if(name==='desktop')await page.mouse.click(aim.px,aim.py)
+      else await page.touchscreen.tap(aim.px,aim.py)
+    }
+    await snap('pond')
+    await castPoint(7.1,3.22)
+    assert.equal(await page.locator('.fw-spot').evaluate(el=>el.selectedIndex),1,'tap the reeds')
+    await frame()
+    assert.ok(await page.evaluate(()=>brightwick.props>=3),'a cane, line and float')
     await use('.fw-stop')
     await key('Escape')
     await use('#action')
     await page.locator('.fw-spot').selectOption({index:1})
     await page.locator('.fw-bait').selectOption({index:1})
     await use('.fw-main')
+    await frame()
+    assert.equal(await page.locator('#activity-body').getAttribute('data-phase'),'cast','a touch must leave the line out')
     const phase=state=>page.waitForFunction(state=>document.querySelector('#activity-body').dataset.phase===state,state)
     await phase('bite')
     await snap('bite')
+    assert.ok(await page.evaluate(()=>brightwick.props>=5),'the shadow reaches the rippling float')
     const button=await page.locator('.fw-main').boundingBox()
     const point={x:button.x+button.width/2,y:button.y+button.height/2}
     const touch=await page.context().newCDPSession(page)
@@ -723,6 +746,14 @@ async function play(page, name) {
       await reel(true)
     }
     await phase('landed')
+    await frame()
+    assert.ok(await page.evaluate(()=>brightwick.props>=1),'actual landed fish')
+    await page.waitForFunction(()=>Math.abs(brightwick.camera[9]/brightwick.camera[5])<.46)
+    await snap('landed')
+    assert.ok(await page.locator('.fw-bait').isVisible(),'change the lure without leaving the pond')
+    const rail=await page.locator('.fw-bar').boundingBox()
+    assert.ok(rail.y>=65 && rail.y+rail.height<=page.viewportSize().height,'catch controls below close')
+    await page.locator('.fw-bait').selectOption({index:0})
     await touch.detach()
     await use('.fw-book summary')
     assert.equal(await page.locator('.fw-pages > div').count(),6)

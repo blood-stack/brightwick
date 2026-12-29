@@ -66,9 +66,10 @@ export function village(names, pause, portrait) {
     const next=id ? modules[id].scenery(data[id]) : []
     const wear=fitting??data.boutique.wear
     const awards=room?0:achievements.mask(data)
-    const signature=room+JSON.stringify([next,wear,awards])
+    const variant=Number(dialog.open && dialog.dataset.feature==='fishing')
+    const signature=room+JSON.stringify([next,wear,awards,variant])
     if (scene===signature) return
-    game.arrange(room,next,wear,awards)
+    game.arrange(room,next,wear,awards,variant)
     scene=signature
   }
 
@@ -109,7 +110,10 @@ export function village(names, pause, portrait) {
     }
     showCursor(null)
     dock=null
-    if (dialog.open) dialog.close()
+    if (dialog.open) {
+      dialog.close()
+      if(dialog.dataset.feature==='fishing') arrange()
+    }
     portraits=false
     announce()
     root.replaceChildren()
@@ -138,10 +142,11 @@ export function village(names, pause, portrait) {
     pause()
     toast.hidden=true
     dialog.dataset.feature=id
-    dialog.classList.toggle('in-world',['greenhouse','boutique','cooking','emotes'].includes(id))
+    dialog.classList.toggle('in-world',['greenhouse','boutique','cooking','emotes','fishing'].includes(id))
     dialog.classList.toggle('editor',id==='paving'||id==='decorating')
     $('#activity-title').textContent=titles[id]
     dialog.showModal()
+    if(id==='fishing') arrange()
     const actor=data.actor
     session=feature.open({
       root,state:data[id],bag:data.bag,actor,position:{x,z},save,close,

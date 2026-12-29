@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import {frameActivity, anchor, modelAt} from '../web/scene.js'
-import {progress, groundCell, activityAt} from '../web/village-state.js'
+import {progress, groundCell, groundPoint, activityAt} from '../web/village-state.js'
 
 const modules = {fishing:{restore: raw => ({caught: Number.isSafeInteger(raw?.caught) ? raw.caught : 0})}}
 const storage = { getItem(key){ return this[key] }, setItem(key, value){ this[key] = value } }
@@ -69,3 +69,11 @@ assert.equal(point.mesh,'can')
 assert.deepEqual([...t.slice(12)],[2,1,-1,1])
 assert.ok(Math.abs(t[0])<1e-5 && Math.abs(t[1]-.8)<1e-5)
 assert.ok(Math.abs(t[4]-.8)<1e-5 && Math.abs(t[10]+.8)<1e-5)
+
+for(const yaw of [0,.4,-.7]){
+  const m=new Float32Array(16)
+  frameActivity(m,568,320,[5.61,.52,3],[6.16,4.68],{right:160,tilt:.92,yaw})
+  const x=6.63,z=2.82,y=.024
+  const hit=groundPoint(m,m[0]*x+m[4]*y+m[8]*z+m[12],m[1]*x+m[5]*y+m[9]*z+m[13],y)
+  assert.ok(Math.hypot(hit[0]-x,hit[1]-z)<.00001,'aim at a point on the water without rounding')
+}

@@ -28,7 +28,7 @@ export function cameraZoom() {
   }
 }
 
-const families = ['garden','kitchen']
+const families = ['garden','kitchen','fish','tackle']
 const kinds = ['','path','sprout','bloom','vegetable','chair','table','lamp','vase']
 
 export async function owner(bytes) {
@@ -46,7 +46,7 @@ export async function owner(bytes) {
     return Number.isInteger(x) && Number.isInteger(z) && Math.abs(x)<=11 && Math.abs(z)<=11 &&
       Boolean(e.placeable(place,x,z))
   }
-  function arrange(place, items, wear, stars=0) {
+  function arrange(place, items, wear, stars=0, variant=0) {
     if (![0,1,2,3].includes(place)) throw Error('Unknown village room')
     const rows = new Int32Array(e.memory.buffer,props,160*5)
     let n=0
@@ -59,7 +59,7 @@ export async function owner(bytes) {
       if (wear.length!==4 || !wear.every(id=>[0,1,2].includes(id))) throw Error('Unknown outfit')
       wardrobe=wear.reduce((code,id,i)=>code | (id << (i*2)),0)
     }
-    e.arrange(base,place,n,wardrobe,stars & 0x3ffff)
+    e.arrange(base,place,n,wardrobe,stars & 0x3ffff,variant)
     if (room!==place) tracks=undefined
     room=place
     revision++

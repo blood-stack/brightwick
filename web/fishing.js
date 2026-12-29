@@ -1,5 +1,4 @@
-// Winter pond fishing. The pure loop below owns no DOM so the host can pause,
-// cancel and reload it; open() builds the small illustrated panel around it.
+import {pond} from './pond.js'
 
 const POND = {x:6,z:3,r:2.5}
 const ACTOR_LINES = [
@@ -23,7 +22,7 @@ const BITE_WINDOW = 1300
 const SLACK = 16
 const SNAP = 100
 const LAND = 100
-const RESULT_HOLD = {landed:2400, early:1800, late:1800, snapped:2000}
+const RESULT_HOLD = {early:1800, late:1800, snapped:2000}
 
 function integer(value, max) {
   return Number.isSafeInteger(value) && value > 0 ? Math.min(max, value) : 0
@@ -147,6 +146,8 @@ export function game(state, sink = () => {}, actor = 0) {
     view() {
       return {
         phase:P.phase,
+        age:Math.max(0,(last??P.at)-P.at),
+        untilBite:Math.max(0,P.biteAt-(last??P.at)),
         active:['cast','wait','bite','reel'].includes(P.phase),
         reeling:P.reeling,
         tension:Math.max(0, Math.min(SNAP, P.tension)),
@@ -277,80 +278,13 @@ function portrait(kind) {
 
 const PANEL = `
 <div class="fw">
-  <svg class="fw-scene" viewBox="0 0 320 156" aria-hidden="true" focusable="false">
-    <defs>
-      <linearGradient id="fw-water" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#488695"/><stop offset=".55" stop-color="#32707e"/><stop offset="1" stop-color="#24515c"/>
-      </linearGradient>
-      <linearGradient id="fw-snow" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d8eaf5"/>
-      </linearGradient>
-    </defs>
-    <rect width="320" height="156" fill="#dceef9"/>
-    <circle cx="272" cy="26" r="14" fill="#fff8de" opacity=".85"/>
-    <path d="M0 112q38-24 78-17t86 6 78-2 78 11V156H0Z" fill="url(#fw-snow)"/>
-    <path d="M0 112q38-24 78-17t86 6 78-2 78 11" fill="none" stroke="#bfd9ea" stroke-width="2.5" stroke-linejoin="round"/>
-    <g fill="#236451" stroke="#184d46" stroke-width="2.5" stroke-linejoin="round">
-      <path d="M24 104 40 54l16 50z"/><path d="M40 54 55 43l-4 15-11 4z" fill="#f4fbff"/>
-      <path d="M282 108 297 64l15 44z"/><path d="M297 64 310 54l-3 14-10 3z" fill="#f4fbff"/>
-    </g>
-    <path d="M62 100q68-64 150-44l14 40H58z" fill="#f6fdff" stroke="#cfe2f0" stroke-width="2.5" stroke-linejoin="round"/>
-    <g transform="translate(150 38)" stroke-linejoin="round">
-      <path d="M-18 8-3-4l16 12z" fill="#815138"/><path d="M-18 8-3-4l16 12 2 2-18-1z" fill="#f7fdff" opacity=".9"/>
-      <rect x="-15" y="8" width="28" height="18" rx="2" fill="#fff7e4" stroke="#815138" stroke-width="2"/>
-      <rect x="-6" y="12" width="11" height="8" rx="2" fill="#ffdb8c" stroke="#de8d21" stroke-width="1.5"/>
-      <path d="M-.5 12v8M-6 16h11" stroke="#815138" stroke-width="1"/>
-      <path d="M10 8V2h5v6" fill="#613625" stroke="#613625" stroke-width="2"/>
-    </g>
-    <ellipse cx="184" cy="110" rx="118" ry="37" fill="url(#fw-water)" stroke="#f4fbff" stroke-width="3.5"/>
-    <ellipse cx="184" cy="110" rx="111" ry="30" fill="none" stroke="#8fc4cf" stroke-width="1.2" opacity=".55"/>
-    <g fill="none" stroke="#b6dbe2" stroke-width="1.6" opacity=".7">
-      <path d="M100 106q20-8 40-2t42 2 44-3"/>
-      <path d="M196 122q16-6 32-1t34 1 30-2"/>
-      <path d="M228 98q12-4 24 0"/>
-    </g>
-    <path d="M166 126c10-4 22-3 28 2 4 4-6 8-14 5-10-4-14-6-14-7z" fill="#8fd0d8" opacity=".3"/>
-    <ellipse cx="244" cy="100" rx="26" ry="7" fill="#fff8de" opacity=".14"/>
-    <g stroke="#815138" stroke-width="2.5" stroke-linejoin="round">
-      <rect x="2" y="126" width="100" height="13" rx="5" fill="#8d5c3c" transform="rotate(-5 52 132)"/>
-      <rect x="26" y="141" width="88" height="12" rx="5" fill="#815138" transform="rotate(-5 70 147)"/>
-      <path d="M30 137v19M104 126v19" stroke="#613625" stroke-width="5"/>
-      <rect x="16" y="121" width="70" height="8" rx="4" fill="#fff7e4" transform="rotate(-5 51 125)"/>
-    </g>
-    <g transform="translate(112 132)" stroke="#613625" stroke-width="1.6" stroke-linejoin="round">
-      <path d="M-13 0h26l-4 20h-18z" fill="#de8d21"/>
-      <path d="M-11 4h22M-10 9h20M-9 14h18" stroke="#ad4729" stroke-width="2.4"/>
-      <path d="M-9 0q3-9 9-10t9 10" fill="#ffdb8c"/>
-    </g>
-    <g class="fw-lantern" stroke="#55372a" stroke-width="2">
-      <path d="M38 120V94" stroke-width="5"/><rect x="30" y="78" width="16" height="19" rx="2" fill="#ffc553"/>
-      <path d="M26 78 38 68 50 78Z" fill="#b75236"/><path d="M38 81V94" stroke="#ffef9f" stroke-width="5"/>
-    </g>
-    <g class="fw-reeds" stroke-linecap="round" fill="none">
-      <path d="M269 132l-6-31m12 30 1-39m4 37 8-23" stroke="#526e40" stroke-width="3"/>
-      <path d="M263 102l-2-9m15 0v-9m12 22 3-8" stroke="#955330" stroke-width="6"/>
-    </g>
-    <path d="M82 124c14-18 32-50 42-80" fill="none" stroke="#734b33" stroke-width="3.5" stroke-linecap="round"/>
-    <path d="M124 44c8-10 15-12 20-11" fill="none" stroke="#613625" stroke-width="2.2" stroke-linecap="round"/>
-    <path d="M124 44c26 22 74 28 108 34" fill="none" stroke="#fff7e4" stroke-width="1.6" stroke-dasharray="5 4" stroke-linecap="round" opacity=".85"/>
-    <ellipse class="fw-ring" cx="236" cy="80" rx="18" ry="8" fill="none" stroke="#d9f2f6" stroke-width="1.6" opacity="0"/>
-    <ellipse class="fw-ring fw-ring-b" cx="236" cy="80" rx="11" ry="5" fill="none" stroke="#d9f2f6" stroke-width="1.6" opacity="0"/>
-    <g transform="translate(236 80)"><g transform="scale(1.22)"><g class="fw-float">
-      <path d="M0-9v6" stroke="#613625" stroke-width="2" stroke-linecap="round"/>
-      <path d="M0-3a6 6 0 0 0-8 0v8h8z" fill="#ad4729"/>
-      <path d="M-8 0h16a8 8 0 0 1-16 0z" fill="#fff7e4"/>
-      <path d="M-8 0h16" stroke="#815138" stroke-width="1.6"/>
-    </g></g></g>
-    <circle cx="292" cy="22" r="2" fill="#fff" opacity=".85"/>
-    <circle cx="256" cy="12" r="1.4" fill="#fff" opacity=".7"/>
-    <circle cx="58" cy="24" r="1.6" fill="#fff" opacity=".75"/>
-    <circle cx="146" cy="14" r="1.2" fill="#fff" opacity=".6"/>
-    <circle cx="206" cy="34" r="1.5" fill="#fff" opacity=".55"/>
-  </svg>
-  <p class="fw-status" role="status" aria-live="polite" aria-atomic="true">The water is still. Cast when you are ready.</p>
+  <div class="fw-scene" aria-hidden="true"></div>
+  <div class="fw-strike" aria-hidden="true">!</div>
+  <div class="fw-bar">
+  <p class="fw-status" role="status" aria-live="polite" aria-atomic="true"></p>
   <div class="fw-setup">
-    <label>Fishing spot<select class="fw-spot">${SPOTS.map(name=>`<option>${name}</option>`).join('')}</select></label>
-    <label>Bait<select class="fw-bait"><option>Bread · Free</option><option>Gold lure · Free</option></select></label>
+    <select class="fw-spot" aria-label="Fishing spot">${SPOTS.map(name=>`<option>${name}</option>`).join('')}</select>
+    <select class="fw-bait" aria-label="Bait"><option>Bread · 10%</option><option>Gold · 25%</option></select>
   </div>
   <div class="fw-meters">
     <div class="fw-meter" aria-hidden="true"><span>Line</span><strong class="fw-tension">0</strong></div>
@@ -366,14 +300,16 @@ const PANEL = `
     <button class="fw-main" type="button" aria-keyshortcuts="Space Enter">Cast</button>
     <button class="fw-stop" type="button" hidden>Stop</button>
   </div>
-  <p class="fw-note">Space or a pond tap casts. The winter pond asks for no bait.</p>
-  <p class="fw-log" aria-label="Catch log">No fish yet — the pond is patient.</p>
-  <details class="fw-book"><summary></summary><div class="fw-pages"></div></details>
+  <p class="fw-note spoken" id="fw-note"></p>
+  </div>
+  <details class="fw-book"><summary></summary><div class="fw-pages"></div>
+    <p class="fw-log" aria-label="Catch log"></p>
+  </details>
   <span class="fw-alert" role="alert"></span>
 </div>`
 
 const ACTIONS = {
-  idle:'Cast', cast:'Casting…', wait:'Wait for the bite', bite:'Hook!', reel:'Hold to reel'
+  idle:'Cast', cast:'Casting…', wait:'Watch the float', bite:'Hook!', reel:'Hold to reel'
 }
 
 export function open(ctx) {
@@ -389,6 +325,7 @@ export function open(ctx) {
   }
   const g = game(state, sink, actor)
   root.innerHTML = PANEL
+  const gear=ctx.model && pond(ctx)
   const $ = selector => root.querySelector(selector)
   const status = $('.fw-status'), main = $('.fw-main'), stop = $('.fw-stop')
   const tension = $('.fw-tension'), tensionBar = $('.fw-tension-track')
@@ -397,15 +334,17 @@ export function open(ctx) {
   const catchFill = $('.fw-catch-fill'), note = $('.fw-note'), log = $('.fw-log'), alert = $('.fw-alert')
   if (!status || !main || !stop || !tensionBar || !catchBar || !alert) throw Error('Fishing panel did not mount')
   const spot = $('.fw-spot'), bait = $('.fw-bait'), book = $('.fw-book')
-  const setup = $('.fw-setup'), meters = $('.fw-meters')
+  const setup = $('.fw-setup'), meters = $('.fw-meters'), water=$('.fw-scene')
+  main.setAttribute('aria-describedby','fw-note')
+  spot.selectedIndex = ctx.position?.x > POND.x ? 1 : 0
   function journal() {
-    $('summary').textContent = `Fish journal · ${state.records.filter(Boolean).length} of ${FISH.length}${state.best ? ` · Best ${state.best} g` : ''}`
+    $('summary').textContent = `Fish · ${state.records.filter(Boolean).length}/${FISH.length}`
+    $('summary').setAttribute('aria-label','Fish journal, '+$('summary').textContent)
     $('.fw-pages').innerHTML = FISH.map((fish,i)=>`<div>${portrait(i)}<div>${fish.name}<small>${fish.rarity} · ${SPOTS[fish.spot]}</small></div>${state.records[i] ? `${state.records[i]} g` : '—'}</div>`).join('')
   }
   function choose() {
     g.choose(spot.selectedIndex,bait.selectedIndex)
-    $('.fw-reeds').style.display = spot.selectedIndex ? '' : 'none'
-    $('.fw-lantern').style.display = spot.selectedIndex ? 'none' : ''
+    gear?.bank(spot.selectedIndex)
     note.textContent = bait.selectedIndex ? 'Gold lure · Slower bite, 25% chance of a rare fish.' : 'Bread · Quick bite, 10% chance of a rare fish.'
   }
   safe.style.width = '68%'
@@ -427,25 +366,36 @@ export function open(ctx) {
     paintKey = key
     if (phaseChanged) {
       root.setAttribute('data-phase', v.phase)
-      status.textContent = v.message
+      status.textContent = ({late:'Missed the bite',early:'Too soon',snapped:'Line broke'})[v.phase] ?? v.message
       main.textContent = ACTIONS[v.phase] ?? 'Cast again'
       main.setAttribute('aria-label', `${main.textContent}. ${v.phase === 'reel' ? 'Hold to reel, release to ease the line.' : 'Space or Enter casts, hooks and reels.'}`)
       main.setAttribute('aria-disabled', String(v.phase === 'cast'))
       stop.hidden = !v.active
       note.textContent = v.note || ''
       setup.hidden = book.hidden = log.hidden = v.active
-      meters.hidden = !v.active
+      meters.hidden = v.phase!=='reel'
       if (v.active) book.open = false
       else {
         journal()
         log.textContent = catchLog()
         if (v.phase === 'idle') choose()
-        if (v.result) status.innerHTML = portrait(v.result.kind) + v.message
+        if (v.result) {
+          const {kind} = v.result
+          gear?.catch(kind)
+          const image = gear ? '' : ctx.catchPortrait ? '<canvas class="fw-portrait" width="208" height="136" aria-hidden="true"></canvas>' : portrait(kind)
+          const landing=gear ? `${v.result.name} · ${v.result.grams} g` : v.message
+          status.innerHTML = image + landing + `<small>Personal best · ${state.records[kind]} g</small>`
+          ctx.catchPortrait?.(kind,$('.fw-portrait'))
+        }
       }
       alert.textContent = v.phase === 'bite' ? 'A bite! Hook it now.' : ''
     }
     if (root.getAttribute('data-reeling') !== String(v.reeling)) root.setAttribute('data-reeling', String(v.reeling))
     if (root.getAttribute('data-tension') !== tensionClass) root.setAttribute('data-tension', tensionClass)
+    if(v.phase==='reel') {
+      const prompt=v.reeling ? (line>=70?'Release!':'Reeling…') : (line>54?'Ease off':'Hold to reel')
+      if(main.textContent!==prompt) main.textContent=prompt
+    }
     tension.textContent = String(line)
     tensionBar.setAttribute('aria-valuenow', String(line))
     tensionBar.setAttribute('aria-valuetext', tensionText(v))
@@ -480,9 +430,17 @@ export function open(ctx) {
     paint()
   }
 
-  for (const control of [main,$('.fw-scene')]) {
+  for (const control of [main,water]) {
     on(control, 'pointerdown', event => {
       if (event.isPrimary===false || event.button>0) return
+      if(control===water && gear && !g.view().active){
+        const bank=gear.aim(event)
+        if(bank===null)return
+        if(bank!==undefined){
+          spot.selectedIndex=bank
+          g.choose(bank,bait.selectedIndex)
+        }
+      }
       control.setPointerCapture?.(event.pointerId)
       press()
     })
@@ -503,6 +461,13 @@ export function open(ctx) {
   on(stop, 'click', cancel)
   on(spot, 'change', choose)
   on(bait, 'change', choose)
+  on(water,'pointermove',event=>{
+    if(!gear || event.pointerType!=='mouse' || g.phase!=='idle')return
+    const bank=gear.aim(event)
+    if(bank==null || bank===spot.selectedIndex)return
+    spot.selectedIndex=bank
+    g.choose(bank,bait.selectedIndex)
+  })
   on(main, 'keydown', event => {
     // The host leaves Enter on focused buttons to the browser.
     if (event.key === 'Enter') {
@@ -516,6 +481,8 @@ export function open(ctx) {
 
   paint()
   const api = {
+    pose:gear && (()=>gear.pose(g.phase==='landed')),
+    view(data,w,h){gear?.view(data,w,h,g.view(),clock)},
     key(event) {
       if (!event || event.ctrlKey || event.metaKey || event.altKey) return false
       const primary = event.code === 'Space' || event.key === ' ' || event.code === 'Enter' || event.key === 'Enter'

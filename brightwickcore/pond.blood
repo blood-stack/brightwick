@@ -1,6 +1,6 @@
 namespace brightwickcore
 
-priv fn village_pond(mut m: Mesh) {
+priv fn village_pond(mut m: Mesh, parked: bool) {
     part(mut m,2,6.0,0.004,3.0,5.0,0.04,5.0,0.0,0.0,0.0,0x367f93,5)
     // Leave the west bank open for the landing.
     for j in 0..21 {
@@ -57,6 +57,7 @@ priv fn village_pond(mut m: Mesh) {
     }
     part(mut m,6,4.81,1.24,3.48,0.62,0.22,0.62,0.0,0.7854,0.0,0xa44631,0)
     drift(mut m,4.81,1.3,3.48,0.31,0.11,0.31)
+    if !parked { return }
     // Cork grip, brass reel and a suspended line to the red float.
     part(mut m,2,4.98,0.96,2.7,0.045,1.95,0.045,0.0,0.0,-0.79,0x53312a,0)
     part(mut m,2,4.42,0.4,2.7,0.09,0.42,0.09,0.0,0.0,-0.79,0xeaae69,0)
@@ -64,4 +65,53 @@ priv fn village_pond(mut m: Mesh) {
     block_world(mut m,5.67,0.89,2.7,0.012,1.53,0.012,0xeddcb6)
     part(mut m,5,5.67,0.08,2.7,0.18,0.18,0.18,0.0,0.0,0.0,0xfff5d6,0)
     part(mut m,5,5.67,0.16,2.7,0.16,0.16,0.16,0.0,0.0,0.0,0xe34430,0)
+}
+
+// Longitudinal sections taper from the snout to the narrow tail joint.
+// Colour each scale panel directly so markings follow both flanks.
+pub fn catch_model(mut m: Mesh, kind: i32) {
+    if kind < 0 || kind >= 6 { return }
+    let id = kind.to_u64()
+    let heights = [0.11f32,0.19,0.15,0.10,0.18,0.16]
+    let widths = [0.075f32,0.115,0.10,0.082,0.13,0.105]
+    let colors = [0xcebf89u32,0x3495e9,0x929c42,0x539465,0x3e5bf0,0xbd7386]
+    let fins = [0x468fa2u32,0xbc4226,0xe79b64,0xa4b252,0xf68e40,0xe78184]
+    let h = heights[id]
+    let w = widths[id]
+    let fin = fins[id]
+    let shape = [0.0f32,0.48,0.73,0.88,0.96,1.0,1.0,0.97,0.91,0.82,0.7,0.57,0.43,0.32,0.25,0.0]
+    for i in 0..15 {
+        for j in 0..16 {
+            let band = if j < 8 { j } else { 15-j }
+            let color = colors[id]
+            if band >= 6 { color = 0xd3edff }
+            if kind == 0 && band == 4 { color = 0xfff8ef }
+            if kind == 1 && i%3 == 1 && i >= 4 && band < 4 { color = 0x254588 }
+            if kind == 2 && i >= 4 && (i+band*2)%5 == 0 && band < 5 { color = 0xedffff }
+            if kind == 3 && i >= 4 && (i+band)%4 == 0 && band >= 2 && band < 6 { color = 0x8ad9d5 }
+            if kind == 4 && ((i >= 4 && i <= 6 && band >= 2) || (i >= 9 && i <= 11 && band <= 4)) { color = 0xe6f8ff }
+            if kind == 5 && band == 3+i%2 && i >= 4 { color = 0x8acaff }
+            let base = m.vertices.len().to_u32()
+            for k in 0..4 {
+                let station = i+k/2
+                let a = (j+k%2).to_f32()*0.39269908
+                let y = std.f32.cos(a)
+                let z = std.f32.sin(a)
+                let n = math.Vec3.new((shape[i]-shape[i+1])/0.055,y/h,z/w).normalize_or_zero()
+                m.vertices.push(Vertex { x: -0.5+station.to_f32()*0.055, y:h*y*shape[station], z:w*z*shape[station],
+                    nx:n.x,ny:n.y,nz:n.z,u:0.5,v:0.5,rgba:color })
+            }
+            if i > 0 { triangle(mut m,base,base+1,base+2) }
+            if i < 14 { triangle(mut m,base+2,base+1,base+3) }
+        }
+    }
+    let dorsal = if kind == 3 { 0.15f32 } else { -0.03f32 }
+    part(mut m,5,dorsal,h*0.96,0.0,0.29,h*1.1,0.055,0.0,0.0,0.42,fin,0)
+    for side in [-1.0f32,1.0] {
+        part(mut m,5,0.38,side*h*0.43,0.0,0.35,h*0.91,0.08,0.0,0.0,side*0.58,fin,0)
+        part(mut m,5,-0.085,-h*0.45,side*w,0.23,0.11,0.095,0.0,-side*0.28,-0.49,fin,0)
+        part(mut m,1,-0.355,h*0.2,side*w*0.76,0.10,0.10,0.05,0.0,0.0,0.0,0xffefbe,0)
+        part(mut m,5,-0.364,h*0.2,side*(w*0.76+0.023),0.076,0.077,0.031,0.0,0.0,0.0,0x1b2030,0)
+        part(mut m,5,-0.374,h*0.2+0.012,side*(w*0.76+0.036),0.025,0.024,0.013,0.0,0.0,0.0,0xffffff,0)
+    }
 }

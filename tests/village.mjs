@@ -131,7 +131,12 @@ const basket=decorated.model('garden',2)
 const pantry=Array.from({length:15},(_,id)=>decorated.model('kitchen',id))
 assert.throws(()=>decorated.model('kitchen',15),/model/i)
 assert.equal(new Set(pantry.map(m=>createHash('sha256').update(m.vertices).digest('hex'))).size,15)
-for(const {vertices,indices} of [can,drops,basket,...pantry]){
+const fish=Array.from({length:6},(_,id)=>decorated.model('fish',id))
+const tackle=Array.from({length:5},(_,id)=>decorated.model('tackle',id))
+assert.throws(()=>decorated.model('fish',6),/model/i)
+assert.throws(()=>decorated.model('tackle',5),/model/i)
+assert.equal(new Set(fish.map(m=>createHash('sha256').update(m.vertices).digest('hex'))).size,6)
+for(const {vertices,indices} of [can,drops,basket,...pantry,...fish,...tackle]){
   assert.ok(vertices.length>0 && vertices.length%36===0)
   assert.ok(indices.length>0 && indices.length%3===0)
   assert.ok(indices.every(i=>i<vertices.length/36))
@@ -145,6 +150,14 @@ const afterTools=decorated.frame(idle,0,1)
 assert.deepEqual(afterTools.indices,savedIndices)
 assert.deepEqual(afterTools.vertices,savedVertices)
 console.log('Dynamic tool meshes are separate from the village')
+
+engine.arrange(0,[],undefined,0,0)
+const resting=engine.frame(idle,0,1).scene[1]
+engine.arrange(0,[],undefined,0,1)
+assert.ok(engine.frame(idle,0,1).scene[1]<resting,'lift the resting rod off the dock when casting')
+engine.arrange(0,[],undefined,0,0)
+assert.equal(engine.frame(idle,0,1).scene[1],resting,'put the rod back when leaving')
+
 
 // An activity can turn a walker for the fitting rug or kitchen. Only the
 // displayed pose and shadow move. The walking simulation stays where it was.

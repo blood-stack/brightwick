@@ -2,7 +2,7 @@ namespace brightwickcore
 
 test "pond has a west landing and fishing rod within the shore" {
     let m = mesh()
-    village_pond(mut m)
+    village_pond(mut m,true)
     let deck = false
     let tip = false
     let lantern = false
@@ -14,4 +14,33 @@ test "pond has a west landing and fishing rod within the shore" {
     }
     assert deck && tip && lantern
     assert m.indices.len()/3 <= 5978
+}
+
+test "journal fish have six distinct profiles, paired eyes and bounded portraits" {
+    let colors = [0xcebf89u32,0x3495e9,0x929c42,0x539465,0x3e5bf0,0xbd7386]
+    let heights = [0.11f32,0.19,0.15,0.10,0.18,0.16]
+    for i in 0..6 {
+        let m = mesh()
+        catch_model(mut m,i.to_i32())
+        assert m.indices.len() == 904*3
+        let left = false
+        let right = false
+        let tail = false
+        let back: f32 = 0.0
+        for v in m.vertices {
+            assert v.x.abs() <= 0.55 && v.y.abs() <= 0.33 && v.z.abs() <= 0.2
+            if v.rgba == colors[i] && v.y > back { back = v.y }
+            if v.x > 0.44 { tail = true }
+            if v.rgba == 0x30201b && v.x < -0.26 {
+                if v.z > 0.04 { left = true }
+                if v.z < -0.04 { right = true }
+            }
+        }
+        assert left && right && tail
+        assert (back-heights[i]).abs() < 0.005
+    }
+    let bad = mesh()
+    catch_model(mut bad,-1)
+    catch_model(mut bad,6)
+    assert bad.vertices.len() == 0 && bad.indices.len() == 0
 }

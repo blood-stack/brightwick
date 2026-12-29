@@ -96,18 +96,22 @@ priv fn drift(mut m: Mesh,x: f32,y: f32,z: f32,w: f32,h: f32,d: f32) {
     part(mut m,1,x,y,z,w,h,d,0.0,0.0,0.0,0xf6fbff,0)
 }
 
+pub fn courtyard(mut m: Mesh, parked: bool) {
+    cottage(mut m,-7.0,-7.0,0xf7dba6,0xaa5941)
+    cottage(mut m,0.0,-8.0,0xffe6c2,0x486f72)
+    cottage(mut m,7.0,-7.0,0xe6af8d,0x784957)
+    boutique_front(mut m,7.0,-7.0)
+    holiday_tree(mut m)
+    snowman(mut m,0)
+    snowman(mut m,1)
+    village_pond(mut m,parked)
+    plaza(mut m)
+    block_world(mut m,0.0,-0.26,0.0,80.0,0.5,80.0,0xdceaf7)
+}
+
 pub fn world(mut m: Mesh, group: i32) {
     if group == 0 {
-        cottage(mut m,-7.0,-7.0,0xf7dba6,0xaa5941)
-        cottage(mut m,0.0,-8.0,0xffe6c2,0x486f72)
-        cottage(mut m,7.0,-7.0,0xe6af8d,0x784957)
-        boutique_front(mut m,7.0,-7.0)
-        holiday_tree(mut m)
-        snowman(mut m,0)
-        snowman(mut m,1)
-        village_pond(mut m)
-        plaza(mut m)
-        block_world(mut m,0.0,-0.26,0.0,80.0,0.5,80.0,0xdceaf7)
+        courtyard(mut m,true)
     } else if group == 1 || group == 4 {
         pine_trunk(mut m,group == 1)
         for j in 0..3 {

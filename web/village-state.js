@@ -32,12 +32,17 @@ export function progress(storage, modules) {
 }
 
 // The orthographic camera maps the floor to a 2 by 2 linear system.
-export function groundCell(m, u, v) {
+export function groundPoint(m, u, v, y=0) {
   const det = m[0]*m[9] - m[1]*m[8]
   if (Math.abs(det) < 1e-8) return null
-  u -= m[12]
-  v -= m[13]
-  return [Math.round((u*m[9]-v*m[8])/det), Math.round((v*m[0]-u*m[1])/det)]
+  u -= m[12]+m[4]*y
+  v -= m[13]+m[5]*y
+  return [(u*m[9]-v*m[8])/det, (v*m[0]-u*m[1])/det]
+}
+
+export function groundCell(m, u, v) {
+  const point=groundPoint(m,u,v)
+  return point && point.map(Math.round)
 }
 
 export function activityAt(room, x, z) {

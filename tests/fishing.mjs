@@ -205,6 +205,7 @@ function easeIn(g, from) {
     const root = fakeRoot()
     const hook = open({root,state:fresh.fishing,bag:fresh.bag,actor,save(){return false},close(){},preview(){},choose(){}})
     hook.frame(0)
+    assert.equal(root.querySelector('.fw-spot').selectedIndex,0)
     assert.equal(root.getAttribute('data-phase'), 'idle')
     assert.ok(root.innerHTML.includes('role="progressbar"'))
     assert.match(root.innerHTML,/fw-spot/)
@@ -240,7 +241,7 @@ function fakeRoot() {
   }
   return root
 }
-{
+for (const useModel of [true,false]) {
   const key = 'brightwick.village'
   const storage = {
     data: {[key]:JSON.stringify({version:1,actor:2,bag:{flower:0,vegetable:0,fish:1,meal:0},fishing:{total:1,best:333,catches:[{kind:0,grams:333}]}})},
@@ -252,8 +253,16 @@ function fakeRoot() {
   const bag = saved.bag
   saves = 0
   const root = fakeRoot()
-  const ctx = {root, state, bag, actor:2, save(){ saves++; return saved.save() }, close(){}, preview(){}, choose(){}}
+  const portraits = []
+  const ctx = {root, state, bag, actor:2, position:{x:7,z:3}, catchPortrait(kind,canvas){ portraits.push([kind,canvas]) }, save(){ saves++; return saved.save() }, close(){}, preview(){}, choose(){}}
+  if (!useModel) delete ctx.catchPortrait
   const hook = open(ctx)
+  assert.equal(root.querySelector('.fw-spot').selectedIndex,1)
+  const spot = root.querySelector('.fw-spot')
+  if (!useModel) {
+    spot.selectedIndex = 0
+    spot.dispatch('change')
+  }
   for (const method of ['key','point','frame','dispose']) assert.equal(typeof hook[method], 'function', method)
   const main = root.querySelector('.fw-main')
   const stop = root.querySelector('.fw-stop')
@@ -300,6 +309,12 @@ function fakeRoot() {
     hook.frame(t)
   }
   assert.equal(root.getAttribute('data-phase'), 'landed')
+  hook.frame(t + 10)
+  const kind = state.catches.at(-1).kind
+  if (useModel) assert.deepEqual(portraits,[[kind,root.querySelector('.fw-portrait')]])
+  else assert.match(root.querySelector('.fw-status').innerHTML,/<svg/)
+  assert.equal(FISH[kind].spot,spot.selectedIndex)
+  assert.match(root.querySelector('.fw-status').innerHTML,/Personal best/)
   assert.equal(state.total, 2)
   assert.equal(bag.fish, 2)
   assert.equal(saves, 1)
@@ -361,3 +376,51 @@ for (const spot of [0,1]) {
   }
 }
 console.log('Fishing casts, bites, tension, collection, bait, spots, saves and inputs passed')
+
+// In the courtyard a precise tap chooses the bank. Check actual world
+// coordinates from the camera and both ends of the line, not just text.
+for(const actor of [0,1,2,3]){
+  const root=fakeRoot(), bag={fish:0}
+  const hook=open({root,bag,actor,state:restore(),model:(family,id)=>({family,id})})
+  const water=root.querySelector('.fw-scene')
+  const draw=now=>{
+    hook.frame(now)
+    const frame={camera:new Float32Array(16),player:actor,instances:new Float32Array(600),scene:new Uint32Array(128)}
+    frame.scene[34]=6
+    hook.view(frame,390,844)
+    for(const part of frame.parts) assert.ok(part.matrix.every(Number.isFinite))
+    return frame
+  }
+  const {camera:m}=draw(0)
+  const [x,z]=hook.pose()
+  assert.ok(x>3.55 && x<4.6 && Math.abs(z-3)<.5)
+  const aim=(x,z)=>water.dispatch('pointerdown',{
+    clientX:(1+m[0]*x+m[4]*.024+m[8]*z+m[12])*195,
+    clientY:(1-m[1]*x-m[5]*.024-m[9]*z-m[13])*422})
+  aim(1,1)
+  assert.equal(root.getAttribute('data-phase'),'idle','dry ground cannot cast')
+  aim(6.94,3.33)
+  assert.equal(root.querySelector('.fw-spot').selectedIndex,1,'east bank by touch')
+  draw(300)
+  const waiting=draw(700)
+  const gear=id=>waiting.parts.find(p=>p.mesh.family==='tackle' && p.mesh.id===id).matrix
+  const line=gear(3), float=gear(0), rod=gear(2)
+  assert.ok(Math.hypot(float[12]-6.94,float[14]-3.33)<.015,'float settles on the tap')
+  for(let i=0;i<3;i++){
+    assert.ok(Math.abs(line[12+i]-rod[12+i]-rod[4+i]*1.35-rod[8+i]*1.8)<.001,'line meets rod tip')
+    assert.ok(Math.abs(line[12+i]+line[4+i]-float[12+i]-(i===1?.31:0))<.001,'line meets float')
+  }
+  draw(3800)
+  assert.equal(root.getAttribute('data-phase'),'bite')
+  water.dispatch('pointerdown')
+  for(let t=3900;t<30000 && !bag.fish;t+=100){
+    const v=Number(root.querySelector('.fw-tension-track').getAttribute('aria-valuenow'))
+    if(v>76)water.dispatch('pointerup')
+    else if(v<40)water.dispatch('pointerdown')
+    hook.frame(t)
+  }
+  assert.equal(bag.fish,1)
+  assert.equal(draw(31000).parts.filter(p=>p.mesh.family==='fish' && p.mesh.id===1).length,1,'inspect the catch until recasting')
+  hook.dispose()
+}
+console.log('All four walkers cast into the 3D pond and inspect their catch')

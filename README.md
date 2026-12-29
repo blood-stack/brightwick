@@ -42,6 +42,7 @@ The server listens on all interfaces by default. Use the Wi-Fi link on the same 
 | Activity | F near a door, pot, stove or the pond | Tap the prompt |
 | Tend a planter | Click the pot or select it with arrows and Enter | Pick a seed, tap the 3D pot and water it |
 | Cook at the stove | Click plates, then the pot. Stir with Space on gold | Tap up to three plates, start at the pot and tap again on gold |
+| Fish at the pond | Click the water or press Space. Hold to reel, release to ease | Tap the water to cast, tap at the splash and lift your finger before the line turns red |
 | Paths or furniture | P | Tap Paths or Decorate |
 | Try on clothes | F inside the tailor shop, 1–3 to preview, Q / E to turn, Enter to wear | Tap Try on outfits, pick a swatch, drag the walker or mirror and tap Wear |
 | Leave a room | G or walk back through the door | Tap Exit |
@@ -59,6 +60,8 @@ Helen pauses for 2.5 seconds when you approach. Walk within 1.25 meters of Harry
 Walk diagonally down and right from spawn with S + D or the stick to push the snowball. A glancing push follows your movement. Zoom in to see tiny crystals glint as the ball turns. The ball coasts, grows on fresh snow and leaves a widening track until it reaches 0.92 m in radius. Reset clears the track and returns the small ball to the plaza. The two snowmen, their piles of snowballs and the six pines inside the fence are solid.
 
 ![Filippe greets Kevin beside the presents under the tree](assets/filippe.jpg)
+
+The pond has two fishing spots. Cast toward the landing or try the reeds on the right. Bread attracts a bite faster. The gold lure raises the rare catch chance from 10% to 25%. The catch stays on display until your next cast. Open the fish journal for each species’ best weight.
 
 Earn 18 stars to decorate the village tree. Each game has three goals. Try picking every flower, serving a perfect dish, finding all six fish, arranging a vase or joining eight stones. Choose all four walkers, dress them and earn a star in every activity for the three village goals. Opening the stars outdoors gathers the whole group for a moment.
 
