@@ -1,6 +1,19 @@
 namespace brightwickcore
 
+// X, scale, Z. Keep low crowns between the forks and tall ones behind the trail.
+priv const GROVE: [math.Vec3;9] = [
+    math.Vec3 { x:0.0,y:1.46,z:-8.45 },
+    math.Vec3 { x:-3.8,y:0.41,z:-3.25 }, math.Vec3 { x:3.6,y:0.45,z:-3.3 },
+    math.Vec3 { x:-4.2,y:0.46,z:3.4 }, math.Vec3 { x:4.2,y:0.38,z:3.4 },
+    math.Vec3 { x:-9.5,y:0.82,z:-0.8 }, math.Vec3 { x:9.5,y:0.69,z:-0.8 },
+    math.Vec3 { x:-7.6,y:0.69,z:7.4 }, math.Vec3 { x:7.9,y:0.83,z:7.2 }
+]
+
 fn forest_clear(p: math.Vec2) -> bool {
+    for tree in GROVE {
+        let gap = 0.35+0.6*tree.y
+        if p.distance_sq(math.Vec2.new(tree.x,tree.z)) < gap*gap { return false }
+    }
     p.x.abs() <= 10.25 && p.y >= -9.0 && p.y <= 11.5 &&
         p.distance_sq(math.Vec2.new(3.0,0.0)) >= 2.35*2.35 &&
         p.distance_sq(math.Vec2.new(-3.0,0.0)) >= 2.35*2.35
@@ -46,11 +59,15 @@ fn follow_trail(mut g: Game) {
 
 priv fn forest_fir(mut m: Mesh, x: f32, z: f32, scale: f32) {
     let first = m.vertices.len()
-    pine_trunk(mut m,false)
+    pine_trunk(mut m,scale > 1.4)
     for tier in 0..4 {
         let h = tier.to_f32()
         pine_layer(mut m,8,0.65+h*0.85,1.56-h*0.29,x+h*0.97,tier == 3)
     }
+    place_foliage(mut m,first,x,z,scale)
+}
+
+priv fn place_foliage(mut m: Mesh, first: u64, x: f32, z: f32, scale: f32) {
     for i in first..m.vertices.len() {
         let v = m.vertices[i]
         v.x = x+scale*v.x
@@ -104,8 +121,15 @@ priv fn snow_path(mut m: Mesh, x: f32, z: f32, dx: f32, dz: f32, n: i32) {
 
 pub fn forest(mut m: Mesh) {
     part(mut m,0,0.0,-0.26,0.0,80.0,0.5,80.0,0.0,0.0,0.0,0xe2eff7,0)
+    for tree in GROVE { forest_fir(mut m,tree.x,tree.z,tree.y) }
     snow_path(mut m,0.0,8.0,0.0,-14.0,20)
     for side in [-1.0f32,1.0] {
+        for shrub in [math.Vec2.new(2.4,-3.7),math.Vec2.new(3.1,3.75),
+                      math.Vec2.new(8.9,3.9),math.Vec2.new(6.3,7.55),math.Vec2.new(1.95,-8.05)] {
+            let first = m.vertices.len()
+            world(mut m,3)
+            place_foliage(mut m,first,side*shrub.x,shrub.y,0.53+side*0.05)
+        }
         frozen_pool(mut m,side)
         snow_path(mut m,0.0,8.0,6.0*side,-3.0,10)
         snow_path(mut m,6.0*side,5.0,2.0*side,-4.0,7)

@@ -61,3 +61,45 @@ test "forest mesh reserves room for cast and camp props and both clearings can r
         }
     }
 }
+
+test "forest landmark and flanking firs have solid roots away from paths and tents" {
+    assert !forest_clear(math.Vec2.new(0.0,-8.45))
+    for side in [-1.0f32,1.0] {
+        assert !forest_clear(math.Vec2.new(4.2*side,3.4))
+        assert !forest_clear(math.Vec2.new(9.5*side,-0.8))
+        assert forest_clear(math.Vec2.new(7.0*side+2.5,-8.4))
+        for step in 0..71 {
+            let d = step.to_f32()*0.1
+            assert forest_clear(math.Vec2.new(side*d,-6.0))
+            assert forest_clear(math.Vec2.new(side*7.0,-6.0+d))
+        }
+    }
+    let m = mesh()
+    forest(mut m)
+    let crown = false
+    for v in m.vertices {
+        if v.x.abs() < 0.1 && (v.z+8.45).abs() < 0.1 && v.y > 7.0 { crown = true }
+    }
+    assert crown
+}
+
+test "forest and resident courtyard fit the ABI with each walker's largest outfit" {
+    let m = mesh()
+    for group in 0i32..8i32 { world(mut m,group) }
+    forest(mut m)
+    let vertices = m.vertices.len()
+    let indices = m.indices.len()
+    for id in 0i32..4i32 {
+        let nv = 0u64
+        let ni = 0u64
+        for look in 0i32..3i32 {
+            let actor = mesh()
+            for joint in 0i32..6i32 { dressed(mut actor,id,joint,look) }
+            if actor.vertices.len() > nv { nv = actor.vertices.len() }
+            if actor.indices.len() > ni { ni = actor.indices.len() }
+        }
+        vertices += nv
+        indices += ni
+    }
+    assert vertices <= 250000 && indices <= 600000
+}
