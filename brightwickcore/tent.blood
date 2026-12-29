@@ -1,0 +1,103 @@
+namespace brightwickcore
+
+// Per walker, so the pillow trim and the separately animated quilt always match.
+priv const QUILT: [u32;4] = [0x20796f,0xb74464,0x416cb0,0xcd642e]
+priv const LINING: [u32;4] = [0x73cbb2,0xff9c94,0x89cbea,0xffbe56]
+
+priv fn quilt_roll(mut m: Mesh, center: f32, length: f32, width: f32, height: f32, color: u32) {
+    let first = m.vertices.len()
+    part(mut m,2,0.0,0.10,center,width,length,height*2.0,1.570796,0.0,0.0,color,0)
+    // Flatten only the underside against the mat, leaving the rounded foot closed.
+    for i in first..m.vertices.len() {
+        let v = m.vertices[i]
+        if v.y < 0.10 {
+            v.y = 0.10
+            m.vertices[i] = v
+        }
+    }
+}
+
+pub fn sleeping_bag(mut m: Mesh, id: i32) {
+    let cloth = QUILT[id.to_u64()]
+    let accent = LINING[id.to_u64()]
+    quilt_roll(mut m,0.45,1.68,1.25,0.56,cloth)
+    for i in 0..5 {
+        let z = -0.055+i.to_f32()*0.298
+        quilt_roll(mut m,z,0.28,1.29,0.61,if i == 4 { accent } else { cloth })
+        for side in [-1.0f32,1.0] {
+            let x = side*0.30
+            part(mut m,0,x,0.641,z,0.109,0.014,0.109,0.0,0.785,-side*0.49,accent,0)
+        }
+        part(mut m,0,0.0,0.71,z,0.144,0.018,0.144,0.0,0.785,0.0,BUTTER,0)
+        part(mut m,0,0.0,0.723,z,0.075,0.013,0.075,0.0,0.785,0.0,cloth,0)
+    }
+    quilt_roll(mut m,-0.294,0.19,1.30,0.62,accent)
+    quilt_roll(mut m,-0.222,0.033,1.30,0.632,BUTTER)
+}
+
+priv fn bedroll(mut m: Mesh, x: f32, id: u64) {
+    part(mut m,0,x,0.056,-0.65,1.30,0.11,2.55,0.0,0.0,0.0,QUILT[id],0)
+    for side in [-1.0f32,1.0] {
+        part(mut m,0,x+side*0.60,0.115,-0.65,0.044,0.018,2.51,0.0,0.0,0.0,LINING[id],0)
+    }
+    part(mut m,1,x,0.129,-1.48,1.12,0.182,0.74,0.0,0.0,0.0,0xffeac6,0)
+    for z in [-1.83f32,-1.13] {
+        part(mut m,0,x,0.116,z,1.14,0.01,0.043,0.0,0.0,0.0,LINING[id],0)
+    }
+}
+
+priv fn tent_wall(mut m: Mesh) {
+    part(mut m,6,0.0,1.80,-2.98,8.4,3.6,0.13,0.0,0.0,0.0,0xc76838,0)
+    board(mut m,0.0,1.79,-2.87,0.09,3.58,0.09,TIMBER)
+    for s in [-1.0f32,1.0] {
+        part(mut m,0,2.1*s,1.80,-2.93,0.14,5.54,0.52,0.0,0.0,s*0.862,0xeb944e,0)
+        part(mut m,0,2.1*s,1.80,-2.65,0.10,5.54,0.08,0.0,0.0,s*0.862,MOSS,0)
+        part(mut m,0,s*3.91,0.34,0.0,0.10,0.94,6.0,0.0,0.0,s*0.70,0xe9934a,0)
+        board(mut m,s*3.61,0.69,0.0,0.09,0.1,6.0,MOSS)
+        for i in 0..8 {
+            let k = i.to_f32()
+            let x = 0.39*k
+            let y = 2.87-0.415*k+0.015*k*k
+            let drop = 0.4-0.03*k
+            part(mut m,0,s*(x+0.195),y-drop*0.5,-2.59,0.024,std.f32.sqrt(0.39*0.39+drop*drop)+0.01,0.024,
+                 0.0,0.0,s*std.f32.atan2(0.39,drop),TIMBER,0)
+            board(mut m,s*(x+0.39),y-drop-0.06,-2.59,0.047,0.13,0.047,TIMBER)
+            part(mut m,1,s*(x+0.39),y-drop-0.16,-2.59,0.123,0.153,0.123,0.0,0.0,0.0,
+                 if i%2 == 0 { 0xffd780 } else { 0xffab54 },6)
+        }
+    }
+    board(mut m,0.0,2.67,-2.49,0.035,0.51,0.036,TIMBER)
+    lamp(mut m,0.0,2.20,-2.49)
+}
+
+pub fn tent(mut m: Mesh) {
+    board(mut m,0.0,-0.073,0.0,8.4,0.14,6.0,0x995137)
+    tent_wall(mut m)
+    end_object(mut m)
+    part(mut m,0,0.0,0.009,1.78,5.9,0.023,1.54,0.0,0.0,0.0,0x86394a,0)
+    for s in [-1.0f32,1.0] {
+        for d in [0.49f32,0.65] {
+            part(mut m,0,0.0,0.025,1.78+s*d,5.89,0.011,0.058,0.0,0.0,0.0,BRASS,0)
+        }
+        board(mut m,s*3.44,0.18,0.03,0.52,0.36,0.55,CEDAR)
+        lamp(mut m,s*3.44,0.53,0.03)
+        for j in 0..3 {
+            let i = j.to_f32()
+            part(mut m,0,s*3.44,0.062+i*0.095,-0.68,0.39,0.088,0.49,0.0,0.15*i,0.0,
+                 if j == 1 { MOSS } else { BERRY },0)
+            part(mut m,0,s*3.44,0.062+i*0.095,-0.68,0.396,0.047,0.494,0.0,0.15*i,0.0,BUTTER,0)
+        }
+    }
+    for i in 0..11 {
+        let x = (i.to_f32()-5.0)*0.52
+        part(mut m,0,x,0.028,1.78,0.33,0.012,0.33,0.0,0.785,0.0,BRASS,0)
+        part(mut m,0,x,0.036,1.78,0.213,0.009,0.213,0.0,0.785,0.0,MOSS,0)
+        part(mut m,0,x,0.042,1.78,0.092,0.008,0.092,0.0,0.785,0.0,BUTTER,0)
+    }
+    end_object(mut m)
+    bedroll(mut m,-2.4,0)
+    bedroll(mut m,-0.8,2)
+    bedroll(mut m,0.8,3)
+    bedroll(mut m,2.4,1)
+    end_object(mut m)
+}
