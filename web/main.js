@@ -1,6 +1,7 @@
 import {owner,clock,cameraZoom,stickVector,nearbySpeaker} from './runtime.js'
 import {graphicsSettings,qualityControl,renderRatio} from './graphics.js'
 import {renderer} from './renderer.js'
+import {village} from './village.js'
 
 const $ = selector => document.querySelector(selector)
 const canvas = $('canvas'), message = $('output'), labels = $('#labels')
@@ -26,9 +27,10 @@ const metrics = {frames:[],ready:false}
 if (bench) window.brightwick=metrics
 
 const talk = $('#talk'), greeting = $('#greeting')
-const names = ['', 'Helen', 'Filippe', 'Harry']
+const names = ['Kevin', 'Helen', 'Filippe', 'Harry']
+const world = village(names,clear)
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
-let chatStart, target = 0, greeted = 0, orbitTimer
+let chatStart, target = -1, greeted = 0, orbitTimer
 function describeTalk() {
   const action = greeting.hidden ? 'Talk to ' + names[target] : 'Close greeting'
   talk.title = action + ' (E)'
@@ -37,7 +39,7 @@ function describeTalk() {
 }
 function dismiss() { greeting.hidden = true; describeTalk() }
 function interact() {
-  if (!target) return
+  if (target<0) return
   if (!greeting.hidden) {
     greeted |= 1 << target
     dismiss()
@@ -56,14 +58,16 @@ function interact() {
 talk.onclick = greeting.onclick = interact
 
 function updateTalk(a) {
-  let next = nearbySpeaker(a,greeted,input[0] || input[1] ? 0 : target)
-  if (!next && greeted) {
+  const player=world.actor
+  let next = nearbySpeaker(a,greeted,input[0] || input[1] ? player : target,player)
+  if (next===player && greeted) {
     greeted = 0
-    next = nearbySpeaker(a,0)
+    next = nearbySpeaker(a,0,player,player)
   }
+  if (next===player) next=-1
   if (next === target) return
   target = next
-  talk.hidden = !target
+  talk.hidden = target<0
   talk.querySelector('strong').textContent = names[target]
   describeTalk()
 }
@@ -78,7 +82,8 @@ function releaseInput() {
 }
 function clear() {
   releaseInput()
-  greeted = target = 0
+  greeted = 0
+  target = -1
   talk.hidden = true
   dismiss()
   adapt.reset()
@@ -103,9 +108,10 @@ gear.onclick=()=>settings(panel.hidden)
 addEventListener('pointerdown',e=>{
   if(!panel.hidden && !panel.contains(e.target) && !gear.contains(e.target)) settings(false)
 })
-$('#reset').onclick=()=>{ clear(); camera=cameraZoom(); if(game) try {game.reset()} catch(error){recover(error)} }
+$('#reset').onclick=()=>{ clear(); camera=cameraZoom(); if(game) try {world.reset()} catch(error){recover(error)} }
 addEventListener('keydown',e=>{
   if(e.ctrlKey||e.metaKey||e.altKey) return
+  if(panel.hidden && world.key(e)) return
   if(e.repeat) return
   if(e.code==='Escape') {
     if(!greeting.hidden) dismiss()
@@ -172,6 +178,7 @@ function place({camera:m,actors:a}) {
   for(let i=0;i<4;i++){
     const x=a[i*4],z=a[i*4+1],y=[1.86,1.76,.98,.98][i]
     const w=m[3]*x+m[7]*y+m[11]*z+m[15]
+    labels.children[i].hidden=world.room!==0 && i!==world.actor
     const style=labels.children[i].style
     style.left=(1+(m[0]*x+m[4]*y+m[8]*z+m[12])/w)*50+'%'
     style.top=(1-(m[1]*x+m[5]*y+m[9]*z+m[13])/w)*50+'%'
@@ -214,12 +221,13 @@ function loop(now) {
     let data
     if (!greeting.hidden) {
       const t = reducedMotion.matches ? 1 : Math.max(0,Math.min(1,(now-chatStart)/460))
-      input[7] = -target
+      input[7] = -target || -4
       // A paused conversation uses the interpolation slot for the camera ease.
       data = game.frame(input,0,t*t*(3-2*t))
     } else {
-      data = game.frame(input,ticks,alpha)
-      updateTalk(data.actors)
+      data = game.frame(input,world.active?0:ticks,world.active?1:alpha)
+      if (!world.active && !world.room) updateTalk(data.actors)
+      world.update(data,now)
     }
     const simulated=performance.now()
     const stats=gpu.draw(data,now*.001,level,canScale && adapt.probeGPU)
@@ -228,6 +236,9 @@ function loop(now) {
     if(!labels.hidden) place(data)
     if(bench){
       metrics.actors=data.actors
+      metrics.camera=data.camera
+      metrics.room=world.room
+      metrics.player=world.actor
       metrics.ready=true
       if(metrics.record) metrics.frames.push([ms,simulated-begin,performance.now()-simulated,stats.gpuMs,stats.calls,stats.triangles,width,height,level])
     }
@@ -237,6 +248,7 @@ function loop(now) {
 function stop() {
   generation++
   cancelAnimationFrame(raf)
+  world.close()
   game=undefined
   if(!gl?.isContextLost()) gpu?.dispose()
   gpu=undefined
@@ -259,6 +271,7 @@ async function boot(){
     const next=await owner(await response.arrayBuffer())
     if(id!==generation)return
     game=next
+    world.attach(game)
     input[6]=0
     clear()
     gpu=renderer(gl,game.frame(input,0,1),bench)

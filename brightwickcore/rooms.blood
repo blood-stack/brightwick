@@ -1,0 +1,58 @@
+namespace brightwickcore
+
+pub fn set_room(mut g: Game, room: i32) {
+    assert room >= 0 && room <= 2
+    g.furniture = [false; 63]
+    if room == g.room { return }
+    let i = g.player.to_u64()
+    if g.room == 0 {
+        g.doorway = g.now[i]
+        g.outdoor_angle = g.angle
+    }
+    g.room = room
+    g.now[i] = if room == 0 { g.doorway } else { Pose { x:0.0,z:2.85,yaw:3.14159265 } }
+    g.angle = if room == 0 { g.outdoor_angle } else { 0.0 }
+    g.speed = 0.0
+    g.prev = g.now
+    g.old_angle = g.angle
+    g.focus = point(g.now[i])
+    g.old_focus = g.focus
+}
+
+pub fn placeable(room: i32, x: i32, z: i32) -> bool {
+    let p = math.Vec2.new(x.to_f32(),z.to_f32())
+    if room == 0 {
+        if p.x.abs() > 11.0 || p.y.abs() > 11.0 || !clear(p,0.46) { return false }
+        for door in [-7.0f32,0.0,7.0] {
+            if (p.x-door).abs() < 1.5 && z <= (if door == 0.0 { -4 } else { -3 }) { return false }
+        }
+        return true
+    }
+    if room != 2 || p.x.abs() > 4.0 || p.y.abs() > 3.0 { return false }
+    // Protect the entry mat, central aisle, kitchen approach and rear fixtures.
+    x != 0 && !(p.x.abs() <= 1.0 && z >= 2) && !(x < 0 && z <= -2) && z != -3
+}
+
+pub fn furnish(mut g: Game, x: i32, z: i32) {
+    if placeable(g.room,x,z) && g.room == 2 {
+        g.furniture[((z+3)*9+x+4).to_u64()] = true
+    }
+}
+
+fn room_clear(g: Game, p: math.Vec2) -> bool {
+    let r = 0.35f32
+    if p.x.abs() > 4.95-r || p.y.abs() > 3.95-r { return false }
+    if g.room == 1 {
+        for x in [-2.0f32,0.0,2.0] {
+            for z in [-2.0f32,0.0] {
+                if !outside(p,r,x,z,0.44,0.40) { return false }
+            }
+        }
+        return outside(p,r,0.0,-3.65,4.75,0.32)
+    }
+    if !outside(p,r,-3.0,-3.25,1.7,0.66) || !outside(p,r,3.0,-3.28,1.45,0.57) { return false }
+    for i in 0u64..63u64 {
+        if g.furniture[i] && !outside(p,r,(i%9).to_f32()-4.0,(i/9).to_f32()-3.0,0.41,0.41) { return false }
+    }
+    true
+}

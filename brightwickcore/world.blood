@@ -199,6 +199,10 @@ priv fn cottage(mut m: Mesh, x: f32, z: f32, plaster: u32, paint: u32) {
             part(mut m,8,px+side*0.3,-0.045,face+0.62+t*6.85+side*0.066,0.57,0.096,0.42,0.0,t*8.0,0.0,shade,22)
         }
     }
+    if x == -7.0 {
+        conservatory(mut m,x,z)
+        return
+    }
     let beam: u32 = 0x734532
     part(mut m,0,x,1.34,z,4.42,2.7,3.7,0.0,0.0,0.0,plaster,16)
     block_world(mut m,x,0.17,z,4.47,0.35,3.76,0x968475)
@@ -303,34 +307,6 @@ priv fn holiday_tree(mut m: Mesh) {
             part(mut m,5,x+side*0.08,h+0.055,z,0.22,0.105,0.11,0.0,0.0,side*0.4,wrap,0)
         }
     }
-}
-
-priv fn village_pond(mut m: Mesh) {
-    part(mut m,2,6.0,0.004,3.0,5.0,0.04,5.0,0.0,0.0,0.0,0x367f93,5)
-    for j in 0..28 {
-        let a = j.to_f32()*0.2244
-        let x = 6.0+2.4*std.f32.sin(a)
-        let z = 3.0+2.4*std.f32.cos(a)
-        part(mut m,5,x,0.04,z,0.86,0.43,0.57,0.0,a,0.0,0x928886,0)
-        drift(mut m,x,0.18,z,0.71,0.2,0.43)
-    }
-    for i in 0..7 {
-        let a = i.to_f32()*2.4
-        let r = 0.84+(i%3).to_f32()*0.47
-        let x = 6.0+r*std.f32.sin(a)
-        let z = 3.0+r*std.f32.cos(a)
-        part(mut m,2,x,0.046,z,0.65,0.034,0.54,0.0,a,0.0,0x418a72,0)
-        for j in 0..8 {
-            let b = j.to_f32()*0.7854
-            part(mut m,5,x+0.1*std.f32.sin(b),0.14,z+0.1*std.f32.cos(b),0.13,0.12,0.29,-0.56,b,0.0,0xf9b6de,0)
-        }
-        part(mut m,5,x,0.16,z,0.14,0.13,0.14,0.0,0.0,0.0,0xffc34b,0)
-    }
-    part(mut m,2,4.18,0.44,3.8,0.38,0.9,0.38,0.0,0.0,0.0,0x925c39,0)
-    for y in [0.52f32,0.58,0.64] {
-        part(mut m,2,4.18,y,3.8,0.44,0.058,0.44,0.0,0.0,0.0,0xe5b977,0)
-    }
-    drift(mut m,4.18,0.9,3.8,0.44,0.13,0.44)
 }
 
 priv fn plaza(mut m: Mesh) {

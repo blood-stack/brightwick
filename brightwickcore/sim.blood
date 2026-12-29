@@ -17,8 +17,13 @@ pub struct Game {
     visit: [i32; 2] = [0, 0]
     route: [i32; 2] = [0, 0]
     speed: f32 = 0.0
-    waypoint: i32 = 0
-    pause: i32 = 0
+    pub player: i32 = 0
+    pub room: i32 = 0
+    doorway: Pose = Pose { x:0.0,z:0.0 }
+    outdoor_angle: f32 = 0.0
+    furniture: [bool; 63] = [false; 63]
+    waypoint: [i32; 2] = [4, 0]
+    pause: [i32; 2] = [0, 0]
     angle: f32 = 0.0
     old_angle: f32 = 0.0
     focus: math.Vec2
@@ -35,10 +40,23 @@ pub fn start() -> Game {
     Game { now: actors, prev: actors, focus, old_focus: focus }
 }
 
+pub fn select_player(mut g: Game, id: i32) {
+    assert id >= 0 && id < 4
+    if g.room != 0 {
+        let visitor = g.now[g.player.to_u64()]
+        g.now[g.player.to_u64()] = g.now[id.to_u64()]
+        g.now[id.to_u64()] = visitor
+        g.prev = g.now
+    }
+    g.player = id
+    g.speed = 0.0
+    g.spawn_pause = 0
+}
+
 fn point(p: Pose) -> math.Vec2 { math.Vec2.new(p.x, p.z) }
 fn radius(id: i32) -> f32 { if id < 2 { 0.35 } else { 0.27 } }
 
-priv fn outside(p: math.Vec2, r: f32, x: f32, z: f32, w: f32, d: f32) -> bool {
+fn outside(p: math.Vec2, r: f32, x: f32, z: f32, w: f32, d: f32) -> bool {
     let delta = p.sub(math.Vec2.new(x, z)).abs().sub(math.Vec2.new(w, d)).max(math.Vec2.ZERO)
     delta.length_sq() >= r*r
 }
@@ -62,6 +80,7 @@ fn stop(i: i32) -> math.Vec2 {
 }
 
 priv fn legal(g: Game, id: i32, p: math.Vec2) -> bool {
+    if g.room != 0 { return room_clear(g,p) }
     let r = radius(id)
     if !clear(p, r) { return false }
     let i: i32 = 0
@@ -97,7 +116,7 @@ priv fn move_actor(mut g: Game, id: i32, delta: math.Vec2) {
     let yaw = a.yaw
     let swing = a.swing * 0.65
     if step.length_sq() > 0.00000001 {
-        g.snow.center = pushed_snow(g, id, q)
+        if g.room == 0 { g.snow.center = pushed_snow(g, id, q) }
         yaw = wrap(yaw + wrap(std.f32.atan2(step.x, step.y) - yaw) * 0.36)
         g.phase[id.to_u64()] = wrap(g.phase[id.to_u64()] + step.length() * (if id < 2 { 5.0 } else { 8.0 }))
         swing = std.f32.sin(g.phase[id.to_u64()]) * 0.48
@@ -105,28 +124,29 @@ priv fn move_actor(mut g: Game, id: i32, delta: math.Vec2) {
     g.now[id.to_u64()] = Pose { x: q.x, z: q.y, yaw, swing }
 }
 
-priv fn patrol(mut g: Game) {
-    let p = point(g.now[1])
-    let away = p.sub(point(g.now[0]))
-    let d = stop(g.waypoint).sub(p)
+priv fn patrol(mut g: Game, id: i32) {
+    let i = id.to_u64()
+    let p = point(g.now[i])
+    let away = p.sub(point(g.now[g.player.to_u64()]))
+    let d = stop(g.waypoint[i]).sub(p)
     let step = math.Vec2.ZERO
-    // Give Kevin time to talk when he walks up, without stopping an idle patrol.
-    if away.length_sq() < 2.5*2.5 && away.length_sq() < p.distance_sq(point(g.prev[0])) {
-        g.pause = 150
+    // Give the player time to talk when they walk up, without stopping an idle patrol.
+    if away.length_sq() < 2.5*2.5 && away.length_sq() < p.distance_sq(point(g.prev[g.player.to_u64()])) {
+        g.pause[i] = 150
     }
     if away.length_sq() < 1.0 {
         step = away.normalize_or_zero().scale(1.35/60.0)
-    } else if g.pause > 0 {
-        g.pause -= 1
+    } else if g.pause[i] > 0 {
+        g.pause[i] -= 1
     } else if d.length_sq() <= 0.0225*0.0225 {
         step = d
-        g.waypoint = (g.waypoint + 1)%6
-        g.pause = 105
+        g.waypoint[i] = (g.waypoint[i] + 1)%6
+        g.pause[i] = 105
     } else {
         step = d.normalize_or_zero().scale(1.35/60.0)
     }
     if away.length_sq() >= 1.0 && away.add(step).length_sq() < 1.0 { step = math.Vec2.ZERO }
-    move_actor(mut g, 1, step)
+    move_actor(mut g, id, step)
 }
 
 priv fn rotate(v: math.Vec2, a: f32) -> math.Vec2 {
@@ -137,9 +157,9 @@ priv fn rotate(v: math.Vec2, a: f32) -> math.Vec2 {
 priv fn wander(mut g: Game, id: i32) {
     let index = (id-2).to_u64()
     let p = point(g.now[id.to_u64()])
-    let k = point(g.now[0])
+    let k = point(g.now[g.player.to_u64()])
     let gap = k.distance(p)
-    let closing = gap < point(g.prev[0]).distance(p)
+    let closing = gap < point(g.prev[g.player.to_u64()]).distance(p)
     let nearby = gap < 1.25
     let stride: f32 = (if id == 2 { 0.55 } else { 0.65 }) / 60.0
     if nearby && closing {
@@ -149,8 +169,8 @@ priv fn wander(mut g: Game, id: i32) {
     if g.visit[index] > 0 && nearby {
         g.visit[index] -= 1
         if closing && gap < 1.2 {
-            // Leave Kevin a path through the group.
-            let forward = k.sub(point(g.prev[0])).normalize_or_zero()
+            // Leave the player a path through the group.
+            let forward = k.sub(point(g.prev[g.player.to_u64()])).normalize_or_zero()
             let side = math.Vec2.new(forward.y, -forward.x)
             step = side.scale(if p.sub(k).dot(side) > 0.0 { stride } else { -stride })
         } else if gap > 0.95 {
@@ -187,18 +207,21 @@ pub fn tick(mut g: Game, x: f32, z: f32, jog: bool, orbit: f32) {
     let target = std.f32.min(1.0, input.length()) * speed
     g.speed = std.f32.min(g.speed + 0.64, target)
     let motion = rotate(input.normalize_or_zero().scale(g.speed / 60.0), g.angle)
-    move_actor(mut g, 0, motion)
-    patrol(mut g)
-    if g.speed > 0.0 { g.spawn_pause = 0 }
-    if g.spawn_pause > 0 {
-        g.spawn_pause -= 1
-    } else {
-        wander(mut g, 2)
-        wander(mut g, 3)
+    move_actor(mut g, g.player, motion)
+    if g.room == 0 {
+        if g.player != 0 { patrol(mut g, 0) }
+        if g.player != 1 { patrol(mut g, 1) }
+        if g.speed > 0.0 { g.spawn_pause = 0 }
+        if g.spawn_pause > 0 {
+            g.spawn_pause -= 1
+        } else {
+            if g.player != 2 { wander(mut g, 2) }
+            if g.player != 3 { wander(mut g, 3) }
+        }
+        roll(mut g)
     }
-    roll(mut g)
     g.old_focus = g.focus
-    g.focus = g.focus.lerp(point(g.now[0]), 0.115)
+    g.focus = g.focus.lerp(point(g.now[g.player.to_u64()]), 0.115)
 }
 
 pub fn pose(g: Game, id: i32, alpha: f32) -> Pose {
@@ -216,7 +239,7 @@ pub fn camera(g: Game, alpha: f32, aspect: f32, zoom: f32) -> [f32; 16] {
 // Stage the pair on a render-only copy, preserving the player's orbit.
 pub fn conversation(mut g: Game, speaker: i32, aspect: f32, zoom: f32, blend: f32) -> [f32; 16] {
     let (s,c) = std.f32.sin_cos(g.angle)
-    let player = point(g.now[0])
+    let player = point(g.now[g.player.to_u64()])
     let other = point(g.now[speaker.to_u64()])
     let center = player.lerp(other, 0.5)
     let right = math.Vec2.new(c,-s)
@@ -224,8 +247,8 @@ pub fn conversation(mut g: Game, speaker: i32, aspect: f32, zoom: f32, blend: f3
     g.focus = g.focus.lerp(center, blend)
     for id in 0i32..4i32 {
         let p = g.now[id.to_u64()]
-        if id == 0 || id == speaker {
-            let side = if id == 0 { -facing } else { facing }
+        if id == g.player || id == speaker {
+            let side = if id == g.player { -facing } else { facing }
             let dest = center.add(right.scale(side*0.56))
             let pos = point(p).lerp(dest, blend)
             p.x = pos.x
@@ -247,6 +270,19 @@ priv fn view_matrix(g: Game, alpha: f32, aspect: f32, zoom: f32, blend: f32) -> 
     let p = g.old_focus.lerp(g.focus, alpha)
     let (s, c) = std.f32.sin_cos(angle)
     let wide = std.f32.min(1.0,std.f32.max(0.0,(zoom-0.3)/1.5))
+    if g.room != 0 {
+        let middle = p.scale(std.f32.max(0.18,1.0-zoom*0.64))
+        let center = math.Vec3.new(middle.x,0.82,middle.y)
+        let eye = center.add(math.Vec3.new(12.0*s,10.6,12.0*c))
+        let view = math.Mat4.look_at_rh(eye,center,math.Vec3.Y)
+        let w = std.f32.max(4.55,4.1*aspect)*std.f32.max(0.58,std.f32.min(1.45,zoom))/1.16
+        let h = w/aspect
+        let m = math.Mat4.orthographic_rh_no(-w,w,-h,h,0.1,64.0).mul(view)
+        return [m.x_axis.x,m.x_axis.y,m.x_axis.z,m.x_axis.w,
+                m.y_axis.x,m.y_axis.y,m.y_axis.z,m.y_axis.w,
+                m.z_axis.x,m.z_axis.y,m.z_axis.z,m.z_axis.w,
+                m.w_axis.x,m.w_axis.y,m.w_axis.z,m.w_axis.w]
+    }
     let center = math.Vec3.new(p.x, 0.92 + wide*3.5*(1.0-blend) + 0.14*blend, p.y)
     let eye = center.add(math.Vec3.new(16.0*s, 3.5+wide*9.0*(1.0-blend), 16.0*c))
     let view = math.Mat4.look_at_rh(eye, center, math.Vec3.Y)

@@ -7,9 +7,9 @@ Build a playable winter village in Blood, WebAssembly and WebGL2. Choose any of 
 - [x] Inspect main at f8cc98b, the existing web runtime, renderer, 32-group ABI, simulation, lessons, graphics plan and deployment contract. Keep the upgrade checkout and all existing untracked references intact.
 - [x] Check the baseline and publish the six assignments locally with the [worker prompt](../prompts/village-expansion.md).
 - [x] Establish shared state, controls, scenery and save contracts before independent work.
-- [ ] Exercise each MVP, then improve accepted features with the same workers.
-- [ ] Integrate walkable rooms, collision, player routing, camera, saved scenery and shadows.
-- [ ] Verify every character and loop, regressions, layouts and performance. Refresh instructions and the release module.
+- [x] Exercise each MVP, then improve accepted features with the same workers.
+- [x] Integrate walkable rooms, collision, player routing, camera, saved scenery and shadows.
+- [x] Verify every character and loop, regressions, layouts and performance. Refresh instructions and the release module.
 - [ ] Reserve 07:30–08:00 Toronto time on December 29 for the final integration checks and one production release. Confirm the remote SHA and live bytes.
 
 The coordinator owns all shared files and production delivery. Use the six named worktrees only. Keep branch commits local until the integrated release. No external art, copied games, new engine, account or server-side save. No changes to the separate 0.0.26 migration. Use the pinned 0.0.25 toolchain throughout.
@@ -91,3 +91,5 @@ The approved references were checked on GitHub. Use original implementations thr
 The initial compiler picked up a separate upgrade. With Blood 0.0.25 on PATH, check, 84 release tests, build, all six Node checks and the Vercel dry run exited 0. The 30,000-tick run reported 63,106 vertices, 199,650 indices and 98,720 full-scene triangles. GitHub and Vercel both identify the current repository and main branch. The plan and prompt commit precedes implementation.
 
 The shared contract commit adds validated version-one storage, floor projection and location prompts. `node tests/village-state.mjs` exited 1 with the missing module, then 0. The test covers an untouched future version, malformed input, storage failure and a tilted camera. The six workers can now start.
+
+On December 28 the captain asked for the production release ahead of the reserved window. Blood 0.0.25 check exited 0, release tests ran 89/89, the Wasm rebuild and all eight village Node checks exited 0, and the Vercel dry run verified the release. `scripts/village-chrome.cjs` passed walker switching, path edits, the conservatory and cooking on desktop, portrait and landscape with hardware WebGL2 on the GTX 1070. Fishing and decorating rely on their focused Node checks plus the integrated village check.

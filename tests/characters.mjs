@@ -55,12 +55,12 @@ function byClass(root,name){
 }
 function artOf(seat){
   const portrait=elements(seat).find(el=>el.className==='portrait')
-  return portrait?.innerHTML??''
+  return portrait.children[0]?.dataset.actor
 }
 function mount({actor=0,state}={}){
   const {root}=makeRoot()
   const calls={choose:[],save:0,close:0}
-  const ctx={root,actor,state,choose(id){calls.choose.push(id)},save(){calls.save++;return true},close(){calls.close++}}
+  const ctx={root,actor,state,portrait(id,canvas){assert.equal(canvas.tagName,'CANVAS');canvas.dataset.actor=id},choose(id){calls.choose.push(id)},save(){calls.save++;return true},close(){calls.close++}}
   const activity=open(ctx)
   return {root,ctx,activity,calls}
 }
@@ -96,10 +96,10 @@ assert.equal(byClass(first.root,'walk').length,1)
 assert.equal(byClass(first.root,'medallion').length,1)
 assert.equal(byClass(first.root,'beacon').length,1)
 assert.deepEqual(seats.map(seat=>seat.dataset.id),['0','1','2','3'])
-assert.equal(new Set(seats.map(artOf)).size,4,'all four choices are illustrated distinctly')
+assert.deepEqual(seats.map(artOf),[0,1,2,3],'all choices render their in-game actor')
+assert.equal(byClass(first.root,'medallion')[0].children[0]?.dataset.actor,0)
 for(const [id,seat] of seats.entries()){
-  assert.ok(artOf(seat).includes('<svg'),'seat '+id+' has original art')
-  assert.ok(!artOf(seat).includes('<span'),'seat art avoids globally positioned spans')
+  assert.equal(artOf(seat),id)
   assert.equal(seat.type,'button')
   assert.equal(seat.getAttribute('aria-label'),'Walk as '+cast[id].name)
   assert.equal(seat.getAttribute('aria-pressed'),String(id===0))

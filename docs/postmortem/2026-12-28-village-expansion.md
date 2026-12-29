@@ -1,0 +1,37 @@
+# Brightwick village expansion checks
+
+This record tracks build and preview issues during the village expansion, along with the checks that establish recovery.
+
+## Compiler selection
+
+The baseline on December 28 stopped at dependency validation. Blood 0.0.26 expected a different math ref from the v0.0.25 entry in package.lock. Check exited 1, release tests 2 and build 3. The existing release fingerprint passed. No game sources or dependency pins had changed.
+
+The postmortem search for “Blood package.lock math ref pin version mismatch” returned unrelated benchmark guidance. The README and the installed toolchains point to 0.0.25. Next, retry in a shell scoped to that version and keep the separate upgrade checkout intact.
+
+Blood 0.0.25 passed all 84 release tests, the Wasm build, six Node checks and release fingerprint. Use the project compiler on PATH before running the preview or tests. Leave the global default and package.lock unchanged.
+
+## Integration checks
+
+A first patrol check passed 85 tests and refused one. The existing test read the old scalar pause timer after the implementation split the two human timers. Read Helen's timer at her stable index, keeping the route and pause assertions. The earlier version pin and this migration have different causes.
+
+The search for “blood refused type_mismatch scalar array” found no Blood-specific remedy. The migrated Helen assertion and all 86 native tests passed. The new Wasm test passed with all four actors.
+
+## Configuration delivery
+
+A scoped dry run rejected the live .agents path. The sync list uses the tracked dot_agents path. Refreshing that path succeeded and both live instruction symlinks and the managed reference matched. The unrelated audit baseline already reported a stale gh-publish cost, instruction size overruns and 27 catalog differences.
+
+A local delivery copy stopped at “Invalid cross-device link” between the repository and temporary storage. The original checkout contains unrelated work and must stay intact. Use an independent clean copy without hard links to rebase and push only the scoped commit.
+
+The “git clone invalid cross-device link” lookup found local-git-index-same-filesystem-publish. This was a clone hard link rather than index replacement. A clean --no-hardlinks copy rebased, passed the scoped test and trigger gate and pushed 1b225d7b. The delivery checkout and GitHub matched without altering unrelated work.
+
+## Browser checks
+
+The default browser automation session showed the WebGL2 fallback on the first preview. Check with the project's dedicated GPU-enabled Google Chrome runner before diagnosing the game.
+
+The WebGL2 lookup and the existing preview-webgl report distinguish a headless bridge from the dedicated browser runner. The latter confirmed hardware rendering on the GTX 1070. The initial command-owned baseline server later exited 143. Use dedicated terminal sessions for the feature ports and independently verify the three URLs again before each notification.
+
+The initial paving state test passed, but the screenshot showed no cursor. The new Chrome assertion reproduced a null bounding box. The SVG retained its hidden attribute and the portrait dock also covered the active cell. The “SVG hidden preview element viewport clipping” lookup found no direct guidance. Toggle the attribute explicitly and frame the active grid away from the dock. The first frame after edits also briefly drew usually culled pines. Retain the full initial shadow transforms separately from normal frame culling.
+
+## Timing and touch
+
+The first cooking pass completed on desktop and portrait. On a short landscape layout the tap on the hot band left no saved meal. A test that only checks the meter would not have caught this. Inspect the initial screen, clipping, event timing and the saved result before accepting this build.

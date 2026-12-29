@@ -28,6 +28,8 @@ export function cameraZoom() {
   }
 }
 
+const kinds = ['','path','sprout','bloom','vegetable','chair','table','lamp','vase']
+
 export async function owner(bytes) {
   const {instance:{exports:e}} = await WebAssembly.instantiate(bytes)
   e.__wasm_call_ctors?.()
@@ -37,18 +39,44 @@ export async function owner(bytes) {
   const header = new Uint32Array(e.memory.buffer,base,16).slice()
   const [version,input,actor,camera,vertex,nv,index,ni,scene,groups,instances,capacity] = header
   if (version !== 1 || groups !== 32 || !nv || !ni || ni%3) throw Error('Invalid courtyard layout')
-  let tracks
+  let tracks, room=0, player=0, revision=0
+  const props = base + e.capacity() - 160*20
+  function allowed(place,x,z) {
+    return Number.isInteger(x) && Number.isInteger(z) && Math.abs(x)<=11 && Math.abs(z)<=11 &&
+      Boolean(e.placeable(place,x,z))
+  }
+  function arrange(place, items) {
+    if (![0,1,2].includes(place)) throw Error('Unknown village room')
+    const rows = new Int32Array(e.memory.buffer,props,160*5)
+    let n=0
+    for (const {kind,x,z,turn=0,color=0xffffff} of items) {
+      if (!Number.isInteger(x) || !Number.isInteger(z) || Math.abs(x)>11 || Math.abs(z)>11) continue
+      rows.set([kinds.indexOf(kind),x,z,turn,color],n*5)
+      if (++n===160) break
+    }
+    e.arrange(base,place,n)
+    if (room!==place) tracks=undefined
+    room=place
+    revision++
+  }
   function views() {
     const b = e.memory.buffer
     const used = new Uint32Array(b,base+56,1)[0]
     if (used > capacity) throw Error('Instance count exceeds allocation')
     const [path,count] = new Uint32Array(b,base+224,2)
-    return {snowTrail:new Float32Array(b,path,count*3), actors:new Float32Array(b,actor,16), camera:new Float32Array(b,camera,16),
-      vertices:new Uint8Array(b,vertex,nv*36), indices:new Uint32Array(b,index,ni),
+    const counts = new Uint32Array(b,base+20,3)
+    return {room,player,revision,snowTrail:new Float32Array(b,path,count*3), actors:new Float32Array(b,actor,16), camera:new Float32Array(b,camera,16),
+      vertices:new Uint8Array(b,vertex,counts[0]*36), indices:new Uint32Array(b,index,counts[2]),
       scene:new Uint32Array(b,scene,groups*4), instances:new Float32Array(b,instances,used*16)}
   }
   return {
-    reset() { e.reset(base); tracks = undefined },
+    arrange, allowed,
+    reset() { e.reset(base); tracks = undefined; if (player) e.select_player(base,player); arrange(0,[]) },
+    select(id) {
+      if (![0,1,2,3].includes(id)) throw Error('Unknown walker')
+      if (id !== player) e.select_player(base,id)
+      player = id
+    },
     frame(values,ticks,alpha) {
       new Float32Array(e.memory.buffer,input,6).set(values.slice(0,6))
       new Int32Array(e.memory.buffer,input+24,1)[0] = values[6]
@@ -56,7 +84,7 @@ export async function owner(bytes) {
       new Int32Array(e.memory.buffer,base+60,1)[0] = values[8] ?? 0
       e.frame(base,ticks,alpha)
       const data = views()
-      if (values[7] > 0) tracks = undefined
+      if (room || values[7] > 0) tracks = undefined
       else if (values[7] < 0) return data
       else data.footprints = (tracks ??= footprints())(data.actors,ticks)
       return data
@@ -72,14 +100,14 @@ export function stickVector(x,z,radius) {
 }
 
 // Let everyone in reach speak before repeating.
-export function nearbySpeaker(actors, greeted, current = 0) {
-  let nearest = 0, limit = 2.5
-  for (let id = 1; id <= 3; id++) {
-    if (greeted & (1 << id)) continue
-    const x = actors[id*4] - actors[0], z = actors[id*4+1] - actors[1]
+export function nearbySpeaker(actors, greeted, current = 0, player = 0) {
+  let nearest = player, limit = 2.5
+  for (let id = 0; id <= 3; id++) {
+    if (id === player || greeted & (1 << id)) continue
+    const x = actors[id*4] - actors[player*4], z = actors[id*4+1] - actors[player*4+1]
     const gap = Math.hypot(x,z)
     if (gap >= 2.5) continue
-    // Keep a close tie from changing the name as Kevin stops to tap.
+    // Keep a close tie from changing the name as the player stops to tap.
     const distance = id === current ? gap - 0.15 : gap
     if (distance < limit) {
       nearest = id

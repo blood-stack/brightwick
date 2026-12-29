@@ -1,7 +1,7 @@
 namespace brightwicknative
 
 // The host owns one aligned allocation for the lifetime of this instance.
-priv const MATERIAL_COUNT: u32 = 23
+priv const MATERIAL_COUNT: u32 = 24
 priv const MATERIAL: u32 = 256
 priv const SCENE: u32 = 352
 priv const STATE: u32 = 1024
@@ -11,9 +11,11 @@ priv const LIMIT: u32 = 2048
 priv const VERTICES: u32 = INSTANCES + LIMIT * 64
 priv const INDICES: u32 = VERTICES + 250000 * 36
 
+priv const PROPS: u32 = INDICES + 600000 * 4
+
 @export("version") pub fn version() -> i32 { 1 }
 @export("stride") pub fn stride() -> i32 { std.mem.size_of<brightwickcore.Vertex>().to_i32() }
-@export("capacity") pub fn capacity() -> u32 { INDICES + 600000 * 4 }
+@export("capacity") pub fn capacity() -> u32 { PROPS + 160 * 20 }
 
 priv fn ptr<T>(base: u32, offset: u32) -> std.ffi.MutPtr<T> needs { std.Unsafe } {
     std.ffi.MutPtr.from_raw<T>((base + offset).to_u64())
@@ -22,6 +24,15 @@ priv fn ptr<T>(base: u32, offset: u32) -> std.ffi.MutPtr<T> needs { std.Unsafe }
 @export("reset") pub fn reset(base: u32) {
     provide { std.Unsafe } {
         ptr<brightwickcore.Game>(base, STATE).write(brightwickcore.start())
+    }
+}
+
+@export("select_player") pub fn select_player(base: u32, id: i32) {
+    provide { std.Unsafe } {
+        let state = ptr<brightwickcore.Game>(base, STATE)
+        let g = state.read()
+        brightwickcore.select_player(mut g,id)
+        state.write(g)
     }
 }
 
@@ -38,6 +49,9 @@ priv fn ptr<T>(base: u32, offset: u32) -> std.ffi.MutPtr<T> needs { std.Unsafe }
             scene.write_at(group.to_u64()*4+1, (m.indices.len()-first).to_u32())
         }
         assert m.vertices.len() <= 250000 && m.indices.len() <= 600000
+        ptr<u32>(base,232).write(m.vertices.len().to_u32())
+        ptr<u32>(base,236).write(m.indices.len().to_u32())
+        ptr<u32>(base,240).write(scene.read_at(1))
         let vertices = ptr<brightwickcore.Vertex>(base, VERTICES)
         for i in 0u64..m.vertices.len() { vertices.write_at(i, m.vertices[i]) }
         let indices = ptr<u32>(base, INDICES)
@@ -48,6 +62,56 @@ priv fn ptr<T>(base: u32, offset: u32) -> std.ffi.MutPtr<T> needs { std.Unsafe }
         for i in 0u64..MATERIAL_COUNT.to_u64() { ptr<u32>(base, MATERIAL).write_at(i, i.to_u32()) }
         ptr<brightwickcore.Game>(base, STATE).write(brightwickcore.start())
         base
+    }
+}
+
+// The host writes five signed words per prop into the end of the allocation.
+@export("placeable") pub fn placeable(room: i32, x: i32, z: i32) -> i32 {
+    if brightwickcore.placeable(room,x,z) { 1 } else { 0 }
+}
+
+@export("arrange") pub fn arrange(base: u32, room: i32, count: i32) {
+    assert count >= 0 && count <= 160
+    provide { std.Unsafe } {
+        let state = ptr<brightwickcore.Game>(base,STATE)
+        let g = state.read()
+        brightwickcore.set_room(mut g,room)
+        let props = ptr<[i32;5]>(base,PROPS)
+        let m = brightwickcore.mesh()
+        if room != 0 { brightwickcore.interior(mut m,room) }
+        for i in 0i32..count {
+            let item = props.read_at(i.to_u64())
+            let k = item[0]
+            let x = item[1]
+            let z = item[2]
+            if room == 1 {
+                if i >= 6 || k < 2 || k > 4 || (x != -2 && x != 0 && x != 2) || (z != -2 && z != 0) { continue }
+            } else {
+                if !brightwickcore.placeable(room,x,z) { continue }
+                if room == 0 {
+                    if k != 1 { continue }
+                    if m.indices.len() == 0 { brightwickcore.world(mut m,0) }
+                } else {
+                    if i >= 24 || k < 5 || k > 8 { continue }
+                    brightwickcore.furnish(mut g,x,z)
+                }
+            }
+            brightwickcore.furniture(mut m,k,x.to_f32(),z.to_f32(),item[3]%4,item[4].to_u32() & 0xffffff)
+        }
+        state.write(g)
+        let nv = ptr<u32>(base,232).read()
+        let ni = ptr<u32>(base,236).read()
+        let scene = ptr<u32>(base,SCENE)
+        assert m.vertices.len()+nv.to_u64() <= 250000 && m.indices.len()+ni.to_u64() <= 600000
+        let vertices = ptr<brightwickcore.Vertex>(base,VERTICES)
+        let indices = ptr<u32>(base,INDICES)
+        for i in 0u64..m.vertices.len() { vertices.write_at(nv.to_u64()+i,m.vertices[i]) }
+        for i in 0u64..m.indices.len() { indices.write_at(ni.to_u64()+i,nv+m.indices[i]) }
+        let original = m.indices.len() == 0
+        scene.write_at(0,if original { 0 } else { ni })
+        scene.write_at(1,if original { ptr<u32>(base,240).read() } else { m.indices.len().to_u32() })
+        ptr<u32>(base,20).write(nv+m.vertices.len().to_u32())
+        ptr<u32>(base,28).write(ni+m.indices.len().to_u32())
     }
 }
 
@@ -101,16 +165,16 @@ priv fn visible(v: [f32; 16], t: [f32; 16]) -> bool {
         }
         state.write(g)
         let portrait = ptr<i32>(base, 92).read()
-        let chat = portrait < 0 && portrait >= -3
+        let chat = portrait < 0 && portrait >= -4
         ptr<u32>(base,224).write(base+TRAIL)
-        ptr<u32>(base,228).write(if portrait == 0 { g.picked.to_u32() } else { 0 })
+        ptr<u32>(base,228).write(if portrait == 0 && g.room == 0 { g.picked.to_u32() } else { 0 })
         let trail = ptr<[f32;3]>(base,TRAIL)
         for i in 0u64..g.picked {
             let mark = g.trail[i]
             trail.write_at(i,[mark.x,mark.y,mark.z])
         }
         let camera = if chat {
-            brightwickcore.conversation(mut g, -portrait, input.read_at(4), input.read_at(5), alpha)
+            brightwickcore.conversation(mut g, (-portrait)%4, input.read_at(4), input.read_at(5), alpha)
         } else {
             brightwickcore.camera(g, alpha, input.read_at(4), input.read_at(5))
         }
@@ -137,6 +201,7 @@ priv fn visible(v: [f32; 16], t: [f32; 16]) -> bool {
             let first = n
             if group < 8 {
                 for i in 0i32..brightwickcore.count(group) {
+                    if g.room != 0 && group != 0 { break }
                     if group == 5 && portrait != 0 && !first_frame { continue }
                     let t = if group == 5 { ball } else { brightwickcore.placement(group, i) }
                     if !first_frame && group != 0 && group != 5 && !visible(camera, t) { continue }
@@ -150,13 +215,14 @@ priv fn visible(v: [f32; 16], t: [f32; 16]) -> bool {
                 }
                 if group == 6 {
                     for id in 0i32..4i32 {
+                        if g.room != 0 && id != g.player { continue }
                         let p = actors.read_at(id.to_u64())
                         let r = if id < 2 { 0.92f32 } else { 0.72f32 }
                         assert n < LIMIT.to_u64()
                         matrices.write_at(n,[r,0.0,0.0,0.0, 0.0,1.0,0.0,0.0, 0.0,0.0,r,0.0, p[0],0.0,p[1],1.0])
                         n += 1
                     }
-                    if portrait == 0 || first_frame {
+                    if g.room == 0 && (portrait == 0 || first_frame) {
                         assert n < LIMIT.to_u64()
                         let r = ball[13]*0.85/0.32
                         matrices.write_at(n,[r,0.0,0.0,0.0, 0.0,1.0,0.0,0.0, 0.0,0.0,r,0.0, ball[12],0.0,ball[14],1.0])

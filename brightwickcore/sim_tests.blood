@@ -128,12 +128,12 @@ test "sim Helen completes six pauses" {
     let i: i32 = 0
     while i < 6 {
         let n: i32 = 0
-        while g.pause == 0 && n < 700 {
+        while g.pause[1] == 0 && n < 700 {
             advance(mut g, 0.0, false, 1)
             n += 1
         }
-        assert point(g.now[1]).distance(stop(i)) < 0.03 && g.pause > 0
-        advance(mut g, 0.0, false, g.pause)
+        assert point(g.now[1]).distance(stop(i)) < 0.03 && g.pause[1] > 0
+        advance(mut g, 0.0, false, g.pause[1])
         assert point(g.now[1]) == point(g.prev[1])
         i += 1
     }

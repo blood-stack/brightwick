@@ -2,7 +2,9 @@
 
 [Play Brightwick](https://brightwick-hp.vercel.app/) · Explore a snowy courtyard in a 3D browser game built with Blood.
 
-Walk through the village as Kevin, push a snowball past the pond and stop to chat with Helen, Harry Pawter or Filippe. Follow their footprints before they fade in six seconds, or zoom in to see both tips of Filippe’s tail lift as he waddles.
+Walk through the village as Kevin, Helen, Filippe or Harry, push a snowball past the pond and stop to chat with the companions. Follow their footprints before they fade in six seconds, or zoom in to see both tips of Filippe’s tail lift as he waddles.
+
+Enter the glass conservatory to grow flowers, cook a timed meal at the stove, fish at the winter pond, furnish the house and lay coloured paths across the courtyard. Your walker, bag and edits persist across reloads when browser storage is available.
 
 [![Kevin and his companions by the decorated tree, cottages and pond](assets/courtyard.jpg)](https://brightwick-hp.vercel.app/)
 
@@ -32,7 +34,11 @@ The server listens on all interfaces by default. Use the Wi-Fi link on the same 
 |---|---|---|
 | Move | WASD or arrows | Drag the stick |
 | Jog | Hold Shift | Push to the outer edge |
-| Talk | Tap E within 2.5 m of Helen, Harry or Filippe | Tap on or just outside the round chat button |
+| Swap walker | C | Tap your name |
+| Activity | F near a door, pot, stove or the pond | Tap the prompt |
+| Paths or furniture | P | Tap Paths |
+| Leave a room | G or walk back through the door | Tap Exit |
+| Talk | Tap E within 2.5 m of a companion | Tap on or just outside the round chat button |
 | Orbit | Hold Q or E, or drag | Drag the scene |
 | Zoom | Scroll down to zoom in, up to zoom out, or use + / − | Tap + / − |
 | Toggle names | L | Speech bubble |
@@ -47,13 +53,13 @@ Walk diagonally down and right from spawn with S + D or the stick to push the sn
 
 ![Filippe greets Kevin beside the presents under the tree](assets/filippe.jpg)
 
-The game has no saved progress. Switching tabs clears input. A graphics reset or WebAssembly trap starts a fresh village.
+A versioned save in browser storage keeps the chosen walker, the shared flower, vegetable, fish and meal bag, the greenhouse pots, the recipes, the house furniture and the courtyard paths. Corrupt, partial or future saves fall back to safe defaults, and the game keeps playing in memory when storage is unavailable. Switching tabs clears input but not progress. A graphics reset or WebAssembly trap starts a fresh village.
 
 ## Verify
 
 Run `blood check`, `blood test --release`, `pnpm build` and `pnpm test` in order. The final command compares native and Wasm actor poses after 30,000 ticks. For the native timing alone use `blood run brightwick.main --release`. It prints JSON. CPU timings cannot establish display performance.
 
-For optional browser checks, make playwright-core available to Node and install Google Chrome. Run `node scripts/chrome.cjs http://127.0.0.1:3002` with your printed port. Append `--measure` to run three two-minute 1440p samples. Keep Chrome visible and in the foreground. Screenshots and raw metrics go to the ignored captures/ directory. See the [manual checks](docs/smoke-tests.md), [ABI](docs/contract.md) and [implementation record](plans/snowy-courtyard-mvp.md).
+For optional browser checks, make playwright-core available to Node and install Google Chrome. Run `node scripts/chrome.cjs http://127.0.0.1:3002` with your printed port. Append `--measure` to run three two-minute 1440p samples. Run `node scripts/village-chrome.cjs http://127.0.0.1:3002` to play walkers, paths, greenhouse and cooking on desktop, portrait and landscape. Keep Chrome visible and in the foreground. Screenshots and raw metrics go to the ignored captures/ directory. See the [manual checks](docs/smoke-tests.md), [ABI](docs/contract.md) and [implementation record](plans/snowy-courtyard-mvp.md).
 
 The [performance record](docs/performance.md) covers the GTX 1070 trial, frame pacing and the limits of the measurements.
 

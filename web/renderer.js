@@ -74,6 +74,7 @@ uniform sampler2D fabric, grainMap;
 uniform sampler2DShadow depthMap;
 uniform float time;
 uniform int quality;
+uniform int room;
 uniform vec3 eyeDir;
 out vec4 color;
 
@@ -134,6 +135,15 @@ void main() {
   }
   float mist = smoothstep(100.,784.,dot(world.xz,world.xz))*.8;
   vec3 haze = vec3(.79,.875,.95);
+  if(tile==23) {
+    vec2 pane = world.xy + vec2(.48,.26)*world.z;
+    float stripe = abs(fract(dot(pane,vec2(.56,-.42)))-.5);
+    float frost = noiseAt(pane*65.);
+    float glint = smoothstep(.32,.48,stripe) + .45*(1.-smoothstep(.008,.023,abs(stripe-.29)));
+    vec3 sky = mix(shade*.69,shade*1.08,smoothstep(.2,3.4,world.y));
+    color = vec4(mix(sky+vec3(.2,.16,.15)*glint+.05*frost,haze,mist),1.);
+    return;
+  }
   if(tile==20) {
     vec2 d = cloth-.5;
     float glow = 1.-smoothstep(.12,.7,length(d));
@@ -174,6 +184,11 @@ void main() {
   } else {
     rgb = albedo*(fill + vec3(.42,.355,.255)*lit*lighting.x);
     rgb += vec3(.115,.15,.19)*lighting.y + lit*lighting.z;
+  }
+  if(room!=0) {
+    vec2 fromLamp = world.xz-vec2(-3.,-3.1);
+    float warmth = 1./(1.+dot(fromLamp,fromLamp)*.4);
+    rgb *= room==2 ? vec3(1.08,1.,.93)+vec3(.35,.16,.04)*warmth : vec3(.99,1.045,.985);
   }
   // Compress bright snow without losing the warm window colors.
   rgb = min(rgb,vec3(.82)) + .18*(1.-exp(-max(vec3(0.),rgb-.82)*5.));
@@ -308,6 +323,7 @@ export function renderer(gl, data, profile = false) {
   const eye = gl.getUniformLocation(main, 'eyeDir')
   const time = gl.getUniformLocation(main, 'time')
   const quality = gl.getUniformLocation(main, 'quality')
+  const room = gl.getUniformLocation(main, 'room')
   const particleCamera = gl.getUniformLocation(particles, 'camera')
   const particleTime = gl.getUniformLocation(particles, 'time')
   const pixels = gl.getUniformLocation(particles, 'pixels')
@@ -337,8 +353,8 @@ export function renderer(gl, data, profile = false) {
   const jointBuffer = upload(gl.ARRAY_BUFFER,jointIds,gl.STATIC_DRAW)
   gl.enableVertexAttribArray(8)
   gl.vertexAttribIPointer(8,1,gl.UNSIGNED_BYTE,0,0)
-  const actorStart = data.scene[32], actorCount = data.indices.length - actorStart
-  const instances = upload(gl.ARRAY_BUFFER, data.instances, gl.DYNAMIC_DRAW)
+  const actorStart = data.scene[32], actorCount = data.scene[124]+data.scene[125]-actorStart
+  const instances = upload(gl.ARRAY_BUFFER, 2048*64, gl.DYNAMIC_DRAW)
   for (let i = 4; i < 8; i++) gl.vertexAttribDivisor(i, 1)
   function offset(first) {
     for (let i = 0; i < 4; i++)
@@ -379,7 +395,21 @@ export function renderer(gl, data, profile = false) {
   gl.texParameteri(tex, gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE)
   gl.texParameteri(tex, gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL)
   // Only groups 0–4 are static. Group 5 rolls and has a moving contact shadow.
+  let revision = data.revision
   const scenery = { scene: data.scene.slice(0, 20), instances: data.instances.slice(0, data.scene[22]*16) }
+  function refresh(data) {
+    // Edits replace group zero and its shadow. Actor ranges never move.
+    gl.bindBuffer(gl.ARRAY_BUFFER,vertices)
+    gl.bufferData(gl.ARRAY_BUFFER,data.vertices,gl.STATIC_DRAW)
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,indices)
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,data.indices,gl.STATIC_DRAW)
+    gl.bindBuffer(gl.ARRAY_BUFFER,jointBuffer)
+    gl.bufferData(gl.ARRAY_BUFFER,data.vertices.length/36,gl.STATIC_DRAW)
+    gl.bufferSubData(gl.ARRAY_BUFFER,0,jointIds,0,Math.min(jointIds.length,data.vertices.length/36))
+    scenery.scene.set(data.scene.subarray(0,2))
+    revision = data.revision
+    shadowSize = 0
+  }
   let shadowSize = 0
   const stats = { calls: 0, triangles: 0, gpuMs: null }
   function batch(scene, group) {
@@ -392,7 +422,7 @@ export function renderer(gl, data, profile = false) {
     stats.triangles += count / 3 * amount
   }
 
-  function bake(size) {
+  function bake(size, indoor) {
     gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer)
     gl.texImage2D(tex, 0, gl.DEPTH_COMPONENT24, size, size, 0, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, null)
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, tex, depth, 0)
@@ -404,7 +434,7 @@ export function renderer(gl, data, profile = false) {
     gl.clear(gl.DEPTH_BUFFER_BIT)
     gl.useProgram(shadow)
     gl.bufferSubData(gl.ARRAY_BUFFER, 0, scenery.instances)
-    for (let i = 0; i < scenery.scene.length/4; i++) batch(scenery.scene, i)
+    for (let i = 0; i < (indoor ? 1 : 5); i++) batch(scenery.scene, i)
     gl.bindFramebuffer(gl.FRAMEBUFFER, null)
     shadowSize = size
   }
@@ -438,15 +468,17 @@ export function renderer(gl, data, profile = false) {
     const settings = preset(level)
     stats.calls = stats.triangles = 0
     gl.bindVertexArray(vao)
+    if (revision!==data.revision) refresh(data)
     gl.bindBuffer(gl.ARRAY_BUFFER, instances)
     gl.enable(gl.DEPTH_TEST)
     gl.enable(gl.CULL_FACE)
-    if (shadowSize !== settings.shadow) bake(settings.shadow)
+    if (shadowSize !== settings.shadow) bake(settings.shadow,data.room)
     const {scene, camera: m} = data
     const jointOffset = scene[34]*16
     gl.bufferSubData(gl.ARRAY_BUFFER, 0, data.instances, 0, jointOffset)
     gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight)
-    gl.clearColor(.69, .83, .95, 1)
+    if (data.room) gl.clearColor(.12,.22,.25,1)
+    else gl.clearColor(.69, .83, .95, 1)
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
     gl.useProgram(main)
     gl.uniformMatrix4fv(camera, false, m)
@@ -456,6 +488,7 @@ export function renderer(gl, data, profile = false) {
     gl.uniform3f(eye, x/length, y/length, z/length)
     gl.uniform1f(time, seconds)
     gl.uniform1i(quality, level)
+    gl.uniform1i(room, data.room)
     batch(scene,0)
     batch(scene,2)
     batch(scene,3)
@@ -476,9 +509,12 @@ export function renderer(gl, data, profile = false) {
       gl.useProgram(main)
     }
     gl.uniformMatrix4fv(joints, false, data.instances, jointOffset, 24*16)
-    gl.drawElements(gl.TRIANGLES,actorCount,gl.UNSIGNED_INT,actorStart*4)
+    const row = 32 + data.player*24
+    const first = data.room ? scene[row] : actorStart
+    const count = data.room ? scene[row+20]+scene[row+21]-first : actorCount
+    gl.drawElements(gl.TRIANGLES,count,gl.UNSIGNED_INT,first*4)
     stats.calls++
-    stats.triangles += actorCount/3
+    stats.triangles += count/3
     gl.depthMask(false)
     gl.enable(gl.BLEND)
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA)
@@ -501,18 +537,20 @@ export function renderer(gl, data, profile = false) {
       gl.useProgram(main)
     }
     batch(scene, 6)
-    gl.useProgram(particles)
-    gl.uniformMatrix4fv(particleCamera, false, m)
-    gl.uniform1f(particleTime, seconds)
-    gl.uniform1f(pixels, gl.drawingBufferHeight * .5 * Math.hypot(m[1],m[5],m[9]))
-    // Split the snow across visible chimneys and append smoke to each instance.
-    const chimneys = Math.max(1, scene[31])
-    const snow = Math.ceil(settings.flakes / chimneys)
-    const puffs = scene[31] ? settings.smoke : 0
-    gl.uniform1i(flakes, snow)
-    offset(scene[30])
-    gl.drawArraysInstanced(gl.POINTS, 0, snow+puffs, chimneys)
-    stats.calls++
+    if (!data.room) {
+      gl.useProgram(particles)
+      gl.uniformMatrix4fv(particleCamera, false, m)
+      gl.uniform1f(particleTime, seconds)
+      gl.uniform1f(pixels, gl.drawingBufferHeight * .5 * Math.hypot(m[1],m[5],m[9]))
+      // Split the snow across visible chimneys and append smoke to each instance.
+      const chimneys = Math.max(1, scene[31])
+      const snow = Math.ceil(settings.flakes / chimneys)
+      const puffs = scene[31] ? settings.smoke : 0
+      gl.uniform1i(flakes, snow)
+      offset(scene[30])
+      gl.drawArraysInstanced(gl.POINTS, 0, snow+puffs, chimneys)
+      stats.calls++
+    }
     gl.disable(gl.BLEND)
     gl.depthMask(true)
     if (timing) gl.endQuery(ext.TIME_ELAPSED_EXT)

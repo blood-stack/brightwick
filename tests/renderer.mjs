@@ -13,7 +13,7 @@ for(let i=0;i<vertices.length;i+=36) {
   for(let lane=0;lane<32;lane+=4) assert.ok(Number.isFinite(data.getFloat32(i+lane,true)))
   materials.add(data.getUint8(i+35))
 }
-assert.deepEqual(materials, new Set(Array.from({length:23}, (_,i)=>i)))
+assert.deepEqual(materials, new Set(Array.from({length:24}, (_,i)=>i)))
 let triangles=0
 for(let g=0;g<32;g++){
   const [start,count,offset,n]=scene.slice(g*4,g*4+4)

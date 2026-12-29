@@ -26,8 +26,8 @@ fn snow_clear(g: Game, pusher: i32, p: math.Vec2) -> bool {
 fn pushed_snow(g: Game, id: i32, p: math.Vec2) -> math.Vec2 {
     let gap = radius(id) + g.snow.size
     let away = g.snow.center.sub(p)
-    if id == 0 && away.length_sq() < (gap+0.14)*(gap+0.14) {
-        let step = p.sub(point(g.now[0]))
+    if id == g.player && away.length_sq() < (gap+0.14)*(gap+0.14) {
+        let step = p.sub(point(g.now[id.to_u64()]))
         if step.dot(away) > 0.0 {
             let next = g.snow.center.add(step)
             // Leave space for the next layer of snow during a sustained push.

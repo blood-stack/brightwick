@@ -1,0 +1,79 @@
+namespace brightwickcore
+
+fn conservatory(mut m: Mesh, x: f32, z: f32) {
+    let face = z+1.88
+    part(mut m,0,x,0.38,z,4.52,0.76,3.84,0.0,0.0,0.0,0x965e4a,18)
+    part(mut m,0,x,1.51,z,4.42,1.82,3.73,0.0,0.0,0.0,0x7dcfc3,23)
+    for y in [0.65f32,1.52,2.4] {
+        board(mut m,x,y,z,4.56,0.1,3.84,MOSS)
+    }
+    for side in [-1.0f32,1.0] {
+        for i in 0..5 {
+            let dz = z+0.945*(i.to_f32()-2.0)
+            board(mut m,x+2.21*side,1.54,dz,0.13,1.82,0.1,MOSS)
+            part(mut m,0,x+1.13*side,3.06,dz,2.69,0.13,0.105,0.0,0.0,-0.53*side,MOSS,17)
+        }
+        part(mut m,0,x+1.13*side,3.06,z,2.61,0.08,3.82,0.0,0.0,-0.53*side,0x9edcd6,23)
+        board(mut m,x+2.27*side,2.49,z,0.27,0.16,4.01,0xf1faff)
+        for i in 0..6 {
+            let j = i.to_f32()
+            part(mut m,0,x+(0.19+j*0.37)*side,2.98-0.11*j,z,0.38,1.18-0.22*j,3.72,0.0,0.0,0.0,0x6abfae,23)
+        }
+        for j in 1..4 {
+            board(mut m,x+j.to_f32()*0.74*side,1.54,face,0.09,1.84,0.12,MOSS)
+        }
+        lamp(mut m,x+0.96*side,2.02,face+0.15)
+        board(mut m,x+1.46*side,0.68,face+0.15,1.18,0.29,0.32,CEDAR)
+        for j in 0..4 {
+            let dx = x+(1.02+0.29*j.to_f32())*side
+            part(mut m,5,dx,0.90,face+0.16,0.34,0.33,0.37,0.0,0.0,0.0,0x417757,0)
+            part(mut m,5,dx,1.02,face+0.22,0.21,0.18,0.21,0.0,0.0,0.0,if j%2 == 0 { 0xff8e9b } else { 0xffda6a },0)
+        }
+    }
+    board(mut m,x,3.76,z,0.33,0.18,4.08,0xf4fcff)
+    board(mut m,x,1.23,face+0.04,1.48,2.46,0.16,MOSS)
+    board(mut m,x,1.12,face+0.15,1.22,2.24,0.08,0xcb7744)
+    part(mut m,0,x,1.56,face+0.2,0.92,0.96,0.06,0.0,0.0,0.0,0xffc25b,20)
+    board(mut m,x,1.56,face+0.24,0.06,1.02,0.05,MOSS)
+    board(mut m,x,1.56,face+0.24,0.95,0.06,0.05,MOSS)
+    part(mut m,5,x+0.4,0.92,face+0.26,0.15,0.15,0.15,0.0,0.0,0.0,BRASS,0)
+    board(mut m,x,0.065,face+0.2,1.62,0.13,0.6,0xb4a090)
+    board(mut m,x+1.55,3.76,z-0.8,0.34,2.08,0.34,MOSS)
+    board(mut m,x+1.55,4.83,z-0.8,0.52,0.14,0.52,0xedf6fe)
+}
+
+priv fn potting_room(mut m: Mesh) {
+    for y in [1.52f32,2.53] { board(mut m,0.0,y,-3.88,10.0,0.075,0.15,MOSS) }
+    board(mut m,0.0,0.68,-3.58,9.35,0.19,0.72,TIMBER)
+    for j in 0..11 {
+        let x = (j.to_f32()-5.0)*0.84
+        board(mut m,x,0.33,-3.60,0.13,0.67,0.44,CEDAR)
+        pot(mut m,x,0.78,-3.56,0.52)
+        blossom(mut m,x,1.13,-3.56,if j%2 == 0 { 0xe57082 } else { 0xffc73c },true)
+    }
+    for x in [-2.0f32,0.0,2.0] {
+        for z in [-2.0f32,0.0] {
+            pot(mut m,x,0.0,z,0.94)
+        }
+    }
+}
+
+priv fn pot(mut m: Mesh, x: f32,y: f32,z: f32,w: f32) {
+    part(mut m,4,x,y+w*0.31,z,w,w*0.62,w,3.141593,0.0,0.0,0xc66e4e,0)
+    part(mut m,2,x,y+w*0.58,z,w*1.05,w*0.14,w*1.05,0.0,0.0,0.0,0xf09e69,0)
+    part(mut m,2,x,y+w*0.65,z,w*0.9,0.025,w*0.9,0.0,0.0,0.0,0x603a2c,0)
+}
+
+fn blossom(mut m: Mesh, x: f32,y: f32,z: f32,color: u32, open: bool) {
+    let h = if open { 0.68f32 } else { 0.21f32 }
+    board(mut m,x,y+h*0.5,z,0.046,h,0.046,MOSS)
+    for side in [-1.0f32,1.0] {
+        part(mut m,5,x+side*0.13,y+h*0.42,z,0.38,0.14,0.21,0.0,0.0,side*0.61,0x45935b,0)
+    }
+    if !open { return }
+    for i in 0..6 {
+        let a = i.to_f32()*1.0472
+        part(mut m,5,x+0.14*std.f32.sin(a),y+h+0.13*std.f32.cos(a),z-0.06*std.f32.cos(a),0.225,0.215,0.16,0.0,0.0,0.0,color,0)
+    }
+    part(mut m,5,x,y+h,z+0.1,0.19,0.2,0.18,0.0,0.0,0.0,BRASS,6)
+}

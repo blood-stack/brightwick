@@ -1,0 +1,181 @@
+import {progress,groundCell,activityAt} from './village-state.js'
+import * as greenhouse from './greenhouse.js'
+import * as cooking from './cooking.js'
+import * as fishing from './fishing.js'
+import * as decorating from './decorating.js'
+import * as paving from './paving.js'
+import * as characters from './characters.js'
+
+const modules = {greenhouse,cooking,fishing,decorating,paving,characters}
+const titles = {
+  greenhouse:'Winter blooms',cooking:'Hearth kitchen',fishing:'Lily pond',
+  decorating:'Furnish the house',paving:'Lay a path',characters:'Choose a walker'
+}
+const verbs = {
+  'enter-greenhouse':'Enter greenhouse','enter-house':'Enter house',
+  greenhouse:'Tend flowers', cooking:'Cook a meal', fishing:'Go fishing',exit:'Go outside'
+}
+
+export function village(names, pause) {
+  const $ = selector=>document.querySelector(selector)
+  const dialog=$('#activity'), root=$('#activity-body'), act=$('#action'), edit=$('#edit')
+  const switcher=$('#switch'), leave=$('#leave'), preview=$('#preview')
+  let storage
+  try { storage=window.localStorage } catch { /* Play in memory. */ }
+  const data=progress(storage,modules)
+  let game, session, room=0, action, scene, camera, prop, x=0, z=3
+
+  function identify() {
+    switcher.querySelector('strong').textContent=names[data.actor]
+    switcher.setAttribute('aria-label','Choose a walker, currently '+names[data.actor])
+    $('#stick').setAttribute('aria-label','Move '+names[data.actor]+'. Push to the rim to jog.')
+  }
+
+  function arrange() {
+    const id=['paving','greenhouse','decorating'][room]
+    const next=modules[id].scenery(data[id])
+    const signature=room+JSON.stringify(next)
+    if (scene===signature) return
+    game.arrange(room,next)
+    scene=signature
+  }
+
+  function save() {
+    if (!data.save()) $('#unsaved').hidden=false
+    arrange()
+  }
+
+  function showCursor(next) {
+    prop=next
+    preview.toggleAttribute('hidden',!next)
+    if (!prop || !camera) return
+    const m=camera
+    const points=[]
+    for(const [dx,dz] of [[-1,-1],[1,-1],[1,1],[-1,1]]) {
+      const px=prop.x+.48*dx, pz=prop.z+.48*dz
+      points.push((1+m[0]*px+m[8]*pz+m[12])*50+','+(1-m[1]*px-m[5]*.06-m[9]*pz-m[13])*50)
+    }
+    const shape=preview.querySelector('polygon')
+    shape.setAttribute('points',points.join(' '))
+    shape.style.fill=prop.invalid?'#ce413d':'#'+(prop.color??0xffc352).toString(16).padStart(6,'0')
+    preview.classList.toggle('invalid',Boolean(prop.invalid))
+  }
+
+  function close() {
+    const prior=session
+    session=undefined
+    prior?.dispose?.()
+    showCursor(null)
+    if (dialog.open) dialog.close()
+    root.replaceChildren()
+    pause()
+  }
+
+  function moveTo(place) {
+    close()
+    room=place
+    action=null
+    act.hidden=true
+    leave.hidden=room===0
+    edit.hidden=room===1
+    edit.querySelector('strong').textContent=room===2?'Decorate':'Paths'
+    edit.title=room===2?'Decorate (P)':'Lay paths (P)'
+    document.body.dataset.room=['outside','greenhouse','house'][room]
+    arrange()
+  }
+
+  function open(id) {
+    if (!game || session || !modules[id]?.open) return
+    pause()
+    dialog.dataset.feature=id
+    dialog.classList.toggle('editor',id==='paving'||id==='decorating')
+    $('#activity-title').textContent=titles[id]
+    dialog.showModal()
+    const actor=data.actor
+    session=modules[id].open({
+      root,state:data[id],bag:data.bag,actor,position:{x,z},save,close,
+      choose(next) {
+        game.select(next)
+        data.actor=next
+        identify()
+        save()
+        close()
+      },
+      preview:showCursor,
+      allowed(px,pz) {
+        return game.allowed(room,px,pz) && (!room || Math.abs(px-x)>.8 || Math.abs(pz-z)>.8)
+      }
+    })
+    root.focus({preventScroll:true})
+  }
+
+  function interact() {
+    if (!action || !game) return
+    if (action==='exit') moveTo(0)
+    else if (action==='enter-greenhouse') moveTo(1)
+    else if (action==='enter-house') moveTo(2)
+    else open(action)
+  }
+
+  switcher.onclick=()=>open('characters')
+  edit.onclick=()=>open(room===2?'decorating':'paving')
+  leave.onclick=()=>moveTo(0)
+  act.onclick=interact
+  $('#cancel').onclick=close
+  dialog.oncancel=e=>{e.preventDefault();close()}
+  function pick(event,commit) {
+    if (!session?.point || !dialog.classList.contains('editor') || !camera) return
+    const bounds=dialog.getBoundingClientRect()
+    if (event.clientX>=bounds.left && event.clientX<=bounds.right && event.clientY>=bounds.top && event.clientY<=bounds.bottom) return
+    const cell=groundCell(camera,event.clientX*2/innerWidth-1,1-event.clientY*2/innerHeight)
+    if (cell) session.point(...cell,commit)
+  }
+  dialog.onpointermove=e=>pick(e,false)
+  dialog.onclick=e=>{ if(e.target===dialog) pick(e,true) }
+  identify()
+  return {
+    get actor(){return data.actor},
+    get room(){return room},
+    get active(){return Boolean(session)},
+    attach(next) {
+      game=next
+      game.select(data.actor)
+      scene=undefined
+      moveTo(0)
+    },
+    reset(){game.reset();scene=undefined;moveTo(0)},
+    close,
+    key(e) {
+      if (session) {
+        if (e.code==='Escape') { e.preventDefault();close() }
+        else if (e.code==='Enter' && e.target.closest('button')) return true
+        else if (session.key?.(e)) e.preventDefault()
+        return true
+      }
+      if (e.repeat) return false
+      if (e.code==='KeyC') switcher.click()
+      else if (e.code==='KeyP' && !edit.hidden) edit.click()
+      else if (e.code==='KeyF') interact()
+      else if (e.code==='KeyG' && room) leave.click()
+      else return false
+      return true
+    },
+    update(frame,now) {
+      camera=frame.camera
+      if (session && dialog.classList.contains('editor')) {
+        if (innerWidth<=720 && innerHeight>=innerWidth) camera[13]+=.76
+        else { camera[12]-=.22; camera[13]+=.15 }
+      }
+      x=frame.actors[data.actor*4]
+      z=frame.actors[data.actor*4+1]
+      const next=activityAt(room,x,z)
+      if (action!==next) {
+        action=next
+        act.hidden=!next
+        act.querySelector('strong').textContent=verbs[next]??''
+      }
+      session?.frame?.(now)
+      if (prop) showCursor(prop)
+    }
+  }
+}

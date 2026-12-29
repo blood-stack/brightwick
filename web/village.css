@@ -1,0 +1,57 @@
+#tools{position:fixed;display:flex;gap:9px;bottom:max(24px,env(safe-area-inset-bottom));left:max(20px,env(safe-area-inset-left))}
+#tools button,#action{display:flex;width:auto;min-width:44px;gap:8px;padding:0 12px;font:700 15px system-ui}
+#tools svg{color:#246654;width:24px;height:24px;stroke-width:2.4}
+#tools kbd,#action kbd{border-radius:6px;background:#edd8b9;color:#634129;font:750 13px system-ui;padding:2px 6px}
+#tools button[hidden],#action[hidden],#preview[hidden]{display:none}
+#action{
+  position:fixed;bottom:clamp(22px,5vh,68px);left:50%;translate:-50% 0;
+  border:2px solid #fff3cd;height:48px;background:#236451;color:#fff9ea;
+  box-shadow:0 3px #133d35,0 6px 14px #123f344a,inset 0 -4px #184b40;
+  padding-inline:10px 16px;font-size:16px;white-space:nowrap
+}
+#action kbd{background:#ffda89;color:#4b3219}
+#action:hover{background:#367a62}
+body:has(#action:not([hidden])) #talk:not([hidden]){bottom:clamp(94px,calc(5vh + 74px),142px)}
+body:has(#greeting:not([hidden])) :is(#tools,#action),
+body:has(#activity[open]) :is(header,#tools,#stick,#talk,#action,#labels,#controls){display:none}
+#preview{width:100vw;height:100dvh;position:fixed;inset:0;pointer-events:none;overflow:visible}
+#preview polygon{stroke:white;stroke-width:2.5;stroke-linejoin:round;fill-opacity:.67;filter:drop-shadow(0 2px 2px #1029298c)}
+#preview.invalid polygon{stroke:#ffe2c4;stroke-dasharray:6 3}
+#activity{
+  background:#fffaeb;border:3px solid #855130;box-shadow:0 5px #543022,0 14px 32px #3120304a,inset 0 -5px #efd7af;
+  border-radius:28px;color:inherit;width:min(380px,calc(100vw - 24px));max-width:none;
+  padding:0 17px 19px;max-height:calc(100dvh - 36px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  overflow:auto;overscroll-behavior:contain;scrollbar-width:thin
+}
+#activity::backdrop{background:#1724384d}
+#activity.editor::backdrop{background:transparent}
+#activity.editor{margin:auto max(16px,env(safe-area-inset-right)) auto auto;width:min(324px,40vw)}
+#activity :is(span,section,output){position:static;transform:none;background:none;padding:0;box-shadow:none;border:0;pointer-events:auto}
+#activity,#activity *{touch-action:pan-y}
+#activity button{font:inherit;min-height:42px;width:auto;height:auto;min-width:0}
+#activity button:disabled{cursor:default}
+#activity .activity-head{display:flex;align-items:center;gap:8px;justify-content:space-between;padding:10px 0;position:sticky;top:0;z-index:3;background:#fffaeb}
+#activity h2{font:bold 24px/1.15 Georgia;margin:0;color:#573423}
+#activity #cancel{border:0;box-shadow:none;font:600 30px/1 system-ui;color:#6c422a;background:#f5e4c6;flex:0 0 43px;min-height:43px}
+#activity #cancel:hover{background:#ffd986}
+#activity-body{outline:none}
+#activity :focus-visible:not(#activity-body),#tools :focus-visible,#action:focus-visible{outline:3px solid #197364;outline-offset:3px}
+#unsaved{position:fixed;bottom:6px;left:50%;translate:-50% 0;border-radius:12px;padding:3px 10px;background:#fff4d7;font-size:12px;pointer-events:none}
+#controls{max-height:calc(100dvh - 186px);overflow:auto;touch-action:pan-y}
+#controls *{touch-action:pan-y}
+@media(any-pointer:coarse){
+  #tools{left:auto;right:calc(env(safe-area-inset-right) + 14px);bottom:calc(env(safe-area-inset-bottom) + 16px);gap:6px}
+  #tools button{flex-direction:column;justify-content:center;gap:0;min-width:54px;height:56px;font-size:11px;padding:0 9px 3px;border-radius:20px}
+  #tools kbd,#action kbd{display:none}
+  #action{left:auto;right:calc(env(safe-area-inset-right) + 16px);translate:none;bottom:calc(env(safe-area-inset-bottom) + 91px);font-size:14px;padding:0 14px}
+  body:has(#action:not([hidden])) #talk:not([hidden]){bottom:calc(env(safe-area-inset-bottom) + 176px)}
+}
+@media(max-width:720px) and (orientation:portrait){
+  #activity.editor{width:calc(100vw - 24px);margin:auto auto max(12px,env(safe-area-inset-bottom));max-height:43dvh}
+}
+@media(max-height:465px){
+  #activity{max-height:calc(100dvh - 20px);border-radius:20px;padding-inline:13px}
+  #activity .activity-head{padding:5px 0}
+  #activity h2{font-size:21px}
+  #controls{max-height:calc(100dvh - 28px);top:10px;right:170px;margin-top:0!important}
+}

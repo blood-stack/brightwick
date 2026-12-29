@@ -1,0 +1,199 @@
+// Run after building, with Google Chrome and playwright-core available.
+const {chromium}=require('playwright-core')
+const assert=require('node:assert/strict')
+const {mkdirSync}=require('node:fs')
+const url=new URL(process.argv[2])
+url.searchParams.set('bench','')
+const folder='captures/village/checks'
+const features=new Set(process.argv.slice(3))
+const run=id=>!features.size || features.has(id)
+mkdirSync(folder,{recursive:true})
+
+// Drive the same stick axes as the player. Every door and activity still
+// requires walking within reach and activating the real on-screen control.
+async function walk(page,...route) {
+  await page.evaluate(points=>{
+    const b=brightwick
+    b.control=input=>{
+      const [x,z]=points[0], i=b.player*4
+      const dx=x-b.actors[i], dz=z-b.actors[i+1], d=Math.hypot(dx,dz)
+      if(d<.22) {
+        points.shift()
+        if(!points.length) b.control=null
+        return
+      }
+      input[0]=dx/d
+      input[1]=dz/d
+      input[2]=Number(d>.65)
+    }
+  },route)
+  try {
+    await page.waitForFunction(()=>!brightwick.control,null,{timeout:16000})
+  } catch(error) {
+    const pose=await page.evaluate(()=>Array.from(brightwick.actors))
+    throw new Error('Blocked walking '+JSON.stringify(route)+' at '+JSON.stringify(pose),{cause:error})
+  }
+}
+
+async function play(page, name) {
+  const key=code=>page.keyboard.press(code)
+  const save=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('brightwick.village')))
+  const snap=step=>page.screenshot({path:folder+'/'+name+'-'+step+'.png',scale:'css'})
+  const errors=[]
+  page.on('pageerror',e=>errors.push(e.message))
+  page.on('console',m=>{if(m.type()==='error') console.error(m.text())})
+  await page.goto(url.href)
+  await page.waitForFunction(()=>window.brightwick?.ready || !document.querySelector('output').hidden && !document.querySelector('output').textContent.startsWith('Lighting'))
+  assert.equal(await page.evaluate(()=>document.querySelector('output').hidden),true,await page.locator('output').textContent())
+  console.log(name,await page.evaluate(()=>{
+    const gl=document.querySelector('canvas').getContext('webgl2')
+    return gl.getParameter(gl.getExtension('WEBGL_debug_renderer_info').UNMASKED_RENDERER_WEBGL)
+  }))
+  await snap('start')
+  assert.equal(await page.locator('#tools').count(),1,'village tools are present')
+  const dialog=page.locator('#activity')
+  const use=selector=>name==='desktop'?page.locator(selector).click():page.locator(selector).tap()
+  const frame=()=>page.evaluate(()=>new Promise(requestAnimationFrame))
+  async function door(room) {
+    await use('#reset')
+    await frame()
+    await walk(page,[0,5.2],[-2.45,5.2],[-2.45,-4.38],room===1?[-7,-4.4]:[0,-5.15])
+    await snap('door'+room)
+    await use('#action')
+    await page.waitForFunction(place=>brightwick.room===place,room)
+    await snap(room===1?'greenhouse':'house')
+  }
+  async function choose(id) {
+    await use('#switch')
+    await use('.seat[data-id="'+id+'"]')
+    await page.waitForFunction(id=>brightwick.player===id,id)
+    assert.equal((await save()).actor,id)
+    assert.equal(await dialog.isVisible(),false)
+  }
+  if(run('characters')){
+    await key('c')
+    await dialog.waitFor({state:'visible'})
+    assert.equal(await dialog.getAttribute('data-feature'),'characters')
+    const portraits=page.locator('#activity canvas')
+    assert.equal(await portraits.count(),5,'four actor models and the active walker')
+    await frame()
+    const models=await portraits.evaluateAll(items=>items.map(c=>c.toDataURL()))
+    assert.equal(new Set(models).size,4,'one unique mesh per actor with matching selection')
+    assert.ok(models.every(model=>model.length>2000),'rendered actor pixels')
+    await snap('wheel')
+    await key('ArrowRight')
+    await key('Enter')
+    assert.equal((await save()).actor,1)
+    await key('c')
+    await key('Escape')
+    for(const actor of [0,1,2,3]) {
+      await choose(actor)
+      const coordinate=()=>page.evaluate(()=>brightwick.actors[brightwick.player*4+1])
+      const start=await coordinate()
+      await page.keyboard.down('s')
+      await page.waitForFunction(start=>brightwick.actors[brightwick.player*4+1]>start+.12,start)
+      await page.keyboard.up('s')
+    }
+    await page.reload()
+    await page.waitForFunction(()=>window.brightwick?.ready && brightwick.player===3)
+    await key('c')
+    await key('1')
+    await page.waitForFunction(()=>brightwick.player===0)
+    await key('r')
+    console.log(name,'switched, moved each walker, cancelled, persisted and reset')
+  }
+  if(run('paving')){
+  await key('p')
+  await dialog.waitFor({state:'visible'})
+  assert.equal(await dialog.getAttribute('data-feature'),'paving')
+  await key('ArrowDown')
+  await key('Enter')
+  await page.evaluate(()=>new Promise(requestAnimationFrame))
+  const cursor=page.locator('#preview polygon')
+  const box=await cursor.boundingBox()
+  assert.ok(box && box.width>20 && box.height>10,'visible tile preview')
+  const editor=await dialog.boundingBox()
+  assert.ok(box.y+box.height<editor.y || box.x+box.width<editor.x,'editor leaves the cursor visible')
+  const first=(await save()).paving.tiles[0]
+  assert.ok(first)
+  await key('2')
+  await key('Enter')
+  const changed=(await save()).paving.tiles
+  assert.equal(changed.length,1)
+  assert.notEqual(changed[0].color, first.color)
+  await snap('pave')
+  await key('Escape')
+  await page.reload()
+  await page.waitForFunction(()=>window.brightwick?.ready)
+  assert.deepEqual((await save()).paving.tiles,changed)
+  await key('p')
+  await key('ArrowDown')
+  await key('Delete')
+  assert.equal((await save()).paving.tiles.length,0)
+  await page.evaluate(()=>new Promise(requestAnimationFrame))
+  const spot=await cursor.boundingBox()
+  const px=spot.x+spot.width/2, py=spot.y+spot.height/2
+  if (name==='desktop') await page.mouse.click(px,py)
+  else await page.touchscreen.tap(px,py)
+  assert.equal((await save()).paving.tiles.length,1,'pointer placement')
+  await page.locator('#cancel').click()
+  console.log(name,'placed, replaced, reloaded, erased and closed')
+  }
+  if(run('greenhouse')){
+    await door(1)
+    await walk(page,[0,1.28])
+    await use('#action')
+    const pot='.gh-pot[data-pot="0"]'
+    await use(pot)
+    assert.equal((await save()).greenhouse.pots[0].stage,'dry')
+    await use(pot)
+    await snap('growing')
+    await key('Escape')
+    await use('#action')
+    await page.locator(pot+'[data-stage=ready]').waitFor({timeout:18000})
+    await snap('bloom')
+    await use(pot)
+    assert.equal((await save()).bag.flower,1)
+    await use(pot)
+    await use('#cancel')
+    await use('#leave')
+    await page.waitForFunction(()=>brightwick.room===0)
+    console.log(name,'entered conservatory, grew, reopened, picked, replanted and left')
+  }
+  if(run('cooking') || run('decorating')) await door(2)
+  if(run('cooking')){
+    await walk(page,[-2.96,1.15],[-2.96,-1.72])
+    await use('#action')
+    await use('.cook-chip-honey')
+    await use('.cook-action')
+    await snap('stove')
+    await page.waitForFunction(()=>document.querySelector('.cook-track.is-hot'))
+    await use('.cook-action')
+    assert.equal((await save()).bag.meal,1)
+    assert.ok((await save()).cooking.recipes[0].ingredients.includes('honey'))
+    await snap('meal')
+    await use('.cook-action')
+    await key('Escape')
+    await use('#action')
+    await use('#cancel')
+    console.log(name,'cooked with honey, recorded a recipe, restarted and cancelled')
+  }
+  if(run('cooking')||run('decorating')) {
+    await key('g')
+    await page.waitForFunction(()=>brightwick.room===0)
+  }
+  assert.deepEqual(errors,[])
+}
+
+;(async()=>{
+  const browser=await chromium.launch({channel:'chrome',headless:true,args:['--enable-gpu','--disable-dev-shm-usage']})
+  try {
+    for(const [name,width,height] of [['desktop',1366,768],['portrait',390,844],['landscape',844,390]]) {
+      const phone=name!=='desktop'
+      const page=await browser.newPage({viewport:{width,height},hasTouch:phone,isMobile:phone,deviceScaleFactor:phone?2:1})
+      page.setDefaultTimeout(10000)
+      await play(page,name)
+      await page.close()
+    }
+  } finally { await browser.close() }
+})().catch(error=>{console.error(error);process.exitCode=1})
