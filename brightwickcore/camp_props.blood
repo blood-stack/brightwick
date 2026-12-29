@@ -1,0 +1,162 @@
+namespace brightwickcore
+
+priv fn trail_pack(mut m: Mesh, kind: i32) {
+    let cloth: u32 = if kind == 0 { MOSS } else if kind == 1 { BERRY } else if kind == 2 { 0x376cab } else { 0xdb8832 }
+    let roll: u32 = if kind == 0 { BRASS } else if kind == 1 { 0x75c4b0 } else if kind == 2 { 0xfa9a65 } else { 0x994669 }
+    part(mut m,0,0.0,-0.055,0.015,0.326,0.33,0.19,0.0,0.0,0.0,cloth,0)
+    part(mut m,0,0.0,-0.218,0.015,0.335,0.06,0.198,0.0,0.0,0.0,TIMBER,0)
+    part(mut m,1,0.0,0.074,-0.052,0.37,0.15,0.125,0.0,0.0,0.0,cloth,0)
+    part(mut m,2,0.0,0.175,0.012,0.144,0.432,0.144,0.0,0.0,1.5708,roll,0)
+    for s in [-1.0f32,1.0] {
+        part(mut m,2,s*0.217,0.175,0.012,0.089,0.006,0.089,0.0,0.0,1.5708,BUTTER,0)
+        part(mut m,2,s*0.092,0.175,0.012,0.148,0.033,0.148,0.0,0.0,1.5708,TIMBER,0)
+        board(mut m,s*0.092,0.03,-0.098,0.032,0.245,0.023,CEDAR)
+        board(mut m,s*0.092,-0.014,-0.115,0.051,0.048,0.013,BRASS)
+        board(mut m,s*0.092,-0.014,-0.124,0.029,0.025,0.005,TIMBER)
+        board(mut m,s*0.092,-0.038,0.116,0.041,0.325,0.019,TIMBER)
+    }
+    part(mut m,0,-0.046,-0.14,-0.098,0.202,0.112,0.05,0.0,0.0,0.0,roll,0)
+    board(mut m,-0.046,-0.11,-0.125,0.175,0.009,0.006,BUTTER)
+    part(mut m,2,0.134,-0.116,-0.07,0.095,0.104,0.095,0.0,0.0,0.0,0xfff4d7,0)
+    part(mut m,2,0.134,-0.063,-0.07,0.103,0.012,0.103,0.0,0.0,0.0,MOSS,0)
+    part(mut m,2,0.134,-0.056,-0.07,0.078,0.004,0.078,0.0,0.0,0.0,TIMBER,0)
+    board(mut m,0.211,-0.112,-0.07,0.014,0.066,0.014,BUTTER)
+    for y in [-0.143f32,-0.081] { board(mut m,0.19,y,-0.07,0.047,0.012,0.014,BUTTER) }
+}
+
+priv fn trail_tent(mut m: Mesh) {
+    board(mut m,0.0,0.035,0.0,2.34,0.07,2.22,TIMBER)
+    part(mut m,6,0.0,0.965,-1.08,2.4,1.93,0.09,0.0,0.0,0.0,0xae522f,0)
+    part(mut m,2,0.0,1.926,0.0,0.1,2.4,0.1,1.5708,0.0,0.0,TIMBER,17)
+    part(mut m,1,0.0,1.974,-0.04,0.23,0.095,2.29,0.0,0.0,0.0,TRINKET_SNOW,0)
+    for s in [-1.0f32,1.0] {
+        part(mut m,0,s*0.605,0.978,0.0,0.066,2.25,2.24,0.0,0.0,s*0.56,0xe59442,0)
+        part(mut m,0,s*0.184,1.737,0.0,0.08,0.48,2.27,0.0,0.0,s*0.56,TRINKET_SNOW,0)
+        part(mut m,0,s*0.575,0.94,1.097,0.136,2.103,0.09,0.0,0.0,s*0.56,BERRY,0)
+        part(mut m,1,s*0.55,0.124,0.0,0.826,0.132,1.82,0.0,0.0,0.0,MOSS,0)
+        part(mut m,1,s*0.55,0.21,-0.69,0.74,0.173,0.46,0.0,0.0,0.0,BUTTER,0)
+        for z in [-0.92f32,0.92] {
+            board(mut m,s*1.46,0.118,z,0.078,0.236,0.078,TIMBER)
+            part(mut m,2,s*1.056,0.56,z,0.028,1.1,0.028,0.0,0.0,s*0.803,BUTTER,0)
+            part(mut m,2,s*0.61,0.976,z,0.087,2.23,0.087,0.0,0.0,s*0.56,MOSS,0)
+        }
+    }
+    board(mut m,0.0,1.776,0.96,0.028,0.333,0.028,TIMBER)
+    lamp(mut m,0.0,1.411,0.96)
+}
+
+priv fn trail_logs(mut m: Mesh) {
+    for i in 0..3 {
+        let z = (i.to_f32()-1.0)*0.105
+        let y: f32 = if i == 1 { 0.273 } else { 0.097 }
+        part(mut m,2,0.0,y,z,0.194,0.89,0.194,0.0,0.0,1.5708,TIMBER,17)
+        for s in [-1.0f32,1.0] {
+            part(mut m,2,s*0.446,y,z,0.151,0.01,0.151,0.0,0.0,1.5708,0xe4ab69,0)
+            part(mut m,2,s*0.453,y,z,0.073,0.009,0.073,0.0,0.0,1.5708,CEDAR,0)
+        }
+    }
+}
+
+priv fn trail_forage(mut m: Mesh, kind: i32) {
+    if kind == 8 {
+        board(mut m,0.0,0.14,0.0,0.1,0.28,0.1,TIMBER)
+        for i in 0..5 {
+            let a = i.to_f32()*1.256637
+            let x = std.f32.sin(a)
+            let z = std.f32.cos(a)
+            part(mut m,1,x*0.24,0.312,z*0.24,0.447,0.442,0.438,0.0,a,0.0,MOSS,0)
+            part(mut m,1,x*0.22,0.486,z*0.22,0.39,0.145,0.32,0.0,a,0.0,TRINKET_SNOW,0)
+            for t in [-0.13f32,0.0,0.13] {
+                part(mut m,1,x*0.43+t*z,0.31+t*0.45,z*0.43-t*x,0.116,0.122,0.116,0.0,0.0,0.0,0xed3543,0)
+            }
+        }
+    } else if kind == 9 {
+        for i in 0..3 {
+            let x = (i.to_f32()-1.0)*0.278
+            let h: f32 = if i == 1 { 0.34 } else { 0.182 }
+            let z: f32 = if i == 1 { -0.11 } else { 0.095 }
+            part(mut m,4,x,h*0.5,z,0.155,h,0.155,0.0,0.0,0.0,0xffedc5,0)
+            part(mut m,1,x,h,z,0.364,0.122,0.364,0.0,0.0,0.0,BUTTER,0)
+            part(mut m,1,x,h+0.052,z,0.386,0.213,0.386,0.0,0.0,0.0,0xaa5027,0)
+        }
+    } else if kind == 10 {
+        for x in [-0.282f32,0.0,0.282] {
+            let z: f32 = if x == 0.0 { 0.108 } else { -0.052 }
+            part(mut m,1,x,0.18,z,0.226,0.36,0.226,0.0,0.0,0.0,TIMBER,0)
+            for i in 0..4 {
+                let r = 0.298-i.to_f32()*0.048
+                part(mut m,4,x,0.104+i.to_f32()*0.077,z,r,0.095,r,0.0,0.0,0.0,if i%2 == 0 { CEDAR } else { 0x975630 },0)
+            }
+        }
+    } else {
+        for i in 0..9 {
+            let a = i.to_f32()*0.698132
+            part(mut m,1,0.206*std.f32.sin(a),0.161,0.206*std.f32.cos(a),0.185,0.073,0.561,-0.55,a,0.0,if i%2 == 0 { 0x4b9953 } else { 0x85ba54 },0)
+        }
+        part(mut m,1,0.0,0.19,0.0,0.23,0.38,0.23,0.0,0.0,0.0,0xabce53,0)
+    }
+}
+
+pub fn camp_prop(mut m: Mesh, kind: i32) {
+    if kind < 0 || kind > 15 { return }
+    if kind <= 3 { trail_pack(mut m,kind) }
+    else if kind == 4 { trail_tent(mut m) }
+    else if kind == 5 {
+        trail_logs(mut m)
+        for i in 0..12 {
+            let a = i.to_f32()*0.523599
+            part(mut m,1,0.565*std.f32.sin(a),0.119,0.565*std.f32.cos(a),0.304,0.238,0.268,0.0,a,0.0,if i%2 == 0 { 0x71645b } else { 0x938377 },0)
+        }
+    } else if kind == 6 {
+        part(mut m,3,0.0,0.36,0.0,0.412,0.72,0.39,0.0,0.0,0.0,0xff882e,6)
+        for i in 0..5 {
+            let a = i.to_f32()*1.256637
+            let h = 0.35+i.to_f32()*0.051
+            part(mut m,3,0.141*std.f32.sin(a),h*0.5+0.026,0.141*std.f32.cos(a),0.25,h,0.237,0.21,a,0.0,if i%2 == 0 { 0xffdf54 } else { 0xff5f20 },6)
+        }
+    } else if kind == 7 {
+        trail_logs(mut m)
+        for s in [-1.0f32,1.0] {
+            part(mut m,2,s*0.243,0.188,0.0,0.375,0.049,0.421,0.0,0.0,1.5708,BUTTER,0)
+        }
+    } else if kind <= 11 { trail_forage(mut m,kind) }
+    else if kind == 12 {
+        garden_post(mut m,CEDAR)
+        board(mut m,0.0,0.8,0.0,0.92,0.482,0.16,MOSS)
+        part(mut m,1,0.0,1.04,0.0,0.993,0.107,0.231,0.0,0.0,0.0,TRINKET_SNOW,0)
+        for s in [-1.0f32,1.0] {
+            part(mut m,6,0.0,0.798,s*0.083,0.541,0.351,0.058,0.0,0.0,0.0,BRASS,0)
+            part(mut m,6,0.0,0.724,s*0.11,0.197,0.207,0.027,0.0,0.0,0.0,TIMBER,0)
+            for x in [-0.389f32,0.389] {
+                part(mut m,5,x,0.801,s*0.085,0.054,0.054,0.031,0.0,0.0,0.0,BUTTER,0)
+            }
+        }
+    } else if kind == 13 {
+        for z in [-0.283f32,0.0,0.283] {
+            board(mut m,0.0,0.487,z,4.1,0.126,0.274,if z == 0.0 { 0xd79558 } else { CEDAR })
+        }
+        for x in [-1.572f32,0.0,1.572] {
+            board(mut m,x,0.37,0.0,0.19,0.108,0.798,TIMBER)
+            for z in [-0.272f32,0.272] {
+                board(mut m,x,0.166,z,0.174,0.332,0.183,TIMBER)
+                board(mut m,x,0.062,z,0.196,0.077,0.202,CEDAR)
+            }
+        }
+    } else if kind == 14 {
+        part(mut m,2,0.0,0.02,0.0,0.52,0.04,0.52,0.0,0.0,0.0,MOSS,0)
+        part(mut m,2,0.0,0.04,0.0,0.48,0.016,0.48,0.0,0.0,0.0,0xffefcf,0)
+        for s in [-1.0f32,1.0] {
+            board(mut m,0.0,0.101,s*0.069,0.461,0.016,0.016,TIMBER)
+            for x in [-0.123f32,0.0,0.123] {
+                part(mut m,0,x,0.101,s*0.069,0.074,0.092,0.098,0.18,0.0,0.0,if x == 0.0 { 0x52954b } else { 0xd28234 },0)
+                part(mut m,1,x+0.051,0.101,s*0.069,0.042,0.106,0.107,0.0,0.0,0.0,0xd73e27,0)
+            }
+        }
+    } else {
+        part(mut m,2,0.0,0.34,0.0,0.064,0.68,0.064,0.0,0.0,0.0,CEDAR,17)
+        part(mut m,2,0.0,0.11,0.0,0.076,0.202,0.076,0.0,0.0,0.0,BERRY,0)
+        board(mut m,0.0,0.589,0.0,0.183,0.129,0.106,0x485363)
+        part(mut m,4,0.155,0.589,0.0,0.211,0.185,0.098,0.0,0.0,1.5708,0x8394a2,0)
+        part(mut m,2,0.242,0.589,0.0,0.217,0.024,0.099,0.0,0.0,1.5708,0xc2d5da,0)
+    }
+}
