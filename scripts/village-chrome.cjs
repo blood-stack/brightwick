@@ -141,6 +141,9 @@ async function play(page, name) {
     await key('r')
     console.log(name,'switched, moved each walker, cancelled, persisted and reset')
   }
+  const walker=Number(process.env.WALKER??0)
+  assert.ok([0,1,2,3].includes(walker))
+  if(walker) await choose(walker)
   if(run('paving')){
     await key('p')
     await dialog.waitFor({state:'visible'})
@@ -198,8 +201,23 @@ async function play(page, name) {
     await door(1)
     await walk(page,[0,1.28])
     await use('#action')
+    await frame()
+    const centers=await page.evaluate(()=>{
+      const m=brightwick.camera
+      return [...document.querySelectorAll('.gh-pot')].map((el,i)=>{
+        const x=i%3*2-2, z=i<3?-2:0, b=el.getBoundingClientRect()
+        const px=(1+m[0]*x+m[4]*.61+m[8]*z+m[12])*innerWidth/2
+        const py=(1-m[1]*x-m[5]*.61-m[9]*z-m[13])*innerHeight/2
+        return {px,py,hit:el.contains(document.elementFromPoint(px,py)),w:b.width,h:b.height}
+      })
+    })
+    assert.equal(centers.length,6)
+    assert.ok(centers.every(p=>p.hit && p.w>=44 && p.h>=44),'tap the six native planter rims directly')
+    await snap('planters')
     const pot='.gh-pot[data-pot="0"]'
-    await use(pot)
+    const {px,py}=centers[0]
+    if(name==='desktop') await page.mouse.click(px,py)
+    else await page.touchscreen.tap(px,py)
     assert.equal((await save()).greenhouse.pots[0].stage,'dry')
     await use(pot)
     await snap('growing')
@@ -237,7 +255,7 @@ async function play(page, name) {
     await snap('aurora')
     await use(nextPot(2))
     assert.deepEqual((await save()).greenhouse.picked,['frostbell','rose','aurora'])
-    for (const [i,id] of ['rose','aurora','turnip','frostbell','rose','aurora'].entries()) {
+    for (const [i,id] of ['rose','turnip','aurora','frostbell','rose','aurora'].entries()) {
       await seed(id)
       await use(nextPot(i))
       await use(nextPot(i))
@@ -247,6 +265,12 @@ async function play(page, name) {
       .greenhouse.pots.every(p=>p?.stage==='ready'),null,{timeout:15000})
     await checkGL('six grown plants in 3D')
     await snap('garden')
+    await use('#action')
+    assert.match(await page.locator(nextPot(1)).getAttribute('aria-label'),/Harvest 2/)
+    await snap('pairing')
+    await use(nextPot(1))
+    assert.equal((await save()).bag.vegetable,3,'pick the surrounded turnip first for two')
+    await use('#cancel')
     await use('#leave')
     await page.waitForFunction(()=>brightwick.room===0)
     console.log(name,'entered conservatory, grew, reopened, picked, replanted and left')
@@ -281,7 +305,8 @@ async function play(page, name) {
     await use('.cook-action')
     assert.equal((await save()).bag.meal,3)
     assert.equal((await save()).cooking.recipes[0].name,'Snowcap Breakfast Buns')
-    assert.match(await page.locator('.cook-note').textContent(),/Harry.*seconds/)
+    const guest=['Harry','Kevin','Helen','Filippe'][walker]
+    assert.ok((await page.locator('.cook-note').textContent()).includes(guest+' · “Thank'))
     await snap('guest')
     await use('.cook-action')
     await key('Escape')
@@ -402,7 +427,7 @@ async function play(page, name) {
       assert.ok(await photo('.seat[data-id="'+id+'"] canvas')===pixels,'wardrobe persisted '+id)
     await snap('outfits')
     await key('Escape')
-    await choose(0)
+    await choose(walker)
     console.log(name,'walked to Snowdrop Tailors, inspected 12 looks, cancelled, wore, matched wheel pixels and reloaded')
   }
   if(run('fishing')){
@@ -467,7 +492,9 @@ async function play(page, name) {
   try {
     const layouts=process.env.SMALL ? [['small',320,568],['short',568,320]]
       : [['desktop',1366,768],['portrait',390,844],['landscape',844,390]]
-    for(const [name,width,height] of layouts) {
+    const screens=layouts.filter(([name])=>!process.env.SCREEN || process.env.SCREEN===name)
+    assert.ok(screens.length,'unknown screen')
+    for(const [name,width,height] of screens) {
       const phone=name!=='desktop'
       const page=await browser.newPage({viewport:{width,height},hasTouch:phone,isMobile:phone,deviceScaleFactor:phone?2:1})
       page.setDefaultTimeout(10000)

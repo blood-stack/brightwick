@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import {frameActivity, anchor} from '../web/scene.js'
 import {progress, groundCell, activityAt} from '../web/village-state.js'
 
 const modules = {fishing:{restore: raw => ({caught: Number.isSafeInteger(raw?.caught) ? raw.caught : 0})}}
@@ -44,3 +45,20 @@ assert.equal(activityAt(3,0,.3),'boutique')
 assert.equal(activityAt(3,3.05,-1),'boutique')
 for(const room of [1,2,3]) assert.equal(activityAt(room,0,3),'exit')
 console.log('Village saves, projection and activities passed')
+
+for(const [width,height] of [[320,568],[568,320],[390,844],[844,390],[1366,768]]) {
+  const m=new Float32Array(16)
+  const px=frameActivity(m,width,height,[0,.63,-1],[6.4,4.1],{top:40,bottom:106})
+  const spots=[]
+  for(const z of [-2,0]) for(const x of [-2,0,2]) {
+    const node={style:{}}
+    anchor(node,m,x,.61,z)
+    const u=parseFloat(node.style.left)*width/100, v=parseFloat(node.style.top)*height/100
+    assert.ok(u>=25 && u<=width-25 && v>=45 && v<=height-115)
+    for(const [a,b] of spots) assert.ok(Math.hypot(u-a,v-b)>45)
+    spots.push([u,v])
+  }
+  assert.ok(px>35)
+  assert.ok(m.every(Number.isFinite))
+}
+console.log('3D activity framing and direct touch targets passed')

@@ -105,6 +105,7 @@ export function village(names, pause, portrait) {
     if (!game || session || !modules[id]?.open) return
     pause()
     dialog.dataset.feature=id
+    dialog.classList.toggle('in-world',id==='greenhouse')
     dialog.classList.toggle('editor',id==='paving'||id==='decorating')
     $('#activity-title').textContent=titles[id]
     dialog.showModal()
@@ -217,6 +218,7 @@ export function village(names, pause, portrait) {
         if (innerWidth<=720 && innerHeight>=innerWidth) camera[13]+=.76
         else { camera[12]-=.22; camera[13]+=.15 }
       }
+      session?.view?.(frame,innerWidth,innerHeight)
       x=frame.actors[data.actor*4]
       z=frame.actors[data.actor*4+1]
       const next=activityAt(room,x,z)

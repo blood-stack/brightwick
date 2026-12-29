@@ -67,3 +67,7 @@ Use the hardware matrix and thresholds in the plan. Keep benchmark quality at ze
 **Action** Run `node scripts/prepare.mjs --vercel --dry-run` and `node tests/preview.mjs`. After pushing, compare the Vercel production SHA with main and request `/brightwick.wasm` from the standalone game.
 
 **Expected** The dry run reports verified. The tests reject changed source and binary inputs. Production is READY for the pushed SHA and the served module matches `deploy/brightwick.wasm`.
+
+### Direct greenhouse play
+
+Enter the glasshouse, walk forward and choose Tend flowers. Tap each 3D planter at its rim. Plant with the plus, use the water drop and wait for the harvest check. The marker should stay on the same pot when the screen rotates. Pick Frostbell and Rose, then Aurora. Grow a turnip in a row between two flowers and pick it first for two vegetables. Arrow keys and Enter provide the same actions.

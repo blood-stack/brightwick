@@ -45,3 +45,13 @@ test "ripe greenhouse crops have distinct silhouettes inside their pots" {
         last = top
     }
 }
+
+test "watering reveals a coloured bud above the sprout" {
+    let m = mesh()
+    furniture(mut m,2,0.0,0.0,0,0xec5573)
+    let bud = false
+    for v in m.vertices {
+        if v.y > 1.0 && v.rgba & 0xffffff == 0x7355ec { bud = true }
+    }
+    assert bud
+}

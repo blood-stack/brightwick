@@ -95,3 +95,9 @@ The serial run passed 110 of 110 release tests, refreshed the module, passed Nod
 At 320 × 568 the new Chrome fitting check found 5 pixels of vertical overflow. Snowdrop Tailors wrapped onto a second line. The same outfit name appeared three times. The memory lookup gave no applicable guidance. Keep the action targets at least 44 pixels, remove the repeated text and check all twelve fittings at the two smallest sizes.
 
 A narrower heading and compact gaps keep the title on one line. The mirror identifies the walker, and the selected button names the garment. The Chrome test passed all twelve looks with no overflow at 320 × 568, 568 × 320, 390 × 844, 844 × 390 and 1366 × 768. Both touch layouts kept full-sized controls.
+
+## Preview lookup during branch publication
+
+The first lookup of the new kitchen meshes (030e8c3) found no matching deployment in the latest Vercel results. The other matched preview passed. The memory search suggested checking deployment state against the exact commit. Verify the new SHA after the GitHub deployment arrives, before relying on it.
+
+GitHub reported “Deployment rate limited — retry in 24 hours.” The integration works and the two preceding deployments match. The account had 100 deployments since 19:55 UTC, including other projects. [Vercel’s documented daily limit](https://vercel.com/docs/limits) explains the failure. Continue testing each pushed SHA on the three reachable local networks. Recheck GitHub statuses to find when the provider accepts the next deployment, and never advertise an earlier build as current.

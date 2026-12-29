@@ -55,3 +55,21 @@ body:has(#activity[open]) :is(header,#tools,#stick,#talk,#action,#labels,#contro
   #activity h2{font-size:21px}
   #controls{max-height:calc(100dvh - 28px);top:10px;right:170px;margin-top:0!important}
 }
+
+/* In-world activities use the modal only for focus and Escape. The canvas
+   stays live and the clickable regions follow the models beneath it. */
+#activity.in-world{
+  inset:0;width:100vw;height:100dvh;max-height:none;margin:0;padding:0;
+  background:none;box-shadow:none;border:0;border-radius:0;overflow:hidden;
+  touch-action:none;user-select:none
+}
+#activity.in-world::backdrop{background:transparent}
+#activity.in-world .activity-head{
+  position:absolute;inset:max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) auto auto;
+  background:transparent;padding:0
+}
+#activity.in-world h2,.spoken{
+  position:absolute;clip-path:inset(50%);width:1px;height:1px;white-space:nowrap;overflow:hidden
+}
+#activity.in-world #cancel{background:#fff7e4;border:2px solid #815138;box-shadow:0 3px #613625;min-width:44px;min-height:44px}
+#activity.in-world button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}

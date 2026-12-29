@@ -1,3 +1,5 @@
+import {frameActivity,anchor} from './scene.js'
+
 const VERSION = 1
 const POTS = 6
 export const GROW_MS = 8000
@@ -99,16 +101,23 @@ export function advance(state, elapsedMs) {
   return grow(state, elapsedMs).length > 0
 }
 
+function doubleYield(state, index) {
+  const pot = state.pots[index]
+  if (index % 3 !== 1 || pot?.seed !== 'turnip' || pot.stage !== 'ready' || !state.picked.includes('aurora')) return false
+  return [index-1,index+1].every(i => state.pots[i]?.stage === 'ready' && state.pots[i].seed !== 'turnip')
+}
+
 export function harvest(state, index, bag) {
   const pot = state?.pots?.[index]
   if (!pot || pot.stage !== 'ready') return false
   const seed = pot.seed ?? 'frostbell'
+  const yieldCount = doubleYield(state,index) ? 2 : 1
   const item = seed === 'turnip' ? 'vegetable' : 'flower'
   if (item === 'flower' && !state.picked.includes(seed)) state.picked.push(seed)
   state.pots[index] = null
   if (bag && typeof bag === 'object') {
     const count = Number.isSafeInteger(bag[item]) && bag[item] > 0 ? bag[item] : 0
-    bag[item] = Math.min(9999, count + 1)
+    bag[item] = Math.min(9999, count + yieldCount)
   }
   return true
 }
@@ -121,42 +130,12 @@ export function scenery(state) {
     const base = potAt(i)
     props.push(pot.stage === 'ready'
       ? {...base, kind: pot.seed === 'turnip' ? 'vegetable' : 'bloom', color: colour(pot.color, PALETTE[i % PALETTE.length])}
-      : base)
+      : pot.stage === 'grow' ? {...base, color: pot.color} : base)
   }
   return props
 }
 
-const ART = {
-  empty: `<svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
-    <path d="M10 31h28l-3 12q-1 3-4 3H17q-3 0-4-3z" fill="#c8794b"/>
-    <path d="M34 31l-3 12q-1 3-4 3h-3l2-15z" fill="#a75f39"/>
-    <rect x="9" y="26" width="30" height="6" rx="3" fill="#d99a6b"/>
-    <ellipse cx="24" cy="31" rx="12" ry="3" fill="#4b3125"/>
-    <path d="M9 27q6-4 15-1 9 3 15 2v-3q-6 1-15-2-9-2-15 1z" fill="#f3f8fb"/>
-  </svg>`,
-  dry: `<svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
-    <path d="M10 31h28l-3 12q-1 3-4 3H17q-3 0-4-3z" fill="#c8794b"/>
-    <path d="M34 31l-3 12q-1 3-4 3h-3l2-15z" fill="#a75f39"/>
-    <rect x="9" y="26" width="30" height="6" rx="3" fill="#d99a6b"/>
-    <path d="M12 30q12-8 24 0v4H12z" fill="#5a3b29"/>
-    <circle cx="19" cy="29" r="1.2" fill="#e8c27a"/>
-    <circle cx="24" cy="30.5" r="1.2" fill="#e8c27a"/>
-    <circle cx="29" cy="29" r="1.2" fill="#e8c27a"/>
-    <path d="M38 19q3 4 0 6-3-2 0-6z" fill="#a9d3e8"/>
-  </svg>`,
-  grow: `<svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
-    <path d="M10 31h28l-3 12q-1 3-4 3H17q-3 0-4-3z" fill="#c8794b"/>
-    <path d="M34 31l-3 12q-1 3-4 3h-3l2-15z" fill="#a75f39"/>
-    <rect x="9" y="26" width="30" height="6" rx="3" fill="#d99a6b"/>
-    <ellipse cx="24" cy="30" rx="12" ry="3" fill="#4b3125"/>
-    <path d="M24 29q-1-8 0-11" stroke="#6f9b78" stroke-width="2.4" fill="none"/>
-    <path d="M23.5 20q-7-1-8-7 7 0 8 7z" fill="#7fae85"/>
-    <path d="M24.5 22q7-2 8-8-7 1-8 8z" fill="#95bf92"/>
-    <path d="M15 14q5-4 11-2-5 4-11 2z" fill="#f3f8fb" opacity=".8"/>
-  </svg>`,
-}
-
-function botanical(seed, potted = false) {
+function botanical(seed) {
   const color = '#' + SEEDS[seed].color.toString(16)
   const petals = seed === 'aurora' ? 8 : seed === 'rose' ? 5 : 6
   const radius = seed === 'aurora' ? 3 : seed === 'rose' ? 6 : 5
@@ -168,7 +147,6 @@ function botanical(seed, potted = false) {
        ${Array.from({length:petals},(_,i)=>`<ellipse transform="rotate(${360*i/petals} 24 14)" cx="24" cy="7" rx="${radius}" ry="6" fill="${color}"/>`).join('')}
        <circle cx="24" cy="14" r="5" fill="#ffca50"/>
        <circle cx="23" cy="12" r="2" fill="#fff0ae"/>`
-  if (potted) return ART.empty.replace('</svg>', `<g transform="translate(2 0) scale(.92)">${head}</g></svg>`)
   return `<svg viewBox="0 0 48 34" aria-hidden="true">${head}</svg>`
 }
 
@@ -186,7 +164,7 @@ function label(state, index) {
     ? `, ${amount(secondsLeft(state.pots[index]), 'second')} left` : ''
   const pot = state.pots[index]
   const words = stage === 'ready' && pot.seed === 'turnip' ? 'ripe' : WORDS[stage].toLowerCase()
-  return `${NAMES[index]} pot, ${pot ? crop(pot) + ', ' : ''}${words}${timer}. ${ACTION[stage]}`
+  return `${NAMES[index]} pot, ${pot ? crop(pot) + ', ' : ''}${words}${timer}. ${doubleYield(state,index) ? 'Harvest 2' : ACTION[stage]}`
 }
 
 function amount(count, noun) {
@@ -208,7 +186,7 @@ export function open(ctx) {
   root.className = 'gh'
 
   const lead = doc.createElement('p')
-  lead.className = 'gh-lead'
+  lead.className = 'gh-lead spoken'
   const actor = Number.isInteger(ctx.actor) ? ctx.actor : 0
   const who = doc.createElement('strong')
   who.textContent = ACTORS[actor % 4]
@@ -227,7 +205,7 @@ export function open(ctx) {
       if (dead || button.disabled) return
       selected = seed
       updateBag()
-      say(`${name} selected. Pick an empty pot.`)
+      say(`${name} selected. Tap an empty pot.`)
     })
     tray.append(button)
   }
@@ -235,19 +213,22 @@ export function open(ctx) {
   const shelf = doc.createElement('div')
   shelf.className = 'gh-shelf'
   shelf.setAttribute('role', 'group')
-  shelf.setAttribute('aria-label', 'Six clay pots, two shelves')
+  shelf.setAttribute('aria-label', 'Six pots, back row then front row')
 
   const bagLine = doc.createElement('p')
   bagLine.className = 'gh-bag'
   const bagCount = doc.createElement('strong')
   bagCount.className = 'gh-count'
-  bagLine.append('Bag ', bagCount)
+  bagLine.append(bagCount)
 
   const live = doc.createElement('p')
-  live.className = 'gh-live'
+  live.className = 'gh-live spoken'
   live.setAttribute('role', 'status')
   live.setAttribute('aria-live', 'polite')
-  live.textContent = 'Pick a seed, plant in an empty pot, then water once.'
+  live.textContent = doubleYield(state,1) || doubleYield(state,4) ? 'Pick the middle turnip first for two!'
+    : state.pots.some(p => p?.stage === 'ready') ? 'Tap a golden pot to harvest.'
+    : state.pots.some(p => p?.stage === 'dry') ? 'Tap a blue pot to water it.'
+    : 'Choose a free seed, then tap a pot.'
 
   const buttons = []
   for (let i = 0; i < POTS; i++) {
@@ -263,9 +244,9 @@ export function open(ctx) {
   }
 
   const hint = doc.createElement('p')
-  hint.className = 'gh-hint'
+  hint.className = 'gh-hint spoken'
   hint.setAttribute('aria-live','polite')
-  root.append(lead, tray, hint, shelf, bagLine, live)
+  root.append(lead, tray, shelf, live, hint, bagLine)
   ctx.root.replaceChildren(root)
 
   function say(text) {
@@ -281,9 +262,9 @@ export function open(ctx) {
       button.dataset.picked = String(state.picked.includes(seed))
       button.setAttribute('aria-label', SEEDS[seed].name + (state.picked.includes(seed) ? ', collected' : ''))
     }
-    hint.textContent = state.picked.includes('aurora') ? 'Winter bouquet complete! Frostbell · Rose · Aurora'
-      : crossed(state) ? 'Rare Aurora unlocked! Harvest it to finish the winter bouquet.'
-      : `Harvest Frostbell + Rose to cross Aurora · ${state.picked.length}/2`
+    hint.textContent = state.picked.includes('aurora') ? 'Bouquet complete! Pick a ripe turnip between two blooms for double yield.'
+      : crossed(state) ? 'Grow and pick Aurora to finish your bouquet.'
+      : `Pick Frostbell + Rose to unlock Aurora · ${state.picked.length}/2`
   }
 
   function paint(index) {
@@ -293,13 +274,11 @@ export function open(ctx) {
     button.setAttribute('aria-label', label(state, index))
     button.disabled = stage === 'grow'
     const pot = state.pots[index]
-    const art = stage === 'ready' ? botanical(pot.seed ?? 'frostbell', true) : ART[stage]
-    button.innerHTML = `<div class="gh-art">${art}</div>
-      <div class="gh-copy">
-        <strong class="gh-name">${NAMES[index]}</strong>
-        <div class="gh-state">${pot ? crop(pot) : WORDS[stage]}</div>
-        <div class="gh-action">${stage === 'grow' ? `${secondsLeft(state.pots[index])}s` : ACTION[stage]}</div>
-      </div>`
+    button.title=label(state,index)
+    const drop='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#3b9ace" d="M12 1C10 5 4 11 4 15a8 8 0 0 0 16 0C20 11 14 5 12 1Z"/><path fill="none" stroke="#dbf8ff" stroke-width="2" stroke-linecap="round" d="M8 14q-1 3 2 4"/></svg>'
+    const action = stage === 'grow' ? secondsLeft(pot)+'s' : stage === 'dry' ? drop
+      : stage === 'empty' ? '+' : doubleYield(state,index) ? '×2' : '✓'
+    button.innerHTML = `<i aria-hidden="true">${action}</i>`
     if (index === hovered) button.dataset.hover = 'true'
   }
 
@@ -323,22 +302,20 @@ export function open(ctx) {
     let changed = false
     if (stage === 'empty') {
       changed = plant(state, index, selected)
-      say(changed ? `${SEEDS[selected].name} planted in ${NAMES[index].toLowerCase()}. Water it next.` : 'That pot is already taken.')
+      say(changed ? `${SEEDS[selected].name} planted. Tap again to water.` : 'That pot is already taken.')
     } else if (stage === 'dry') {
       changed = water(state, index)
-      say(changed ? 'The seed drinks. Keep the shelf warm while it sprouts.' : 'That pot is already watered.')
+      say(changed ? 'Watered! Ready in 8 seconds.' : 'That pot is already watered.')
     } else if (stage === 'ready') {
-      const name = crop(state.pots[index])
+      const name = doubleYield(state,index) ? 'Two turnips' : crop(state.pots[index])
       changed = harvest(state, index, bag)
       say(changed ? `${name} added to your bag.` : 'This bloom is already gathered.')
     } else {
       say(`${amount(secondsLeft(state.pots[index]), 'second')} until harvest.`)
     }
     if (changed) {
-      try { ctx.save() } catch { /* keep playing in memory */ }
-      persistedAt = last ?? 0
-      paint(index)
-      updateBag()
+      persist()
+      paintAll()
     }
     return changed
   }
@@ -360,10 +337,13 @@ export function open(ctx) {
     if (delta > 0) {
       const opened = grow(state, delta)
       for (const index of opened) {
-        paint(index)
         say(`${crop(state.pots[index])} ready in the ${NAMES[index].toLowerCase()} pot.`)
       }
-      if (opened.length) persist()
+      if (opened.length) {
+        if (doubleYield(state,1) || doubleYield(state,4)) say('Pick the middle turnip first for two!')
+        paintAll()
+        persist()
+      }
       else if (state.pots.some(pot => pot?.stage === 'grow') &&
         now - persistedAt >= 1000) {
         persist()
@@ -433,6 +413,18 @@ export function open(ctx) {
     if (ctx.root.contains(root)) ctx.root.replaceChildren()
   }
 
+  let lastWidth,lastHeight
+  function view({camera},width,height) {
+    const compact=height<500 && width>height
+    const px=frameActivity(camera,width,height,[0,.72,-1],[6.65,4.75],
+      compact ? {left:36,right:106,top:10,bottom:10} : {top:40,bottom:116})
+    if(lastWidth===width && lastHeight===height) return
+    lastWidth=width
+    lastHeight=height
+    shelf.style.setProperty('--pot',Math.max(48,px*1.28)+'px')
+    CENTRES.forEach(([x,z],i)=>anchor(buttons[i],camera,x,.61,z))
+  }
+
   paintAll()
-  return {key, point, frame, dispose}
+  return {key, point, frame, view, dispose}
 }

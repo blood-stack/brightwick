@@ -38,6 +38,7 @@ The server listens on all interfaces by default. Use the Wi-Fi link on the same 
 | Jog | Hold Shift | Push to the outer edge |
 | Swap walker | C | Tap your name |
 | Activity | F near a door, pot, stove or the pond | Tap the prompt |
+| Tend a planter | Click the pot or select it with arrows and Enter | Pick a seed, tap the 3D pot and water it |
 | Paths or furniture | P | Tap Paths or Decorate |
 | Try on clothes | F inside the tailor shop, 1–3 to preview, Q / E to turn, Enter to wear | Tap Try on outfits, pick a look, drag to turn, then tap Wear this outfit |
 | Leave a room | G or walk back through the door | Tap Exit |
@@ -64,7 +65,7 @@ Run `blood check`, `blood test --release`, `pnpm build` and `pnpm test` in order
 
 For optional browser checks, make playwright-core available to Node and install Google Chrome. Run `node scripts/chrome.cjs http://127.0.0.1:3002` with your printed port. Append `--measure` to run three two-minute 1440p samples. Keep Chrome visible and in the foreground during measurements.
 
-Run `node scripts/village-chrome.cjs http://127.0.0.1:3002` for all five activities, the fitting room and the character wheel in desktop, portrait and landscape Chrome. Append `boutique` for all twelve looks and pixel comparisons with the wheel. Set `SMALL=1` to run at 320 × 568 and 568 × 320. Append `greenhouse` to check growing plants both in the pot menu and while walking. Watered plants grow during play. Hidden tabs pause growth. Screenshots and raw metrics go to the ignored captures/ directory. See the [manual checks](docs/smoke-tests.md), [ABI](docs/contract.md) and [village plan](plans/village-expansion.md).
+Run `node scripts/village-chrome.cjs http://127.0.0.1:3002` for all five activities, the fitting room and the character wheel in desktop, portrait and landscape Chrome. Append `boutique` for all twelve looks and pixel comparisons with the wheel. Set `SMALL=1` to run at 320 × 568 and 568 × 320. Append `greenhouse` to check growing plants both in the pot menu and while walking. Choose one size with `SCREEN=portrait` and one active walker with `WALKER=2` (Filippe). Watered plants grow during play. Hidden tabs pause growth. Screenshots and raw metrics go to the ignored captures/ directory. See the [manual checks](docs/smoke-tests.md), [ABI](docs/contract.md) and [village plan](plans/village-expansion.md).
 
 The [performance record](docs/performance.md) covers the GTX 1070 trial, frame pacing and the limits of the measurements.
 
