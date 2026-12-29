@@ -52,13 +52,36 @@ priv fn sweater(mut m: Mesh, id: i32) {
     let trim: u32 = if blue { 0x7098bd } else { 0x111116 }
     let wool: u32 = if blue { 0x5989ba } else { 0x191921 }
     band(mut m, 0.0, y + 245.0, 0.0, 153.0, 180.0, 153.0, 0xffc399)
-    oval(mut m, 0.0, y + 187.0, 0.0, 431.0, 125.0, 248.0, wool)
-    shape(mut m, 4, 0.0, y, 0.0, 449.0, 420.0, 349.0, 0.0, 0.0, 0xffffff, id + 1)
-    band(mut m, 0.0, y - 207.0, 0.0, 447.0, 52.0, 346.0, trim)
+    // Follow the shoulders, chest and gathered waist without stretching the knit vertically.
+    let heights = [240.0f32, 205.0, 150.0, 74.0, -98.0, -153.0, -187.0]
+    let widths = [102.0f32, 179.0, 195.0, 196.0, 213.0, 217.0, 201.0]
+    let depths = [92.0f32, 128.0, 151.0, 159.0, 169.0, 174.0, 157.0]
+    let slopes = [2.0f32, 1.1, 0.3, 0.06, 0.08, -0.09, -0.45]
+    for j in 0..7 {
+        for i in 0..25 {
+            let u = i.to_f32() / 24.0
+            let dir = radial(u)
+            let n = math.Vec3.new(dir.x * 0.8, slopes[j], dir.z).normalize_or_zero()
+            let a = m.vertices.len().to_u32()
+            m.vertices.push(Vertex {
+                x: dir.x * widths[j] * 0.001, y: (y + heights[j]) * 0.001, z: dir.z * depths[j] * 0.001,
+                nx: n.x, ny: n.y, nz: n.z, u, v: (240.0 - heights[j]) / 427.0,
+                rgba: ((id + 1).to_u32() << 24) | 0xffffff
+            })
+            if i > 0 && j > 0 {
+                triangle(mut m, a - 26, a - 1, a - 25)
+                triangle(mut m, a - 25, a - 1, a)
+            }
+        }
+    }
+    band(mut m, 0.0, y - 207.0, 0.0, 421.0, 52.0, 331.0, trim)
     band(mut m, 0.0, y + 236.0, 0.0, 233.0, 55.0, 211.0, trim)
-    for i in 0..36 {
-        let a = i.to_f32() * 0.174533
-        band(mut m, std.f32.sin(a) * 222.0, y - 207.0, std.f32.cos(a) * 171.0, 8.0, 50.0, 8.0, wool)
+    band(mut m, 0.0, y + 257.0, 0.0, 238.0, 16.0, 216.0, wool)
+    for i in 0..24 {
+        let a = i.to_f32() * 0.261799
+        let r: f32 = if i % 2 == 0 { 1.0 } else { 0.966 }
+        shape(mut m, 5, std.f32.sin(a) * 210.0 * r, y - 207.0, std.f32.cos(a) * 165.0 * r,
+            10.0, 54.0, 10.0, 0.0, 0.0, wool, 0)
     }
 }
 
@@ -90,8 +113,8 @@ priv fn sleeve(mut m: Mesh, id: i32, x: f32, y: f32, s: f32) {
     oval(mut m, hand - s * 40.0, palm, z + 68.0, 41.0, 73.0, 45.0, 0xffc399)
     for i in 0..4 {
         let k = i.to_f32() - 1.5
-        let spread: f32 = if wave { 30.0 } else { 21.0 }
-        shape(mut m, 1, hand + spread * k, palm + dy * 62.0, z + 39.0, 25.0, 83.0 - k * k * 10.0, 37.0, 0.0, -k * 0.16, 0xffc399, 0)
+        let spread: f32 = if wave { 25.0 } else { 21.0 }
+        shape(mut m, 1, hand + spread * k, palm + dy * 56.0, z + 39.0, 25.0, 83.0 - k * k * 10.0, 37.0, 0.0, -dy * k * 0.16, 0xffc399, 0)
     }
 }
 

@@ -47,6 +47,8 @@ Each row defines the sole value of `{{worker}}`, the branch, worktree, preview p
 5. **paving** — Preview, paint, replace and erase up to 160 courtyard tiles. Use kind path with selectable colors. Test repeated painting, replacement, erase, protected areas, bounds, cancellation and reload. Commit `feat: lay editable courtyard paths`. Next add curved borders, materials, patterns and undo.
 6. **characters** — Present a radial wheel with live game models for Kevin, Helen, Filippe and Harry. Show the selected actor, allow key navigation, direct 1–4 keys, Enter, mouse and touch. Use ctx.choose, keep selection in the host. Test stable IDs, navigation, cancellation and all choices. Commit `feat: select any village character`. Next refine transitions, expression and personal interactions.
 
+   Model pass on 2bfb1d6 shaped both knits, adjusted hands, Kevin’s nose and Helen’s hair, rounded Filippe’s body, detailed his cap and fitted Harry’s cuffs and dark paw pads. Both new mesh tests failed first. Blood check, 91 release tests, Wasm refresh, Node suite and Vercel dry run passed. Chrome switched and moved all four on desktop, portrait and landscape. Courtyard dropped from 95,792 to 95,480 triangles across 32 groups. Integrated visual review remains with the coordinator.
+
 ### Worker prompt
 
 **Target.** A bounded feature for the active Astra low model. The raw inputs are the gameplay contract above and web/style.css. Test real state transitions, including cancellation and malformed saves. Chrome play and the focused test judge completion.
@@ -115,3 +117,5 @@ The browser runner now plays all six cards. Decorating completed all operations 
 Greenhouse model b6dd61e (8/9/9/9/9 = 44) passed three integrated layouts through harvest and replay. Confirmed its served Wasm and six usable pots. The new porch and shelf raised the courtyard by 456 triangles. Next, extend plant variety and breeding.
 
 Kitchen model 18d45fd (8/9/9/9/9 = 44) passed a timed meal on three layouts. The full kitchen has 5,432 triangles with the new copper range and pantry. Frame the rear wall better on short screens. Rebuild the tracked deployment pair after each model merge because separate generated Wasm files cannot be combined.
+
+Character model b1c74e5 (9/9/9/9/10 = 46) refined the knits, hair, cap, hands and paw pads. Four distinct game renders and the matching center model passed at all three sizes. Full outdoor geometry fell by 312 triangles. Next bring these models into a more personal selection and greeting flow.

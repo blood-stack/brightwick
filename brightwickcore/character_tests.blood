@@ -126,3 +126,37 @@ test "Filippe has two splayed tail tips behind the coat" {
         assert tip
     }
 }
+
+test "knit curves over the chest and narrows into the hem" {
+    for id in 0..2 {
+        let m = mesh()
+        character(mut m, id.to_i32(), 0)
+        let chest = false
+        let hem = false
+        for v in m.vertices {
+            if v.rgba >> 24 == id.to_u32() + 1 && v.u == 0.5 {
+                if v.v > 0.2 && v.v < 0.5 && v.z > 0.15 { chest = true }
+                if v.v == 1.0 && v.z > 0.15 && v.z < 0.17 { hem = true }
+            }
+        }
+        assert chest && hem
+    }
+}
+
+test "Harry shows dark palm and toe pads on both paws" {
+    for joint in [2i32, 3i32] {
+        let m = mesh()
+        character(mut m, 3, joint)
+        let palm = false
+        let toes = false
+        let y: f32 = if joint == 2 { 0.251 } else { 0.553 }
+        let direction: f32 = if joint == 2 { -1.0 } else { 1.0 }
+        for v in m.vertices {
+            if v.rgba == 0x273353 && v.z > 0.06 {
+                if (v.y - y) * direction < -0.01 { palm = true }
+                if (v.y - y) * direction > 0.025 { toes = true }
+            }
+        }
+        assert palm && toes
+    }
+}
