@@ -155,6 +155,7 @@ for(let i=1;i<boots.length;i++) {
   assert.ok(Math.abs(boots[i][1]-boots[i-1][1]-Math.PI/5)<.001)
 }
 const idle=[0,0,0,0,1.6,1,0]
+assert.deepEqual(game.frame([...idle,7],0,1).footprints,trail,'an emote keeps footprints in the snow')
 for(let i=0;i<61;i++) trail=game.frame(idle,6,1).footprints
 for(let i=0;i<trail.length;i+=6) assert.ok(Math.abs(trail[i])>.2 || trail[i+1]<=6)
 game.reset()

@@ -47,6 +47,9 @@ pub fn select_player(mut g: Game, id: i32) {
         g.now[g.player.to_u64()] = g.now[id.to_u64()]
         g.now[id.to_u64()] = visitor
         g.prev = g.now
+    } else {
+        // Finish the last patrol step before the player takes control.
+        g.prev[id.to_u64()] = g.now[id.to_u64()]
     }
     g.player = id
     g.speed = 0.0

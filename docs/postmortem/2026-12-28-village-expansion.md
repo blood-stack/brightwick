@@ -155,3 +155,13 @@ The new 568 × 320 gap check caught a 12 px overlap between the next order and H
 ## Restored paths at doorways
 
 The independent cell audit found that the saved path filter admits tiles on the right threshold (7, −4) and other cells blocked by the engine for new placements. A tile is traversable, but can hide the door landing. A similar discrepancy at the kitchen fixtures warrants a loaded-layout test with real furniture. Reproduce both against live Wasm during editor integration and apply the same restrictions on load and edit. Neither memory search found a project-specific fix.
+
+## Keyboard dance selection after a click
+
+Touch passed at 320 × 568 and 568 × 320 but desktop failed after clicking Snow hop, reopening the wheel and pressing Left and Enter. The test timed out waiting for Wave. A stationary mouse can enter a newly inserted button without any pointer movement. The memory search returned no matching browser-wheel incident. Check the default highlight under an idle pointer explicitly before switching hover to intentional motion.
+
+The focused default test read 2 under the parked mouse instead of 0. Highlighting on pointer movement and focus fixed selection on the three main layouts. The two compact layouts also passed drag selection, walking away and closing. A further screenshot review found Helen facing the scenery and Kevin overlapping Filippe. No applicable memory hit. Give the active walker a temporary front-facing pose and allow for a shorter walker when framing the dance. Preserve the real direction and all positions after the gesture.
+
+The reduced-motion Helen run measured a 0.09 mm difference from the first frame after switching characters. Investigate the interpolation interval from Helen’s last autonomous step and compare poses from the same simulation boundary. Mode 7 also needs to preserve the footprint buffer. Raising the camera above Kevin exposed too much of Filippe’s cap. A side view should clear the sight line while keeping the face visible. No matching memory entry.
+
+At the first tick after switching, Helen’s X still interpolated between 1.550 and 1.560 m. Selecting her outdoors now commits her last patrol step before the first player frame. Render mode 7 turns only the active pose toward the camera, retaining live ticks and the existing tracks. A three-quarter view places Filippe beside Kevin and Harry beside Helen. Both new regression tests failed before the fixes. Blood, Node and all five Chrome sizes passed, including the reduced-motion Helen run. Keep the parked mouse and between-ticks switch in the test suite.

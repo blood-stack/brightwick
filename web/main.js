@@ -51,6 +51,7 @@ function interact() {
     stick.releasePointerCapture(stickId)
     dx=dz=0
   }
+  world.stopDance()
   chatStart = performance.now()
   greeting.hidden = false
   describeTalk()
@@ -73,6 +74,7 @@ function updateTalk(a) {
 }
 
 function releaseInput() {
+  world.stopDance()
   clearTimeout(orbitTimer)
   orbitTimer = undefined
   keys.clear()
@@ -252,6 +254,7 @@ function loop(now) {
       metrics.camera=data.camera
       metrics.room=world.room
       metrics.player=world.actor
+      metrics.dance=world.dance
       metrics.props=data.parts?.length??0
       metrics.ready=true
       if(metrics.record) metrics.frames.push([ms,simulated-begin,performance.now()-simulated,stats.gpuMs,stats.calls,stats.triangles,width,height,level])

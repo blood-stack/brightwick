@@ -28,7 +28,7 @@ The user prefers direct play with less text and fewer menus. Keep the real world
 - [ ] Furniture and paths — show a model before committing, touch to place or drag to pave. Keep rotation, protected cells and undo.
 - [x] Walkers and tailor shop — keep the same model and clothes on the rug, in the mirror and on the wheel.
 - [ ] Make indoor and outdoor destinations easy to find, with the character as the focus.
-- [ ] Emotes — press B or use a touch wheel to start an original dance right where the player stands. Test all walkers and reduced motion.
+- [x] Emotes — press B or use a touch wheel to start an original dance right where the player stands. Test all walkers and reduced motion.
 - [ ] Use the existing WebGL2 shader and one shared set of on-demand props. Leave idle courtyard counts unchanged. Check every input path and the smallest phone sizes.
 
 ## Achievement book
@@ -227,3 +227,5 @@ On the rug 15e9546 (9/10/10/10/10 = 49). Five layouts passed all twelve outfits,
 Stove play 030e8c3 (9/8/10/9/9 = 45). The first Wasm test rejected kitchen model 0, then Chrome counted zero props instead of seven. The live counter and six plates now match projected finger taps. Five layouts passed honey cakes, a tap on the 3D pot, replay, a guest order and cancellation. The nine native props fit the stand-alone mesh call. Non-cake dishes still show their main ingredient, so hold the combined kitchen notice until the six finished plates pass visual checks.
 
 The supper pass scored 9/9/9/9/10. A good stir reveals an iced pastry, ruby fruit, a bowl of soup or another finished meal on the actual board. The guest request makes the second round different. The initial capture showed a honey jar for breakfast buns and the short screen hid part of the next request. Both are corrected. The seven models cover all 41 combinations by dish family. All 122 Blood tests and the full Node suite passed. Chrome tested the pot, repeated the recipe, cooked for a friend and cancelled with intact supplies at 1366×768, 390×844, 844×390, 320×568 and 568×320. The two most recent cooking pushes were rate limited on Vercel.
+
+Winter emotes 9be61db (9/9/10/10/10 = 48). The smile and B open the same radial wheel over the actual walker. All six original gestures pass rigid motion and ground clearance checks across twelve fitted looks. All four walkers played in Chrome. The five screen sizes covered tapping, dragging from the center, arrows and Enter, an idle mouse over the last choice, natural completion, walking away, Escape, reduced motion and character switching. Follow up on a nearby friend answering a gesture. Vercel rate limited the worker push.

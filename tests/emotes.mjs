@@ -1,0 +1,121 @@
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import {owner} from '../web/runtime.js'
+import {open,dance,emotes} from '../web/emotes.js'
+
+assert.equal(emotes.length,6)
+assert.equal(new Set(emotes.map(e=>e.name)).size,6)
+
+class Element {
+  children=[]
+  dataset={}
+  ownerDocument={createElement:()=>new Element()}
+  append(...nodes){this.children.push(...nodes)}
+  replaceChildren(...nodes){this.children=nodes}
+  setAttribute(name,value){this[name]=value}
+  focus(){this.onfocus?.()}
+  getBoundingClientRect(){return {left:0,top:0,width:300,height:300}}
+  setPointerCapture(){}
+}
+function wheel(){
+  const root=new Element(), picks=[]
+  const session=open({root,perform:i=>picks.push(i)})
+  const [ring]=root.children
+  assert.deepEqual(ring.children.map(e=>e.dataset.emote),['0','1','2','3','4','5'])
+  return {session,ring,picks}
+}
+for(let i=0;i<6;i++){
+  const {session,ring,picks}=wheel()
+  assert.ok(ring.children[i]['aria-label'].includes(emotes[i].name))
+  session.key({code:'Digit'+(i+1)})
+  assert.deepEqual(picks,[i])
+}
+{
+  const {session,picks}=wheel()
+  session.key({code:'ArrowLeft'})
+  session.key({code:'Enter'})
+  assert.deepEqual(picks,[5])
+}
+{
+  const {ring,picks}=wheel()
+  const pointer=(clientX,clientY)=>({clientX,clientY,pointerId:1,button:0,target:ring})
+  ring.onpointerdown(pointer(150,45))
+  ring.onpointerup(pointer(150,150))
+  assert.deepEqual(picks,[])
+  ring.onpointerdown(pointer(150,45))
+  ring.onpointermove(pointer(150,255))
+  ring.onpointerup(pointer(150,255))
+  assert.deepEqual(picks,[3])
+}
+
+const game=await owner(readFileSync(new URL('../web/brightwick.wasm',import.meta.url)))
+// A switch between fixed ticks starts on the new walker's current step.
+game.frame([0,0,0,0,1.6,1.27,0],1,1)
+game.select(1)
+const helenAt=alpha=>game.frame([0,0,0,0,1.6,1.27,0],0,alpha).actors.slice(4,6)
+assert.deepEqual(helenAt(0),helenAt(1),'finish the last autonomous step on selection')
+for(let id=0;id<4;id++){
+  game.select(id)
+  game.reset()
+  const walk=[1,0,0,0,1.6,1.27,0]
+  const original=game.frame(walk,4,1).actors.slice()
+  assert.notEqual(original[id*4+2],0)
+  const posed=game.frame([0,0,0,0,1.6,1.27,0,7],0,1).actors.slice()
+  const expected=original.slice()
+  expected[id*4+2]=expected[id*4+3]=0
+  assert.deepEqual(posed,expected,'face the wheel where the walker stands')
+  assert.deepEqual(game.frame(walk,0,1).actors,original,'restore the walking direction')
+}
+for(let look=0;look<3;look++){
+  game.arrange(0,[],Array(4).fill(look))
+  for(let id=0;id<4;id++){
+    game.select(id)
+    const fresh=()=>game.frame([1.5,2,0,1.3,1,1,0,6],0,0)
+    fresh() // Wasm emits all scenery on its first frame, then culls invisible instances.
+    const frame=fresh(), start=frame.scene[34]*16+96*id
+    const original=frame.instances.slice(), actors=frame.actors.slice()
+    // The seal rests on its belly. The other three balance on their soles.
+    const xyz=new Float32Array(frame.vertices.buffer,frame.vertices.byteOffset,frame.vertices.length/4)
+    const contacts=(id===2?[0]:[4,5]).map(j=>{
+      const k=(8+6*id+j)*4
+      const first=frame.scene[k], count=frame.scene[k+1]
+      const points=[...new Set(frame.indices.subarray(first,first+count))]
+      const at=start+j*16+1
+      return m=>Math.min(...points.map(v=>m[at]*xyz[v*9]+m[at+4]*xyz[v*9+1]+m[at+8]*xyz[v*9+2]+m[at+12]))
+    })
+    const poses=new Set()
+    for(let i=0;i<6;i++){
+      for(const t of [0,431,950,1560,2320]){
+        const f=fresh()
+        assert.equal(dance(f,i,t),true)
+        assert.deepEqual(f.actors,actors)
+        assert.deepEqual(f.instances.subarray(0,start),original.subarray(0,start))
+        assert.deepEqual(f.instances.subarray(start+96),original.subarray(start+96))
+        const floor=Math.min(...contacts.map(low=>low(f.instances)))
+        assert.ok(floor>-.001,`Walker ${id}, move ${i}, t=${t}, floor ${floor}`)
+        if(i!==2 && i!==3) assert.ok(floor<.002)
+        else if(t===431) assert.ok(floor>.05)
+        if(t===431) poses.add(f.instances.slice(start,start+96).join())
+        for(let j=start;j<start+96;j+=16){
+          const m=f.instances.subarray(j,j+16)
+          assert.ok(m.every(Number.isFinite))
+          for(let a=0;a<12;a+=4) for(let b=0;b<12;b+=4){
+            const dot=m[a]*m[b]+m[a+1]*m[b+1]+m[a+2]*m[b+2]
+            assert.ok(Math.abs(dot-Number(a===b))<1e-5)
+          }
+        }
+      }
+      const ending=fresh()
+      assert.ok(dance(ending,i,3199))
+      assert.ok(ending.instances.every((value,j)=>Math.abs(value-original[j])<.001))
+      const reduced=fresh()
+      assert.ok(dance(reduced,i,400,true))
+      assert.deepEqual(reduced.instances.subarray(start,start+16),original.subarray(start,start+16))
+      assert.equal(dance(fresh(),i,1500,true),false)
+      assert.equal(dance(fresh(),i,4000),false)
+      assert.deepEqual(frame.instances,original)
+    }
+    assert.equal(poses.size,6)
+  }
+}
+console.log('🌟 Six emotes passed across four walkers and three outfits')

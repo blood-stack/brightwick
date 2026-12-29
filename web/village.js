@@ -1,5 +1,6 @@
 import {progress,groundCell,activityAt} from './village-state.js'
 import * as greenhouse from './greenhouse.js'
+import * as emotes from './emotes.js'
 import * as cooking from './cooking.js'
 import * as fishing from './fishing.js'
 import * as decorating from './decorating.js'
@@ -10,7 +11,7 @@ import * as characters from './characters.js'
 
 const modules = {greenhouse,cooking,fishing,decorating,paving,characters,boutique,achievements}
 const titles = {
-  achievements:'Village stars',boutique:'Snowdrop Tailors',greenhouse:'Winter blooms',cooking:'Hearth kitchen',fishing:'Lily pond',
+  emotes:'Dance',achievements:'Village stars',boutique:'Snowdrop Tailors',greenhouse:'Winter blooms',cooking:'Hearth kitchen',fishing:'Lily pond',
   decorating:'Furnish the house',paving:'Lay a path',characters:'Choose a walker'
 }
 const verbs = {
@@ -29,7 +30,7 @@ export function village(names, pause, portrait) {
   const data=progress(storage,modules)
   let game, session, room=0, action, scene, camera, prop, x=0, z=3, lastGrowthSave=0
   let fitting, dock, sx=1, sy=1, portraits=false
-  let rewardTimer
+  let rewardTimer, dancing
   const pending=[]
   function countStars() {
     const count=data.achievements.earned.length
@@ -132,19 +133,24 @@ export function village(names, pause, portrait) {
   }
 
   function open(id) {
-    if (!game || session || !modules[id]?.open) return
+    const feature=id==='emotes' ? emotes : modules[id]
+    if (!game || session || !feature?.open) return
     pause()
     toast.hidden=true
     dialog.dataset.feature=id
-    dialog.classList.toggle('in-world',['greenhouse','boutique','cooking'].includes(id))
+    dialog.classList.toggle('in-world',['greenhouse','boutique','cooking','emotes'].includes(id))
     dialog.classList.toggle('editor',id==='paving'||id==='decorating')
     $('#activity-title').textContent=titles[id]
     dialog.showModal()
     const actor=data.actor
-    session=modules[id].open({
+    session=feature.open({
       root,state:data[id],bag:data.bag,actor,position:{x,z},save,close,
       portrait(...args) { portraits=true; portrait(...args) },
       model:game.model, reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches,
+      perform(index) {
+        close()
+        dancing={index,elapsed:0,reduced:matchMedia('(prefers-reduced-motion: reduce)').matches}
+      },
       journal:()=>achievements.book(data),
       tryOn(look) {
         fitting=data.boutique.wear.slice()
@@ -176,6 +182,7 @@ export function village(names, pause, portrait) {
     else open(action)
   }
 
+  $('#emote').onclick=()=>open('emotes')
   stars.onclick=()=>open('achievements')
   switcher.onclick=()=>open('characters')
   edit.onclick=()=>open(room===2?'decorating':'paving')
@@ -196,6 +203,8 @@ export function village(names, pause, portrait) {
   return {
     get lineup(){return !room && session?.lineup},
     get actor(){return data.actor},
+    get dance(){return dancing?.index??-1},
+    stopDance(){dancing=undefined},
     get room(){return room},
     get active(){return Boolean(session)},
     get portraits(){return portraits},
@@ -218,7 +227,9 @@ export function village(names, pause, portrait) {
         return true
       }
       if (e.repeat) return false
-      if (e.code==='KeyJ') stars.click()
+      if (e.code==='Escape' && dancing) dancing=undefined
+      else if (e.code==='KeyB') $('#emote').click()
+      else if (e.code==='KeyJ') stars.click()
       else if (e.code==='KeyC') switcher.click()
       else if (e.code==='KeyP' && !edit.hidden) edit.click()
       else if (e.code==='KeyF') interact()
@@ -227,6 +238,7 @@ export function village(names, pause, portrait) {
       return true
     },
     tick(now,ms) {
+      if(dancing) dancing.elapsed+=Math.min(ms,100)
       session?.frame?.(now)
       if (session && dialog.dataset.feature==='greenhouse') return
       if (!data.greenhouse.pots.some(pot=>pot?.stage==='grow')) return
@@ -236,6 +248,8 @@ export function village(names, pause, portrait) {
       }
     },
     stage(input) {
+      if(input[0] || input[1] || input[3]) dancing=undefined
+      if(dancing || (session && dialog.dataset.feature==='emotes')) input[7]=7
       if(!session?.pose) return
       const [px,pz,yaw,swing=0]=session.pose()
       input[0]=px
@@ -264,6 +278,11 @@ export function village(names, pause, portrait) {
       } else if (dock) {
         if (innerWidth<=720 && innerHeight>=innerWidth) camera[13]+=.76
         else { camera[12]-=.22; camera[13]+=.15 }
+      }
+      if(dancing) {
+        const {index,elapsed,reduced}=dancing
+        if(emotes.dance(frame,index,elapsed,reduced)) emotes.focus(frame,innerWidth,innerHeight,elapsed,reduced)
+        else dancing=undefined
       }
       session?.view?.(frame,innerWidth,innerHeight)
       if(session?.pose) return

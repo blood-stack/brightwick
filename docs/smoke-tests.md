@@ -4,6 +4,7 @@ Build the module, open the preview in Chrome and check the game before collectin
 
 | Action | Expected |
 |---|---|
+| Open the smile or press B and choose Snow hop. Move the stick, switch walkers and try again. | The selected walker and outfit stay on the ground between jumps. Walking or Escape ends the gesture. With reduced motion the walker waves gently. Positions and footprints survive. |
 | Walk to the right cottage with the striped awning and step up to the mirror | The shop offers three looks for your walker. Turn the mirror and cancel a fitting. The wheel still shows the previous outfit. |
 | Wear an outfit, choose another walker and reload the page | Each fitted walker keeps their own outfit both in play and on the wheel. The exit and both aisles stay clear. |
 | Run `scripts/executable_brightwick-version` and open the phone link | Tab version matches Live. Each changed build prints a fresh link. After a failed probe, expect one warning and clean headers when links return, even for an unchanged build. |

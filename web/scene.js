@@ -1,12 +1,13 @@
 // Orthographic close-up in the space between the controls. Keep the room,
 // models and controls on the same projection even when a phone rotates.
-export function frameActivity(m,width,height,[x,y,z],[w,h],{top=0,bottom=0,left=0,right=0,tilt=.86}={}) {
+export function frameActivity(m,width,height,[x,y,z],[w,h],{top=0,bottom=0,left=0,right=0,tilt=.86,yaw=0}={}) {
   const pixels=Math.max(1,Math.min((width-left-right)/w,(height-top-bottom)/h))
   const sx=2*pixels/width, sy=2*pixels/height
   const c=Math.cos(tilt), s=Math.sin(tilt)
+  const a=Math.cos(yaw), b=Math.sin(yaw), depth=b*x+a*z
   m.set([
-    sx,0,0,0, 0,c*sy,-s/32,0, 0,-s*sy,-c/32,0,
-    (left-right)/width-x*sx,(bottom-top)/height+(s*z-c*y)*sy,(s*y+c*z)/32,1
+    sx*a,-s*sy*b,-c*b/32,0, 0,c*sy,-s/32,0, -b*sx,-s*sy*a,-c*a/32,0,
+    (left-right)/width-(a*x-b*z)*sx,(bottom-top)/height+(s*depth-c*y)*sy,(s*y+c*depth)/32,1
   ])
   return pixels
 }

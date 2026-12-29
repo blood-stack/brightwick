@@ -241,8 +241,9 @@ priv fn visible(v: [f32; 16], t: [f32; 16]) -> bool {
         }
         state.write(g)
         let chat = portrait < 0 && portrait >= -4
+        let walking = portrait == 0 || portrait == 7
         ptr<u32>(base,224).write(base+TRAIL)
-        ptr<u32>(base,228).write(if portrait == 0 && g.room == 0 { g.picked.to_u32() } else { 0 })
+        ptr<u32>(base,228).write(if walking && g.room == 0 { g.picked.to_u32() } else { 0 })
         let trail = ptr<[f32;3]>(base,TRAIL)
         for i in 0u64..g.picked {
             let mark = g.trail[i]
@@ -263,6 +264,11 @@ priv fn visible(v: [f32; 16], t: [f32; 16]) -> bool {
                 if id == g.player {
                     p = brightwickcore.Pose { x:input.read_at(0),z:input.read_at(1),yaw:input.read_at(3),swing:input.read_at(2) }
                 }
+            } else if portrait == 7 {
+                if id == g.player {
+                    p.yaw = 0.0
+                    p.swing = 0.0
+                }
             } else if portrait > 0 {
                 p.x = (id.to_f32()-1.5)*0.86
                 p.z = 3.0
@@ -281,7 +287,7 @@ priv fn visible(v: [f32; 16], t: [f32; 16]) -> bool {
             if group < 8 {
                 for i in 0i32..brightwickcore.count(group) {
                     if g.room != 0 && group != 0 { break }
-                    if group == 5 && portrait != 0 && !first_frame { continue }
+                    if group == 5 && !walking && !first_frame { continue }
                     let t = if group == 5 { ball } else { brightwickcore.placement(group, i) }
                     if !first_frame && group != 0 && group != 5 && !visible(camera, t) { continue }
                     // Leave a clear sight line through the camera-facing forest edge.
@@ -301,7 +307,7 @@ priv fn visible(v: [f32; 16], t: [f32; 16]) -> bool {
                         matrices.write_at(n,[r,0.0,0.0,0.0, 0.0,1.0,0.0,0.0, 0.0,0.0,r,0.0, p[0],0.0,p[1],1.0])
                         n += 1
                     }
-                    if g.room == 0 && (portrait == 0 || first_frame) {
+                    if g.room == 0 && (walking || first_frame) {
                         assert n < LIMIT.to_u64()
                         let r = ball[13]*0.85/0.32
                         matrices.write_at(n,[r,0.0,0.0,0.0, 0.0,1.0,0.0,0.0, 0.0,0.0,r,0.0, ball[12],0.0,ball[14],1.0])
