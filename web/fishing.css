@@ -61,3 +61,8 @@
     .fw-book[open]{max-height:calc(100dvh - 34px);width:min(304px,calc(100vw - 212px))}
   }
 }
+#activity[data-feature="fishing"] .fw-shoal {
+  position:absolute;translate:-50% -100%;pointer-events:none;
+  color:#fff6ba;text-shadow:0 1px 3px #133942,0 0 5px #133942;
+  font:800 14px system-ui;
+}

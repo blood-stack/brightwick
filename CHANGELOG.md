@@ -1,5 +1,12 @@
 # Brightwick changelog
 
+## v1.9.1
+
+- Plant Aurora next to a different flower and wait for both to bloom. The pink ×2 badge marks a double harvest.
+- Cast at the circling shadows for a 200 g bonus. The shoal changes feeding grounds after each catch.
+- Serve three guest requests in a row to fill the kitchen table and set a supper record.
+- Look closely at all four walkers for knitted loops, piping and a stitched hoodie pocket.
+
 ## v1.9.0
 
 - Share the bench with any friend, change seats for a picture, shake snow off the firs or send a wish up the Christmas tree.

@@ -17,6 +17,7 @@ export const FISH = [
   {name:'Dusk char', color:0x8673bd, spot:1, rarity:'Rare'}
 ]
 
+const SHOAL_GRAMS = 200
 const CAST_MS = 620
 const BITE_WINDOW = 1300
 const SLACK = 16
@@ -70,7 +71,8 @@ export function game(state, sink = () => {}, actor = 0) {
       ? `${state.total} fish in the creel. The water is still.`
       : 'The water is still. Cast when you are ready.'
   }
-  function beginCast(t) {
+  function beginCast(t,onShoal) {
+    P.bonus = onShoal ? SHOAL_GRAMS : 0
     P.cast++
     // Step through all 100 rolls, including after reopening a successful cast.
     const roll = ((seed + P.cast - 1) * 61) % 100
@@ -111,13 +113,13 @@ export function game(state, sink = () => {}, actor = 0) {
   }
   function land(t) {
     const info = FISH[P.fish]
-    const grams = 260 + Math.floor(P.fish/2)*400 + ((P.cast * 173 + state.total * 97) % 780)
+    const grams = P.bonus + 260 + Math.floor(P.fish/2)*400 + ((P.cast * 173 + state.total * 97) % 780)
     P.phase = 'landed'
     P.at = t
     P.reeling = false
     P.tension = 0
     P.progress = LAND
-    P.result = {kind:P.fish, name:info.name, grams, color:info.color}
+    P.result = {kind:P.fish, name:info.name, grams, color:info.color, bonus:P.bonus}
     state.total = Math.min(9999, state.total + 1)
     state.best = Math.max(state.best, grams)
     state.records[P.fish] = Math.max(state.records[P.fish],grams)
@@ -160,12 +162,12 @@ export function game(state, sink = () => {}, actor = 0) {
         catches:state.catches
       }
     },
-    press(now) {
+    press(now,onShoal=false) {
       if (pausedAt !== null) return null
       const t = local(now)
       switch (P.phase) {
         case 'idle':
-          beginCast(t)
+          beginCast(t,onShoal)
           return 'cast'
         case 'wait':
           fail('early', t, 'Too soon. You startled it.', 'Give the float time, then cast again.')
@@ -178,7 +180,7 @@ export function game(state, sink = () => {}, actor = 0) {
           P.reeling = true
           return 'reel'
         case 'landed': case 'early': case 'late': case 'snapped':
-          beginCast(t)
+          beginCast(t,onShoal)
           return 'cast'
         default:
           return null
@@ -279,6 +281,7 @@ function portrait(kind) {
 const PANEL = `
 <div class="fw">
   <div class="fw-scene" aria-hidden="true"></div>
+  <div class="fw-shoal" aria-hidden="true">+${SHOAL_GRAMS} g</div>
   <div class="fw-strike" aria-hidden="true">!</div>
   <div class="fw-bar">
   <p class="fw-status" role="status" aria-live="polite" aria-atomic="true"></p>
@@ -342,11 +345,25 @@ export function open(ctx) {
     $('summary').setAttribute('aria-label','Fish journal, '+$('summary').textContent)
     $('.fw-pages').innerHTML = FISH.map((fish,i)=>`<div>${portrait(i)}<div>${fish.name}<small>${fish.rarity} · ${SPOTS[fish.spot]}</small></div>${state.records[i] ? `${state.records[i]} g` : '—'}</div>`).join('')
   }
-  function choose() {
-    g.choose(spot.selectedIndex,bait.selectedIndex)
-    gear?.bank(spot.selectedIndex)
+  function choose(event) {
+    if (event?.target !== bait) gear?.bank(spot.selectedIndex)
+    if (gear && event && g.phase==='idle') aimAt(spot.selectedIndex)
+    else g.choose(spot.selectedIndex,bait.selectedIndex)
     note.textContent = bait.selectedIndex ? 'Gold lure · Slower bite, 25% chance of a rare fish.' : 'Bread · Quick bite, 10% chance of a rare fish.'
   }
+  const shoal = $('.fw-shoal')
+  function aimAt(bank) {
+    if (bank==null) return
+    spot.selectedIndex=bank
+    g.choose(bank,bait.selectedIndex)
+    const label=gear.onShoal() ? `Cast · +${SHOAL_GRAMS} g` : 'Cast'
+    if (main.textContent!==label) {
+      main.textContent=label
+      main.setAttribute('aria-label',label)
+      status.textContent=gear.onShoal() ? 'On the shoal. Cast for extra weight.' : 'Outside the shoal.'
+    }
+  }
+  if (gear) main.setAttribute('aria-keyshortcuts','Space Enter ArrowLeft ArrowRight ArrowUp ArrowDown')
   safe.style.width = '68%'
   safe.style.left = `${SLACK}%`
   let clock = 0, paintKey = '', hidden = false, keyAt = -Infinity
@@ -370,7 +387,9 @@ export function open(ctx) {
       main.textContent = ACTIONS[v.phase] ?? 'Cast again'
       main.setAttribute('aria-label', `${main.textContent}. ${v.phase === 'reel' ? 'Hold to reel, release to ease the line.' : 'Space or Enter casts, hooks and reels.'}`)
       main.setAttribute('aria-disabled', String(v.phase === 'cast'))
-      stop.hidden = !v.active
+      shoal.hidden = !gear || v.active || v.phase==='landed'
+      stop.hidden = !v.active && !(gear && v.phase==='landed')
+      stop.textContent = v.phase==='landed' ? 'Aim' : 'Stop'
       note.textContent = v.note || ''
       setup.hidden = book.hidden = log.hidden = v.active
       meters.hidden = v.phase!=='reel'
@@ -384,7 +403,7 @@ export function open(ctx) {
           gear?.catch(kind)
           const image = gear ? '' : ctx.catchPortrait ? '<canvas class="fw-portrait" width="208" height="136" aria-hidden="true"></canvas>' : portrait(kind)
           const landing=gear ? `${v.result.name} · ${v.result.grams} g` : v.message
-          status.innerHTML = image + landing + `<small>Personal best · ${state.records[kind]} g</small>`
+          status.innerHTML = image + landing + `<small>${v.result.bonus ? 'Shoal +'+v.result.bonus+' g · ' : ''}Personal best · ${state.records[kind]} g</small>`
           ctx.catchPortrait?.(kind,$('.fw-portrait'))
         }
       }
@@ -418,7 +437,7 @@ export function open(ctx) {
     return 'Line steady'
   }
   function press() {
-    g.press(clock)
+    g.press(clock,gear && !shoal.hidden && gear.onShoal())
     paint()
   }
   function release() {
@@ -463,10 +482,7 @@ export function open(ctx) {
   on(bait, 'change', choose)
   on(water,'pointermove',event=>{
     if(!gear || event.pointerType!=='mouse' || g.phase!=='idle')return
-    const bank=gear.aim(event)
-    if(bank==null || bank===spot.selectedIndex)return
-    spot.selectedIndex=bank
-    g.choose(bank,bait.selectedIndex)
+    aimAt(gear.aim(event))
   })
   on(main, 'keydown', event => {
     // The host leaves Enter on focused buttons to the browser.
@@ -485,6 +501,13 @@ export function open(ctx) {
     view(data,w,h){gear?.view(data,w,h,g.view(),clock)},
     key(event) {
       if (!event || event.ctrlKey || event.metaKey || event.altKey) return false
+      if (gear && event.type==='keydown' && !shoal.hidden && !event.target?.closest?.('select,summary')) {
+        const dir={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[event.code]
+        if (dir) {
+          aimAt(gear.nudge(...dir))
+          return true
+        }
+      }
       const primary = event.code === 'Space' || event.key === ' ' || event.code === 'Enter' || event.key === 'Enter'
       if (!primary) return false
       if (event.target === stop || event.target === spot || event.target === bait ||

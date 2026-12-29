@@ -38,6 +38,10 @@ function grip(frame,yaw,cast) {
 
 export function pond(ctx) {
   const strike=ctx.root.querySelector('.fw-strike')
+  const label=ctx.root.querySelector('.fw-shoal')
+  // The fish circle a fixed feeding ground. Only landing one moves the shoal.
+  const grounds=[[6.88,3.59],[5.72,2.21],[6.7,2.31],[6.15,4.05]]
+  const shoal=()=>grounds[ctx.state.total%grounds.length]
   const tools=Array.from({length:5},(_,id)=>ctx.model('tackle',id))
   const fish=[]
   let x,z,camera,width,height
@@ -50,8 +54,11 @@ export function pond(ctx) {
     if(!camera || !Number.isFinite(event.clientX) || !Number.isFinite(event.clientY))return
     const p=groundPoint(camera,2*event.clientX/width-1,1-2*event.clientY/height,WATER)
     if(!p)return null
-    const dx=p[0]-6,dz=p[1]-3,r=Math.hypot(dx,dz)
-    if(r>2.5 || p[0]<5 && Math.abs(dz)<.62)return null
+    return target(p[0],p[1])
+  }
+  function target(px,pz){
+    const dx=px-6,dz=pz-3,r=Math.hypot(dx,dz)
+    if(r>2.5 || px<5 && Math.abs(dz)<.62)return null
     const scale=Math.min(1,1.77/(r||1))
     x=Math.max(5.09,6+dx*scale)
     z=3+dz*scale
@@ -60,6 +67,11 @@ export function pond(ctx) {
   const angle=()=>Math.atan2(x-X,z-Z)
   return {
     aim,bank,
+    nudge(dx,dz){return target(x+dx*.3,z+dz*.3)},
+    onShoal(){
+      const [sx,sz]=shoal()
+      return Math.hypot(x-sx,z-sz)<=.48
+    },
     pose:landed=>[X,Z,landed?.68:angle()],
     catch(kind){fish[kind]??=ctx.model('fish',kind)},
     view(frame,w,h,v,clock){
@@ -97,8 +109,13 @@ export function pond(ctx) {
       parts.push(pole)
       if(!v.active){
         parts.push(modelAt(tools[1],x,WATER+.005,z,.85+.08*Math.cos(t*4),t*.6))
-        for(const [sx,sz] of [[5.67,3.65],[7.1,2.57]]) {
-          parts.push(modelAt(tools[4],sx-.35*Math.sin(t),WATER+.008,sz+.2*Math.cos(t),.76,t*.4))
+        const [sx,sz]=shoal()
+        anchor(label,camera,sx,.19,sz-.43)
+        parts.push(modelAt(tools[1],sx,WATER+.009,sz,.48/.45,-t*.3))
+        for(let i=0;i<3;i++){
+          const a=t*.84+i*Math.PI*2/3
+          parts.push(modelAt(tools[4],sx+.27*Math.cos(a),WATER+.008,sz+.27*Math.sin(a),
+            .51+i*.08,Math.PI/2-a+.12*Math.sin(5*a)))
         }
         return
       }

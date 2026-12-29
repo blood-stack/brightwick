@@ -225,18 +225,19 @@ async function play(page, name) {
   if(features.has('atlas')) {
     const samples=await page.evaluate(async()=>{
       const {atlas}=await import('./atlas.js')
-      const unique=new Set()
+      const unique=new Set(), times=[]
       for(let i=0;i<12;i++){
-        const texture=atlas()
+        const start=performance.now(), texture=atlas()
         const pixels=texture.getContext('2d').getImageData(512,512,512,330)
+        if(i) times.push(performance.now()-start)
         const hash=await crypto.subtle.digest('SHA-256',pixels.data)
         unique.add(new Uint8Array(hash).join())
         texture.width=1
       }
-      return unique.size
+      return {count:unique.size, median:times.sort((a,b)=>a-b)[5]}
     })
-    console.log(name,'distinct hair textures in 12 atlases',samples)
-    assert.equal(samples,1,'the same close shave after rebuilding the graphics context')
+    console.log(name,'atlas and hair readback, median ms',samples.median,'distinct hair textures',samples.count)
+    assert.equal(samples.count,1,'the same close shave after rebuilding the graphics context')
     const looks=new Set()
     for(let i=0;i<10;i++) {
       await key('c')
@@ -591,13 +592,40 @@ async function play(page, name) {
     await snap('garden')
     await use('#action')
     assert.match(await page.locator(nextPot(1)).getAttribute('aria-label'),/Harvest 2/)
+    for(const i of [4,5]) assert.equal(await page.locator(nextPot(i)).getAttribute('data-paired'),'true')
+    assert.equal(await page.locator(nextPot(2)).getAttribute('data-paired'),'false')
     await snap('pairing')
     await use(nextPot(1))
     assert.equal((await save()).bag.vegetable,3,'pick the surrounded turnip first for two')
+    const flowers=(await save()).bag.flower
+    await use(nextPot(5))
+    assert.equal((await save()).bag.flower,flowers+2,'Aurora beside a rose')
+    assert.equal(await page.locator(nextPot(4)).getAttribute('data-paired'),'false')
     await use('#cancel')
     await use('#leave')
     await page.waitForFunction(()=>brightwick.room===0)
     console.log(name,'entered conservatory, grew, reopened, picked, replanted and left')
+  }
+  if(features.has('supper')) {
+    await door(2)
+    await walk(page,[-2.96,1.15],[-2.96,-1.72])
+    await use('#action')
+    for(let n=1;n<=3;n++) {
+      await use('.cook-request')
+      await use('.cook-action')
+      await page.waitForFunction(()=>document.querySelector('.cook-track.is-hot'))
+      await use('.cook-pot')
+      await frame()
+      assert.equal((await save()).cooking.streak,n)
+      assert.equal(await page.evaluate(()=>brightwick.props),n+1)
+      assert.equal(await page.locator('.cook-request').getAttribute('data-run'),String(n))
+      await snap('supper-'+n)
+    }
+    await use('#cancel')
+    await page.reload()
+    await page.waitForFunction(()=>window.brightwick?.ready)
+    assert.equal((await save()).cooking.bestStreak,3)
+    console.log(name,'three 3D suppers, guest streak and record on reload')
   }
   if(run('cooking') || run('decorating') || run('materials')) await door(2)
   if(run('cooking')){
@@ -849,6 +877,7 @@ async function play(page, name) {
       if(name==='desktop')await page.mouse.click(aim.px,aim.py)
       else await page.touchscreen.tap(aim.px,aim.py)
     }
+    assert.equal(await page.locator('.fw-shoal').innerText(),'+200 g')
     await snap('pond')
     await castPoint(7.1,3.22)
     assert.equal(await page.locator('.fw-spot').evaluate(el=>el.selectedIndex),1,'tap the reeds')
@@ -859,7 +888,8 @@ async function play(page, name) {
     await use('#action')
     await page.locator('.fw-spot').selectOption({index:1})
     await page.locator('.fw-bait').selectOption({index:1})
-    await use('.fw-main')
+    await frame()
+    await castPoint(6.88,3.59)
     await frame()
     assert.equal(await page.locator('#activity-body').getAttribute('data-phase'),'cast','a touch must leave the line out')
     const phase=state=>page.waitForFunction(state=>document.querySelector('#activity-body').dataset.phase===state,state)
@@ -902,7 +932,7 @@ async function play(page, name) {
     await use('.fw-book summary')
     assert.equal(await page.locator('.fw-pages > div').count(),6)
     assert.equal((await save()).fishing.records.filter(Boolean).length,1)
-    assert.ok((await save()).fishing.best>0)
+    assert.ok((await save()).fishing.best>200,'land a fish on the shoal')
     await snap('caught')
     assert.equal((await save()).bag.fish,1)
     await use('.fw-main')

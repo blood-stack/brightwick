@@ -353,3 +353,9 @@ The ball now projects an angled push onto the tree tangent. Direct pushes throug
 The full playground browser process ended with signal 143 after two successful layouts and a third start. No browser assertion appeared. The closest audio memory is unrelated. Retest landscape as a standalone invocation. Do not count an interrupted run as verification.
 
 Standalone landscape and desktop reload checks both exited successfully and printed all playground assertions. Repeated the desktop, portrait and landscape story and photo checks separately.
+
+### Measuring the knit atlas
+
+A timing probe waited 30 seconds for the metrics object on an ordinary game URL. The matching upstream-stall memory does not apply. Only an explicit bench query exposes the object. Keep the benchmark within the existing Chrome checks and avoid exposing debug state in ordinary play.
+
+The corrected comparison sampled nine warm runs per build. Atlas construction plus full readback took a median of 50.1 ms before and 57 ms after. The retained atlas test reports construction and hair-only readback separately from hashing. No production metrics changed.

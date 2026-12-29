@@ -12,6 +12,12 @@
     font-size:13px!important
   }
   .cook-request[aria-pressed=true]{background:#fcde8d}
+  .cook-request:not([data-run=""])::after{
+    content:"×" attr(data-run);position:absolute;left:0;bottom:-9px;
+    background:var(--pine);color:var(--cream);border:2px solid var(--cream);
+    border-radius:12px;padding:2px 6px;font:800 12px/1 system-ui
+  }
+  .cook-record{color:var(--pine);font:750 14px system-ui;text-align:center}
   .cook-guest{order:-1;width:40px;height:40px;flex:none;border-radius:50%;box-shadow:0 0 0 1px #ac7339}
   .cook button:disabled{cursor:default}
   .cook .cook-chip,.cook .cook-pot{

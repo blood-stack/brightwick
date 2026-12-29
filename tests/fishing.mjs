@@ -424,3 +424,48 @@ for(const actor of [0,1,2,3]){
   hook.dispose()
 }
 console.log('All four walkers cast into the 3D pond and inspect their catch')
+
+// Compare the same roll at the same bank, including reduced motion.
+for (const method of ['tap','miss','keys','still']) {
+  const root=fakeRoot(), state=restore(), bag={fish:0}
+  const hook=open({root,state,bag,reducedMotion:method==='still',model:(_,id)=>id})
+  const draw=now=>{
+    hook.frame(now)
+    const frame={camera:new Float32Array(16),player:0,instances:new Float32Array(600),scene:new Uint32Array(128)}
+    hook.view(frame,390,844)
+    return frame
+  }
+  const first=draw(0), later=draw(60000)
+  const shadows=frame=>frame.parts.filter(p=>p.mesh===4).map(p=>p.matrix)
+  assert.equal(shadows(first).length,3)
+  assert.equal(shadows(first)[0][12]===shadows(later)[0][12],method==='still')
+  const target=frame=>frame.parts.find(p=>p.mesh===1 && Math.hypot(p.matrix[0],p.matrix[2])>1).matrix
+  const mark=target(first), m=later.camera
+  assert.equal(target(later)[12],mark[12])
+  const water=root.querySelector('.fw-scene')
+  if(method==='keys'){
+    for(let i=0;i<4;i++) assert.ok(hook.key({type:'keydown',code:'ArrowRight'}))
+    const bait=root.querySelector('.fw-bait')
+    bait.dispatch('change',{target:bait})
+    assert.match(root.querySelector('.fw-main').textContent,/200 g/)
+    hook.key({type:'keydown',code:'Space'})
+  } else {
+    const x=mark[12], z=mark[14]-(method==='miss'?1:0)
+    water.dispatch('pointerdown',{clientX:(1+m[0]*x+m[8]*z+m[12])*195,
+      clientY:(1-m[1]*x-m[5]*.024-m[9]*z-m[13])*422})
+  }
+  draw(60700)
+  draw(63800)
+  water.dispatch('pointerdown')
+  for(let t=63900;t<90000 && !bag.fish;t+=100){
+    const v=Number(root.querySelector('.fw-tension-track').getAttribute('aria-valuenow'))
+    if(v>76)water.dispatch('pointerup')
+    else if(v<40)water.dispatch('pointerdown')
+    hook.frame(t)
+  }
+  assert.equal(bag.fish,1)
+  assert.equal(restore(state).records[1],method==='miss'?433:633)
+  root.querySelector('.fw-stop').dispatch('click')
+  assert.notEqual(target(draw(91000))[12],mark[12])
+  hook.dispose()
+}

@@ -310,3 +310,14 @@ v1.7.1 · Forward saves (9/9/10/10/10). Five Chrome layouts passed the two-load 
 v1.8.0 · Five-minute winter day (9/10/10/9/10 = 48). Clock only in the menu, gentle effects on physical surfaces, brighter walkers in the plaza, frozen portraits and a frame-tested glow pass. A full five-minute browser run and an unassisted five-activity run in short landscape both reached the intended end. Keep the village readable at night as outdoor decorations arrive.
 
 v1.9.0 · Bench portraits (9/10/9/10/10 = 48) and snow catch (9/9/10/9/10 = 47). Added fir flurries and floating wishes without adding a walking control. Improved the seat angle, moved short-screen cues and cleared the ball snag on Helen’s way to the tree. Five layouts passed the interactions. Three original layouts also passed group and solo photos. All 21 ornaments fit within the measured 95,452 triangle scene.
+
+## Morning release
+
+Freeze features at the work already under way. Close out the garden pairs, supper club, pond shoals, woven clothes, cottage and room details, outdoor store and interactive scenery. Keep the compact HUD, 36 m square, five-minute day, original four friends and protected saves. Use one Astra medium reviewer. Spend the remaining time through 08:00 Toronto on first-play clarity, touch, camera, collision and save checks. Reserve 07:30–08:00 Toronto for final verification and release. Roll back the web build by its verified tag if a release check fails. Keep players’ local storage intact.
+
+- [ ] Review each combined feature on desktop and small screens.
+- [ ] Verify navigation, performance, forward reads and old-save migration against the release build.
+- [ ] Refresh beginner guide, changelog and card. Deliver the v2.0.0 tag on main, verify both public links and announce live.
+- [ ] Capture a short handoff and an independent evidence review.
+
+v1.9.1 · Greenhouse 675f82e (9/9/9/10/10 = 47), fishing 8dd4a99 (9/9/9/9/10 = 46), kitchen ea47f5c (9/9/9/10/10 = 47), knits 43820cd (8/10/10/9/10 = 47). The recipe table fills with real dishes. Pairs and feeding grounds reward an ordinary tap. A single knit texture feeds every original outfit. Chrome checked compact controls, matching garments and saved records. Keep only the finished changes for the release.

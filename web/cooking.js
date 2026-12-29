@@ -80,7 +80,13 @@ export function restore(raw) {
     const key = recipeKey(ingredients)
     best[key] = Math.max(best[key] || 0, stars)
   }
-  return Object.keys(best).length ? {meals, recipes, best} : {meals, recipes}
+  const clean = {meals, recipes}
+  if (Object.keys(best).length) clean.best = best
+  const bounded = value => Number.isSafeInteger(value) ? Math.max(0, Math.min(meals, value)) : 0
+  const streak = bounded(raw?.streak)
+  const record = Math.max(streak, bounded(raw?.bestStreak))
+  if (record) Object.assign(clean, {streak, bestStreak: record})
+  return clean
 }
 
 function dishName(ids) {
@@ -119,8 +125,10 @@ export function open(ctx) {
     ctx.state.meals = clean.meals
     ctx.state.recipes = clean.recipes
     ctx.state.best = clean.best ?? {}
+    ctx.state.streak = clean.streak ?? 0
+    ctx.state.bestStreak = clean.bestStreak ?? 0
     state = ctx.state
-  } else state = ctx.state = restore(undefined)
+  } else state = ctx.state = {meals:0, recipes:[], streak:0, bestStreak:0}
   const recipeBook = state.recipes
   const best = state.best ??= {}
 
@@ -152,6 +160,7 @@ export function open(ctx) {
   const pot = make('button','cook-pot')
   pot.type='button'
   let supper
+  const sides = []
   pot.addEventListener('click',()=>phase==='cooking' ? stop() : start())
   const request = make('button', 'cook-request')
   request.type = 'button'
@@ -244,7 +253,9 @@ export function open(ctx) {
     picksView = [...picks]
     const offer=dishName(order().split(','))
     request.textContent = CHEFS[guest()]+' · '+offer
-    request.setAttribute('aria-label', 'Prepare '+offer+' for '+CHEFS[guest()])
+    const run = state.streak ? `, ${state.streak} in a row` : ''
+    request.setAttribute('aria-label', 'Prepare '+offer+' for '+CHEFS[guest()]+run)
+    request.setAttribute('data-run', state.streak ? String(state.streak) : '')
     if(ctx.portrait) {
       request.append(guestFace)
       ctx.portrait(guest(),guestFace)
@@ -276,6 +287,7 @@ export function open(ctx) {
     shelfTitle.textContent = `Recipe book · ${keys.length} / 41`
     shelfTitle.title='Recipe book'
     if(phase==='cooking') shelf.open=false
+    if (state.bestStreak) recipes.append(make('li','cook-record',`Guest orders · Best run ${state.bestStreak}`))
     if (!keys.length) recipes.append(make('li', 'cook-empty', 'Serve a dish to save its recipe.'))
     else for (const key of keys.reverse()) {
       const ids = key.split(',')
@@ -363,6 +375,10 @@ export function open(ctx) {
     const pos = position()
     if (Math.abs(pos - target) > HALF) {
       phase = 'miss'
+      if (state.streak) {
+        state.streak = 0
+        save()
+      }
       hot = false
       note = (pos < target - HALF) === (elapsed % PERIOD < PERIOD / 2)
         ? 'Too early. Try again.'
@@ -388,6 +404,8 @@ export function open(ctx) {
     const name = dishName(used)
     const thanks = recipeKey(used) === order() ? `${CHEFS[guest()]} · “${THANKS[guest()]}”` : ''
     state.meals = Math.min(MEAL_LIMIT, state.meals + 1)
+    state.streak = thanks ? Math.min(state.meals, state.streak + 1) : 0
+    state.bestStreak = Math.max(state.bestStreak, state.streak)
     bag.meal = Math.min(MEAL_LIMIT, bagCount('meal') + 1)
     const key = recipeKey(used)
     const rating = Math.max(best[key] || 0, stars)
@@ -399,6 +417,12 @@ export function open(ctx) {
     if(models){
       const id=plate(used)
       supper=models[id]??=ctx.model('kitchen',id)
+      // Display earlier orders alongside the new plate without awarding extra meals.
+      sides.length = 0
+      for (let i=1; i<Math.min(3,state.streak,recipeBook.length); i++) {
+        const side = plate(recipeBook[i].ingredients)
+        sides.push(models[side] ??= ctx.model('kitchen',side))
+      }
     }
     phase = 'done'
     hot = false
@@ -488,6 +512,8 @@ export function open(ctx) {
       parts.push(modelAt(models[7],-3,.84,-1.60))
       if(served) {
         parts.push(modelAt(supper,-3,.84,-1.6,1.65))
+        if (sides[0]) parts.push(modelAt(sides[0],-4.19,.84,-1.68,1.16))
+        if (sides[1]) parts.push(modelAt(sides[1],-1.81,.84,-1.68,1.16))
       } else IDS.forEach((id,i)=>{
         const x=-3+(i%3-1)*1.12,z=i<3?-2.03:-1.17
         parts.push(modelAt(models[i],x,.84+(picks.has(id)?.07:0),z,available(id)?1:.82))
