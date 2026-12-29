@@ -28,7 +28,7 @@ export function open({root,capture,canCopy=false}) {
     <div class="photo-tray">
       <div class="photo-status" role="status"></div>
       <div class="photo-settings">
-        ${select('light','Lighting',['Daylight','Sunset','Moonlight'])}
+        ${select('light','Lighting',['Village','Sunset','Moonlight','Daylight'])}
         ${select('filter','Filter',['Natural','Warm film','Monochrome','Frost'])}
         <label title="Exposure">${icon('sun')}<input id="photo-exposure" aria-label="Exposure" type="range" min=".65" max="1.45" step=".05" value="1"></label>
       </div>

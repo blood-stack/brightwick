@@ -59,3 +59,10 @@ The new test exited 1 because the first edit cue was missing. The updated guide 
 - [x] Check the walking compass and the full story at 1366×768, portrait, landscape, 320×568 and 568×320. Test reduced motion separately.
 
 The native staging test first failed when the ensemble was missing. The geometry regression then caught the central roof and the phone test caught the guest crossing the photo tray. All three now pass. Chrome played paving, growing, cooking, decorating and fishing from a new save through the dance at the tree. Invitation, walking skip, indoor staging, four favors, photo download and restored position passed on all five layouts. With reduced motion the group holds a still pose.
+
+## Next-step clarity in v1.8
+
+- [x] Use the paving title for the first touch instruction and the existing close button for a highlighted Done when a new favor is earned.
+- [x] Keep a selected kitchen quest on entering the cottage, prefer a flower over a spare vegetable and offer a replay after the finale or the last star.
+
+The original narrow screen showed “Lay a path” without saying where to tap. A room reset replaced a selected supper with decorating. Both reproductions now pass, and a fresh 568 × 320 run earned four favors, reached the tree and danced.

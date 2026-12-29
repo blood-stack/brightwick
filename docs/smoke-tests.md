@@ -106,3 +106,7 @@ Activate the stove in the back left of the house. Pick the honey jar beside the 
 ### Snow Ball
 
 Run `node scripts/village-chrome.cjs URL story` and repeat with `SMALL=1`. Check four requests, skipping, return to a room, a returning save and a saved group picture. Run `node scripts/village-chrome.cjs URL guide` for the compass and action cues. Combine `paving greenhouse cooking decorating fishing` to earn all four favors by playing and dance under the tree. Inspect the guest and each friend above the controls on a short phone.
+
+### Village lighting
+
+Run `node scripts/village-chrome.cjs URL daylight` on desktop, portrait and landscape, then with `SMALL=1`. Look for blue-white snow in the morning, peach sunlight late in the day, golden windows at night, a readable walker and warm interiors. Use `SCREEN=desktop node scripts/village-chrome.cjs URL whole-day` for a complete unaccelerated five-minute cycle and photo pause. Use `saves` for two-tab protection. The clock only appears in Menu.

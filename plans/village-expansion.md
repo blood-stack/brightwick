@@ -306,3 +306,5 @@ v1.6.0 · Room to roam and paving 9c576b4 (10/9/10/10/10 = 49). A 36 m square, f
 v1.7.0 · The Snow Ball. Enjoyment 9, visuals 9, clarity 9, response 9, integration 10 (46/50). One glowing step, skippable favors and a group dance with a camera that frames all five guests. Checked all five layouts and a fresh five-activity run through the tree finale.
 
 v1.7.1 · Forward saves (9/9/10/10/10). Five Chrome layouts passed the two-load test and protected newer greenhouse data. Compatible older readers retain extra saves and allow ordinary play. Incompatible ones keep the original document untouched.
+
+v1.8.0 · Five-minute winter day (9/10/10/9/10 = 48). Clock only in the menu, gentle effects on physical surfaces, brighter walkers in the plaza, frozen portraits and a frame-tested glow pass. A full five-minute browser run and an unassisted five-activity run in short landscape both reached the intended end. Keep the village readable at night as outdoor decorations arrive.

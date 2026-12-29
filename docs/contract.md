@@ -46,3 +46,9 @@ Stage 10 is a render-only ensemble at zero simulation ticks. The four current ou
 Readers validate each module separately. Only the writer merges unknown JSON object fields, new permanent progress slugs, trailing character, planter and catch slots, and extra details on the same kind of furnishing or path at the same coordinates. Unknown data never enters gameplay. Removing a piece removes its saved details. Restart writes a new empty document without merging extensions.
 
 For incompatible changes to identifiers, item types, rolling history or array order, increase the feature version returned by its default restore, the layout number for incompatible placement or the document version for a new envelope. Older compatible readers keep unsupported formats read-only. A second tab cannot overwrite a later save.
+
+## Village light
+
+The render clock starts at 9 AM and loops through 24 hours over 300 seconds of visible play. The menu displays quarter-hours. Camera mode holds the clock and offers independent presets. The current light never gates gameplay. The optional `daySeconds` field accepts finite values in [0, 300) and travels only with a changed gameplay checkpoint. A sky change alone cannot take over a different tab’s save.
+
+The main surface, cutout firs and snowball share the light palette. Materials 6 and 20 provide the actual bulb and window locations for a depth-tested glow pass after dark. Rebuild the light list with each scenery revision. Portrait previews use studio light. The test-only bench interface can sample a given second without speeding up the simulation.

@@ -313,3 +313,17 @@ The native benchmark and Wasm agree over 30,000 ticks. All four walkers complete
 The Chrome story actions passed, but the rendered invitation showed the central roof covering the snowball and most of Filippe. The stage faces south and a shallow viewpoint looks back across the full courtyard. A camera-frustum assertion alone did not catch this. No prior memory entry matched. Project the actual cottage vertices relative to the guest and inspect desktop and phone photos after changing the outdoor shot.
 
 The new geometry assertion failed on the original projection and now passes with a higher outdoor angle. Short landscape also reproduced a photo tray crossing the guest’s feet. Reserving space for the tray cleared the entire group at all five viewport sizes. The picture can be turned around the group and saved as a PNG.
+
+### Door control during the night check
+
+Chrome captured all four outdoor samples, camera and warm interior, then timed out on the hidden leave button. The walkthrough was standing in the exit zone. There the existing single-prompt rule presents the same exit on the activity button. The memory search returned a Discord reader note unrelated to browser controls. Check the actual door prompt and assert the transition to outside.
+
+### Different color balance at narrow widths
+
+A 320 × 568 view fills more of its crop with the warm cottage and the plaza. The morning average was 183/183/177 even though the snow was blue-white. A blanket requirement for more blue than red classified the whole frame by its crop. The memory search concerned a PDF toolbar and does not apply here. Measure bright blue-white snow pixels, keep whole-frame light and palette comparisons and inspect each crop.
+
+### The clock must not compete with a save
+
+After adding the five-minute clock to the shared snapshot, the existing desktop two-tab restart test timed out waiting for the confirmed restart to load. The same flow passed in v1.7.1. Investigate whether a clock-only write makes another tab stale. The memory match was a Discord event cache rather than browser storage. Keep stale-tab protection strict and separate cosmetic time from ownership of the village.
+
+The original clock-only writer changed the serialized save even with identical progress. After coupling saved time to real checkpoints, the exact-byte test and all five Chrome two-tab runs passed. The door walkthrough now checks for a single visible action and verifies the outdoor scene afterward. Daylight frames showed 6,207 to 8,818 blue-white snow samples in 16,000 pixels. Distinct warm and cool palettes and morning after a full cycle passed on each layout.

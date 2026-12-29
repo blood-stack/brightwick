@@ -73,3 +73,8 @@ body:has(#activity[open]) :is(header,#tools,#stick,#talk,#action,#labels,#contro
 }
 #activity.in-world #cancel{background:#fff7e4;border:2px solid #815138;box-shadow:0 3px #613625;min-width:44px;min-height:44px}
 #activity.in-world button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#activity #cancel.done,#activity.in-world #cancel.done{
+  flex-basis:60px;min-width:60px;min-height:44px;padding:0 8px;border:2px solid #ffe59a;
+  background:#1d614e;color:#fffbe8;font:750 14px system-ui;box-shadow:0 0 0 3px #194c40,0 3px 9px #153e3655
+}
+#activity #cancel.done:hover{background:#34775f}

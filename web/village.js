@@ -1,3 +1,4 @@
+import {advanceDay} from './daylight.js'
 import {progress,saveKey,groundCell,activityAt} from './village-state.js'
 import * as story from './snow-ball.js'
 import * as party from './party.js'
@@ -37,6 +38,7 @@ export function village(names, pause, portrait, shutter) {
   let game, session, room=0, action, scene, camera, prop, x=0, z=3, lastGrowthSave=0
   let fitting, dock, sx=1, sy=1, portraits=false
   let rewardTimer, dancing, heldDance, heldScene, ready=false, moving=false, lastWalkSave=0
+  const cancel=$('#cancel'), heading=$('#activity-title')
   const status=$('#save-status'), unsaved=$('#unsaved')
   if(data.newer()) {
     $('#start-over').disabled=true
@@ -108,9 +110,21 @@ export function village(names, pause, portrait, shutter) {
     scene=signature
   }
 
+  function finishCue(done) {
+    cancel.classList.toggle('done',done)
+    cancel.textContent=done?'Done':'×'
+    cancel.setAttribute('aria-label',done?'Done, return to the village':'Close activity')
+    cancel.title=done?'Done (Esc)':'Close (Esc)'
+  }
+
   function save() {
+    const before=data.story.done.length
     const gained=achievements.update(data)
     countStars()
+    if(dialog.open && data.story.done.length>before) {
+      finishCue(true)
+      heading.textContent=titles[dialog.dataset.feature]
+    }
     if(gained.length) {
       pending.push(...gained)
       announce()
@@ -149,6 +163,7 @@ export function village(names, pause, portrait, shutter) {
     showCursor(null)
     dock=null
     if (dialog.open) {
+      if(action==='party') action=null
       dialog.close()
       if(dialog.dataset.feature==='fishing') arrange()
     }
@@ -185,7 +200,8 @@ export function village(names, pause, portrait, shutter) {
     dialog.dataset.feature=id
     dialog.classList.toggle('in-world',['greenhouse','boutique','cooking','emotes','fishing','photo','story'].includes(id))
     dialog.classList.toggle('editor',id==='paving'||id==='decorating')
-    $('#activity-title').textContent=titles[id]
+    finishCue(false)
+    heading.textContent=id==='paving' && !data.story.done.includes('kevin')?'Tap the snow':titles[id]
     dialog.showModal()
     if(id==='fishing') arrange()
     const actor=data.actor
@@ -250,7 +266,7 @@ export function village(names, pause, portrait, shutter) {
   edit.onclick=()=>open(room===2?'decorating':'paving')
   leave.onclick=()=>moveTo(0)
   act.onclick=interact
-  $('#cancel').onclick=close
+  cancel.onclick=close
   dialog.oncancel=e=>{e.preventDefault();close()}
   function pick(event,commit) {
     if (!session?.point || !dialog.classList.contains('editor') || !camera) return
@@ -271,6 +287,7 @@ export function village(names, pause, portrait, shutter) {
       directions.stop()
     },
     get room(){return room},
+    get daySeconds(){return data.daySeconds},
     get active(){return Boolean(session) || directions.active},
     get portraits(){return portraits},
     get photo(){return session && dialog.dataset.feature==='photo'},
@@ -323,6 +340,7 @@ export function village(names, pause, portrait, shutter) {
       return true
     },
     tick(now,ms) {
+      data.daySeconds=advanceDay(data.daySeconds,ms,this.photo)
       if(dancing) dancing.elapsed+=Math.min(ms,100)
       session?.frame?.(now)
       if (session && dialog.dataset.feature==='greenhouse') return
@@ -393,7 +411,7 @@ export function village(names, pause, portrait, shutter) {
         action=next
         act.hidden=!next
         leave.hidden=!room || next==='exit'
-        act.querySelector('strong').textContent=verbs[next]??''
+        act.querySelector('strong').textContent=next==='party' && data.story.seen.includes('party')?'Dance again':verbs[next]??''
       }
       if(!session && !dancing) directions.view(frame,action,x,z)
       if (prop) showCursor(prop)

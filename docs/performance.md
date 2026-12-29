@@ -88,3 +88,7 @@ Use a visible, unoccluded Chrome window. Record compositor traces with the targe
 On the updated renderer, Chrome emulated 390 × 844 and 844 × 390 at DPR 3. The WebGL buffers were 780 × 1688 and 1688 × 780. Simultaneous steering and orbit, release, reset and both orientations passed. Four-second samples recorded 235 and 237 callbacks in headless Chrome at quality zero. Windowed Chrome recorded 156 and 181 callbacks with adaptive quality. These samples used the desktop GTX 1070.
 
 An updated ten-second orbit check recorded 578 callbacks in headless Chrome with 33.4 ms p99 and 1.08 ms p95 GPU time. Windowed Chrome recorded only 11 callbacks, consistent with severe throttling. The keyboard-to-following-animation-callback p95 was 50 ms headless and 1,998 ms windowed. Neither measures physical input-to-display latency. Recheck on a physical phone and an unthrottled desktop before release.
+
+## Window light in v1.8.0
+
+Chrome on the GTX 1070, zoomed-out 1366 × 768 courtyard. The daylight check sampled 180 animation callbacks per view and dropped the first 30. Median callback interval was 16.7 ms at 9 AM and 11 PM. Median GPU time rose from 0.47 to 0.92 ms with 8 and 9 draws respectively. The same 95,356-triangle upper bound on all scenery and outfits still passes. This comparison covers this desktop and view only.

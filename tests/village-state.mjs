@@ -239,3 +239,24 @@ for(const future of [{version:5},{version:1,layout:12},{version:1,greenhouse:{ve
   assert.equal(local[key],original)
 }
 console.log('Future save extensions and newer format protection passed')
+
+for(const seconds of [0,289.125,300,-1,1e33,null,'124']) {
+  local[key]=JSON.stringify({version:1,layout:3,daySeconds:seconds})
+  const game=progress(local,features)
+  assert.equal(game.daySeconds,seconds===289.125?seconds:0)
+  assert.ok(game.save())
+  assert.equal(progress(local,features).daySeconds,game.daySeconds)
+}
+console.log('Daylight saves accept only times within the current day')
+// Watching the sunset in one tab cannot take over the village from another.
+local[key]=null
+const watching=progress(local,features)
+watching.save()
+const playing=progress(local,features)
+const stateBefore=local[key]
+watching.daySeconds=160
+watching.save()
+assert.equal(local[key],stateBefore,'daylight alone must never claim the shared save')
+playing.actor=3
+assert.ok(playing.save())
+assert.ok(!watching.restart(),'an actual change still protects the save')

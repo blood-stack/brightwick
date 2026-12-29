@@ -1,3 +1,5 @@
+import {winterLight,glowPass} from './winter-light.js'
+import {daylight} from './daylight.js'
 import {sightlines} from './sightlines.js'
 import {photoPass} from './photo-renderer.js'
 import {preset} from './graphics.js'
@@ -81,6 +83,7 @@ void main() {
 const fragment = cutout => `#version 300 es
 precision highp float;
 precision highp sampler2DShadow;
+${winterLight}
 in vec3 world, shade, lightUV, fill, lighting;
 in vec2 cloth, localXZ;
 flat in int tile;
@@ -163,24 +166,26 @@ void paint() {
     return;
   }
   float mist = smoothstep(18.,30.,max(abs(world.x),abs(world.z)))*.8;
-  vec3 haze = vec3(.79,.875,.95);
+  vec3 haze = mix(vec3(.79,.875,.95),vec3(1.,.716,.59),daylight.x);
+  haze=mix(haze,vec3(.145,.209,.396),daylight.y);
   if(tile==23) {
     vec2 pane = world.xy + vec2(.48,.26)*world.z;
     float stripe = abs(fract(dot(pane,vec2(.56,-.42)))-.5);
     float frost = noiseAt(pane*65.);
     float glint = smoothstep(.32,.48,stripe) + .45*(1.-smoothstep(.008,.023,abs(stripe-.29)));
     vec3 sky = mix(shade*.69,shade*1.08,smoothstep(.2,3.4,world.y));
+    sky=mix(sky,sky*vec3(.57,.63,.85)+vec3(.65,.303,.052)*(1.-smoothstep(.5,3.6,world.y)),daylight.y);
     color = vec4(mix(sky+vec3(.2,.16,.15)*glint+.05*frost,haze,mist),1.);
     return;
   }
   if(tile==20) {
     vec2 d = cloth-.5;
     float glow = 1.-smoothstep(.12,.7,length(d));
-    color = vec4(mix(shade*vec3(1.,.76,.55)+glow*vec3(.12,.25,.22),haze,mist),1.);
+    color = vec4(mix(shade*vec3(1.,.76,.55)+glow*vec3(.12,.25,.22)+daylight.y*vec3(.2,.164,.041),haze,mist),1.);
     return;
   }
   if(tile==6) {
-    color = vec4(mix(shade*1.08 + vec3(.14,.065,.025),haze,mist),1.);
+    color = vec4(mix(shade*(1.08+daylight.y*.25) + vec3(.14,.065,.025)+vec3(.17,.13,.055)*daylight.y,haze,mist),1.);
     return;
   }
   vec3 albedo = tile==22 ? paving() : tile>=16 ? cottage() : shade;
@@ -214,7 +219,13 @@ void paint() {
     rgb = albedo*(fill + vec3(.42,.355,.255)*lit*lighting.x);
     rgb += vec3(.115,.15,.19)*lighting.y + lit*lighting.z;
   }
-  if(room>0) {
+  if(room==0) {
+    float sun=tile==5 || (tile>=11 && tile<=14) ? .48 : max(lighting.x,0.);
+    rgb=winter(rgb,world,sun*lit);
+    if(tile>=1 && tile<=4 || tile>=8 && tile<=10)
+      rgb+=daylight.y*albedo*vec3(.37,.245,.13);
+  } else if(room>0) {
+    rgb*=mix(vec3(1.),vec3(1.025,.948,.902),daylight.y);
     vec2 fromLamp = world.xz-vec2(-3.,-3.1);
     float warmth = 1./(1.+dot(fromLamp,fromLamp)*.4);
     rgb *= room==3 ? vec3(1.07,1.,.98) : room==2 ? vec3(1.08,1.,.93)+vec3(.35,.16,.04)*warmth : vec3(.99,1.045,.985);
@@ -256,6 +267,7 @@ uniform mat4 camera;
 uniform vec3 eyeDir;
 uniform sampler2D grainMap;
 uniform highp sampler2DShadow depthMap;
+${winterLight}
 uniform float time;
 out vec4 color;
 void main() {
@@ -279,7 +291,7 @@ void main() {
   float ice = texture(grainMap,(local.yz+.51*local.x)*.088).r;
   float glint = smoothstep(.82,.99,ice)*(.5+.5*sin(time*1.6+dot(local,vec3(17.,31.,23.))));
   snow += .038*(grain-.5) + vec3(.11,.12,.14)*glint*(.35+.65*light);
-  color = vec4(snow,1.);
+  color = vec4(winter(snow,p,light),1.);
   color.a*=1.-fade;
 }
 `
@@ -352,6 +364,7 @@ export function renderer(gl, data, profile = false) {
   const pines = program(gl, vertex, fragment(true))
   const pineCamera = gl.getUniformLocation(pines, 'camera')
   const pineEye = gl.getUniformLocation(pines, 'eyeDir')
+  const [day,pineDay,ballDay]=[main,pines,ball].map(p=>gl.getUniformLocation(p,'daylight'))
   const shadow = program(gl, attributes + `
     void main(){gl_Position=vec4(lightSpace((model*vec4(position,1.)).xyz),1.);}
   `, '#version 300 es\nvoid main(){}')
@@ -618,6 +631,7 @@ export function renderer(gl, data, profile = false) {
     gl.useProgram(main)
     gl.uniformMatrix4fv(joints,false,rest)
     gl.uniform1i(room,-1)
+    gl.uniform2f(day,0,0)
     gl.viewport(0,0,size,size)
     gl.enable(gl.SCISSOR_TEST)
     gl.scissor(0,0,size,size)
@@ -655,7 +669,7 @@ export function renderer(gl, data, profile = false) {
     portraits.clear()
   }
 
-  let lens
+  let lens,glow
   function draw(data, seconds, level, probeGPU = false) {
     if (data.room>=2 && !plank) loadWood()
     stats.gpuMs = null
@@ -675,8 +689,9 @@ export function renderer(gl, data, profile = false) {
     gl.bufferSubData(gl.ARRAY_BUFFER, 0, data.instances, 0, jointOffset)
     if(portraits.size) drawPortraits(data)
     gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight)
+    const {sunset,night}=daylight(data.photo?.light?0:data.daySeconds??0)
     if (data.room) gl.clearColor(.12,.22,.25,1)
-    else gl.clearColor(.69, .83, .95, 1)
+    else gl.clearColor(.69+sunset*.23-night*.622,.83-sunset*.18-night*.709,.95-sunset*.42-night*.686,1)
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
     gl.useProgram(main)
     gl.uniformMatrix4fv(camera, false, m)
@@ -687,6 +702,7 @@ export function renderer(gl, data, profile = false) {
     gl.uniform1f(time, seconds)
     gl.uniform1i(quality, level)
     gl.uniform1i(room, data.room)
+    gl.uniform2f(day,sunset,night)
     gl.uniform1fv(fades,stats.fades)
     if(multisample) gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE)
     batch(scene,0)
@@ -697,12 +713,14 @@ export function renderer(gl, data, profile = false) {
       gl.uniformMatrix4fv(ballCamera, false, m)
       gl.uniform3f(ballEye, x/length, y/length, z/length)
       gl.uniform1f(ballTime, seconds)
+      gl.uniform2f(ballDay,sunset,night)
       batch(scene,5)
       gl.useProgram(main)
     }
     if (scene[7] || scene[19]) {
       gl.useProgram(pines)
       gl.uniformMatrix4fv(pineCamera, false, m)
+      gl.uniform2f(pineDay,sunset,night)
       gl.uniform3f(pineEye, x/length, y/length, z/length)
       batch(scene,1)
       batch(scene,4)
@@ -745,7 +763,8 @@ export function renderer(gl, data, profile = false) {
       gl.useProgram(particles)
       gl.uniformMatrix4fv(particleCamera, false, m)
       gl.uniform1f(particleTime, seconds)
-      gl.uniform1f(pixels, gl.drawingBufferHeight * .5 * Math.hypot(m[1],m[5],m[9]))
+      const scale=gl.drawingBufferHeight*.5*Math.hypot(m[1],m[5],m[9])
+      gl.uniform1f(pixels,scale)
       // Split the snow across visible chimneys and append smoke to each instance.
       const chimneys = Math.max(1, scene[31])
       const snow = Math.ceil(settings.flakes / chimneys)
@@ -754,6 +773,11 @@ export function renderer(gl, data, profile = false) {
       offset(scene[30])
       gl.drawArraysInstanced(gl.POINTS, 0, snow+puffs, chimneys)
       stats.calls++
+      if(night+sunset>.01) {
+        glow??=glowPass(gl,program)
+        glow.draw(data,night+.28*sunset,scale)
+        stats.calls++
+      }
     }
     gl.disable(gl.BLEND)
     gl.depthMask(true)
@@ -773,6 +797,7 @@ export function renderer(gl, data, profile = false) {
 
   function dispose() {
     lens?.dispose()
+    glow?.dispose()
     releaseModels()
     for (const q of queries) gl.deleteQuery(q)
     for (const p of [main, pines, ball, shadow, particles, prints]) gl.deleteProgram(p)

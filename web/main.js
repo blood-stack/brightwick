@@ -1,3 +1,4 @@
+import {menuTime} from './daylight.js'
 import {owner,clock,cameraZoom,stickVector,nearbySpeaker} from './runtime.js'
 import {graphicsSettings,qualityControl,renderRatio} from './graphics.js'
 import {renderer} from './renderer.js'
@@ -12,7 +13,7 @@ const touch = matchMedia('(any-pointer: coarse)')
 const keys = new Set()
 const input = [0,0,0,0,1,1,0]
 const panel=$('#graphics'), gear=$('#settings'), controls=$('#controls')
-const pack=$('#pack'), menu=$('#menu')
+const pack=$('#pack'), menu=$('#menu'), villageTime=$('#village-time')
 const graphics=graphicsSettings(canvas,panel,$('#fps'))
 const adapt=qualityControl()
 let game, gpu, step, gpuMs, previous, raf, generation=0, retries=0
@@ -327,12 +328,23 @@ function loop(now) {
     if(recenter.hidden!==hidden) recenter.hidden=hidden
     const simulated=performance.now()
     if(!data.photo)sceneTime=now*.001
+    data.daySeconds=bench && Number.isFinite(metrics.sampleDay)?metrics.sampleDay:world.daySeconds
+    if(pack.matches(':popover-open')) {
+      const shown=menuTime(data.daySeconds)
+      if(villageTime.textContent!==shown) {
+        villageTime.textContent=shown
+        villageTime.setAttribute('aria-label','Village time, '+shown)
+        const hour=(9+data.daySeconds*.08)%24
+        villageTime.classList.toggle('night',hour>=18 || hour<6)
+      }
+    }
     const stats=gpu.draw(data,sceneTime,level,canScale && adapt.probeGPU)
     shot.finish(data.photo)
     gpuMs=stats.gpuMs
     graphics.sample(ms,level)
     if(!labels.hidden) place(data)
     if(bench){
+      metrics.daySeconds=data.daySeconds
       metrics.fades=stats.fades
       metrics.actors=data.actors
       metrics.camera=data.camera

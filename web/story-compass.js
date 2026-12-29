@@ -19,8 +19,9 @@ export function storyQuests(data,room,list,preferred) {
     else if(room===3 && list[0]?.feature==='boutique') return list
   }
   if(!request) {
-    if(data.story.seen.includes('party')) return list
-    request={feature:'party',label:'Snow Ball'}
+    const replay=data.story.seen.includes('party')
+    if(replay && list.length) return list
+    request={feature:'party',label:replay?'Dance again':'Snow Ball'}
   }
   if(room===2 && request.actorId===0) request=favor(data,0,'decorating')
   const {feature,label}=request
@@ -34,13 +35,18 @@ export function storyQuests(data,room,list,preferred) {
     }
   }
   if(feature==='greenhouse' && data.greenhouse) {
-    const step=list.find(q=>q.feature==='greenhouse')
-    const growing=data.greenhouse.pots.some(p=>p?.stage==='grow' && p.seed!=='turnip')
-    if(step && (!growing || ['water','harvest'].includes(step.id))) return [step,...list.filter(q=>q!==step)]
-    if(growing) {
-      const target={id:'sprout',label:'Watch it grow',tip:'Pick a bloom when the petals open',feature,room,x,z}
-      return [target,...list.filter(q=>q.feature!==feature)]
-    }
+    const pots=data.greenhouse.pots
+    const flowers=pots.filter(p=>p && p.seed!=='turnip')
+    const choose=(id,label,tip)=>({id,label,tip,feature,room,x,z})
+    let step
+    if(flowers.some(p=>p.stage==='ready')) step=choose('harvest','Pick a bloom','Tap an open flower')
+    else if(flowers.some(p=>p.stage==='dry')) step=choose('water','Water a seed','Water the flower pot')
+    else if(flowers.length) step=choose('sprout','Watch it grow','Pick a bloom when the petals open')
+    else if(pots.includes(null)) step=choose('plant-frostbell','Plant Frostbell','Choose Frostbell for an empty pot')
+    else if(pots.some(p=>p.stage==='ready')) step=choose('harvest','Pick a turnip','Make space for a flower')
+    else if(pots.some(p=>p.stage==='dry')) step=choose('water','Water a seed','Water a turnip to make space')
+    else step=choose('sprout','Watch it grow','Pick a turnip to make space')
+    return [step,...list.filter(q=>q.feature!==feature)]
   }
   const target={id:'snow-'+feature,feature,label,room,x,z,tip}
   return [target,...list.filter(q=>q.feature!==feature)]

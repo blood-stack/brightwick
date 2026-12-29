@@ -130,3 +130,30 @@ walk(0,'enter-house',0,-5,'action','Arrange blooms')
 walk(2,'cooking',-3,-2,'edit','Arrange blooms')
 assert.equal(tip.hidden,true)
 console.log('Winter compass direction, arrivals, walking controls and side quests passed')
+
+const flowers=progress({getItem:()=>null},modules)
+flowers.story.done.push('kevin')
+const step=()=>storyQuests(flowers,1,[])[0]
+flowers.greenhouse.pots[0]={seed:'turnip',stage:'ready'}
+assert.equal(step().label,'Plant Frostbell')
+flowers.greenhouse.pots[1]={seed:'rose',stage:'dry'}
+assert.equal(step().label,'Water a seed')
+flowers.greenhouse.pots[1].stage='ready'
+assert.equal(step().label,'Pick a bloom')
+flowers.greenhouse.pots.fill({seed:'turnip',stage:'ready'})
+assert.equal(step().label,'Pick a turnip')
+flowers.story.done.push('helen','filippe','harry')
+flowers.story.seen.push('party')
+assert.equal(storyQuests(flowers,0,[])[0].label,'Dance again')
+console.log('Flowers take priority over vegetables and the compass stays useful after the finale')
+
+const visitor=progress({getItem:()=>null},modules)
+const selected=guide(visitor,()=>{})
+selected.refresh(0)
+quest.onclick()
+for(let n=0;n<5 && box.dataset.feature!=='cooking';n++) another.onclick()
+assert.equal(box.dataset.feature,'cooking')
+selected.refresh(2,true)
+assert.equal(box.dataset.feature,'cooking','a chosen kitchen quest survives the front door')
+selected.view({camera},'cooking',-3,-2)
+assert.equal(box.dataset.cue,'action')

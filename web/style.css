@@ -197,3 +197,9 @@ fieldset input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity
 #pack button:focus-visible,#menu:focus-visible{outline:3px solid #197364;outline-offset:2px}
 #pack .utilities button{background:#fffaeb;border-color:#edcf9d;box-shadow:0 2px #c9a673}
 #pack .utilities button[aria-pressed=true],#pack .utilities button:hover{background:#ffda87}
+.village-hour{display:flex;align-items:center;gap:10px;margin:9px 3px -6px}
+.village-hour::before,.village-hour::after{content:"";flex:1;height:1px;background:#e4c796}
+#village-time{display:flex;align-items:center;gap:6px;color:#346653;font:750 13px/18px system-ui;font-variant-numeric:tabular-nums}
+#village-time::before{content:"";width:13px;height:13px;border-radius:50%;background:#ffbd42;box-shadow:0 0 0 2px #fff0b3,inset 0 -2px #e88923}
+#village-time.night::before{background:#355876;box-shadow:inset 4px -2px #ffda7e,0 0 0 2px #355876}
+@media(max-height:350px){#pack{padding-block:8px 11px}#pack .activities{margin-block:8px}#pack .activities button:not([hidden]){height:60px}#pack #unpack{top:9px}}

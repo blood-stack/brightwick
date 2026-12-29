@@ -72,7 +72,9 @@ export function guide(data,pause) {
     },
     refresh(room,reset=false) {
       list=storyQuests(data,room,recommend(data,room),preferred)
-      if(reset || !list.some(q=>q.id===chosen)) chosen=undefined
+      const carry=chosen && room && current?.room===0 && doors[current.feature]
+      if(carry) chosen=list.find(q=>q.feature===current.feature)?.id
+      else if(reset || !list.some(q=>q.id===chosen)) chosen=undefined
       const q=list.find(q=>q.id===chosen)??list[0]
       if(reset || current?.id!==q?.id || current?.room!==q?.room || current?.tip!==q?.tip) {
         stop()

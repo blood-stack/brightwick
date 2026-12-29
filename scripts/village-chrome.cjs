@@ -115,6 +115,29 @@ async function play(page, name) {
   }
   const walker=Number(process.env.WALKER??0)
   assert.ok([0,1,2,3].includes(walker))
+  if(features.has('whole-day')){
+    await tap('#menu')
+    const start=await page.evaluate(()=>({t:performance.now(),sky:brightwick.daySeconds}))
+    for(const [at,title] of [[37.5,'12:00 PM'],[100,'5:00 PM'],[175,'11:00 PM'],[250,'5:00 AM'],[299,'8:45 AM']]) {
+      await page.waitForFunction(at=>brightwick.daySeconds>=at,at,{timeout:95000})
+      await frame()
+      assert.equal(await page.locator('#village-time').textContent(),title)
+      await snap('clock-'+at)
+    }
+    await page.waitForFunction(()=>brightwick.daySeconds<2,null,{timeout:5000})
+    const elapsed=await page.evaluate(()=>performance.now())-start.t+start.sky*1000
+    assert.ok(Math.abs(elapsed-300000)<1500,'cycle takes five minutes of visible play')
+    await key('Escape')
+    const checkpoint=await page.evaluate(()=>brightwick.daySeconds)
+    await key('v')
+    await frame()
+    await page.waitForTimeout(1200)
+    const frozen=await page.evaluate(()=>brightwick.daySeconds)
+    assert.ok(frozen-checkpoint<.4,'the photo holds the light')
+    await key('Escape')
+    console.log(name,'whole day and photograph pause passed',elapsed)
+  }
+  if(features.has('daylight')) await require('./daylight-chrome.cjs')({page,name,tap,use,key,snap,frame,save,door})
   if(features.has('story')) await require('./story-chrome.cjs')({page,name,tap,use,key,dialog,snap,save,frame,walk,door})
   if(features.has('saves')) await require('./save-chrome.cjs')({page,name,use,key,frame,snap,walk,door,choose,save})
   if(features.has('guide')) {

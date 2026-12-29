@@ -1,5 +1,12 @@
 # Brightwick changelog
 
+## v1.8.0
+
+- Spend a five-minute day in Brightwick. Sunlit snow warms to peach, then cottage windows, garlands and the tree light the night. Only the menu shows the time.
+- Pause the light in Camera. Pick Village, Daylight, Sunset or Moonlight for a postcard. Your village keeps the sky with your normal progress.
+- See where to tap for your first stone and when a favor is done. The compass follows a chosen indoor quest through the door, prioritizes flowers for Helen and offers another dance after the last star.
+- Includes v1.7.1 save protection for returning players.
+
 ## v1.7.1
 
 - Preserve new activities, extra progress, permanent unlocks and inventory fields when a compatible older build saves your village.

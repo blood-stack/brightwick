@@ -33,20 +33,27 @@ export function progress(storage, modules) {
   const place=raw?.place
   const bound=place?.room===0 ? edge : 5
   let stale=false
+  let savedLight=Number.isFinite(raw?.daySeconds) && raw.daySeconds>=0 && raw.daySeconds<300 ? raw.daySeconds : 0
   function write(value) {
     if(!writable) return false
     try {
       // A pagehide from an older tab must not resurrect a restarted village.
       stale=(storage.getItem(key)??null)!==snapshot
       if(stale) return false
-      const next=JSON.stringify(value===data?withExtensions(data,raw):value)
+      const payload=value===data?withExtensions(data,raw):value
+      // Only advance the saved sky alongside a genuine gameplay checkpoint.
+      if(value===data && data.daySeconds!==savedLight &&
+        JSON.stringify({...payload,daySeconds:savedLight})===snapshot) return true
+      const next=JSON.stringify(payload)
       if(next!==snapshot) storage.setItem(key,next)
+      savedLight=data.daySeconds
       snapshot=next
       return true
     } catch { return false }
   }
   const data = {
     version, layout:3, bag, actor: [0,1,2,3].includes(raw?.actor) ? raw.actor : 0,
+    daySeconds:savedLight,
     place: [0,1,2,3].includes(place?.room) && [place.x,place.z,place.yaw].every(Number.isFinite)
       && Math.abs(place.x)<=bound && Math.abs(place.z)<=bound && Math.abs(place.yaw)<=Math.PI+.0001
       ? {room:place.room,x:place.x,z:place.z,yaw:place.yaw} : null,
