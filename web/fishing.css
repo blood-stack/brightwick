@@ -1,0 +1,298 @@
+/* Winter pond. Every rule is scoped to the fishing activity surface so the
+   shared HUD, world labels and other activities keep their own styling. */
+#activity[data-feature="fishing"] .fw,
+#activity[data-feature="fishing"] .fw * {
+  box-sizing:border-box;
+}
+#activity[data-feature="fishing"] .fw {
+  --fw-cream:#fff7e4;
+  --fw-snow:#dfeef8;
+  --fw-ink:#41291d;
+  --fw-timber:#815138;
+  --fw-timber-dark:#613625;
+  --fw-honey:#ffdb8c;
+  --fw-honey-deep:#de8d21;
+  --fw-pine:#236451;
+  --fw-pine-deep:#184d46;
+  --fw-rose:#ad4729;
+  display:grid;
+  gap:8px;
+  width:100%;
+  min-width:0;
+  padding:2px;
+  color:var(--fw-ink);
+  font:600 14px/1.3 system-ui,sans-serif;
+  touch-action:pan-y;
+}
+#activity[data-feature="fishing"] .fw p,
+#activity[data-feature="fishing"] .fw span,
+#activity[data-feature="fishing"] .fw b,
+#activity[data-feature="fishing"] .fw strong {
+  position:static;
+  display:inline;
+  width:auto;
+  min-width:0;
+  margin:0;
+  padding:0;
+  transform:none;
+  background:none;
+  border:0;
+  box-shadow:none;
+  border-radius:0;
+  color:inherit;
+  font:inherit;
+}
+#activity[data-feature="fishing"] .fw-scene {
+  display:block;
+  width:100%;
+  height:clamp(104px,24dvh,152px);
+  border:2.5px solid var(--fw-timber);
+  border-radius:20px 26px 18px 24px / 22px 20px 26px 18px;
+  background:var(--fw-snow);
+  box-shadow:inset 0 -7px #c9dfec,0 2px 0 #61362533;
+  overflow:hidden;
+}
+#activity[data-feature="fishing"] .fw-float {
+  transform-box:fill-box;
+  transform-origin:center;
+}
+#activity[data-feature="fishing"] .fw-ring,
+#activity[data-feature="fishing"] .fw-ring-b {
+  transform-box:fill-box;
+  transform-origin:center;
+}
+#activity[data-feature="fishing"] [data-phase="cast"] .fw-float {
+  animation:fw-cast .62s cubic-bezier(.2,.75,.35,1) both;
+}
+#activity[data-feature="fishing"] [data-phase="wait"] .fw-float {
+  animation:fw-bob 1.9s ease-in-out infinite;
+}
+#activity[data-feature="fishing"] [data-phase="bite"] .fw-float {
+  animation:fw-dip .62s ease-in-out infinite;
+}
+#activity[data-feature="fishing"] [data-phase="bite"] .fw-ring {
+  animation:fw-ring 1.15s ease-out infinite;
+}
+#activity[data-feature="fishing"] [data-phase="bite"] .fw-ring-b {
+  animation:fw-ring 1.15s ease-out .38s infinite;
+}
+#activity[data-feature="fishing"] [data-phase="reel"] .fw-float {
+  animation:fw-tug .9s ease-in-out infinite;
+}
+@keyframes fw-cast {
+  0% {opacity:0;transform:translate(-58px,-46px) rotate(-38deg)}
+  65% {opacity:1}
+  100% {opacity:1;transform:none}
+}
+@keyframes fw-bob {
+  0%,100% {transform:translateY(0)}
+  50% {transform:translateY(3px)}
+}
+@keyframes fw-dip {
+  0%,100% {transform:translateY(1px)}
+  40% {transform:translateY(9px) rotate(-3deg)}
+  62% {transform:translateY(4px)}
+}
+@keyframes fw-tug {
+  0%,100% {transform:translate(0,1px)}
+  50% {transform:translate(1px,4px) rotate(2deg)}
+}
+@keyframes fw-ring {
+  0% {opacity:0;transform:scale(.45)}
+  30% {opacity:.9}
+  100% {opacity:0;transform:scale(2)}
+}
+#activity[data-feature="fishing"] .fw-status {
+  display:block;
+  min-height:2.5em;
+  padding:0 2px;
+  font-size:14.5px;
+  font-weight:700;
+  line-height:1.25;
+  color:var(--fw-ink);
+}
+#activity[data-feature="fishing"] .fw-meters {
+  display:grid;
+  gap:4px;
+}
+#activity[data-feature="fishing"] .fw-meter {
+  display:flex;
+  align-items:baseline;
+  justify-content:space-between;
+  padding:0 2px;
+  font-size:10.5px;
+  font-weight:800;
+  letter-spacing:.09em;
+  text-transform:uppercase;
+  color:#6b4a33;
+}
+#activity[data-feature="fishing"] .fw-meter strong {
+  font-variant-numeric:tabular-nums;
+  color:var(--fw-pine-deep);
+}
+#activity[data-feature="fishing"] .fw-track {
+  position:relative;
+  height:12px;
+  overflow:hidden;
+  border-radius:9px;
+  background:#ead9bb;
+  box-shadow:inset 0 2px 3px #81513844;
+}
+#activity[data-feature="fishing"] .fw-safe {
+  position:absolute;
+  top:0;
+  bottom:0;
+  border-inline:1.5px dashed #23645166;
+  background:#d9eadf;
+  opacity:0;
+  pointer-events:none;
+  transition:opacity .15s linear;
+}
+#activity[data-feature="fishing"] [data-phase="reel"] .fw-safe {
+  opacity:1;
+}
+#activity[data-feature="fishing"] .fw-track > b {
+  position:absolute;
+  inset:0 auto 0 0;
+  width:0;
+  border-radius:inherit;
+  background:linear-gradient(#3d806c,var(--fw-pine));
+  transition:width .12s linear;
+}
+#activity[data-feature="fishing"] .fw-catch-track > b {
+  background:linear-gradient(var(--fw-honey),var(--fw-honey-deep));
+}
+#activity[data-feature="fishing"] [data-tension="slack"] .fw-tension-fill {
+  background:linear-gradient(#a7c2c6,#7d9aa5);
+}
+#activity[data-feature="fishing"] [data-tension="hot"] .fw-tension-fill {
+  background:linear-gradient(var(--fw-honey),var(--fw-honey-deep));
+}
+#activity[data-feature="fishing"] [data-tension="broken"] .fw-tension-fill {
+  background:linear-gradient(#c5664b,var(--fw-rose));
+}
+#activity[data-feature="fishing"] .fw-buttons {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  gap:8px;
+  align-items:stretch;
+}
+#activity[data-feature="fishing"] .fw-main {
+  width:100%;
+  min-width:0;
+  min-height:46px;
+  padding:10px 14px;
+  border:2.5px solid var(--fw-pine-deep);
+  border-radius:16px;
+  background:var(--fw-pine);
+  color:#fff8e4;
+  font:800 16px/1.1 system-ui,sans-serif;
+  letter-spacing:.01em;
+  cursor:pointer;
+  touch-action:none;
+  -webkit-tap-highlight-color:transparent;
+  box-shadow:0 3px #143f35,inset 0 -4px #1c5544;
+}
+#activity[data-feature="fishing"] .fw-main:hover {
+  background:#2b7660;
+}
+#activity[data-feature="fishing"] .fw-main:active {
+  transform:translateY(2px);
+  box-shadow:0 1px #143f35,inset 0 -2px #1c5544;
+}
+#activity[data-feature="fishing"] .fw-main[aria-disabled="true"] {
+  background:#8aa89c;
+  border-color:#6f8b80;
+  box-shadow:0 2px #677f76;
+  cursor:default;
+}
+#activity[data-feature="fishing"] .fw-stop {
+  width:auto;
+  min-height:46px;
+  padding:8px 14px;
+  border:2.5px solid var(--fw-timber);
+  border-radius:14px;
+  background:var(--fw-cream);
+  color:var(--fw-timber-dark);
+  font:800 13px/1 system-ui,sans-serif;
+  cursor:pointer;
+  touch-action:none;
+  box-shadow:0 3px #61362555;
+}
+#activity[data-feature="fishing"] .fw-stop:hover {
+  background:var(--fw-honey);
+}
+#activity[data-feature="fishing"] .fw-stop[hidden] {
+  display:none;
+}
+#activity[data-feature="fishing"] .fw button:focus-visible,
+#activity[data-feature="fishing"] .fw-track:focus-visible {
+  outline:3px solid var(--fw-rose);
+  outline-offset:2px;
+}
+#activity[data-feature="fishing"] .fw-note {
+  display:block;
+  min-height:2.4em;
+  padding:0 2px;
+  font-size:11.5px;
+  font-weight:600;
+  line-height:1.35;
+  color:#6b4a33;
+}
+#activity[data-feature="fishing"] .fw-log {
+  display:block;
+  padding-top:6px;
+  border-top:2px dashed #81513840;
+  font-size:11px;
+  font-weight:700;
+  line-height:1.4;
+  color:var(--fw-timber-dark);
+  overflow-wrap:anywhere;
+}
+@media (any-pointer:coarse) {
+  #activity[data-feature="fishing"] .fw-main,
+  #activity[data-feature="fishing"] .fw-stop {
+    min-height:52px;
+  }
+  #activity[data-feature="fishing"] .fw-main {
+    font-size:17px;
+  }
+  #activity[data-feature="fishing"] .fw-scene {
+    height:clamp(96px,22dvh,140px);
+  }
+}
+@media (max-height:560px) {
+  #activity[data-feature="fishing"] .fw {
+    gap:6px;
+  }
+  #activity[data-feature="fishing"] .fw-scene {
+    height:92px;
+  }
+  #activity[data-feature="fishing"] .fw-note {
+    display:none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #activity[data-feature="fishing"] .fw-float,
+  #activity[data-feature="fishing"] .fw-ring,
+  #activity[data-feature="fishing"] .fw-ring-b,
+  #activity[data-feature="fishing"] .fw-safe {
+    animation:none;
+    transition:none;
+  }
+  #activity[data-feature="fishing"] .fw-track > b {
+    transition:none;
+  }
+}
+#activity[data-feature="fishing"] .fw .fw-alert {
+  position:absolute;
+  display:block;
+  width:1px;
+  height:1px;
+  margin:-1px;
+  padding:0;
+  overflow:hidden;
+  clip:rect(0 0 0 0);
+  white-space:nowrap;
+  border:0;
+}

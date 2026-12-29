@@ -1,0 +1,323 @@
+import assert from 'node:assert/strict'
+import {restore, scenery, game, open, FISH} from '../web/fishing.js'
+import {progress} from '../web/village-state.js'
+
+// A fresh pond, damaged saves and partial saves all become bounded state.
+const empty = {total:0,best:0,catches:[]}
+for (const bad of [null, undefined, false, 'wet', [], {}]) {
+  assert.deepEqual(restore(bad), empty)
+}
+assert.deepEqual(restore({total:-3,best:-9,catches:'x'}), empty)
+assert.deepEqual(restore({total:1.5,best:2,catches:[null,'x',{kind:99,grams:-4}]}), {total:0,best:2,catches:[]})
+const kept = restore({total:4,best:780,catches:[{kind:2,grams:780},{kind:1,grams:300},{kind:7,grams:5}]})
+assert.equal(kept.total, 4)
+assert.equal(kept.best, 780)
+assert.deepEqual(kept.catches, [{kind:2,grams:780},{kind:1,grams:300}])
+const many = Array.from({length:20},(_,i)=>({kind:i%4,grams:200+i}))
+const trimmed = restore({total:999999,best:9999999,catches:many})
+assert.equal(trimmed.total, 9999)
+assert.equal(trimmed.best, 9999)
+assert.equal(trimmed.catches.length, 8)
+assert.deepEqual(trimmed.catches.at(-1), {kind:3,grams:219})
+kept.catches.push({kind:1,grams:1200})
+assert.equal(restore(kept).catches.length, 3, 'restore never shares the caller array')
+assert.deepEqual(scenery(kept), [], 'fishing owns no placed scenery')
+
+// The pure loop is deterministic: every challenge uses the host frame clock.
+const bag = {flower:0,vegetable:0,fish:0,meal:0}
+let saves = 0, landed = []
+function make(raw) {
+  const state = restore(raw)
+  const g = game(state, caught => { bag.fish++; saves++; landed.push(caught) })
+  return {state, g}
+}
+function run(g, from, to, ms = 100, each) {
+  let now = from
+  while (now < to) {
+    now += ms
+    each?.(now)
+    g.step(now)
+    if (['landed','snapped','late','early'].includes(g.phase)) break
+  }
+  return now
+}
+function biteFrom(g, start) {
+  let now = start
+  while (now < start + 9000) {
+    now += 50
+    g.step(now)
+    if (g.phase === 'bite') return now
+    if (['late','early','snapped','landed'].includes(g.phase)) assert.fail(`expected a bite, saw ${g.phase}`)
+  }
+  assert.fail('no bite within nine seconds')
+}
+function castUntilBite(g) {
+  g.press(0)
+  assert.equal(g.phase, 'cast')
+  return biteFrom(g, 0)
+}
+function easeIn(g, from) {
+  let reeling = true, now = from
+  while (g.phase === 'reel' && now < from + 30000) {
+    const tension = g.view().tension
+    now += 100
+    if (tension > 76 && reeling) { g.release(now); reeling = false }
+    else if (tension < 40 && !reeling) { g.press(now); reeling = true }
+    g.step(now)
+  }
+  return now
+}
+
+// Cast, wait for the bite, then pull too soon: no fish, and a tap recasts.
+{
+  const {g} = make()
+  g.press(0)
+  assert.equal(g.phase, 'cast')
+  run(g, 0, 640)
+  assert.equal(g.phase, 'wait')
+  g.press(700)
+  assert.equal(g.phase, 'early')
+  assert.equal(saves, 0)
+  assert.equal(bag.fish, 0)
+  g.press(900)
+  assert.equal(g.phase, 'cast', 'a tap after a miss casts again')
+}
+
+// Waiting past the bite window loses the fish.
+{
+  const {g} = make()
+  const went = castUntilBite(g)
+  assert.equal(g.phase, 'bite')
+  assert.ok(g.view().message.length > 8)
+  run(g, went, went + 1800)
+  assert.equal(g.phase, 'late')
+  assert.equal(saves, 0)
+}
+
+// Hold to reel without easing: the line snaps and nothing is recorded.
+{
+  const {g,state} = make()
+  const went = castUntilBite(g)
+  g.press(went)
+  assert.equal(g.phase, 'reel')
+  assert.equal(g.view().reeling, true)
+  run(g, went, went + 7000)
+  assert.equal(g.phase, 'snapped')
+  assert.equal(saves, 0)
+  assert.equal(bag.fish, 0)
+  assert.equal(state.total, 0)
+  g.press(went + 7200)
+  assert.equal(g.phase, 'cast', 'the pond reopens after a snapped line')
+}
+
+// A real catch: hook, ease the line in the band, land one fish, then repeat.
+{
+  bag.fish = 0; saves = 0; landed = []
+  const {g,state} = make()
+  const went = castUntilBite(g)
+  g.press(went)
+  let now = easeIn(g, went)
+  assert.equal(g.phase, 'landed', 'eased reeling lands a fish')
+  assert.equal(saves, 1, 'one cast pays out once')
+  assert.equal(bag.fish, 1)
+  assert.equal(state.total, 1)
+  assert.equal(state.catches.length, 1)
+  assert.ok(state.best >= 260)
+  const caught = landed[0]
+  assert.ok(caught.grams >= 260)
+  assert.equal(caught.kind, state.catches[0].kind)
+  assert.ok(FISH[caught.kind].name.length > 4, 'the catch keeps an original name')
+  // Frames after a landing never pay out twice.
+  let after = now
+  for (let i=0;i<40;i++) { after += 100; g.step(after) }
+  assert.equal(saves, 1)
+  assert.equal(state.total, 1)
+  // The result screen casts again directly, then a second catch increments.
+  g.press(after)
+  assert.equal(g.phase, 'cast')
+  const second = biteFrom(g, after)
+  g.press(second)
+  now = easeIn(g, second)
+  assert.equal(g.phase, 'landed')
+  assert.equal(saves, 2)
+  assert.equal(state.total, 2)
+  assert.equal(state.catches.length, 2)
+  assert.notEqual(state.catches[0].kind, state.catches[1].kind, 'recasts vary the catch')
+}
+
+// Cancelling mid-reel keeps the pond and the creel untouched.
+{
+  bag.fish = 0; saves = 0; landed = []
+  const {g,state} = make()
+  const went = castUntilBite(g)
+  g.press(went)
+  run(g, went, went + 1500)
+  assert.equal(g.phase, 'reel')
+  assert.ok(g.view().progress > 0)
+  g.cancel(went + 1600)
+  assert.equal(g.phase, 'idle')
+  assert.equal(g.view().progress, 0)
+  assert.equal(g.view().reeling, false)
+  assert.equal(saves, 0)
+  assert.equal(state.total, 0)
+  g.press(went + 1700)
+  assert.equal(g.phase, 'cast', 'the pond reopens after a cancellation')
+}
+
+// A hidden tab freezes the challenge and shifts every deadline on return.
+{
+  const {g} = make()
+  const went = castUntilBite(g)
+  assert.equal(g.phase, 'bite')
+  g.pause(went)
+  g.step(went + 20000)
+  assert.equal(g.phase, 'bite', 'a hidden tab never loses the bite')
+  g.resume(went + 20000)
+  g.step(went + 20100)
+  assert.equal(g.phase, 'bite', 'the bite window resumes where it stopped')
+  run(g, went + 20100, went + 23000)
+  assert.equal(g.phase, 'late')
+}
+
+// Reload during a fight restores the creel, not the transient line.
+{
+  const {g,state} = make({total:2,best:640,catches:[{kind:1,grams:300},{kind:2,grams:640}]})
+  const went = castUntilBite(g)
+  g.press(went)
+  run(g, went, went + 1200)
+  const snapshot = JSON.parse(JSON.stringify(state))
+  const reloaded = restore(snapshot)
+  assert.equal(reloaded.total, 2)
+  assert.equal(reloaded.best, 640)
+  assert.deepEqual(reloaded.catches, snapshot.catches)
+  const again = game(reloaded, () => { saves++ })
+  assert.equal(again.phase, 'idle')
+  assert.equal(again.view().progress, 0)
+  again.press(0)
+  assert.equal(again.phase, 'cast')
+}
+
+// Every walker can open the pond and leave it clean, and any actor is clamped.
+{
+  for (const actor of [0,1,2,3,9]) {
+    const storage = {getItem(){return null},setItem(){}}
+    const fresh = progress(storage, {fishing:{restore}})
+    const root = fakeRoot()
+    const hook = open({root,state:fresh.fishing,bag:fresh.bag,actor,save(){return false},close(){},preview(){},choose(){}})
+    hook.frame(0)
+    assert.equal(root.getAttribute('data-phase'), 'idle')
+    assert.ok(root.innerHTML.includes('role="progressbar"'))
+    hook.dispose()
+    assert.equal(root.innerHTML, '')
+  }
+}
+
+// The open feature routes keyboard, pond taps and real buttons, accessible
+// meters included, and cleans up on dispose. Node supplies a tiny DOM stand-in
+// because the browser host is the coordinator's surface.
+function fakeRoot() {
+  const root = {
+    _html: '', attrs: {},
+    set innerHTML(text) { this._html = text },
+    get innerHTML() { return this._html },
+    setAttribute(name, value) { this.attrs[name] = String(value) },
+    getAttribute(name) { return this.attrs[name] },
+    querySelector(selector) {
+      return this.nodes[selector] ??= {
+        selector, textContent: '', hidden: false, style: {}, attrs: {}, listeners: {},
+        setAttribute(name, value) { this.attrs[name] = String(value) },
+        getAttribute(name) { return this.attrs[name] },
+        addEventListener(type, fn) { (this.listeners[type] ??= []).push(fn) },
+        dispatch(type, extra = {}) { for (const fn of this.listeners[type] ?? []) fn({type, preventDefault(){}, ...extra}) },
+        setPointerCapture() {}, focus() {}
+      }
+    },
+    nodes: {}
+  }
+  return root
+}
+{
+  const key = 'brightwick.village'
+  const storage = {
+    data: {[key]:JSON.stringify({version:1,actor:2,bag:{flower:0,vegetable:0,fish:1,meal:0},fishing:{total:1,best:333,catches:[{kind:0,grams:333}]}})},
+    getItem(name) { return this.data[name] ?? null },
+    setItem(name, value) { this.data[name] = value }
+  }
+  const saved = progress(storage, {fishing:{restore}})
+  const state = saved.fishing
+  const bag = saved.bag
+  saves = 0
+  const root = fakeRoot()
+  const ctx = {root, state, bag, actor:2, save(){ saves++; return saved.save() }, close(){}, preview(){}, choose(){}}
+  const hook = open(ctx)
+  for (const method of ['key','point','frame','dispose']) assert.equal(typeof hook[method], 'function', method)
+  const main = root.querySelector('.fw-main')
+  const stop = root.querySelector('.fw-stop')
+  const tension = root.querySelector('.fw-tension-track')
+  assert.ok(root.innerHTML.includes('role="progressbar"'), 'visible tension and catch meters')
+  assert.ok(root.innerHTML.includes('aria-live'), 'spoken status')
+  assert.ok(root.innerHTML.includes('aria-valuetext'), 'meter values are spoken')
+  assert.equal(root.getAttribute('data-phase'), 'idle')
+  assert.equal(root.querySelector('.fw-log').textContent.includes('333'), true, 'the saved creel is shown')
+
+  // Pond taps: rounded water cells cast, dry land is not ours.
+  hook.frame(1000)
+  assert.equal(hook.point(0, 3, true), false)
+  assert.equal(hook.point(6, 3, false), true)
+  assert.equal(root.getAttribute('data-phase'), 'idle', 'hover never casts')
+  assert.equal(hook.point(6, 3, true), true)
+  assert.equal(root.getAttribute('data-phase'), 'cast')
+
+  assert.equal(hook.point(NaN, 3, true), false)
+  assert.equal(hook.point(6, -0.5, true), false)
+  // Only the primary keys are claimed, and keyboard repeats never double cast.
+  assert.equal(hook.key({type:'keydown', code:'KeyW', key:'w'}), false)
+  assert.equal(hook.key({type:'keydown', code:'KeyW', key:'w', repeat:true}), false)
+  assert.equal(hook.key({type:'keydown', code:'Escape', key:'Escape'}), false)
+  assert.equal(hook.key({type:'keyup', code:'ShiftLeft', key:'Shift'}), false)
+  assert.equal(hook.key({type:'keydown', code:'Space', key:' ', repeat:true}), false)
+  assert.equal(hook.key({type:'keydown', code:'Space', key:' '}), true)
+  // Wait for the real bite, then hook and ease the line through the meters.
+  for (let t=1100;t<9000 && root.getAttribute('data-phase') !== 'bite';t+=100) hook.frame(t)
+  assert.equal(root.getAttribute('data-phase'), 'bite')
+  assert.equal(hook.key({type:'keydown', code:'Space', key:' '}), true)
+  assert.equal(root.getAttribute('data-phase'), 'reel')
+  assert.equal(hook.key({type:'keyup', code:'Space', key:' '}), true)
+  let held = false, t = 9000
+  while (root.getAttribute('data-phase') === 'reel' && t < 40000) {
+    const value = Number(tension.getAttribute('aria-valuenow'))
+    t += 100
+    if (value > 76 && held) { hook.key({type:'keyup', code:'Space', key:' '}); held = false }
+    else if (value < 40 && !held) { hook.key({type:'keydown', code:'Space', key:' '}); held = true }
+    hook.frame(t)
+  }
+  assert.equal(root.getAttribute('data-phase'), 'landed')
+  assert.equal(state.total, 2)
+  assert.equal(bag.fish, 2)
+  assert.equal(saves, 1)
+  assert.ok(root.querySelector('.fw-log').textContent.includes(String(state.best)))
+  const reread = progress(storage, {fishing:{restore}})
+  assert.equal(reread.fishing.total, 2)
+  assert.equal(reread.fishing.best, state.best)
+  assert.equal(reread.bag.fish, 2)
+  assert.equal(reread.actor, 2)
+
+  // A touch tap on the real button casts, and Stop cancels the transient cast.
+  hook.frame(t + 400)
+  main.dispatch('pointerdown')
+  main.dispatch('pointerup')
+  assert.equal(root.getAttribute('data-phase'), 'cast')
+  hook.frame(t + 100)
+  stop.dispatch('click')
+  assert.equal(root.getAttribute('data-phase'), 'idle', 'Stop cancels the transient cast')
+
+  // Assistive activation (a bare click, no pointer) can play the whole loop.
+  main.dispatch('click', {timeStamp:900000})
+  assert.equal(root.getAttribute('data-phase'), 'cast')
+  stop.dispatch('click')
+  assert.equal(root.getAttribute('data-phase'), 'idle')
+
+  hook.dispose()
+  assert.equal(root.innerHTML, '')
+}
+console.log('Fishing casts, bites, tension, catches, saves and inputs passed')
