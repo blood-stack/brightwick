@@ -3,7 +3,13 @@ const cap = 24
 const kinds = ['chair', 'table', 'lamp', 'vase']
 const kindNames = {chair: 'Chair', table: 'Table', lamp: 'Lamp', vase: 'Vase'}
 const names = ['Kevin', 'Helen', 'Filippe', 'Harry']
-const colors = {chair: 0xa9713f, table: 0x8a5a3a, lamp: 0xf0c069, vase: 0x7c9a7a}
+const themes = {
+  pine: {chair: 0x357766, table: 0x326556, lamp: 0xf0c069, vase: 0x7c9a7a, bouquet: 0x37947a},
+  cranberry: {chair: 0xb33b55, table: 0x99334c, lamp: 0xff9080, vase: 0xaa5262, bouquet: 0xc65065},
+  moonlit: {chair: 0x6269ae, table: 0x565e98, lamp: 0xa6c5ff, vase: 0x7687b1, bouquet: 0x9183ce}
+}
+const themeOf = value => typeof value === 'string' && Object.hasOwn(themes, value) ? value : 'pine'
+const tint = (state, piece) => themes[themeOf(state.theme)][piece.bouquet ? 'bouquet' : piece.kind]
 const glyphs = {
   chair: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4.5v7.5M8 4.5c2.8-1 5.4-.4 7 .7v6.8M6 12h12M7 12v7.5M17 12v7.5M7 15.5h10"/></svg>',
   table: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 9h15M6.5 9v9.5M17.5 9v9.5M4.5 9l1.2 2.5h12.6L19.5 9M9 5.5h6"/></svg>',
@@ -29,7 +35,9 @@ function validPiece(item) {
   if (!kinds.includes(item.kind)) return null
   if (!inBounds(item.x, item.z) || reserved(item.x, item.z)) return null
   const turn = integer(item.turn) && item.turn >= 0 && item.turn <= 3 ? item.turn : 0
-  return {kind: item.kind, x: item.x, z: item.z, turn}
+  const piece = {kind: item.kind, x: item.x, z: item.z, turn}
+  if (item.kind === 'vase' && item.bouquet === true) piece.bouquet = true
+  return piece
 }
 
 export function restore(raw) {
@@ -45,7 +53,7 @@ export function restore(raw) {
     used.add(key)
     pieces.push(piece)
   }
-  return {version, pieces}
+  return {version, pieces, theme: themeOf(raw?.theme)}
 }
 
 export function scenery(state) {
@@ -59,7 +67,7 @@ export function scenery(state) {
     const key = keyOf(piece.x, piece.z)
     if (used.has(key)) continue
     used.add(key)
-    result.push({kind: piece.kind, x: piece.x, z: piece.z, turn: piece.turn, color: colors[piece.kind]})
+    result.push({kind: piece.kind, x: piece.x, z: piece.z, turn: piece.turn, color: tint(state, piece)})
   }
   return result
 }
@@ -72,6 +80,7 @@ export function open(ctx) {
   if (!ctx.state || typeof ctx.state !== 'object') ctx.state = {}
   const clean = restore(ctx.state)
   ctx.state.version = version
+  ctx.state.theme = clean.theme
   ctx.state.pieces = clean.pieces
 
   const root = ctx.root
@@ -84,6 +93,7 @@ export function open(ctx) {
   let statusNode = null
   let paletteNode = null
   let gridNode = null
+  let floor
   let cells = new Map()
   const actions = {}
 
@@ -137,10 +147,10 @@ export function open(ctx) {
     const there = pieceAt(cursor.x, cursor.z)
     if (moving && selected) {
       const invalid = there !== selected && !canPlace(cursor.x, cursor.z)
-      return {kind: selected.kind, x: cursor.x, z: cursor.z, turn: selected.turn, color: colors[selected.kind], invalid}
+      return {kind: selected.kind, x: cursor.x, z: cursor.z, turn: selected.turn, color: tint(ctx.state, selected), invalid}
     }
-    if (there) return {kind: there.kind, x: there.x, z: there.z, turn: there.turn, color: colors[there.kind], invalid: false}
-    return {kind, x: cursor.x, z: cursor.z, turn: 0, color: colors[kind], invalid: !canPlace(cursor.x, cursor.z)}
+    if (there) return {kind: there.kind, x: there.x, z: there.z, turn: there.turn, color: tint(ctx.state, there), invalid: false}
+    return {kind, x: cursor.x, z: cursor.z, turn: 0, color: tint(ctx.state, {kind}), invalid: !canPlace(cursor.x, cursor.z)}
   }
 
   function publishPreview() {
@@ -181,7 +191,24 @@ export function open(ctx) {
     root.textContent = ''
     const header = el('div', 'decor-actor', 'Furnishing for ' + actorName())
     root.appendChild(header)
-    root.appendChild(el('div', 'decor-help', 'Pick a piece, then tap a warm floor tile. The aisle, entrance and kitchen stay clear.'))
+    const choices = el('div', 'decor-themes')
+    choices.setAttribute('role', 'group')
+    choices.setAttribute('aria-label', 'Furniture theme')
+    for (const theme of Object.keys(themes)) {
+      const button = el('button', 'decor-theme', theme[0].toUpperCase() + theme.slice(1))
+      button.type = 'button'
+      button.dataset.theme = theme
+      button.setAttribute('aria-pressed', String(ctx.state.theme === theme))
+      button.addEventListener('click', () => {
+        if (done || ctx.state.theme === theme) return
+        ctx.state.theme = theme
+        ctx.save?.()
+        for (const choice of choices.children) choice.setAttribute('aria-pressed', String(choice === button))
+        publishPreview()
+      })
+      choices.appendChild(button)
+    }
+    root.appendChild(choices)
 
     paletteNode = el('div', 'decor-palette')
     paletteNode.setAttribute('role', 'group')
@@ -242,7 +269,12 @@ export function open(ctx) {
         gridNode.appendChild(cell)
       }
     }
-    root.appendChild(gridNode)
+    const wasOpen = floor?.open
+    floor = el('details', 'decor-floor')
+    floor.open = Boolean(wasOpen)
+    floor.appendChild(el('summary', '', 'Floor map'))
+    floor.appendChild(gridNode)
+    root.appendChild(floor)
 
     const bar = el('div', 'decor-actions')
     bar.setAttribute('role', 'group')
@@ -257,6 +289,18 @@ export function open(ctx) {
       bar.appendChild(button)
     }
     root.appendChild(bar)
+    if (selected?.kind === 'vase' && !moving && (selected.bouquet || ctx.bag?.flower > 0)) {
+      const arrange = el('button', 'decor-action decor-arrange', selected.bouquet ? 'Restore winter blooms' : 'Arrange greenhouse blooms · Free')
+      arrange.type = 'button'
+      arrange.addEventListener('click', () => {
+        if (done || selected?.kind !== 'vase') return
+        if (selected.bouquet) delete selected.bouquet
+        else if (ctx.bag?.flower > 0) selected.bouquet = true
+        else return
+        saved(selected.bouquet ? 'Greenhouse blooms arranged. Flower kept.' : 'Winter blooms restored.')
+      })
+      root.appendChild(arrange)
+    }
 
     statusNode = el('div', 'decor-status', message)
     statusNode.setAttribute('role', 'status')
@@ -269,7 +313,7 @@ export function open(ctx) {
   }
 
   function focusCursor() {
-    if (!cursor) return
+    if (!cursor || !floor.open) return
     const cell = cells.get(keyOf(cursor.x, cursor.z))
     cell?.focus?.()
   }
@@ -282,11 +326,13 @@ export function open(ctx) {
 
   function chooseKind(name) {
     if (done || !kindNames[name]) return false
+    const hadVase = selected?.kind === 'vase'
     kind = name
     selected = null
     moving = false
     setMessage(`${kindNames[name]} ready. Tap a warm floor tile to place it.`)
-    paint()
+    if (hadVase) render()
+    else paint()
     return true
   }
 
@@ -373,7 +419,9 @@ export function open(ctx) {
     if (there) {
       selected = there
       moving = false
-      setMessage(`${kindNames[there.kind]} selected. Rotate, move or remove it.`)
+      setMessage(there.kind === 'vase' && !there.bouquet && !ctx.bag?.flower
+        ? 'Harvest a greenhouse flower to unlock a bouquet.'
+        : `${kindNames[there.kind]} selected. Rotate, move or remove it.`)
       render()
       return true
     }
@@ -402,6 +450,7 @@ export function open(ctx) {
   }
 
   function step(dx, dz) {
+    floor.open = true
     if (!cursor) cursor = startCell()
     cursor = {
       x: Math.max(-4, Math.min(4, cursor.x + dx)),
@@ -418,8 +467,8 @@ export function open(ctx) {
     key(event) {
       if (done || !event || event.ctrlKey || event.metaKey || event.altKey) return false
       const code = event.code
-      const button = event.target && typeof event.target.tagName === 'string' && event.target.tagName.toUpperCase() === 'BUTTON'
-      if (button && (code === 'Enter' || code === 'NumpadEnter' || code === 'Space')) return false
+      const control = ['BUTTON', 'SUMMARY'].includes(event.target?.tagName?.toUpperCase())
+      if (control && (code === 'Enter' || code === 'NumpadEnter' || code === 'Space')) return false
       let handled = true
       if (code === 'ArrowLeft') step(-1, 0)
       else if (code === 'ArrowRight') step(1, 0)

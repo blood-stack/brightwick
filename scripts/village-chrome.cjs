@@ -42,6 +42,13 @@ async function play(page, name) {
   const errors=[]
   page.on('pageerror',e=>errors.push(e.message))
   page.on('console',m=>{if(m.type()==='error') console.error(m.text())})
+  // The full run harvests its own flowers. The focused editor test starts with one.
+  if(run('decorating') && !run('greenhouse')) {
+    await page.addInitScript(()=>{
+      if(!localStorage.getItem('brightwick.village'))
+        localStorage.setItem('brightwick.village',JSON.stringify({version:1,bag:{flower:1}}))
+    })
+  }
   await page.goto(url.href)
   await page.waitForFunction(()=>window.brightwick?.ready || !document.querySelector('output').hidden && !document.querySelector('output').textContent.startsWith('Lighting'))
   assert.equal(await page.evaluate(()=>document.querySelector('output').hidden),true,await page.locator('output').textContent())
@@ -223,6 +230,8 @@ async function play(page, name) {
   }
   if(run('decorating')){
     await use('#edit')
+    const floor=()=>use('.decor-floor summary')
+    await floor()
     const cell=(x,z)=>'[data-x="'+x+'"][data-z="'+z+'"]'
     const pieces=async()=>(await save()).decorating.pieces
     await use('[data-kind="chair"]')
@@ -236,6 +245,7 @@ async function play(page, name) {
     await snap('furniture')
     await key('Escape')
     await use('#edit')
+    await floor()
     await use(cell(-3,1))
     await use('[data-act=remove]')
     assert.equal((await pieces()).length,0)
@@ -244,6 +254,16 @@ async function play(page, name) {
       await use(cell(i<2?-2:2,i%2))
     }
     assert.equal((await pieces()).length,4)
+    const original=(await save()).bag.flower
+    await use('.decor-arrange')
+    assert.ok((await pieces()).find(p=>p.kind==='vase').bouquet)
+    assert.equal((await save()).bag.flower,original)
+    await floor()
+    for(const theme of ['cranberry','pine','moonlit']) {
+      await use('[data-theme="'+theme+'"]')
+      assert.equal((await save()).decorating.theme,theme)
+    }
+    await snap('themes')
     await use('#cancel')
     await snap('furnished')
     console.log(name,'placed, rotated, moved, reopened, removed and arranged four pieces')
