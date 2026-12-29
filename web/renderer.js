@@ -1,3 +1,4 @@
+import {preset} from './graphics.js'
 import {printVertex, printFragment} from './footprints.js'
 import { atlas } from './atlas.js'
 
@@ -408,10 +409,14 @@ export function renderer(gl, data, profile = false) {
     shadowSize = size
   }
 
-  const ext = profile && gl.getExtension('EXT_disjoint_timer_query_webgl2')
-  const queries = ext ? Array.from({length: 4}, () => gl.createQuery()) : []
+  let ext
+  const queries = []
   let read = 0, pending = 0
   function startTimer() {
+    if (ext === undefined) {
+      ext = gl.getExtension('EXT_disjoint_timer_query_webgl2')
+      if (ext) for (let i=0; i<4; i++) queries.push(gl.createQuery())
+    }
     if (!ext) return false
     if (gl.getParameter(ext.GPU_DISJOINT_EXT)) {
       pending = 0
@@ -427,15 +432,16 @@ export function renderer(gl, data, profile = false) {
     return true
   }
 
-  function draw(data, seconds, level) {
-    const timing = startTimer()
+  function draw(data, seconds, level, probeGPU = false) {
+    stats.gpuMs = null
+    const timing = (profile || probeGPU) && startTimer()
+    const settings = preset(level)
     stats.calls = stats.triangles = 0
     gl.bindVertexArray(vao)
     gl.bindBuffer(gl.ARRAY_BUFFER, instances)
     gl.enable(gl.DEPTH_TEST)
     gl.enable(gl.CULL_FACE)
-    const size = level >= 3 ? 1024 : 2048
-    if (shadowSize !== size) bake(size)
+    if (shadowSize !== settings.shadow) bake(settings.shadow)
     const {scene, camera: m} = data
     const jointOffset = scene[34]*16
     gl.bufferSubData(gl.ARRAY_BUFFER, 0, data.instances, 0, jointOffset)
@@ -501,8 +507,8 @@ export function renderer(gl, data, profile = false) {
     gl.uniform1f(pixels, gl.drawingBufferHeight * .5 * Math.hypot(m[1],m[5],m[9]))
     // Split the snow across visible chimneys and append smoke to each instance.
     const chimneys = Math.max(1, scene[31])
-    const snow = Math.ceil((level >= 1 ? 470 : 1250) / chimneys)
-    const puffs = !scene[31] ? 0 : level >= 1 ? 9 : 18
+    const snow = Math.ceil(settings.flakes / chimneys)
+    const puffs = scene[31] ? settings.smoke : 0
     gl.uniform1i(flakes, snow)
     offset(scene[30])
     gl.drawArraysInstanced(gl.POINTS, 0, snow+puffs, chimneys)

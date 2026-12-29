@@ -37,6 +37,9 @@ The server listens on all interfaces by default. Use the Wi-Fi link on the same 
 | Zoom | Scroll down to zoom in, up to zoom out, or use + / − | Tap + / − |
 | Toggle names | L | Speech bubble |
 | Reset | R | Circular arrow |
+| Settings | Esc or gear | Gear |
+
+**Auto** starts on High and targets 60 FPS. The gear opens graphics settings under the top-right controls. Choose Low, Medium, High or Epic to lock quality. Show FPS toggles the counter and internal render size. The browser remembers both choices when storage is available. Escape closes an open greeting first.
 
 Helen pauses for 2.5 seconds when you approach. Walk within 1.25 meters of Harry or Filippe for a short visit. The prompt keeps the current companion in a close tie while you stand still. Tap again to close and offer the next nearby greeting. Walking, orbiting or pressing Escape also closes the bubble.
 
@@ -58,7 +61,7 @@ The [performance record](docs/performance.md) covers the GTX 1070 trial, frame p
 
 On touch screens up to 480 CSS pixels wide, the greeting replaces the controls at the bottom of the scene. Tap anywhere inside the game to close it and restore the controls.
 
-Portrait and landscape use a narrower camera view. A translucent thumbstick sits inside the lower-left safe area. The inner tenth is a dead zone. Drag past the rim for full speed and swipe elsewhere with a second finger to turn. Release to stop. The landscape camera lifts the party above the controls. The 3D buffer is capped at 2× CSS resolution and about 1.4 million pixels. HUD elements and the illustrated cottage sign remain native. Under sustained pressure, optional effects scale back before a further 20% reduction per axis.
+Portrait and landscape use a narrower camera view. A translucent thumbstick sits inside the lower-left safe area. The inner tenth is a dead zone. Drag past the rim for full speed and swipe elsewhere with a second finger to turn. Release to stop. The landscape camera lifts the party above the controls. The 3D buffer is capped at 2× CSS resolution and about 1.4 million pixels. HUD elements and the illustrated cottage sign remain native. Auto adjusts resolution and optional effects as frame times change. The simulation stays at 60 Hz.
 
 Append `--mobile` to the Chrome check for the touch layouts. This exercises a desktop GPU under emulation. Repeat on physical phones for release.
 

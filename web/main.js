@@ -1,4 +1,5 @@
-import {owner,clock,cameraZoom,qualityControl,stickVector,renderRatio,nearbySpeaker} from './runtime.js'
+import {owner,clock,cameraZoom,stickVector,nearbySpeaker} from './runtime.js'
+import {graphicsSettings,qualityControl,renderRatio} from './graphics.js'
 import {renderer} from './renderer.js'
 
 const $ = selector => document.querySelector(selector)
@@ -7,7 +8,17 @@ const gl = canvas.getContext('webgl2',{alpha:false,antialias:true})
 const touch = matchMedia('(any-pointer: coarse)')
 const keys = new Set()
 const input = [0,0,0,0,1,1,0]
-let game, gpu, step, adapt, previous, raf, generation=0, retries=0
+const panel=$('#graphics'), gear=$('#settings'), controls=$('#controls')
+const graphics=graphicsSettings(canvas,panel,$('#fps'))
+const adapt=qualityControl()
+let game, gpu, step, gpuMs, previous, raf, generation=0, retries=0
+let canScale=true, lowPower=false
+navigator.getBattery?.().then(battery=>{
+  const update=()=>{ lowPower=!battery.charging && battery.level<.2 }
+  battery.addEventListener('levelchange',update)
+  battery.addEventListener('chargingchange',update)
+  update()
+}).catch(()=>{})
 let dx=0,dz=0,drag=0,camera=cameraZoom(),stickId,orbitId,lastX
 const params = new URLSearchParams(location.search)
 const bench = params.has('bench')
@@ -57,32 +68,55 @@ function updateTalk(a) {
   describeTalk()
 }
 
-function clear() {
+function releaseInput() {
   clearTimeout(orbitTimer)
   orbitTimer = undefined
-  greeted = target = 0
-  talk.hidden = true
-  dismiss()
   keys.clear()
   dx=dz=drag=0
   stickId=orbitId=undefined
   $('#stick i').style.transform=''
+}
+function clear() {
+  releaseInput()
+  greeted = target = 0
+  talk.hidden = true
+  dismiss()
+  adapt.reset()
   previous=undefined
   step=clock()
 }
 $('#in').onclick=()=>camera.magnify(.8)
 $('#out').onclick=()=>camera.magnify(1.25)
 $('#names').onclick=()=>$('#names').setAttribute('aria-pressed',String(!(labels.hidden=!labels.hidden)))
-$('#help').onclick=()=>$('#help').setAttribute('aria-expanded',String(!($('section').hidden=!$('section').hidden)))
+$('#help').onclick=()=>$('#help').setAttribute('aria-expanded',String(!(controls.hidden=!controls.hidden)))
+function settings(open) {
+  panel.hidden=!open
+  gear.setAttribute('aria-expanded',String(open))
+  if(open) {
+    if(!controls.hidden) $('#help').click()
+    dismiss()
+    releaseInput()
+    panel.querySelector(':checked').focus()
+  } else gear.focus()
+}
+gear.onclick=()=>settings(panel.hidden)
+addEventListener('pointerdown',e=>{
+  if(!panel.hidden && !panel.contains(e.target) && !gear.contains(e.target)) settings(false)
+})
 $('#reset').onclick=()=>{ clear(); camera=cameraZoom(); if(game) try {game.reset()} catch(error){recover(error)} }
 addEventListener('keydown',e=>{
   if(e.ctrlKey||e.metaKey||e.altKey) return
   if(e.repeat) return
+  if(e.code==='Escape') {
+    if(!greeting.hidden) dismiss()
+    else settings(panel.hidden)
+    return
+  }
+  if(!panel.hidden) return
   if(e.code==='KeyE') {
     orbitTimer=setTimeout(()=>{ orbitTimer=undefined; keys.add('KeyE') },180)
     return
   }
-  if(e.code==='Escape') dismiss()
   keys.add(e.code)
   if(e.code==='KeyL') $('#names').click()
   if(e.code==='KeyR') $('#reset').click()
@@ -151,9 +185,14 @@ function loop(now) {
     const {ticks,alpha}=step(now)
     const ms=now-(previous??now)
     previous=now
-    const level=bench && metrics.quality!=null ? metrics.quality : adapt(ms)
-    const ratio=renderRatio(innerWidth,innerHeight,devicePixelRatio,touch.matches,level)
-    const width=Math.round(innerWidth*ratio),height=Math.round(innerHeight*ratio)
+    const forced=bench && metrics.quality!=null
+    const level=forced ? metrics.quality : adapt.step(ms,graphics.mode,gpuMs,canScale)
+    const over=forced || lowPower ? 1 : adapt.overscale
+    // Matched benchmarks use native resolution at quality zero.
+    const ratio=forced && level===0 && !touch.matches ? Math.min(devicePixelRatio,2)
+      : renderRatio(innerWidth,innerHeight,devicePixelRatio,touch.matches,level,over)
+    canScale=!lowPower && level===0 && ratio<renderRatio(innerWidth,innerHeight,devicePixelRatio,touch.matches,0,1.5)
+    const width=Math.max(1,Math.round(innerWidth*ratio)),height=Math.max(1,Math.round(innerHeight*ratio))
     if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height}
     input[0]=dx+held('KeyD','ArrowRight')-held('KeyA','ArrowLeft')
     input[1]=dz+held('KeyS','ArrowDown')-held('KeyW','ArrowUp')
@@ -161,7 +200,7 @@ function loop(now) {
     const turn=Math.max(-1,Math.min(1,drag))
     input[3]=held('KeyE')-held('KeyQ')+turn
     if(ticks) drag-=turn
-    input[4]=width/height
+    input[4]=innerWidth/innerHeight
     const zoom=camera.frame(ms,reducedMotion.matches)
     input[5]=touch.matches ? Math.max(.42,zoom*(width < height ? .68 : .74)) : zoom
     input[8]=Number(touch.matches && width > height)
@@ -183,7 +222,9 @@ function loop(now) {
       updateTalk(data.actors)
     }
     const simulated=performance.now()
-    const stats=gpu.draw(data,now*.001,level)
+    const stats=gpu.draw(data,now*.001,level,canScale && adapt.probeGPU)
+    gpuMs=stats.gpuMs
+    graphics.sample(ms,level)
     if(!labels.hidden) place(data)
     if(bench){
       metrics.actors=data.actors
@@ -218,11 +259,12 @@ async function boot(){
     const next=await owner(await response.arrayBuffer())
     if(id!==generation)return
     game=next
+    input[6]=0
     clear()
-    adapt=qualityControl()
     gpu=renderer(gl,game.frame(input,0,1),bench)
     message.hidden=true
-    raf=requestAnimationFrame(loop)
+    const ready=performance.now()
+    raf=requestAnimationFrame(now=>loop(Math.max(now,ready)))
   }catch(error){if(id===generation)recover(error)}
 }
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();stop()})

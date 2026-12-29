@@ -124,10 +124,41 @@ async function greetings(page, touch) {
   }
 }
 
+async function graphics(page) {
+  const panel = page.locator('#graphics')
+  const meter = page.locator('#fps')
+  assert.equal(await panel.count(),1,'settings panel')
+  await page.waitForFunction(()=>/\d+ FPS +\d+ × \d+/.test(document.querySelector('#fps').textContent))
+  await page.keyboard.press('Escape')
+  assert.ok(await panel.isVisible())
+  assert.ok(await page.getByRole('radio',{name:/Auto/}).isChecked())
+  let previous = 0
+  for (const name of ['Low','Medium','High','Epic']) {
+    await page.getByRole('radio',{name,exact:true}).check()
+    await page.waitForFunction(name=>document.querySelector('#active').textContent.startsWith(name),name)
+    assert.ok(await page.locator('canvas').evaluate((c,w)=>c.width>w,previous))
+    previous = await page.locator('canvas').evaluate(c=>c.width)
+  }
+  await page.getByLabel('Show FPS').uncheck()
+  assert.ok(await meter.isHidden())
+  await page.reload()
+  await page.locator('#settings').click()
+  assert.ok(await page.getByRole('radio',{name:'Epic'}).isChecked())
+  assert.ok(await meter.isHidden())
+  await page.getByLabel('Show FPS').check()
+  await page.getByRole('radio',{name:/Auto/}).check()
+  await page.keyboard.press('Escape')
+  assert.ok(await panel.isHidden())
+  await page.locator('#talk').click()
+  await page.keyboard.press('Escape')
+  assert.ok(await page.locator('#greeting').isHidden() && await panel.isHidden())
+}
+
 async function verify(page) {
+  // Bake any changed shadow map before counting steady-state draws.
+  await page.evaluate(()=>{brightwick.quality=0})
   await greetings(page,false)
   await page.evaluate(()=>{
-    brightwick.quality=0
     brightwick.record=true
     brightwick.control=(a,now)=>{a[3]=1; a[5]=1.5}
   })
@@ -215,7 +246,8 @@ async function verify(page) {
     })
     await page.goto(url.origin)
     await page.locator('#talk').waitFor({state:'visible'})
-    assert.equal(await page.evaluate(()=>timerRequests),0,'skip GPU timers during play')
+    assert.equal(await page.evaluate(()=>timerRequests),0,'skip GPU timers at startup')
+    if(!process.argv.includes('--measure')) await graphics(page)
     await page.goto(url.href)
     await page.waitForFunction(()=>window.brightwick?.ready)
     assert.equal(await page.evaluate(()=>timerRequests),1,'keep GPU timings in benchmark mode')

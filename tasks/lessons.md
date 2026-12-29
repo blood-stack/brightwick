@@ -11,3 +11,4 @@
 - Measure camera distance after rapid wheel events. Opposite single clicks alone miss excessive travel from accumulated input.
 - When a fixed hit area extends a button, check the pressed state too. A transform on the button changes the containing block and can drop outside taps.
 - Measure pickup width on unobstructed snow in Chrome. Counting snowball samples alone cannot establish visibility under footsteps.
+- Lock benchmark quality before warm-up. A shadow-map change adds scenery draws to the first frame and skews a steady-state draw limit.

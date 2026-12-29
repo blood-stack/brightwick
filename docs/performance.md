@@ -2,6 +2,21 @@
 
 The release gate is open. These runs measure Chrome on the available GTX 1070. They do not qualify the integrated GPU, mobile or high-refresh targets.
 
+## Auto graphics v1.1.5
+
+Chrome on the GTX 1070 at 2560 × 1440, default spawn view. Sample animation callback timestamps for ten seconds after five seconds of warm-up. One matched headless run per mode used the same release module. The previous build (e4d959d) averaged 49.4 FPS with 16 intervals above 33.4 ms. Auto averaged 48.8 FPS with 12 such intervals, including a 433 ms gap. It started on High, reached Low around five seconds, tried Medium again and returned to Low.
+
+| Preset | Buffer in this run | Rendering changes | Average FPS |
+|---|---|---|---:|
+| Epic | 3200 × 1800 | 2048 shadow map, 1250 flakes, 18 smoke particles per chimney | 43.3 |
+| High | 2560 × 1440 | 470 flakes, 9 smoke particles per chimney | 48.8 |
+| Medium | 1758 × 989 | 1024 shadow map, fewer distant trees | 45.3 |
+| Low | 1109 × 624 | Smaller buffer and simpler pond ripples | 47.0 |
+
+These runs did not sustain 60 FPS. Lower pixel counts alone did not prevent stalls. The CPU-only simulation kept pace in a separate check. Physical phone and high-refresh performance remain unmeasured.
+
+Auto ignores a second of warm-up after changes. Each second it checks for fewer than 55 FPS or over 10% missed refreshes. It drops two presets near half refresh rate. Clean windows permit upgrades, with failed probes doubling the delay up to a minute. Epic can try 10% resolution increments within the pixel and power limits. Manual presets disable adaptation.
+
 ## Winter courtyard promotion
 
 The integrated v1.0.14 game at 139865b includes the slower companion approach. Its rendering and simulation are unchanged in v1.1.0. Five full-quality comparisons with v1.0.0 used the paired method below. These are the medians of each run’s median and 95th percentile, in milliseconds per frame within a batch.

@@ -28,18 +28,6 @@ export function cameraZoom() {
   }
 }
 
-export function qualityControl() {
-  let level = 0, good = 0, bad = 0, mean = 16.67
-  return ms => {
-    mean += (ms - mean) * .1
-    good = ms < 17.2 || (mean < 17.2 && ms < 19) ? good + ms : 0
-    bad = mean > 18.5 ? bad + ms : 0
-    if (bad >= 2000) { level = Math.min(5, level+1); bad = 0 }
-    if (good >= 10000) { level = Math.max(0, level-1); good = 0 }
-    return level
-  }
-}
-
 export async function owner(bytes) {
   const {instance:{exports:e}} = await WebAssembly.instantiate(bytes)
   e.__wasm_call_ctors?.()
@@ -81,12 +69,6 @@ export function stickVector(x,z,radius) {
   if(distance<=radius*.1) return [0,0]
   const gain=Math.min(1,(distance/radius-.1)/.9)/distance
   return [x*gain,z*gain]
-}
-
-export function renderRatio(width,height,dpr,touch,level) {
-  // Keep the HUD native. Cap fill cost on dense phone and tablet displays.
-  const scale=touch ? Math.min(dpr,2,Math.sqrt(1400000/(width*height))) : dpr
-  return scale*(level>=5 ? .8 : 1)
 }
 
 // Let everyone in reach speak before repeating.

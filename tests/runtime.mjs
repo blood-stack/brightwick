@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
-import {clock, cameraZoom, qualityControl, owner} from '../web/runtime.js'
+import {clock, cameraZoom, owner} from '../web/runtime.js'
+import {qualityControl} from '../web/graphics.js'
 import {readFileSync} from 'node:fs'
 for(const factor of [.8,1.25,.9,1/.9,Math.exp(-.1),Math.exp(.1)]){
   const expected=1.27*factor**(factor<1 ? .5 : .1)
@@ -46,11 +47,39 @@ for(const hz of [30,60,90,120,144,165]){
 const step=clock()
 step(0)
 assert.equal(step(500).ticks,6)
-const level=qualityControl()
-for(let i=0;i<500;i++) level(25)
-assert.equal(level(25),5)
-for(let i=0;i<599;i++) level(16.67)
-assert.equal(level(16.67),4)
+// Presets use the existing Wasm quality IDs. Start at native resolution.
+const adapt=qualityControl()
+function run(frames,ms,mode='auto',gpuMs=null) {
+  let level
+  for(let i=0;i<frames;i++) level=adapt.step(ms,mode,gpuMs)
+  return level
+}
+assert.equal(run(40,25),1,'ignore warmup')
+assert.equal(run(40,25),3)
+assert.equal(run(80,25),5,'reach Low in four seconds at 40 fps')
+assert.equal(run(600,8,'Low'),5)
+assert.equal(run(100,40,'Epic'),0)
+assert.equal(run(1,0),5,'resume measured Auto level')
+assert.equal(run(120,16.67),3)
+assert.equal(run(60,16.67),3,'reallocation warmup')
+assert.equal(run(60,16.67),1)
+assert.equal(run(120,16.67),0)
+assert.equal(run(120,16.67,'auto',16),0)
+assert.equal(adapt.overscale,1,'GPU near budget')
+run(120,16.67)
+assert.ok(adapt.overscale>1)
+assert.equal(run(80,25),0,'give up overscale first')
+assert.equal(adapt.overscale,1)
+assert.equal(run(60,34),3,'half-rate latch')
+adapt.reset()
+assert.equal(run(1,5000),3)
+assert.equal(run(110,16.67),3,'failed probes back off')
+const capped=qualityControl()
+for(let i=0;i<600;i++) capped.step(16.67,'auto',null,false)
+assert.equal(capped.overscale,1,'respect power and pixel limits')
+const fast=qualityControl()
+for(let i=0;i<260;i++) fast.step(i%4===0 ? 16.67 : 8.33)
+assert.equal(fast.step(8.33),3,'detect missed refreshes on 120 Hz')
 const game=await owner(readFileSync('web/brightwick.wasm'))
 const input=[0,0,0,0,1.6,1,0]
 const data=game.frame(input,0,1)

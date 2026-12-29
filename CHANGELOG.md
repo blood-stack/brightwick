@@ -1,5 +1,9 @@
 # Brightwick changelog
 
+## v1.1.5
+
+- Auto adjusts graphics to target 60 FPS. Press Esc or tap the gear to pick Low, Medium, High or Epic and toggle the FPS counter. Both settings persist across reloads.
+
 ## v1.1.4
 
 - The rolling snowball stays round as it turns. Fine ice crystals catch the light across its surface.
