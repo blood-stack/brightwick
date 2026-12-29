@@ -1,0 +1,55 @@
+.camp-book,.camp-sky{
+  position:absolute;left:50%;transform:translateX(-50%);border:2px solid #744831;
+  box-shadow:0 4px #623722,0 8px 20px #26182c44;border-radius:22px;
+  font:600 15px/1.35 system-ui;color:#462f25;background:#fff5d9
+}
+.camp-book{
+  width:min(480px,calc(100% - 20px));top:calc(50% + 24px);transform:translate(-50%,-50%);
+  padding:18px;max-height:calc(100dvh - 96px);overflow:auto
+}
+.camp-page{display:grid;align-items:center;gap:16px}
+.camp-page h3{font:bold clamp(21px,4vw,28px)/1.15 Georgia;color:#753922;margin:4px 0 8px}
+.camp-page small{color:#20645b;letter-spacing:.03em}
+.camp-print{
+  transform:rotate(-1.5deg);border:5px solid #fffefa;box-shadow:0 2px 5px #643a2552;
+  background:#f6ead3;position:relative
+}
+.camp-print::after{
+  content:"";position:absolute;top:-10px;left:38%;width:24%;height:17px;
+  background:#efc16aab;transform:rotate(4deg)
+}
+.camp-print svg{display:block;width:100%}
+.camp-print.sketch svg{filter:grayscale(1) sepia(.45);opacity:.62}
+.camp-tabs{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-top:18px}
+#activity .camp-tabs button{font:700 14px system-ui;padding:0;border-radius:12px;box-shadow:0 2px #835331}
+#activity .camp-tabs button[aria-pressed=true]{background:#205e56;color:white}
+.camp-sky{
+  width:min(500px,calc(100% - 20px));bottom:max(12px,env(safe-area-inset-bottom));
+  display:grid;place-items:center;text-align:center;overflow:hidden
+}
+.camp-sky [aria-live]{padding:6px 10px;min-height:52px;display:grid;place-items:center}
+.camp-lines{
+  width:100%;height:94px;position:relative;background:linear-gradient(#172542,#374d71);
+  border:6px solid #1b2b4a
+}
+.camp-lines svg{width:100%;height:100%;fill:none;stroke:#b4c5d7;stroke-width:1.5;stroke-dasharray:2 2}
+#activity .camp-lines button{
+  position:absolute;transform:translate(-50%,-50%);width:44px;height:44px;border:0;
+  font:32px/1 Georgia;background:none;box-shadow:none;color:#cfdef4;padding:0
+}
+#activity .camp-lines button[aria-pressed=true]{color:#ffdd76;text-shadow:0 0 10px #ffbb43,0 0 18px #f4962d}
+#activity .camp-lines button:focus-visible{outline:2px solid white;outline-offset:-4px}
+@media(max-width:380px){
+  .camp-book{padding:16px 10px}
+  .camp-sky{font-size:14px}
+}
+@media(max-height:480px) and (orientation:landscape){
+  .camp-book{width:min(700px,calc(100% - 22px));padding:12px;font-size:14px}
+  .camp-page{grid-template-columns:40% 1fr}
+  .camp-tabs{margin-top:10px}
+  .camp-page h3{font-size:20px;margin:2px 0 4px}
+}
+@media(max-height:400px){
+  .camp-sky{grid-template-columns:48% 1fr;font-size:14px}
+  .camp-lines{height:82px}
+}
