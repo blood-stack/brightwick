@@ -19,7 +19,8 @@ assert.deepEqual(restore(JSON.parse(JSON.stringify(state))),state)
 function panel(count){
   const buttons=Array.from({length:count},()=>({setAttribute(k,v){this[k]=v}}))
   const page={}
-  const root={querySelectorAll:()=>buttons,querySelector:()=>page}
+  const nodes={}
+  const root={querySelectorAll:()=>buttons,querySelector:key=>key==='.camp-page'?page:(nodes[key]??={})}
   return {buttons,page,root}
 }
 const book=panel(7)
@@ -29,6 +30,8 @@ for(const [i,button] of book.buttons.entries()){
   button.onclick()
   assert.ok(book.page.innerHTML.includes(memories[i].title))
   assert.match(book.page.innerHTML,/<svg/)
+  const signed=['Filippe','Kevin','Helen','Kevin','Harry','Harry','Helen']
+  assert.ok(book.page.innerHTML.includes('— '+signed[i]))
   pages.add(book.page.innerHTML.match(/<svg.*?<\/svg>/s)[0])
 }
 assert.equal(pages.size,7)
@@ -44,6 +47,19 @@ for(let run=0;run<2;run++){
   const {buttons,root}=panel(4)
   conversation(root,()=>calls++)
   for(const i of [2,1,2,0]) buttons[i].onclick()
+  const toggle=root.querySelector('[data-tale]'), next=root.querySelector('[data-next]')
+  const caption=root.querySelector('[aria-live]'), previous=caption.textContent
+  toggle.onclick()
+  const tale=[]
+  for(const name of ['Kevin','Helen','Filippe','Harry']){
+    assert.ok(caption.textContent.startsWith(name))
+    tale.push(caption.textContent)
+    next.onclick()
+  }
+  assert.match(tale.join(' '),/snuggle/i)
+  assert.equal(caption.textContent,tale[0])
+  toggle.onclick()
+  assert.equal(caption.textContent,previous)
   assert.equal(calls,run)
   buttons[3].onclick()
   buttons[3].onclick()
