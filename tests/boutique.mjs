@@ -59,4 +59,35 @@ for (let actor=0;actor<4;actor++) {
   next.key({code:'Digit1'})
   assert.equal(state.wear[actor],2)
 }
-console.log('Boutique fittings, cancellation and saves passed for all walkers')
+
+const stageRoot=new Element(), camera=new Float32Array(16)
+let mirrorYaw
+const fitting=open({
+  root:stageRoot,actor:0,state:restore(),stage:true,
+  tryOn(){},portrait(id,canvas,yaw){mirrorYaw=yaw}
+})
+assert.deepEqual(fitting.pose(),[0,0,0])
+for(const [width,height] of [[320,568],[390,844],[568,320],[1440,900]]) {
+  fitting.view({camera},width,height)
+  const x=(1+camera[12])*width/2
+  const feet=(1-camera[13])*height/2
+  const head=feet-camera[5]*height*.9
+  assert.ok(head>0 && feet<height && feet-head>105)
+  if(width>height) assert.ok(x<width-218)
+  else assert.ok(feet<height-174)
+}
+for(const name of ['boutique-stage','boutique-model']) {
+  const area=all(stageRoot).find(el=>el.className===name)
+  area.clientWidth=320
+  area.setPointerCapture=id=>area.captured=id
+  area.hasPointerCapture=id=>area.captured===id
+  const event={button:0,isPrimary:true,pointerId:3,clientX:10}
+  const before=mirrorYaw
+  area.onpointerdown(event)
+  area.onpointermove({...event,clientX:90})
+  assert.notEqual(mirrorYaw,before)
+  assert.deepEqual(fitting.pose(),[0,0,mirrorYaw])
+}
+fitting.key({code:'KeyQ'})
+assert.equal(fitting.pose()[2],mirrorYaw)
+console.log('Boutique fittings, wardrobe saves, staging and mirror rotation passed')
