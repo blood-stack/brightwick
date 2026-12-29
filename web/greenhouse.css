@@ -40,6 +40,7 @@
   .gh-pot:hover:enabled i,.gh-pot:focus-visible i{background:#ffdc8a;scale:1.1}
   .gh-pot[data-stage="grow"] i{font-size:13px;color:#3b5430;background:#ddf2ba}
   .gh-pot[data-stage="ready"] i{background:#ffce67;color:#614221}
+  .gh-pot[data-paired="true"] i{background:#fee3fd;border-color:#803c73;color:#782261;font-size:clamp(14px,calc(var(--pot)*.18),20px)}
   .gh-pot[data-stage="dry"] i{background:#e0f6ff}
   @media (prefers-reduced-motion:no-preference) {
     .gh-pot i{transition:scale .14s}

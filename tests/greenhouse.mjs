@@ -138,6 +138,7 @@ class StubNode {
     this.ownerDocument = doc
     this.children = []
     this.dataset = {}
+    this.style = {setProperty(){}}
     this.attributes = {}
     this.listeners = {}
     this.parent = null
@@ -173,7 +174,7 @@ function walk(node, tag, found = []) {
   return found
 }
 
-function harness(seed = fresh(), actor = 0) {
+function harness(seed = fresh(), actor = 0, options = {}) {
   const doc = {
     activeElement: null,
     hidden: false,
@@ -182,7 +183,7 @@ function harness(seed = fresh(), actor = 0) {
   }
   const root = new StubNode('div', doc)
   const bag = {flower: 0}
-  const ctx = {root, state: seed, bag, actor, saves: 0, save() { this.saves++ }}
+  const ctx = {...options, root, state: seed, bag, actor, saves: 0, save() { this.saves++ }}
   const ctl = open(ctx)
   return {doc, root, bag, ctx, ctl, buttons: walk(root, 'button').filter(b => b.dataset.pot != null), seeds: walk(root,'button').filter(b => b.dataset.seed)}
 }
@@ -332,4 +333,48 @@ double.buttons[4].fire('click')
 assert.equal(double.bag.vegetable,2)
 double.buttons[4].fire('click')
 assert.equal(double.bag.vegetable,2)
-console.log('Greenhouse growth, replay, winter bouquet and paired harvests passed')
+
+// Aurora pairs across an edge, never a diagonal or the break between rows.
+function paired(a,b,seed='rose',stage='ready') {
+  const pots = Array(6).fill(null)
+  pots[a] = {seed:'aurora',stage:'ready'}
+  pots[b] = {seed,stage}
+  return restore({version:1,picked:['frostbell','rose'],pots})
+}
+for (let actor=0;actor<4;actor++) {
+  const h = harness(paired(1,4,actor%2 ? 'frostbell' : 'rose'),actor)
+  for (const i of [1,4]) assert.match(h.buttons[i].title,/Harvest 2 flowers/)
+  assert.ok(h.ctl.point(0,actor%2 ? 0 : -2,true))
+  assert.equal(h.bag.flower,2)
+  const left = actor%2 ? 1 : 4
+  assert.doesNotMatch(h.buttons[left].title,/Harvest 2/)
+  h.buttons[left].fire('click')
+  assert.equal(h.bag.flower,3)
+}
+for(const state of [paired(0,4),paired(2,3),paired(0,1,'aurora'),paired(0,1,'turnip'),paired(0,1,'rose','grow')]) {
+  const bag = {}
+  harvest(state,state.pots[0] ? 0 : 2,bag)
+  assert.equal(bag.flower,1)
+}
+const row = paired(0,1)
+row.pots[3] = {stage:'ready',seed:'frostbell'}
+const capped = {flower:9998}
+assert.ok(harvest(restore(row),0,capped))
+assert.equal(capped.flower,9999)
+assert.equal(restore({pots:row.pots}).pots[0],null)
+
+const cue = harness(paired(0,1),0,{model:(_,id)=>id,reducedMotion:true})
+const frame = {camera:new Float32Array(16)}
+for (const [width,height] of [[320,568],[568,320],[1280,800]]) {
+  cue.ctl.view(frame,width,height)
+  assert.equal(frame.parts.length,1)
+  assert.equal(frame.parts[0].mesh,2)
+  const [x,y,z] = frame.parts[0].matrix.slice(12)
+  assert.equal(x,-1)
+  assert.ok(y < .04 && z === -2)
+}
+cue.buttons[1].fire('click')
+cue.ctl.view(frame,1280,800)
+assert.ok(frame.parts[0].matrix[12] < -2)
+assert.equal(cue.buttons[0].dataset.paired,'false')
+console.log('Greenhouse growth, replay, winter bouquet, turnips and Aurora pairs passed')

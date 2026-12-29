@@ -101,17 +101,30 @@ export function advance(state, elapsedMs) {
   return grow(state, elapsedMs).length > 0
 }
 
-function doubleYield(state, index) {
+function turnipBonus(state, index) {
   const pot = state.pots[index]
   if (index % 3 !== 1 || pot?.seed !== 'turnip' || pot.stage !== 'ready' || !state.picked.includes('aurora')) return false
   return [index-1,index+1].every(i => state.pots[i]?.stage === 'ready' && state.pots[i].seed !== 'turnip')
+}
+
+// Pair from the current pots so harvesting either side retires the bonus immediately.
+function flowerPartner(state,index) {
+  const pot = state.pots[index]
+  if (pot?.stage !== 'ready' || pot.seed === 'turnip') return -1
+  const [x,z] = CENTRES[index]
+  return state.pots.findIndex((other,i) => {
+    if (other?.stage !== 'ready' || other.seed === 'turnip') return false
+    if ((pot.seed === 'aurora') === (other.seed === 'aurora')) return false
+    const [nx,nz] = CENTRES[i]
+    return Math.abs(x-nx) + Math.abs(z-nz) === 2
+  })
 }
 
 export function harvest(state, index, bag) {
   const pot = state?.pots?.[index]
   if (!pot || pot.stage !== 'ready') return false
   const seed = pot.seed ?? 'frostbell'
-  const yieldCount = doubleYield(state,index) ? 2 : 1
+  const yieldCount = turnipBonus(state,index) || flowerPartner(state,index) >= 0 ? 2 : 1
   const item = seed === 'turnip' ? 'vegetable' : 'flower'
   if (item === 'flower' && !state.picked.includes(seed)) state.picked.push(seed)
   state.pots[index] = null
@@ -164,7 +177,9 @@ function label(state, index) {
     ? `, ${amount(secondsLeft(state.pots[index]), 'second')} left` : ''
   const pot = state.pots[index]
   const words = stage === 'ready' && pot.seed === 'turnip' ? 'ripe' : WORDS[stage].toLowerCase()
-  return `${NAMES[index]} pot, ${pot ? crop(pot) + ', ' : ''}${words}${timer}. ${doubleYield(state,index) ? 'Harvest 2' : ACTION[stage]}`
+  const action = flowerPartner(state,index) >= 0 ? 'Harvest 2 flowers with Aurora'
+    : turnipBonus(state,index) ? 'Harvest 2 turnips' : ACTION[stage]
+  return `${NAMES[index]} pot, ${pot ? crop(pot) + ', ' : ''}${words}${timer}. ${action}`
 }
 
 function amount(count, noun) {
@@ -181,7 +196,7 @@ export function open(ctx) {
   const state = ctx.state ?? restore(undefined)
   const bag = ctx.bag ?? {flower: 0}
   const tools=ctx.model && [0,1,2].map(i=>ctx.model('garden',i))
-  let pour
+  let pour, basket
   let last, persistedAt = 0, hovered, active = 0, dead = false
 
   const root = doc.createElement('div')
@@ -207,7 +222,7 @@ export function open(ctx) {
       if (dead || button.disabled) return
       selected = seed
       updateBag()
-      say(`${name} selected. Tap an empty pot.`)
+      say(seed === 'aurora' ? 'Grow beside Rose or Frostbell for two flowers.' : `${name} selected. Tap an empty pot.`)
     })
     tray.append(button)
   }
@@ -227,7 +242,7 @@ export function open(ctx) {
   live.className = 'gh-live spoken'
   live.setAttribute('role', 'status')
   live.setAttribute('aria-live', 'polite')
-  live.textContent = doubleYield(state,1) || doubleYield(state,4) ? 'Pick the middle turnip first for two!'
+  live.textContent = turnipBonus(state,1) || turnipBonus(state,4) ? 'Pick the middle turnip first for two!'
     : state.pots.some(p => p?.stage === 'ready') ? 'Tap a golden pot to harvest.'
     : state.pots.some(p => p?.stage === 'dry') ? 'Tap a blue pot to water it.'
     : 'Choose a free seed, then tap a pot.'
@@ -276,15 +291,25 @@ export function open(ctx) {
     button.setAttribute('aria-label', label(state, index))
     button.disabled = stage === 'grow'
     const pot = state.pots[index]
-    button.title=label(state,index)
+    button.title=button.getAttribute('aria-label')
+    const paired = flowerPartner(state,index) >= 0
+    button.dataset.paired = String(paired)
     const drop='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#3b9ace" d="M12 1C10 5 4 11 4 15a8 8 0 0 0 16 0C20 11 14 5 12 1Z"/><path fill="none" stroke="#dbf8ff" stroke-width="2" stroke-linecap="round" d="M8 14q-1 3 2 4"/></svg>'
     const action = stage === 'grow' ? secondsLeft(pot)+'s' : stage === 'dry' ? drop
-      : stage === 'empty' ? '+' : doubleYield(state,index) ? '×2' : '✓'
+      : stage === 'empty' ? '+' : paired || turnipBonus(state,index) ? '×2' : '✓'
     button.innerHTML = `<i aria-hidden="true">${action}</i>`
     if (index === hovered) button.dataset.hover = 'true'
   }
 
   function paintAll() {
+    if (tools && state.picked.length) {
+      const i = state.pots.findIndex((pot,i) => pot?.seed === 'aurora' && flowerPartner(state,i) >= 0)
+      if (i < 0) basket = modelAt(tools[2],-2.6,.02,.91,1.22,-.48)
+      else {
+        const [x,z] = CENTRES[i], [nx,nz] = CENTRES[flowerPartner(state,i)]
+        basket = modelAt(tools[2],(x+nx)/2,.02,(z+nz)/2,.90,.14)
+      }
+    }
     for (let i = 0; i < POTS; i++) paint(i)
     updateBag()
   }
@@ -310,7 +335,8 @@ export function open(ctx) {
       if(changed && tools && !ctx.reducedMotion) pour={index,start:last??performance.now()}
       say(changed ? 'Watered! Ready in 8 seconds.' : 'That pot is already watered.')
     } else if (stage === 'ready') {
-      const name = doubleYield(state,index) ? 'Two turnips' : crop(state.pots[index])
+      const name = flowerPartner(state,index) >= 0 ? 'Two flowers'
+        : turnipBonus(state,index) ? 'Two turnips' : crop(state.pots[index])
       changed = harvest(state, index, bag)
       say(changed ? `${name} added to your bag.` : 'This bloom is already gathered.')
     } else {
@@ -343,7 +369,7 @@ export function open(ctx) {
         say(`${crop(state.pots[index])} ready in the ${NAMES[index].toLowerCase()} pot.`)
       }
       if (opened.length) {
-        if (doubleYield(state,1) || doubleYield(state,4)) say('Pick the middle turnip first for two!')
+        if (turnipBonus(state,1) || turnipBonus(state,4)) say('Pick the middle turnip first for two!')
         paintAll()
         persist()
       }
@@ -420,7 +446,7 @@ export function open(ctx) {
   function view(frame,width,height) {
     const {camera}=frame
     frame.parts=[]
-    if(tools && state.picked.length) frame.parts.push(modelAt(tools[2],-2.6,.02,.91,1.22,-.48))
+    if(basket) frame.parts.push(basket)
     if(pour) {
       const time=(last-pour.start)/1000
       if(time>=1.16) pour=undefined
