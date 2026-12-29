@@ -1,0 +1,40 @@
+namespace brightwickcore
+
+test "tackle uses the renderer anchors and stays within the per-prop budget" {
+    for i in 0..5 {
+        let m = mesh()
+        tackle(mut m,i.to_i32())
+        assert m.indices.len() > 0 && m.indices.len() <= 5100
+        let start = false
+        let end = false
+        for v in m.vertices {
+            let r = std.f32.sqrt(v.x*v.x+v.z*v.z)
+            if i == 0 {
+                assert r <= 0.13 && v.y >= -0.15 && v.y <= 0.36
+                if v.y < -0.08 { start = true }
+                if v.y > 0.31 { end = true }
+            } else if i == 1 {
+                assert r > 0.40 && r <= 0.451 && (v.y-0.01).abs() < 0.0001
+                if v.x < -0.4 { start = true }
+                if v.x > 0.4 { end = true }
+            } else if i == 2 {
+                assert v.x.abs() < 0.2 && v.y.abs() < 1.4 && v.z.abs() < 1.85
+                if r < 0.001 && v.y.abs() < 0.001 { start = true }
+                if (v.z-1.8).abs() < 0.001 && (v.y-1.35).abs() < 0.001 { end = true }
+            } else if i == 3 {
+                assert r <= 0.00501 && v.y >= 0.0 && v.y <= 1.0
+                if v.y == 0.0 && r > 0.0049 { start = true }
+                if v.y == 1.0 && r > 0.0049 { end = true }
+            } else {
+                assert v.y == 0.0 && v.x.abs() <= 0.42 && v.z.abs() <= 0.21
+                if v.x < -0.38 && v.z.abs() < 0.03 { start = true }
+                if v.x > 0.37 && v.z.abs() > 0.1 { end = true }
+            }
+        }
+        assert start && end
+    }
+    let invalid = mesh()
+    tackle(mut invalid,-1)
+    tackle(mut invalid,5)
+    assert invalid.indices.len() == 0
+}
