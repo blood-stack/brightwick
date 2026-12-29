@@ -3,7 +3,7 @@ import * as camping from '../web/camping.js'
 import {pack,cook} from '../web/camp-kitchen.js'
 import {progress} from '../web/village-state.js'
 
-const {restore,start,act,available,recipes}=camping
+const {restore,start,act,available,recipes,night}=camping
 const empty={version:1,trip:null}
 for(const raw of [null,{}, {version:1,trip:{protein:'fish'}}, {version:2,trip:{protein:'tofu'}}])
   assert.deepEqual(restore(raw),empty)
@@ -18,8 +18,16 @@ for(const protein of ['sausage','tofu']) for(const recipe of recipes) {
   const step=(action,value,expected=true)=>assert.equal(act(state,action,value),expected,action)
   step('light',null,false)
   step('pitch','marsh',false)
+  step('sleep',null,false)
   step('pitch',protein==='sausage'?'ridge':'hollow')
   step('pitch','ridge',false)
+  if(protein==='tofu') {
+    step('sleep')
+    assert.equal(trip.phase,'night')
+    assert.equal(night(restore(state).trip),true)
+    step('sleep')
+    assert.equal(trip.phase,'day')
+  } else assert.equal(night(trip),false)
   step('split',null,false)
   step('gather','fish',false)
   const wood=protein==='sausage'?'wood-west':'wood-east'
@@ -30,7 +38,9 @@ for(const protein of ['sausage','tofu']) for(const recipe of recipes) {
   step('serve','skewers',false)
   step('light')
   step('light',null,false)
-  step('sleep',null,false)
+  assert.equal(night(restore(state).trip),protein==='sausage')
+  step('sleep')
+  assert.equal(night(trip),protein==='tofu')
   step('serve','unknown',false)
   assert.deepEqual(recipes.filter(r=>available(trip,r)).map(r=>r.id),['skewers'])
   for(const id of recipe.ingredients) {
@@ -41,20 +51,33 @@ for(const protein of ['sausage','tofu']) for(const recipe of recipes) {
   assert.deepEqual(restore(JSON.parse(JSON.stringify(state))),state)
   step('serve',recipe.id)
   step('serve',recipe.id,false)
-  step('sleep')
-  step('sleep',null,false)
+  for(let i=0;i<8;i++) {
+    const before=night(trip)
+    step('sleep')
+    assert.equal(night(restore(state).trip),!before)
+  }
   assert.deepEqual(restore(state),state)
   step('leave')
   assert.deepEqual(state,empty)
 }
 start(state,'tofu')
-const dirty={...state.trip,gathered:['berry','berry','junk'],site:'mars',split:true,lit:true,dish:'oats',morning:true}
+const dirty={...state.trip,gathered:['berry','berry','junk'],site:'mars',phase:'night',split:true,lit:true,dish:'oats',morning:true}
 assert.deepEqual(restore({version:1,trip:dirty}).trip,{...state.trip,gathered:['berry']})
+const legacy={...dirty,site:'ridge',gathered:['wood-west'],dish:'skewers'}
+delete legacy.phase
+const load=trip=>restore({version:1,trip}).trip
+assert.equal(load(legacy).phase,'day')
+assert.equal(load({...legacy,phase:'night'}).phase,'night')
+assert.equal(load({...legacy,dish:'oats'}).phase,undefined)
+assert.equal(load({...legacy,phase:'dusk',morning:false}).phase,undefined)
+assert.equal(night(load({...legacy,morning:false})),true)
 act(state,'leave')
 let snapshot=JSON.stringify({version:1,bag:{meal:3},cooking:{meals:3}})
 const storage={getItem:()=>snapshot,setItem:(_,value)=>{snapshot=value}}
 const data=progress(storage,{camping})
 start(data.camping,'sausage')
+act(data.camping,'pitch','ridge')
+act(data.camping,'sleep')
 assert.ok(data.save())
 assert.deepEqual(progress(storage,{camping}).camping,data.camping)
 act(data.camping,'leave')

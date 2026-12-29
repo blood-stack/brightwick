@@ -13,21 +13,24 @@ export function available(trip,recipe) {
 
 export function start(state,protein) {
   if(state.trip || !['sausage','tofu'].includes(protein)) return false
-  state.trip={protein,gathered:[],site:null,split:false,lit:false,dish:null,morning:false}
+  state.trip={protein,gathered:[],site:null,split:false,lit:false,dish:null}
   return true
+}
+
+export function night(t) {
+  return t?.phase==='night' || (t?.phase==null && t?.lit===true)
 }
 
 export function act(state,action,value) {
   const t=state.trip
   if(!t) return false
   if(action==='leave') state.trip=null
-  else if(t.morning) return false
   else if(action==='gather' && nodes.includes(value) && !t.gathered.includes(value)) t.gathered.push(value)
   else if(action==='pitch' && !t.site && ['hollow','ridge'].includes(value)) t.site=value
   else if(action==='split' && t.site && !t.split && t.gathered.some(id=>id.startsWith('wood-'))) t.split=true
   else if(action==='light' && t.split && !t.lit) t.lit=true
   else if(action==='serve' && recipes.some(r=>r.id===value && available(t,r))) t.dish=value
-  else if(action==='sleep' && t.dish) t.morning=true
+  else if(action==='sleep' && t.site) t.phase=night(t)?'day':'night'
   else return false
   return true
 }
@@ -42,6 +45,7 @@ export function restore(raw) {
   if(t.split===true) act(state,'split')
   if(t.lit===true) act(state,'light')
   act(state,'serve',t.dish)
-  if(t.morning===true) act(state,'sleep')
+  if(state.trip.site && ['day','night'].includes(t.phase)) state.trip.phase=t.phase
+  else if(t.phase===undefined && t.morning===true && state.trip.dish) state.trip.phase='day'
   return state
 }
