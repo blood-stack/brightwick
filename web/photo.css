@@ -1,0 +1,49 @@
+#activity[data-feature=photo] .photo-scene{
+  position:absolute;inset:0;cursor:grab;touch-action:none
+}
+#activity[data-feature=photo] .photo-scene:active{cursor:grabbing}
+.photo-scene.thirds::before,.photo-scene.thirds::after{
+  content:"";position:absolute;inset:0 33.333%;border-inline:1px solid #fff9;
+  filter:drop-shadow(0 1px 1px #17243899)
+}
+.photo-scene.thirds::after{inset:33.333% 0;border:0;border-block:1px solid #fff9}
+#activity.photo-hidden :is(.activity-head,.photo-tools,.photo-tray){display:none}
+#activity.photo-hidden .photo-scene::before,#activity.photo-hidden .photo-scene::after{display:none}
+#activity.photo-hidden .photo-scene{cursor:none}
+.photo-tools,.photo-actions,.photo-tray,.photo-settings,.photo-settings label{
+  display:flex;align-items:center;justify-content:center;gap:8px
+}
+.photo-tools,.photo-tray{position:absolute}
+.photo-tools{top:max(14px,env(safe-area-inset-top));left:max(14px,env(safe-area-inset-left))}
+.photo-tray{
+  flex-direction:column;bottom:max(14px,env(safe-area-inset-bottom));left:50%;translate:-50% 0;gap:12px
+}
+.photo-actions{gap:18px}
+#activity[data-feature=photo] button{min-width:44px;min-height:44px}
+#activity #photo-shot{
+  width:66px;height:66px;border-radius:50%;background:#1d6353;color:#fff9e5;
+  border:4px solid #fff7df;box-shadow:0 0 0 2px #71492f,0 4px 0 2px #553321,inset 0 0 0 2px #639c7f
+}
+#activity #photo-shot:hover{background:#307764}
+#activity #photo-shot:disabled{opacity:.65}
+#photo-shot svg{width:32px}
+.photo-settings,.photo-status{
+  border:2px solid #815138;border-radius:28px;background:#fff7e4;
+  box-shadow:0 3px #613625,0 5px 14px #3a304838;padding:2px 8px
+}
+.photo-settings select{
+  font:700 14px system-ui;color:#543523;background:transparent;border:none;
+  cursor:pointer;border-radius:16px;height:44px
+}
+.photo-settings svg{width:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+#activity #photo-exposure{margin:0;width:92px;height:44px;accent-color:#236451;touch-action:none;cursor:pointer}
+.photo-status{padding:5px 14px;text-align:center}
+.photo-status:empty{display:none}
+@media(max-width:400px){
+  .photo-settings{flex-wrap:wrap;width:256px;gap:0 8px}
+  #activity #photo-exposure{width:172px}
+}
+@media(max-height:420px) and (orientation:landscape){
+  .photo-tray{left:max(14px,env(safe-area-inset-left));translate:none;align-items:flex-start}
+  .photo-actions{position:fixed;right:max(14px,env(safe-area-inset-right));top:50%;translate:0 -50%;flex-direction:column-reverse;gap:8px}
+}
