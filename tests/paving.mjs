@@ -1,0 +1,266 @@
+import assert from 'node:assert/strict'
+import {restore, open, scenery, PALETTE} from '../web/paving.js'
+
+// A tiny DOM stand-in keeps the feature's real controls testable in Node.
+function makeElement(doc, tag) {
+  const node = {
+    nodeType: 1,
+    tagName: String(tag).toUpperCase(),
+    ownerDocument: doc,
+    children: [],
+    attrs: new Map(),
+    listeners: new Map(),
+    className: '',
+    textContent: '',
+    style: {},
+    disabled: false,
+    type: '',
+    append(...kids) {
+      for (const kid of kids) {
+        if (typeof kid === 'string') node.children.push({nodeType: 3, textContent: kid})
+        else { kid.parentNode = node; node.children.push(kid) }
+      }
+    },
+    replaceChildren(...kids) { node.children = []; node.append(...kids) },
+    setAttribute(name, value) { node.attrs.set(name, String(value)) },
+    getAttribute(name) { return node.attrs.has(name) ? node.attrs.get(name) : null },
+    removeAttribute(name) { node.attrs.delete(name) },
+    addEventListener(type, fn) {
+      const list = node.listeners.get(type) ?? []
+      node.listeners.set(type, list)
+      list.push(fn)
+    },
+    removeEventListener(type, fn) {
+      const list = node.listeners.get(type)
+      if (list) node.listeners.set(type, list.filter(item => item !== fn))
+    },
+    dispatchEvent(event) {
+      event.target ??= node
+      for (const fn of node.listeners.get(event.type) ?? []) fn(event)
+      return true
+    },
+    click() { node.dispatchEvent({type: 'click', bubbles: true}) },
+    focus() {}
+  }
+  return node
+}
+
+function makeDocument() {
+  const doc = {createElement: tag => makeElement(doc, tag)}
+  return doc
+}
+
+function makeContext(actor = 0) {
+  const doc = makeDocument()
+  const root = doc.createElement('div')
+  const state = restore(null)
+  const preview = []
+  const snapshots = []
+  const calls = {preview, snapshots, saves: 0}
+  const ctx = {
+    root, state, actor, position: {x: 0, z: 3}, bag: {flower: 0, vegetable: 0, fish: 0, meal: 0},
+    allowed: () => true,
+    preview(prop) { preview.push(prop) },
+    save() { calls.saves++; snapshots.push(JSON.stringify(state)); return true },
+    close() {},
+    choose() {}
+  }
+  return {ctx, calls, doc}
+}
+
+function nodes(root) {
+  if (root.nodeType !== 1) return []
+  return [root, ...root.children.flatMap(nodes)]
+}
+function byLabel(root, label) {
+  return nodes(root).find(node => node.getAttribute('aria-label') === label)
+}
+function byClass(root, name) {
+  return nodes(root).find(node => node.className.split(/\s+/).includes(name))
+}
+function room(name) {
+  const {ctx, calls} = makeContext()
+  const api = open(ctx)
+  return {ctx, calls, api, paint: byLabel(ctx.root, 'Paint paths'), erase: byLabel(ctx.root, 'Erase paths'), count: byClass(ctx.root, 'pp-count')}
+}
+function colourClicks(root) {
+  return nodes(root).filter(node => node.getAttribute('aria-label')?.endsWith('path colour'))
+}
+
+const HEX = value => Number.isInteger(value) && value >= 0 && value <= 0xffffff
+const HONEY = PALETTE[0].value
+const PINE = PALETTE[1].value
+const SNOW = PALETTE[2].value
+
+// Restore is the only entry point for saved paving data.
+const empty = restore(null)
+assert.deepEqual(empty, {tiles: [], color: HONEY, tool: 'paint'})
+for (const raw of ['no', false, [], {tiles: 'x', color: -4, tool: 'mine'}]) {
+  const clean = restore(raw)
+  assert.equal(clean.tiles.length, 0)
+  assert.equal(clean.color, HONEY)
+  assert.equal(clean.tool, 'paint')
+}
+const dirty = restore({
+  color: PINE,
+  tool: 'erase',
+  tiles: [
+    {x: 1, z: 1, color: PINE},
+    {x: 1, z: 1, color: SNOW},
+    {x: 1.5, z: 2, color: PINE},
+    {x: -12, z: 0, color: PINE},
+    {x: 0, z: 12, color: PINE},
+    {x: 0, z: 0, color: 1e12},
+    {x: 0, z: 0, color: 'red'},
+    {x: -7, z: -5, color: PINE},
+    {x: 0, z: -2, color: PINE},
+    {x: 6, z: 3, color: PINE},
+    {x: 2, z: 2, color: PINE}
+  ]
+})
+assert.equal(dirty.color, PINE)
+assert.equal(dirty.tool, 'erase')
+assert.deepEqual(dirty.tiles, [{x: 1, z: 1, color: SNOW}, {x: 2, z: 2, color: PINE}])
+
+// Every grid cell is offered once and the saved array never grows past the cap.
+const grid = []
+for (let x = -11; x <= 11; x++) for (let z = -11; z <= 11; z++) grid.push({x, z, color: HONEY})
+const capped = restore({tiles: grid})
+assert.equal(capped.tiles.length, 160)
+assert.equal(new Set(capped.tiles.map(tile => tile.x + ',' + tile.z)).size, 160)
+for (const tile of capped.tiles) assert.ok(HEX(tile.color))
+assert.ok(capped.tiles.every(tile => Number.isInteger(tile.x) && Number.isInteger(tile.z)))
+
+// Real controls, keyboard, point, erase, replacement, bounds, cancellation and reload.
+const first = room()
+assert.ok(first.paint && first.erase && first.count, 'controls are mounted')
+assert.equal(first.paint.getAttribute('aria-pressed'), 'true')
+assert.equal(first.erase.getAttribute('aria-pressed'), 'false')
+assert.equal(colourClicks(first.ctx.root).length, PALETTE.length)
+assert.equal(byClass(first.ctx.root, 'pp-who').textContent, 'Kevin is laying paths')
+assert.ok(first.count.textContent.includes('0 / 160'))
+
+// Hover paints nothing, commits one tile and calls the shared save.
+first.api.point(1, 3, false)
+assert.equal(first.ctx.state.tiles.length, 0)
+assert.deepEqual(first.calls.preview.at(-1), {kind: 'path', x: 1, z: 3, turn: 0, color: HONEY})
+first.api.point(1, 3, true)
+assert.deepEqual(first.ctx.state.tiles, [{x: 1, z: 3, color: HONEY}])
+assert.equal(first.calls.saves, 1)
+assert.ok(first.calls.preview.at(-1).invalid === undefined)
+assert.ok(first.count.textContent.includes('1 / 160'))
+
+// Repainting the same colour is idempotent and does not write again.
+first.api.point(1, 3, true)
+assert.deepEqual(first.ctx.state.tiles, [{x: 1, z: 3, color: HONEY}])
+assert.equal(first.calls.saves, 1)
+
+// A different colour replaces the tile without growing the count.
+first.api.key({key: '2'})
+assert.equal(first.ctx.state.color, PINE)
+first.api.key({key: 'Enter'})
+assert.deepEqual(first.ctx.state.tiles, [{x: 1, z: 3, color: PINE}])
+assert.equal(first.calls.saves, 3)
+assert.equal(first.count.textContent.startsWith('1 / 160'), true)
+
+// Arrow movement previews the next cell and Enter commits there.
+first.api.key({code: 'ArrowRight'})
+assert.deepEqual(first.calls.preview.at(-1), {kind: 'path', x: 2, z: 3, turn: 0, color: PINE})
+first.api.key({key: 'Enter'})
+assert.equal(first.ctx.state.tiles.length, 2)
+
+// Backspace erases the cursor tile regardless of the selected tool.
+first.api.key({key: 'Backspace'})
+assert.equal(first.ctx.state.tiles.length, 1)
+
+// Bounds, both doorways, the tree and the pond are protected.
+for (const [x, z] of [[12, 0], [-12, 0], [0, 12], [0, -12], [-7, -5], [0, -6], [0, -2], [6, 3]]) {
+  first.api.point(x, z, true)
+  assert.ok(!first.ctx.state.tiles.some(tile => tile.x === x && tile.z === z), `${x},${z} is protected`)
+  assert.equal(first.calls.preview.at(-1).invalid, true)
+}
+assert.ok(!first.ctx.state.tiles.some(tile => tile.x === 12 || tile.z === 12))
+
+// The host clearance check is enforced on every edit.
+first.ctx.allowed = () => false
+first.api.point(3, 4, true)
+assert.ok(!first.ctx.state.tiles.some(tile => tile.x === 3 && tile.z === 4))
+assert.equal(first.calls.preview.at(-1).invalid, true)
+first.ctx.allowed = () => true
+
+// The erase tool removes a committed tile.
+first.erase.click()
+assert.equal(first.ctx.state.tool, 'erase')
+assert.equal(first.count.textContent.startsWith('1 / 160'), true)
+first.api.point(1, 3, true)
+assert.equal(first.ctx.state.tiles.length, 0)
+assert.equal(first.count.textContent.startsWith('0 / 160'), true)
+first.paint.click()
+
+// The palette controls select a colour and update their pressed state.
+colourClicks(first.ctx.root)[5].click()
+assert.equal(first.ctx.state.color, PALETTE[5].value)
+assert.equal(colourClicks(first.ctx.root)[5].getAttribute('aria-pressed'), 'true')
+
+// Two deliberate taps clear the paths; the first only arms the button.
+const clear = byLabel(first.ctx.root, 'Clear paths')
+assert.ok(clear)
+first.api.point(-2, 5, true)
+clear.click()
+assert.equal(first.ctx.state.tiles.length, 1)
+assert.equal(clear.textContent, 'Tap again to clear')
+clear.click()
+assert.equal(first.ctx.state.tiles.length, 0)
+assert.equal(clear.textContent, 'Clear paths')
+
+// Reloading a saved snapshot restores exactly the same paths.
+first.api.point(-3, 5, true)
+first.api.key({key: '3'})
+first.api.point(-3, 5, true)
+const saved = JSON.parse(first.calls.snapshots.at(-1))
+assert.deepEqual(restore(saved), {tiles: [{x: -3, z: 5, color: SNOW}], color: SNOW, tool: 'paint'})
+assert.deepEqual(scenery(restore(saved)), [{kind: 'path', x: -3, z: 5, turn: 0, color: SNOW}])
+
+// Storage failure stays playable in memory.
+first.ctx.save = () => { throw Error('storage denied') }
+first.api.point(-4, 5, true)
+assert.equal(first.ctx.state.tiles.length, 2)
+
+// Cancellation clears the preview and stops all input without touching progress.
+first.api.dispose()
+assert.equal(first.calls.preview.at(-1), null)
+assert.equal(first.ctx.state.tiles.length, 2)
+assert.equal(first.ctx.root.children.length, 0)
+assert.equal(first.api.key({key: 'Enter'}), false)
+assert.equal(first.api.point(9, 9, true), false)
+assert.equal(first.ctx.state.tiles.length, 2)
+
+// The cap blocks a new cell but still allows replacing an existing one.
+const full = room()
+for (let z = -11; z <= 11 && full.ctx.state.tiles.length < 160; z++) {
+  for (let x = -11; x <= 11; x++) full.api.point(x, z, true)
+}
+assert.equal(full.ctx.state.tiles.length, 160)
+const existing = full.ctx.state.tiles[0]
+full.api.point(existing.x, existing.z, true)
+assert.equal(full.ctx.state.tiles.length, 160)
+full.api.point(10, 10, true)
+assert.ok(!full.ctx.state.tiles.some(tile => tile.x === 10 && tile.z === 10))
+full.erase.click()
+full.api.point(existing.x, existing.z, true)
+assert.equal(full.ctx.state.tiles.length, 159)
+
+// Every walker opens the same editor and can lay a path.
+for (let actor = 0; actor < 4; actor++) {
+  const {ctx, calls} = makeContext(actor)
+  const api = open(ctx)
+  const who = byClass(ctx.root, 'pp-who')
+  assert.equal(who.textContent, `${['Kevin', 'Helen', 'Filippe', 'Harry'][actor]} is laying paths`)
+  api.point(actor - 1, 6, true)
+  assert.equal(ctx.state.tiles.length, 1)
+  assert.equal(calls.saves, 1)
+  assert.equal(api.key({key: 'Escape'}), false)
+  api.dispose()
+}
+
+console.log('Paving restore, paint, replace, erase, bounds, keys, touch, cap, save and reload passed')

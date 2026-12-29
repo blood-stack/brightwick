@@ -1,0 +1,190 @@
+/* Paving editor, scoped to the host activity surface. */
+#activity[data-feature="paving"] {
+  --pp-ink: #41291d;
+  --pp-timber: #815138;
+  --pp-timber-dark: #613625;
+  --pp-honey: #ffdb8c;
+  --pp-cream: #fff7e4;
+  --pp-parchment: #f6e6c9;
+  --pp-pine: #246654;
+  --pp-berry: #ad4729;
+}
+
+#activity[data-feature="paving"] .pp-wrap {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  color: var(--pp-ink);
+  font: 600 15px/1.35 system-ui, sans-serif;
+}
+
+#activity[data-feature="paving"] .pp-who {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 22px;
+  color: #6b4a37;
+  font: 700 13px/1.3 system-ui, sans-serif;
+  letter-spacing: .01em;
+}
+
+#activity[data-feature="paving"] .pp-who::before {
+  content: "";
+  width: 18px;
+  height: 12px;
+  flex: none;
+  background:
+    radial-gradient(circle at 4px 6px, #815138 0 3px, transparent 3.2px),
+    radial-gradient(circle at 10px 3px, #815138 0 2.4px, transparent 2.6px),
+    radial-gradient(circle at 15px 7px, #815138 0 2.6px, transparent 2.8px);
+  opacity: .75;
+}
+
+#activity[data-feature="paving"] .pp-tools {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  min-width: 0;
+}
+
+#activity[data-feature="paving"] .pp-palette {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+  min-width: 0;
+}
+
+#activity[data-feature="paving"] button {
+  width: auto;
+  height: auto;
+  min-height: 44px;
+  padding: 9px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--pp-ink);
+  font: 700 15px/1.2 system-ui, sans-serif;
+  cursor: pointer;
+  background: var(--pp-parchment);
+  border: 2px solid var(--pp-timber);
+  border-radius: 16px;
+  box-shadow: 0 2px var(--pp-timber-dark), inset 0 -2px #efd3a8;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 120ms ease-out, transform 80ms ease-out;
+}
+
+#activity[data-feature="paving"] button:hover {
+  background: #ffe9b5;
+}
+
+#activity[data-feature="paving"] button:active {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+
+#activity[data-feature="paving"] button[aria-pressed="true"] {
+  background: var(--pp-pine);
+  border-color: #174739;
+  color: var(--pp-cream);
+  box-shadow: 0 2px #123f33, inset 0 -2px #1b5142;
+}
+
+#activity[data-feature="paving"] button:focus-visible {
+  outline: 3px solid var(--pp-berry);
+  outline-offset: 2px;
+}
+
+#activity[data-feature="paving"] button:disabled {
+  cursor: default;
+  opacity: .55;
+  transform: none;
+}
+
+#activity[data-feature="paving"] .pp-color {
+  justify-content: flex-start;
+  min-width: 0;
+  padding: 6px 10px;
+  text-align: left;
+}
+
+#activity[data-feature="paving"] .pp-color[aria-pressed="true"] {
+  background: var(--pp-pine);
+  color: var(--pp-cream);
+}
+
+#activity[data-feature="paving"] .pp-swatch {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  border-radius: 50%;
+  border: 2px solid #61362555;
+  box-shadow: inset 0 -3px #0000002e, inset 0 2px #ffffff8a;
+}
+
+#activity[data-feature="paving"] .pp-color[aria-pressed="true"] .pp-swatch {
+  border-color: var(--pp-cream);
+  box-shadow: 0 0 0 2px #174739, inset 0 -3px #0000002e;
+}
+
+#activity[data-feature="paving"] .pp-name {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 600 13px/1.2 system-ui, sans-serif;
+}
+
+#activity[data-feature="paving"] .pp-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  margin-top: 2px;
+}
+
+#activity[data-feature="paving"] .pp-count {
+  color: #6b4a37;
+  font: 700 13px/1.3 ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+#activity[data-feature="paving"] .pp-clear {
+  min-height: 38px;
+  padding: 6px 11px;
+  font-size: 13px;
+  border-radius: 13px;
+}
+
+#activity[data-feature="paving"] .pp-clear[data-armed="true"] {
+  background: var(--pp-honey);
+  border-color: var(--pp-berry);
+}
+
+#activity[data-feature="paving"] .pp-help {
+  padding-top: 7px;
+  border-top: 1px dashed #8151384d;
+  color: #6b4a37;
+  font: 500 12.5px/1.45 system-ui, sans-serif;
+}
+
+@media (any-pointer: coarse) {
+  #activity[data-feature="paving"] .pp-palette {
+    gap: 8px;
+  }
+
+  #activity[data-feature="paving"] .pp-color {
+    min-height: 48px;
+  }
+
+  #activity[data-feature="paving"] .pp-clear {
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #activity[data-feature="paving"] button {
+    transition: none;
+  }
+}
