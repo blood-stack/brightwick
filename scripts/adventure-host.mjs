@@ -119,6 +119,12 @@ export function act(state,live,id,modules,daytime,now,{kind,payload:a}){
     if(scene.kind==='sit'||elapsed<(scene.kind==='swim'?15000:10000)) return false
     return apply(state,modules,scene.kind,{kind,elapsed,leader:scene.leader})
   }
+  if(kind==='joinTrip'){
+    if(![0,2].includes(room) || !state.tripId || a.tripId!==state.tripId || !state.save.camping.trip) return false
+    // Reserve this walker before the other can finish the outing.
+    state.places[id]={room:4,x:0,z:8,yaw:Math.PI}
+    return true
+  }
   if(kind==='strike'||kind==='lift'){
     if(room!==9 || !state.tripId || a.tripId!==state.tripId || a.floor!==variant || near('mine')!==kind) return false
     if(kind==='lift' && ![0,1,2].includes(a.to)) return false

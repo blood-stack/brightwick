@@ -25,3 +25,5 @@ The host now tracks the accepted passer, validates identity and distance, and en
 The hammer and lantern now sit between the family and the seam. Four-leader mesh projection tests and portrait and landscape captures show clear faces. Kevin and Helen struck one seam together in Chrome, then Helen finished it for one ore.
 
 The lake now waits for an accepted response before displaying the catch. The two-bank run with Harry and Filippe leading added two fish and two journal entries with no browser errors. The permanent paired Chrome check covers the first-frame regression and same-seam race. The visibility lookup covered browser probes, but the exact cause was the zero-size wrapper.
+
+Joining an expired trip reproduced a null camp in the trail view. The host now reserves a place only on the expected expedition. Expired joins stay home. All 14 protocol tests passed, including a restart after one participant left.

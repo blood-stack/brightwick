@@ -384,7 +384,17 @@ export function village(names, pause, portrait, shutter, network) {
     else open(action)
   }
 
-  $('#camp').onclick=()=>data.camping.trip?moveTo(4):open('camping','pack')
+  $('#camp').onclick=async function(){
+    if(!data.camping.trip)return open('camping','pack')
+    if(!network)return moveTo(4)
+    const from=room
+    this.disabled=true
+    const joined=await network.send('joinTrip',{tripId:network.tripId})
+    this.disabled=false
+    if(session||room!==from||network.stopped)return
+    if(joined&&data.camping.trip)moveTo(4)
+    else if(!data.camping.trip)open('camping','pack')
+  }
   $('#camp-book').onclick=()=>open('camping','journal')
   $('#story').onclick=()=>open('story')
   $('#camera').onclick=()=>open('photo')
