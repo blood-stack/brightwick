@@ -212,3 +212,5 @@ Reviewed on 2026-12-30. Use Brightwick's mesh, casting and activity code through
 - [x] Swim · 09fbcd8. The slider test failed against the inactive card. Room, action and swim checks now pass, as do all integration gates and the deploy dry run. Chrome checked the dry deck, mid-lesson, the final photo controls and saved completion, and a second player joining then staying after the first left.
 
 - [x] Daytime · 9dd8959 and 9e8f233. The inactive chooser failed first. Chrome showed daytime props for all four leaders with no page or WebGL errors. A moved-passer regression test now passes. The host validates the walker and range and refreshes the shared ball origin. Full gates and the dry run passed.
+
+- [x] Mine · d96d97e and 8b18faf. A missing strike and an obscured leader failed separately. Four leaders passed in Chrome. Simultaneous strikes followed by a peer finishing the same seam yielded a single copper. Tests cover all three floors, separate walkers and new trips. Full gates and the deploy dry run passed.

@@ -21,3 +21,5 @@ The two-bank Chrome run stopped in web/star-lake.js net with an undefined parts 
 The rendered rod used a temporary frame when the leader differed from the account. Its parts stayed on the copy. Passing them back fixed the net error and both panels rendered. The next probe saw the bite attribute on a zero-size layout wrapper and timed out waiting for wrapper visibility. Assert the phase on the attached node and use the visible controls for input.
 
 The host now tracks the accepted passer, validates identity and distance, and ends the rally on departure. The moving-passer test and all four leader checks pass.
+
+The hammer and lantern now sit between the family and the seam. Four-leader mesh projection tests and portrait and landscape captures show clear faces. Kevin and Helen struck one seam together in Chrome, then Helen finished it for one ore.
