@@ -1,6 +1,34 @@
 namespace brightwickcore
 
 pub fn daytime_prop(mut m: Mesh, kind: i32) {
-    if kind == 0 { world(mut m,5) }
-    else { tackle(mut m,1) }
+    if kind == 0 {
+        part(mut m,5,0.0,0.0,0.0,0.31,0.31,0.31,0.0,0.0,0.0,0xf58030,0)
+        for turn in [0.0f32,1.5707963] {
+            part(mut m,2,0.0,0.0,0.0,0.315,0.015,0.315,turn,0.0,0.0,0x733527,0)
+        }
+        // The daisy patch doubles as a snow flower with the ball buried.
+        for i in 0..6 {
+            let a = i.to_f32()*1.047198
+            let (s,c) = std.f32.sin_cos(a)
+            part(mut m,5,0.061*s,0.148,0.061*c,0.057,0.044,0.103,0.0,a,0.0,0xfff7d8,0)
+        }
+        part(mut m,5,0.0,0.169,0.0,0.087,0.052,0.087,0.0,0.0,0.0,BRASS,0)
+    } else {
+        let teal: u32 = 0x21686c
+        part(mut m,2,0.0,0.07,-0.39,0.65,0.14,0.58,0.0,0.0,0.0,teal,0)
+        part(mut m,2,0.0,0.92,-0.39,0.10,1.76,0.10,0.0,0.0,0.0,BRASS,0)
+        part(mut m,0,0.0,1.82,-0.32,1.10,0.68,0.09,0.0,0.0,0.0,teal,0)
+        part(mut m,0,0.0,1.82,-0.27,0.99,0.57,0.02,0.0,0.0,0.0,0xfff2cf,0)
+        part(mut m,0,0.0,1.78,-0.25,0.49,0.32,0.02,0.0,0.0,0.0,0xe85736,0)
+        part(mut m,0,0.0,1.78,-0.23,0.41,0.24,0.02,0.0,0.0,0.0,0xfff2cf,0)
+        for i in 0..16 {
+            let a = i.to_f32()*0.392699
+            let (s,c) = std.f32.sin_cos(a)
+            part(mut m,0,0.25*s,1.6,0.25*c,0.11,0.044,0.044,0.0,a,0.0,0xe85736,0)
+            if i%2 == 0 {
+                part(mut m,0,0.22*s,1.46,0.22*c,0.019,0.28,0.019,0.22,a,0.0,0xfff2cf,0)
+            }
+        }
+    }
+    end_object(mut m)
 }
