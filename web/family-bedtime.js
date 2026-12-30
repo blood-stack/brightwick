@@ -63,9 +63,10 @@ function stage(frame,ms,leader,reduced,model){
     const snuggle=id===3?step(2900,500)-step(3400,500):0
     const settle=id===2?step(3500,900)-wake:0
     const lie=step([2150,3100,3850,3250][id],850)-wake
-    const x=bed-.13*snuggle+.08*settle-.23*reach
+    const x=bed-(id<2?Math.sign(bed)*.18*lie:0)-.13*snuggle+.08*settle-.23*reach
     const z=-2.25+(face-hip)*lie+.49*(1-lie)
-    const y=.7+hip+(.33-hip)*lie+.08*snuggle
+    const rest=id<2?.24:.33
+    const y=.7+hip+(rest-hip)*lie+.08*snuggle
     actors.set([x,z,0,0],id*4)
     const shadow=(scene[26]+scene[27]-4+id)*16
     instances[shadow+12]=x
@@ -76,7 +77,9 @@ function stage(frame,ms,leader,reduced,model){
       const arm=j===2 || j===3
       const side=j===2?-1:1
       const pivot=arm?shoulder:hip, dx=arm?side*width:0
-      const roll=arm?side*(wave*2.3+reach*(side<0?1.7:0)+wake*1.1):0
+      // Helen and Harry have a raised right hand in the standing mesh.
+      const fold=j===3 && id%2?1.7:.22
+      const roll=arm?side*(wave*2.3-fold*lie+reach*(side<0?1.7:0)+wake*1.1):0
       const pitch=j>=4?-Math.PI/2:body-(arm && id===1?1.45*lift:0)
       const a=Math.sin(pitch),b=Math.cos(pitch),s=Math.sin(roll),c=Math.cos(roll)
       const offset=dx*s+pivot*c

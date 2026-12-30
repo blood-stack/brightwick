@@ -1,16 +1,16 @@
 # Brightwick
 
-[**Play Brightwick**](https://bloodstack.dev/brightwick/) · A cozy 3D winter village for phones and keyboards · [What’s new in 2.2](CHANGELOG.md#v220)
+[**Play Brightwick**](https://bloodstack.dev/brightwick/) · A cozy 3D winter village for phones and keyboards · [What’s new in 2.3](CHANGELOG.md#v230)
 
 [![The family in Brightwick’s snowy plaza, with three cottages and a fishing pond](assets/courtyard.jpg)](https://bloodstack.dev/brightwick/)
 
 Three-year-old Harry Pawter has invited a snowball to the Snow Ball. His big brother Filippe, four, spots a problem. How do you dance without feet? Dad (Kevin) starts planning a path. Mom (Helen) picks out a flower. Filippe heads to the pond to ask an expert.
 
-Tap your name to choose a family member. Walk with the stick or **WASD** and tap the glowing action when you get close. Everyone shares the garden, kitchen and bag, so you can pick a flower as Helen and put it in a vase as Kevin. Take your time. Nothing closes at night.
+Tap your name to choose a family member. Walk with the stick or **WASD** and tap the glowing action when you get close. Everyone shares the garden, kitchen and bag, so you can pick a flower as Helen and put it in a vase as Kevin. Take your time. The village stays open at night. Harry and Filippe play their outdoor games during daylight.
 
 For a piggyback ride, walk close to either boy outdoors as Kevin or Helen. Open **Menu** and choose **Pick up Filippe** or **Pick up Harry**. Filippe peeks out of a blue fish bag and Harry rides in a black-and-gold paw bag. Switch parents to carry both at once. Use the same menu to put a boy down, or choose him to lead. Rides end when you enter a building, reset the walk or reload.
 
-[First steps](#your-first-five-minutes) · [Camping](#camp-under-the-pines) · [Snow Market](#decorate-the-village) · [Controls](#controls) · [Saving](#saving-your-village) · [Run locally](#local-setup) · [Verify](#verification-commands) · [Version history](#version-history)
+[First steps](#your-first-five-minutes) · [Family adventures](#five-family-adventures) · [Camping](#camp-under-the-pines) · [Snow Market](#decorate-the-village) · [Controls](#controls) · [Saving](#saving-your-village) · [Run locally](#local-setup) · [Verify](#verification-commands) · [Version history](#version-history)
 
 <details>
 <summary>How the 3D village runs in your browser</summary>
@@ -41,6 +41,20 @@ Each favor lights a dot on the compass. With four lights, follow the arrow to th
 
 For your first family album picture, tap the camera or press **V** during the finale, then **Save**. The PNG downloads to your device. Brightwick keeps a small copy of that first photo in your local village save when storage is available. Reopen **Snow Ball → Album** to see it. Later downloads leave it in place. Restarting the village clears the album.
 
+## Five family adventures
+
+Head to the middle cottage or start a camping trip. Walk up to a doorway, then tap the action or press **F**. Follow the same route back or press **G**.
+
+| Where to go | What to try |
+|---|---|
+| Glass door at the back of the cottage | Find the pool. Watch Filippe show Harry how to swim while Kevin and Helen cheer from the deck. After the 15-second lap, take a family photo or try again. |
+| Stairs beside the glass door | Go to the big bed. The family settles under one quilt for ten seconds. Wake up upstairs with the village and camp clocks unchanged. |
+| East side of the forest | At Star Lake, cast from the dock and the reeds. Each bank has three fish. The lake has its own records and catches go into your bag. Sit under the lights for a portrait. |
+| North of the tall forest fir | At Lantern Mine, strike a rock to reveal its seam and again to collect ore. Two copper unlock the silver floor. Two silver unlock crystal. Use the lift to change floors. |
+| Village paths from 6 AM to 6 PM | Watch Harry and Filippe water flowers, dance, pass a ball or shoot baskets. Step close when a pass comes your way. |
+
+Any family member can lead. In the shared village, pick a leader for the activity and keep your own walker afterward. The other player can join a swim, a bedtime or a lakeside seat from the same room, or keep exploring. Fish separately or help finish each other’s rocks. Collected ore and unlocked floors last across outings. Rocks return on a new trip after the last walker comes home.
+
 ## Camp under the pines
 
 [![Kevin, Filippe, Harry and Helen sharing supper beside their campfire](assets/family-camping.png)](https://bloodstack.dev/brightwick/)
@@ -56,7 +70,7 @@ Harry packed four bowls. Filippe packed a map. Take Kevin, Helen and the boys in
 
 ![The family asleep in matching quilted sleeping bags inside the tent](assets/family-tent.png)
 
-**Menu → Journal** keeps seven illustrated memories and hints for unfinished pages. Nothing depends on a random drop. Switch leaders with **C**. **R** returns the family to the trailhead or pitched tent. Reloading does the same. **Home** on the trail or **G** ends the outing and clears trip supplies. Your village bag, recipes, Snow Ball and stars stay separate.
+**Menu → Journal** keeps seven illustrated memories and hints for unfinished pages. Nothing depends on a random drop. Switch leaders with **C**. **R** returns the family to the trailhead or pitched tent. Reloading restores a saved trail stop when possible. **Home** on the trail or **G** brings you home. In shared play the trip and supplies last until both walkers leave. Your village bag, recipes, Snow Ball and stars stay separate.
 
 ## Decorate the village
 
@@ -97,11 +111,11 @@ Each walker has one active device. Stop walking for a second before joining as t
 
 ### Hosting the shared village
 
-Run `node scripts/prepare.mjs --vercel` and `node scripts/multiplayer.mjs` on the persistent host. Without a code file only the local trial runs on port 4317. The save lives in `~/.local/share/brightwick/multiplayer/village.json`. For public access, place a randomly generated 16-byte base64url code or a four-digit PIN in `access-code` beside the save, readable only by the owner. A PIN is easier to guess. Five consecutive wrong entries pause new sign-ins for both players for five minutes. Active sessions continue. To revoke all remembered browsers, remove the owner-only browser-key file beside the save and restart the host. Restart the host after setting or rotating the code. This also enables the POST-only listener on loopback port 4318.
+Back up the private village outside Git before an upgrade. Update the host first so both the old and new clients can sign in. Run `node scripts/prepare.mjs --vercel` and `node scripts/multiplayer.mjs` on the persistent host. Without a code file only the local trial runs on port 4317. The save lives in `~/.local/share/brightwick/multiplayer/village.json`. For public access, place a randomly generated 16-byte base64url code or a four-digit PIN in `access-code` beside the save, readable only by the owner. A PIN is easier to guess. Five consecutive wrong entries pause new sign-ins for both players for five minutes. Active sessions continue. To revoke all remembered browsers, remove the owner-only browser-key file beside the save and restart the host. Restart the host after setting or rotating the code. This also enables the POST-only listener on loopback port 4318.
 
 Forward only that listener through HTTPS using Funnel on port 8443. Set the Brightwick Vercel production variable `VILLAGE_HOST` to that HTTPS origin including the port, without a trailing slash, then deploy. The host must stay online. Turn off the dedicated 8443 Funnel to withdraw public access. Never put the code in a URL or a tracked file.
 
-The village shares saved activities and walker poses. Close an activity to receive the other player's edits. If both edit the same activity at once, the first save wins. A lost connection requires a reload. Minigames, conversations, companions and collision physics still simulate locally. The tent uses its entry point on return.
+The village shares family scenes, mining progress and lake catches as you play. Close a regular editor to see the other player’s edits. The first save wins if both change the same decoration. A lost connection requires a reload. The host keeps accepted rewards across restarts. Rejoin a timed activity after a restart by starting it again.
 
 Remote walking blends between updates for up to 200 ms. Room changes and large jumps appear immediately. Run `node tests/public-village.mjs` and `node tests/village-relay.mjs` for access checks, `node tests/peer-motion.mjs` for movement and `node tests/multiplayer.mjs` for server checks. With Playwright and Chrome available, run `node tests/multiplayer-browser.mjs` for four isolated sessions. See [the phone handoff steps](docs/smoke-tests.md#private-multiplayer-preview).
 
@@ -193,6 +207,8 @@ The server listens on all interfaces by default. Use the Wi-Fi link on the same 
 
 Run `blood check`, `blood test --release`, `pnpm build` and `pnpm test` in order. The final command compares native and Wasm actor poses after 30,000 ticks. For the native timing alone use `blood run brightwick.main --release`. It prints JSON. CPU timings cannot establish display performance.
 
+To test two walkers, set `PLAYWRIGHT_MODULE` to the absolute path to Playwright’s `index.mjs` and install Google Chrome. Run `node tests/multiplayer-browser.mjs` for sign-ins and device takeover. Run `node tests/adventures-browser.mjs` for paired casting and competing strikes. Both checks use disposable villages.
+
 For the family hike, run `node scripts/camping-chrome.cjs http://127.0.0.1:3002` with your printed port, Google Chrome and playwright-core available to Node. Add `--tent` for the daytime nap, cancellation and repeat sleep checks, or `--leader=0` through `--leader=3` to run one viewport at a time. The check uses disposable saves and writes screenshots under `captures/camping/`. Append `--recovery` for the kitchen return check alone.
 
 For optional browser checks, make playwright-core available to Node and install Google Chrome. Run `node scripts/chrome.cjs http://127.0.0.1:3002` with your printed port. Append `--measure` to run three two-minute 1440p samples. Keep Chrome visible and in the foreground during measurements.
@@ -213,7 +229,7 @@ Append `--mobile` to the Chrome check for the touch layouts. This exercises a de
 
 The Vercel project `brightwick-hp` publishes `web/` from `blood-stack/brightwick` on `main`. Run `pnpm refresh-wasm` after changing Blood sources, workspace files or package.json. Commit both files in `deploy/` with the change. The Vercel build verifies the source and module fingerprints before copying the module into the site.
 
-Run `node scripts/prepare.mjs --vercel --dry-run` to verify the release locally and `node tests/preview.mjs` to check for stale releases. After deployment, run `node scripts/verify-live.mjs v2.2.0` for this release. The [release handoff](docs/handoffs/brightwick-2.0.md) covers the acceptance and recovery steps. It compares the bytes served at both public addresses with the tagged files.
+Run `node scripts/prepare.mjs --vercel --dry-run` to verify the release locally and `node tests/preview.mjs` to check for stale releases. After deployment, run `node scripts/verify-live.mjs v2.3.0` for this release. The [release handoff](docs/handoffs/brightwick-2.0.md) covers the acceptance and recovery steps. It compares the bytes served at both public addresses with the tagged files.
 
 To refresh the public images, start the local game, then run `node scripts/social-preview.cjs http://127.0.0.1:3002/` with the printed port. It opens a clean Google Chrome profile, captures the courtyard and greeting and uses a real group portrait for the link preview. Review the three images under `assets/`. The next build copies the card to the site. GitHub’s own social preview is a separate repository setting.
 

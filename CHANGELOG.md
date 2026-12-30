@@ -1,5 +1,12 @@
 # Brightwick changelog
 
+## v2.3.0
+
+- Slip through the cottage slider for Harry’s first swim or climb the stairs for family bedtime.
+- Explore Star Lake and three floors of Lantern Mine from camp. Keep lake records, ore and lift access between outings.
+- Catch Harry and Filippe playing outside during the day. Return a pass when they invite you.
+- Choose a family leader in shared scenes. Join late, cast independently and help break the same rock without collecting its reward twice.
+
 ## v2.2.0
 
 - Walk together as Kevin and Helen in a shared village. Use the private code to join on a computer or phone and transfer either walker between devices. Harry Pawter and Filippe remain local companions.

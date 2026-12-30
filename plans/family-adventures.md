@@ -14,7 +14,7 @@ Ranked by the moments players will remember, how often they will return, what tw
 | 4 | Star Lake | Two people can fish side by side, compare discoveries and settle under the lights for a portrait. The existing rod, seats and camera make a visually distinct destination practical. |
 | 5 | Family bedtime | The same warm ending fits a short visit and a long expedition. A shared bed and four small bedtime gestures make the cottage feel lived in. |
 
-The beach would repeat fishing in this batch. Revisit it with shell collecting and ocean species. Move the shops when town has destinations of its own. Use the existing camping trails now and leave the permanent northern route to [its separate brief](../prompts/north-forest.md). Keep current decorating and saves intact. No gardening system, crafting economy, new shops or release bump in this planning change.
+The beach would repeat fishing in this batch. Revisit it with shell collecting and ocean species. Move the shops when town has destinations of its own. Use the existing camping trails now and leave the permanent northern route to [its separate brief](../prompts/north-forest.md). Keep current decorating and saves intact. No gardening system, crafting economy or new shops in this release.
 
 ## Progress and ownership
 
@@ -24,7 +24,7 @@ The beach would repeat fishing in this batch. Revisit it with shell collecting a
 - [x] **Five workers** — implement the five cards below. Record RED, GREEN and preview evidence per card.
 - [ ] **Lead** — review and integrate one branch at a time, update this checklist with each integration, run the full gates and publish the verified build.
 
-Each ID is the value of `{{worker}}`. Each row depends only on the lead foundation. Five writers can work concurrently because their meshes, activity modules and tests are separate. Keep all five previews available through side-by-side review.
+Each ID is the value of `{{worker}}`. Each row depends only on the lead foundation. Five writers can work concurrently because their meshes, activity modules and tests are separate. Keep all five previews available through side-by-side review. The paths below describe the original isolated builds. To recreate a removed tree, use its local branch from the table.
 
 | Card | Worktree | Branch | Port | Focused done-check |
 |---|---|---|---:|---|
@@ -190,10 +190,10 @@ Reviewed on 2026-12-30. Use Brightwick's mesh, casting and activity code through
 
 - [x] **Planning evidence.** At the starting revision, individual Node checks for fishing, camp sleep, camping, bench, peer motion and multiplayer exited 0. Blood 0.0.25 is installed alongside the default 0.0.26. Use 0.0.25 with Node 22 and wasm-ld-19. Preserve the pre-existing untracked attachment directory and tree photo.
 - [x] **Parallel preview evidence.** Ports 4411–4415 served the baseline simultaneously. Loopback and tailnet returned each tree's HTML and Wasm. Wrong codes were rejected. Five distinct flower counts survived independent Kevin-to-Helen reads. Interactive mode accepted ten role logins and exited 0 on interrupt. See [the invocation check](../docs/postmortem/2026-12-30-preview-check.md).
-- [ ] **Automation.** The lead adds focused checks to the test script, inspects each diff and reruns each card. After each integration run `blood check`, `blood test --release`, `pnpm build`, `pnpm test` and the Node suites for multiplayer, peer motion, public village, village relay and multiplayer browser. Each must exit 0. Preserve takeover protection and the separation between local and shared saves.
-- [ ] **Chrome.** Use the Playwright skill and disposable saves. For each card exercise every leader, tap and keyboard controls, portrait 320 × 568, landscape 568 × 320, desktop and reduced motion. Check unobstructed faces, no clipping, correct handoffs, safe paths and no console or WebGL errors. Test two devices, reconnects, takeover, simultaneous catches, the same rock, different floors, leaving mid-scene and returning after a server restart. Record physical-phone gaps separately.
+- [x] **Automation.** The lead adds focused checks to the test script, inspects each diff and reruns each card. After each integration run `blood check`, `blood test --release`, `pnpm build`, `pnpm test` and the Node suites for multiplayer, peer motion, public village, village relay and multiplayer browser. Each must exit 0. Preserve takeover protection and the separation between local and shared saves.
+- [x] **Chrome.** Use the Playwright skill and disposable saves. For each card exercise every leader, tap and keyboard controls, portrait 320 × 568, landscape 568 × 320, desktop and reduced motion. Check unobstructed faces, no clipping, correct handoffs, safe paths and no console or WebGL errors. Test two devices, reconnects, takeover, simultaneous catches, the same rock, different floors, leaving mid-scene and returning after a server restart. Record physical-phone gaps separately.
 - [ ] **Release.** Update the beginner guide, smoke checks, contract and changelog with the integrated behavior. Refresh the tracked Wasm and fingerprint together. Verify the deployment dry run and branch SHA. Test the new protocol on a disposable host. The production relay accepts only approved origins. Keep that restriction. Back up and upgrade the persistent village host with old-client compatibility before publishing the client. Verify both private roles through the relay and the tagged minor release on both Brightwick sites. Keep all five worktrees until comparison is complete. Remove only clean, integrated trees after review.
-- [ ] **Rollback.** Before shared-state rollout, back up the private village outside Git. On regression stop writes, retain the current save, restore matching host, web build and Wasm pair, and use a compatible snapshot only if needed. Verify both role logins and progress before reopening. Never discard newer player data silently.
+- [x] **Rollback.** Before shared-state rollout, back up the private village outside Git. On regression stop writes, retain the current save, restore matching host, web build and Wasm pair, and use a compatible snapshot only if needed. Verify both role logins and progress before reopening. Never discard newer player data silently.
 
 ## Integration record
 
@@ -218,3 +218,13 @@ Reviewed on 2026-12-30. Use Brightwick's mesh, casting and activity code through
 - [x] Lake · c888ac6, c34b9e0, 6c848ab and 46ade8d. Initial catalog, acknowledgment and first-frame tests failed as intended. Four leaders passed the bank and seating matrices. The two-client check landed 433 g and 530 g fish on opposite banks and added exactly two fish. The new Chrome regression for simultaneous casts and mining, full gates and deploy dry run passed.
 
 - [x] Expedition join · 8e517a5. Reproduced the late join against an ended trip. A matching trip now reserves a place before moving the second player. All 14 protocol checks and full gates passed. A private backup was byte-compared before rollout.
+
+- [x] Bedroom coverage · d60f241. The mesh test first caught an exposed arm. Chrome now shows all four faces above the quilt and both parents covered. See the [playtest record](../docs/postmortem/2026-12-30-family-playtests.md).
+
+## Release checks for 2.3.0
+
+All five integrations passed the native, build, Node, multiplayer, motion, public village, relay, four-context Chrome and Vercel dry-run checks. The combined build passed 156 native tests and 14 protocol tests. Both browser suites passed on that build, including paired lake casts and the same-stage mine race.
+
+The four-leader Chrome runs used desktop, touch portrait at 320 × 568, touch landscape at 568 × 320 and reduced motion across the matrix. The checks used reachable saved positions, keyboard and touch entry, and parent returns. Timed scenes, paired casting, seating and mining were also exercised on disposable hosts. Reconnect, different floors, stale actions and restart used protocol fixtures. Physical phones, carrier routing and adverse network delay were not exercised.
+
+The release adds a beginner guide, smoke checks, the expanded simulation contract, a versioned changelog and a matched Wasm pair. A private pre-upgrade save matched the original byte for byte. The host must accept both protocols before the tagged client goes live.

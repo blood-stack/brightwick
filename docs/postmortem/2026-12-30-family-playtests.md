@@ -1,29 +1,25 @@
 # Family adventure playtests
 
-Early Chrome checks found controls appearing before the swim and bedroom scenes finished. The 320 × 568 and desktop snapshots showed Replay and Done in the first second. The general button and friend grid styles override the HTML hidden attribute. Keep the controls hidden until the completion frames and check the layout in Chrome.
+## What players could see
 
-The lookup for “CSS hidden button display grid activity” found ext-twitch-transform-downscale-visibility. It concerns transform scaling, so it does not explain these controls. The next check is to compare computed visibility before and after both timers finish.
+A desktop and phone-size Chrome pass caught controls appearing early, shoes through a quilt and a rock hiding the leader. With two signed-in players, a pass could miss the moving walker and a late join could strand the second walker in an expired expedition. A lake catch could appear before confirmation. Choosing another angler could stop the first frame before either cast.
 
-Explicit display rules now hide the controls. Chrome showed only Close before and halfway through each scene. The 10-second wake-up showed Replay and Done. The 15-second swim finish showed Photo, Replay and Done. Each stored one completion.
+The checks used disposable villages. The private village had not been upgraded. No player data recovery was needed.
 
-Shared passes reproduced a stale anchor. A player moved from x=10 to x=3, but only solo drew the ball at x=3. The host was keeping the first position throughout. A second review identified a possible late trip join after the last camper exits. Test both against the host before rollout. The lookup returned a backtesting timeline rule, unrelated to real-time movement.
+## Fixes and checks
 
-The first detached preview command returned without a server or log. The five-village isolation check already passed in the foreground. Verify the launcher environment and match the served bytes before handing out links.
+| Reproduction | Cause and repair | Evidence |
+|---|---|---|
+| Start a swim or bedtime and check the first frame. | Grid styling overrode the hidden attribute. Set the completion buttons’ display explicitly. | Chrome showed only Close at the start and halfway through. Replay and Done appeared after 10 seconds in bed or 15 at the pool, with Photo after the swim. Each save recorded completion. |
+| Look at the sleeping family and mine from phone layouts. | The resting parents extended through the curved quilt. The hammer crossed Helen’s face and the rock hid Filippe. Lower and fold the resting poses, separate the miners and move the tool arc. | Mesh profile and projection checks failed first. Chrome then showed four faces above a continuous quilt, and clear faces at 320 × 568 and 568 × 320 around the rock. |
+| Move from x=10 to x=3 and pass. | The host kept the original passer coordinates. Validate the sender and range, refresh the origin during movement and stop on departure. | The old shared ball started at 10. The moved-passer regression now agrees with solo. |
+| Join from an out-of-date Camp prompt after the other walker returns home. | The old flow entered the forest with a null trip. Reserve a place against the observed trip before travel. | An expired join stays home. A valid participant remains on the trip across the other player’s exit and a host restart. |
+| Choose Harry and Filippe to fish from opposite banks. | Rod parts stayed on the temporary leader frame. The net tried to append to a missing list. Return the parts to the drawing frame. Wait for the host before displaying a catch or journal entry. | The rejected-catch and first-frame tests failed first. Two Chrome sessions then landed 433 g and 530 g fish. The shared bag gained exactly two. |
 
-The shared lake panel also announced a catch before its host response. Reproduce with a rejected catch and require confirmation before showing a record. This may affect a player who lands at capacity.
+Run `node tests/adventures-browser.mjs` after building to repeat paired casting and the same-seam race. The latter held both first strikes at the same stage. One player finished the seam and the village collected exactly one copper. The timed landing and sleeping screenshots were separate playtests. Physical phones and delayed mobile connections remain manual checks.
 
-All four faces were visible in the sleeping shot, but the parents’ shoes poked through the quilt. Check coverage as well as face clearance at the sleep pose. Launching the five previews with an explicit Bash command resolved the detached launch issue. The default tmux shell was fish. All fifteen URLs returned the right HTML, Wasm and activity module.
+## Test setup
 
-The same camera check found the mine seam hiding Filippe in landscape and a tool crossing Helen’s face in portrait. The browser input and shell transport lookup results do not cover mesh occlusion. Recheck both with real frames and all four leaders.
+The first detached preview did not start. The terminal multiplexer used fish and the command used Bash syntax. An explicit Bash launch served all five villages. All fifteen PC, Wi-Fi and Tailscale URLs matched the intended HTML, Wasm and activity module. A fishing probe also timed out waiting for a zero-size wrapper to become visible. Waiting for its bite attribute on the attached element allowed the keyboard action to proceed.
 
-The two-bank Chrome run stopped in web/star-lake.js net with an undefined parts list during the first live frame. Solo framing and the mock peer test had passed. Reproduce the lifecycle before the rod has supplied any parts, then require simultaneous catches from opposite banks.
-
-The rendered rod used a temporary frame when the leader differed from the account. Its parts stayed on the copy. Passing them back fixed the net error and both panels rendered. The next probe saw the bite attribute on a zero-size layout wrapper and timed out waiting for wrapper visibility. Assert the phase on the attached node and use the visible controls for input.
-
-The host now tracks the accepted passer, validates identity and distance, and ends the rally on departure. The moving-passer test and all four leader checks pass.
-
-The hammer and lantern now sit between the family and the seam. Four-leader mesh projection tests and portrait and landscape captures show clear faces. Kevin and Helen struck one seam together in Chrome, then Helen finished it for one ore.
-
-The lake now waits for an accepted response before displaying the catch. The two-bank run with Harry and Filippe leading added two fish and two journal entries with no browser errors. The permanent paired Chrome check covers the first-frame regression and same-seam race. The visibility lookup covered browser probes, but the exact cause was the zero-size wrapper.
-
-Joining an expired trip reproduced a null camp in the trail view. The host now reserves a place only on the expected expedition. Expired joins stay home. All 14 protocol tests passed, including a restart after one participant left.
+The incident lookup returned transform scaling, backtesting, browser probe, shell transport and media acknowledgment guidance. Those examples did not explain the game’s mesh, network or timing defects. Keep the regressions with the game.

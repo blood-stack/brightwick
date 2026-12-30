@@ -4,6 +4,12 @@ Build the module, open the preview in Chrome and check the game before collectin
 
 | Action | Expected |
 |---|---|
+| With each leader, enter the cottage and use the glass door or stairs. Repeat by touch at 320 × 568 and 568 × 320. | All four walkers reach both rooms with the kitchen and front door accessible. G returns to the cottage. |
+| Cancel the swim before 15 seconds, finish it, take a photo and replay. Cancel bedtime, then finish it with reduced motion. | Only a finished scene records completion. Parents stay on the deck. All four faces remain visible in bed. After ten seconds everyone wakes upstairs at the same time of day. |
+| Walk east from the forest. Fish at both banks and pick each lakeside seat. Try a photo, then leave. | Six lake records stay separate from the pond. A landing adds one fish. The picture stays on the device. |
+| Follow the north trail. Hit a rock twice, collect two copper, use the lift and repeat with silver. Reload on each floor. | Each socket pays once. Leaving and returning to the mine during one outing preserves cracks. Starting a new outing restores seams and keeps totals. |
+| Watch the boys during daylight. Return a pass, then try talking, carrying and changing leaders. | Play yields to the walker and stops at sunset. Watering leaves crops unchanged. |
+| In disposable Kevin and Helen sessions, join a swim late, leave separately, race on one seam and cast on both banks. Restart the disposable host. | Join uses the elapsed time. Both walkers keep their own positions. One rock yields one ore and two landed fish add two fish. Rewards survive restart and timed scenes end. |
 | As Kevin, open Menu near Filippe and pick him up. Switch to Helen, pick up Harry, walk and turn. Put Harry down, then select Filippe. Repeat with the bags swapped between parents. | Both parents turn to show the riders. Each boy peeks out of his own bag, with no second body or separate tracks. Both can lead again on open ground. |
 | Choose Camp in the cottage, pack tofu, reset with R, reload and press G. | The trip survives both resets. Everyone returns to the same safe cottage spot. |
 | Lead as each walker. Follow tracks, the path between both ponds and the tall fir. Go around the ice on either side trail. | Four packs move together. All three illustrated memories persist. Solid ice banks and fir trunks block movement. |

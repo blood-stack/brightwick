@@ -65,6 +65,14 @@ Room 4 is a temporary outdoor scene. Its group 0 contains the forest, group 6 en
 
 Model family 9 supplies packs in cast order (0–3), tent, fire ring, flames, logs, berries, mushrooms, pine nuts, greens, trail sign, bench, skewers, axe, skillet, hash, oats, pockets, lights and hares (4–21). Models use the existing scratch and copy contract.
 
-Version-one camping.trip is null or a validated outing. Restore by replaying prerequisites in order. Keep the village departure in place, never a room 4 or 5 position. Reload at the selected site or entrance. Leaving clears trip, including gathered node IDs. Version-one campJournal.seen holds unique discovery IDs independently. Neither module grants household ingredients, stars or chapter progress.
+Version-one camping.trip is null or a validated outing. Restore by replaying prerequisites in order. Keep the village departure in `place` and a separate solo trail position. Reuse a valid trail checkpoint on reload or return to the site or entrance. In shared play, a walker joins the expedition they saw. A stale invitation cannot start a new trip. The last departure clears the trip, including gathered node IDs. Version-one campJournal.seen holds unique discovery IDs independently. Neither module grants household ingredients, stars or chapter progress.
 
 Room 5 is the tent. Access it through a pitched site and return to the same clearing. Model family 9 IDs 22–25 are separate quilts in actor order. Preserve the family’s original village poses across both rooms. On reload, return to the site. A completed 15-second sleep sets trip.phase to day or night, reversing the previous light. Only a night-to-day sleep grants the sunrise page. Until the first sleep, lighting the fire starts the night. Legacy completed morning saves restore as day. Cooking, supplies and the village clock remain independent.
+
+## Family adventures
+
+The cottage leads to the backyard (6) and bedroom (7). Forest trails lead to Star Lake (8) and Lantern Mine (9). Arrange the parent before restoring a child. Only room 9 uses a floor variant from 0 through 2. The 32 draw groups are unchanged. Model family 10 provides the ball and hoop. Family 11 provides six lake fish. The idle mask pauses autonomous patrols by actor bit and always yields to the player.
+
+Layout 4 keeps the home checkpoint in `place` and solo expedition checkpoints in `trail`. The private host stores a home and current position for each role. The last explicit exit ends an expedition. New sign-ins send `{adventures:1}` through the existing authenticated exchange. An empty login object selects the legacy view with parent rooms and classic features.
+
+The host returns its clock, active scene, participants, casts, idle event and expedition ID. A role sends one action at a time. Its sequence, request digest and accepted result persist atomically with any reward. An identical retry returns the prior acknowledgment. Whole-feature edits cannot replace the adventure records. Timed scenes, casts and idle poses stay in memory. Stage poses on copies and keep the walking checkpoint separate.
