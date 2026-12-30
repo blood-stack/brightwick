@@ -210,3 +210,5 @@ Reviewed on 2026-12-30. Use Brightwick's mesh, casting and activity code through
 - Five writers started from 6d86e03. The lead rebuilt every worktree and reran the room, activity and card tests. All exited 0. The preview runner proved separate saves and code rejection. All fifteen PC, Wi-Fi and Tailscale URLs returned matching HTML, Wasm and card JavaScript. The solo playtest links were posted to the configured channel.
 
 - [x] Swim · 09fbcd8. The slider test failed against the inactive card. Room, action and swim checks now pass, as do all integration gates and the deploy dry run. Chrome checked the dry deck, mid-lesson, the final photo controls and saved completion, and a second player joining then staying after the first left.
+
+- [x] Daytime · 9dd8959 and 9e8f233. The inactive chooser failed first. Chrome showed daytime props for all four leaders with no page or WebGL errors. A moved-passer regression test now passes. The host validates the walker and range and refreshes the shared ball origin. Full gates and the dry run passed.
