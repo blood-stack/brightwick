@@ -1,3 +1,5 @@
+import {actionOwned,adventures} from './adventure-network.js'
+
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b)
 
 function blendPose(a,b,t){
@@ -90,21 +92,22 @@ export async function connect(){
     if(error.message!=='401'){ failed(error); throw error }
     first=await signIn(actor,exchange)
   }
-  let base=first.save,peer=first.peer,pose,stopped=false
+  const network=adventures(first,actor)
+  let base=first.save,peer=first.peer,pose
   let from,received=performance.now(),duration=0
   function displayed(now){
     const elapsed=now-received
     return elapsed<duration ? blendPose(from,peer.pose,elapsed/duration) : peer.pose
   }
-  const snapshot=JSON.stringify({...base,actor,place:first.place})
+  const snapshot=JSON.stringify({...base,actor,place:first.home===undefined?first.place:first.home})
   let pending=JSON.parse(snapshot)
   const fields=Object.keys(base).filter(k=>!['actor','place','daySeconds','layout','version'].includes(k))
-  return {
+  return Object.assign(network,{
     actor,place:first.place,
-    get stopped(){return stopped},
+    stopped:false,
     getItem:()=>snapshot,
     checkpoint(data,modules){
-      if(stopped) return false
+      if(network.stopped) return false
       pending=JSON.parse(JSON.stringify(data))
       for(const [key,feature] of Object.entries(modules)) pending[key]=feature.restore(pending[key])
       return true
@@ -114,11 +117,20 @@ export async function connect(){
         try {
           const changes={}
           const sent=pending
-          for(const key of fields) if(!same(sent[key],base[key])) changes[key]=[base[key],sent[key]]
-          const reply=await exchange({token:first.token,place:position(),pose,changes})
+          for(const key of fields) if(!actionOwned(key) && !same(sent[key],base[key])) changes[key]=[base[key],sent[key]]
+          const action=network.action
+          const body={token:first.token,place:position(),pose,changes,action,rewards:network.rewards}
+          let reply
+          try { reply=await exchange(body) } catch(error){
+            // Resend the identical sequence if the response was lost after commit.
+            if(!action || /^4/.test(error.message)) throw error
+            reply=await exchange(body)
+          }
+          const rewards=network.rewards
+          network.receive(reply,action)
           const now=performance.now(),next=reply.peer
           from=displayed(now)
-          const continuous=from && next.pose && peer.place?.room===next.place?.room &&
+          const continuous=from && next.pose && peer.place?.room===next.place?.room && peer.place?.variant===next.place?.variant &&
             Math.hypot(next.pose[0]-from[0],next.pose[1]-from[1])<2
           duration=continuous ? Math.min(now-received,200) : 0
           received=now
@@ -127,16 +139,23 @@ export async function connect(){
           for(const key of fields){
             if(!same(reply.save[key],sent[key])){
               // Keep open editors on their original revision until they close.
-              if(busy() || !same(data[key],sent[key])) continue
-              Object.assign(data[key],structuredClone(reply.save[key]))
-              pending[key]=reply.save[key]
+              if(key==='bag' && reply.rewards>rewards && same(reply.save.bag,
+                {...sent.bag,fish:sent.bag.fish+reply.rewards-rewards})){
+                const delta=reply.rewards-rewards
+                data.bag.fish=Math.min(9999,data.bag.fish+delta)
+                pending.bag.fish=Math.min(9999,pending.bag.fish+delta)
+              } else {
+                if(!actionOwned(key) && (busy() || !same(data[key],sent[key]))) continue
+                Object.assign(data[key],structuredClone(reply.save[key]))
+                pending[key]=reply.save[key]
+              }
               updated=true
             }
             base[key]=reply.save[key]
           }
           if(updated) refresh()
           setTimeout(sync,90)
-        } catch(error){stopped=true; failed(error)}
+        } catch(error){network.stop(); failed(error)}
       }
       sync()
     },
@@ -149,17 +168,17 @@ export async function connect(){
       pose=[...actors.subarray(actor*4,actor*4+4),...instances.subarray(joints(actor),joints(actor)+96),
         ...instances.subarray(shadow(actor),shadow(actor)+16)]
       if(!peer.place) return
-      if(peer.place.room!==room || !peer.pose){
+      if(peer.place.room!==room || (room===9 && peer.place.variant!==frame.variant) || !peer.pose){
         instances.fill(0,joints(other),joints(other)+96)
-        if(!room || room===4) instances.fill(0,shadow(other),shadow(other)+16)
+        if([0,4,6,7,8,9].includes(room)) instances.fill(0,shadow(other),shadow(other)+16)
         actors[other*4]=10000
         return
       }
       const remote=displayed(performance.now())
       actors.set(remote.slice(0,4),other*4)
       instances.set(remote.slice(4,100),joints(other))
-      if(!room || room===4) instances.set(remote.slice(100),shadow(other))
+      if([0,4,6,7,8,9].includes(room)) instances.set(remote.slice(100),shadow(other))
       frame.peer=other
     }
-  }
+  })
 }
