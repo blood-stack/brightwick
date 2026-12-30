@@ -45,7 +45,7 @@ async function capture(browser) {
   await card.setContent(`<style>
     body{margin:0;display:flex;background:#123e38;color:#fff4d7}
     main{width:480px;display:grid;place-items:center;align-content:center;gap:24px}
-    h1{font:700 36px Georgia;margin:0;text-align:center}
+    h1{font:700 32px Georgia;margin:0;text-align:center}
     main img{width:434px}
     </style><main><img src="data:image/svg+xml;base64,${logo}"><h1></h1></main>
     <img src="data:image/png;base64,${group.toString('base64')}">`)
