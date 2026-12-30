@@ -178,6 +178,11 @@ for(let leader=0;leader<4;leader++){
   assert.equal(solo.lake.records[bank],633,'shoal bonus')
   assert.match(root.querySelector('.fw-status').innerHTML,/Shoal/)
   assert.deepEqual(draw().parts[0].mesh,game.model('lake',bank))
+  const alternate=frame(6,rod.pose())
+  alternate.player=(leader+1)%4
+  rod.view(alternate,390,844)
+  assert.deepEqual(alternate.parts[0].mesh,game.model('lake',bank))
+  assert.equal(alternate.player,(leader+1)%4)
   rod.dispose()
   assert.deepEqual(game.position(),start)
   walk(x,1)
@@ -213,6 +218,13 @@ for(const actor of [0,1]){
   const ctx={root:panel(),action:'fish',actor,leader,bank:actor,fishModel:'lake',
     model:(family,id)=>({family,id}),state:data.lake,elapsed:()=>clock,
     casts:()=>live.casts,castPhase:()=>true,catchSink:()=>false,reducedMotion:true}
+  const first=lake.open({...ctx,casts:()=>[]})
+  const opening=frame(6,first.pose())
+  first.view(opening,844,390)
+  assert.equal(opening.player,actor)
+  for(const id of [2,3])assert.ok(opening.parts.some(({mesh})=>mesh.family==='tackle'&&mesh.id===id),
+    'The chosen leader needs a rod and net before the other player casts')
+  first.dispose()
   const rod=lake.open(ctx)
   for(const phase of ['cast','wait','bite','reel','landed']){
     peer.phase=phase

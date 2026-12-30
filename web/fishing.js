@@ -530,6 +530,7 @@ export function open(ctx) {
   const api = {
     pose:gear && (()=>gear.pose(g.phase==='landed')),
     view(data,w,h){
+      let staged=data
       if(gear&&ctx.leader!=null&&data.player!==actor){
         // The lake frame is a clone. Swap staged transforms, never account ownership.
         function swap(buffer,start,count){
@@ -541,9 +542,10 @@ export function open(ctx) {
         swap(data.actors,0,4)
         swap(data.instances,data.scene[34]*16,96)
         swap(data.instances,data.scene[26]*16,16)
-        data={...data,player:actor}
+        staged={...data,player:actor}
       }
-      gear?.view(data,w,h,g.view(),clock)
+      gear?.view(staged,w,h,g.view(),clock)
+      if(staged!==data)data.parts=staged.parts
     },
     key(event) {
       if (!event || event.ctrlKey || event.metaKey || event.altKey) return false
