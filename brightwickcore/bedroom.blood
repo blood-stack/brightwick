@@ -1,10 +1,55 @@
 namespace brightwickcore
 
 pub fn bedroom(mut m: Mesh, variant: i32) {
-    part(mut m,0,0.0,-0.1,0.0,10.0,0.2,8.0,0.0,0.0,0.0,0xc99563,0)
+    board(mut m,0.0,-0.11,0.0,10.0,0.21,8.0,CEDAR)
+    for i in 0..16 {
+        board(mut m,0.0,-0.02,i.to_f32()*0.5-3.75,10.0,0.04,0.486,0xd39968)
+    }
+    board(mut m,0.0,1.54,-3.96,10.0,3.08,0.1,0x558884)
+    for y in [0.2f32,2.97] {
+        board(mut m,0.0,y,-3.85,10.0,0.16,0.16,TIMBER)
+    }
+    // Moonlit transom above the headboard.
+    board(mut m,0.0,2.18,-3.84,3.23,1.26,0.11,BUTTER)
+    part(mut m,0,0.0,2.18,-3.77,3.01,1.05,0.05,0.0,0.0,0.0,0x374772,0)
+    part(mut m,1,0.65,2.31,-3.73,0.52,0.52,0.05,0.0,0.0,0.0,0xffdf84,6)
+    for x in [-1.15f32,-0.71,-0.27,1.2] {
+        part(mut m,0,x,2.13+x*0.17,-3.73,0.09,0.09,0.03,0.0,0.0,0.785,BUTTER,6)
+    }
+    board(mut m,0.0,2.18,-3.69,0.09,1.1,0.05,BUTTER)
+    end_object(mut m)
+
+    board(mut m,0.0,0.26,-1.55,4.96,0.52,3.1,TIMBER)
+    board(mut m,0.0,0.78,-3.06,4.98,1.45,0.16,CEDAR)
+    board(mut m,0.0,1.49,-3.06,5.04,0.08,0.19,BRASS)
+    part(mut m,0,0.0,0.59,-1.51,4.86,0.22,2.93,0.0,0.0,0.0,0xffe1ba,0)
+    for x in [-1.74f32,-0.58,0.58,1.74] {
+        part(mut m,1,x,0.72,-2.25,1.14,0.18,0.84,0.0,0.0,0.0,0xfff1d4,0)
+        part(mut m,0,x,1.24,-2.96,0.18,0.18,0.05,0.0,0.0,0.785,BRASS,0)
+    }
+    end_object(mut m)
+
+    for s in [-1.0f32,1.0] {
+        board(mut m,s*2.97,0.39,-1.77,0.88,0.78,0.89,TIMBER)
+        board(mut m,s*2.97,0.79,-1.77,0.96,0.09,0.95,CEDAR)
+        board(mut m,s*2.97,0.56,-1.31,0.76,0.28,0.06,MOSS)
+        part(mut m,1,s*2.97,0.56,-1.26,0.11,0.11,0.1,0.0,0.0,0.0,BRASS,0)
+        lamp(mut m,s*2.67,1.01,-1.77)
+        for i in 0..3 {
+            board(mut m,s*3.12,0.89+i.to_f32()*0.1,-1.78,0.37,0.09,0.49,if i == 1 { BERRY } else { BUTTER })
+        }
+        end_object(mut m)
+    }
+    part(mut m,0,0.0,0.013,1.06,5.8,0.022,1.53,0.0,0.0,0.0,MOSS,0)
+    for z in [0.41f32,1.71] {
+        part(mut m,0,0.0,0.03,z,5.8,0.012,0.06,0.0,0.0,0.0,BRASS,0)
+    }
     end_object(mut m)
 }
 
 pub fn bedroom_clear(p: math.Vec2, variant: i32) -> bool {
-    p.x.abs() <= 4.6 && p.y.abs() <= 3.6
+    let x = p.x.abs()
+    if x > 4.6 || p.y.abs() > 3.6 { return false }
+    if x < 2.8 && p.y > -3.46 && p.y < 0.32 { return false }
+    x >= 3.76 || (p.y+1.77).abs() >= 1.26
 }
