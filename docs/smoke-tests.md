@@ -130,6 +130,16 @@ Run `node scripts/village-chrome.cjs URL market market-walk market-all market-sa
 
 Run `node scripts/thoughts-chrome.cjs URL` with Google Chrome and playwright-core. From the plaza, wait for Harry’s fish cloud. Check E, direct taps, all three replies, dismissal and small screens. Walk out of range and check the cloud fades. Switch to Harry and check he has no cloud. Open the camera and check that clouds disappear.
 
+## Five adventure previews
+
+Use the five [family adventure worktrees](../plans/family-adventures.md#progress-and-ownership) to compare independent builds. Run from the primary checkout with Blood 0.0.25 on PATH and Tailscale connected.
+
+| Action | Expected |
+|---|---|
+| Run `node plans/family-previews.mjs` with ports 4411–4415 free. | All five local and phone routes return their own pages and Wasm. Cross-village codes fail. Five different inventories reach the matching second player. The servers close. |
+| Run `node plans/family-previews.mjs --serve` in a private terminal. Open each printed root and the matching `/kevin` and `/helen` links in disposable Chrome profiles. Use each pair's temporary code. | Each pair shares one village. Changes stay isolated from the other ports and solo saves. Compare only features implemented on that branch. |
+| Press Ctrl+C after comparison. | All five servers stop and their shared test saves disappear. Solo data remains in the disposable browser profiles. |
+
 ## Private multiplayer preview
 
 Use the [Kevin](https://bloodstack.dev/brightwick/kevin) and [Helen](https://bloodstack.dev/brightwick/helen) links on two PCs and two phones. Turn off Wi-Fi on one phone and disable client VPNs. Enter the shared code on each device. Run editing checks only in a disposable village.
