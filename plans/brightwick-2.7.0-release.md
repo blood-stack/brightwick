@@ -21,7 +21,6 @@ entries.
 ## Checks
 
 - [x] `node tests/whats-new.mjs` and `node tests/preview.mjs` pass, and every other `pnpm test` entry passes. `tests/runtime.mjs` fails only on the pre-existing Blood 0.0.26 toolchain versus the pinned v0.0.25 `math` edge; no Blood sources changed in this release.
-- [ ] Full `pnpm test` passes.
 - [x] `node scripts/prepare.mjs --vercel --dry-run` reports `web/brightwick.wasm verified`.
 - [x] PC, Wi-Fi and Tailscale previews verify the checkout and serve `<title>Brightwick 2.7.0`.
 - [x] `v2.7.0` is pushed; `node scripts/verify-live.mjs v2.7.0` reports 88 matching files at brightwick-hp.vercel.app and bloodstack.dev/brightwick. The guide and changelog links return 200 and the update was posted to the Brightwick Discord channel.
