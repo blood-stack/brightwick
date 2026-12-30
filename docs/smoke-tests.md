@@ -138,7 +138,7 @@ Run `node scripts/thoughts-chrome.cjs URL` with Google Chrome and playwright-cor
 
 ## Five adventure previews
 
-Use the five [family adventure worktrees](../plans/family-adventures.md#progress-and-ownership) to compare independent builds. Run from the primary checkout with Blood 0.0.25 on PATH and Tailscale connected.
+For a running session, follow the [five solo playtests](user/family-adventures-testing.md) and check each port. To start a session, use the five [family adventure worktrees](../plans/family-adventures.md#progress-and-ownership) to compare independent builds. Run from the primary checkout with Blood 0.0.25 on PATH and Tailscale connected.
 
 | Action | Expected |
 |---|---|
