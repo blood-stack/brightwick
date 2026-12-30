@@ -1,5 +1,6 @@
 import {frameActivity} from './scene.js'
 import {dance} from './emotes.js'
+import {poolMotion} from './swim-motion.js'
 
 export const enabled=true
 const duration=15000
@@ -48,13 +49,11 @@ function cheer(frame,id,beat){
   }
 }
 
-function stage(frame,w,h,bottom,elapsed,leader,reduced){
+function stage(frame,w,h,bottom,elapsed,leader,reduced,motion){
   const t=reduced ? stills[phase(elapsed)] : elapsed/1000
   frame.staged=true
   frame.actors=frame.actors.slice()
   frame.instances=frame.instances.slice()
-  frame.photoCenter=[0,.54,-4.35]
-  frameActivity(frame.camera,w,h,frame.photoCenter,[7.6,5.4],{tilt:.66,top:bottom?62:0,bottom})
   const {actors,instances,scene}=frame
   function pose(id,x,z,yaw,lift,stride){
     actors.set([x,z,yaw,0],id*4)
@@ -72,27 +71,18 @@ function stage(frame,w,h,bottom,elapsed,leader,reduced){
     if(glance||finish||leader===id)cheer(frame,id,Math.cos(t*9)*(glance||finish||.55))
   }
 
-  // Two parallel ovals. Ease out of the last turn into a side-by-side portrait.
-  const lap=clamp((t-6.5)/7.5)
-  const demo=Math.sin(Math.PI*clamp(t/4))**2
-  for(const id of [2,3]){
-    const seal=id===2, side=seal?1:-1
-    const angle=2*Math.PI*lap+(id===leader ? .18*Math.sin(Math.PI*lap) : 0)
-    const x=(-2*Math.cos(angle)+(seal?2.5*demo:0))*(1-finish)+side*.76*finish
-    const z=-3.55+(.7*side-.66*Math.sin(angle))*(1-finish)
-    const facing=seal ? Math.PI/2-Math.PI*clamp(t-1.5) : Math.PI/2+1.02*glance
-    const turn=clamp(t-5.5)
-    const yaw=t<6.5 ? facing*(1-turn)-side*Math.PI*turn
-      :Math.atan2(2*Math.sin(angle),-.66*Math.cos(angle))*(1-finish)
-    const moving=t>=6.5||seal&&t<4
-    const stroke=moving?Math.sin(t*8+id)*(1-finish):0
-    const bounce=clamp(t-10)*.26*Math.max(0,Math.sin(t*5))**3*(1-finish)
-    pose(id,x,z,yaw,(moving?-.16:-.05)+bounce+.14*finish,stroke)
-  }
+  motion(frame,t)
+  frame.smiling=t>=6.5
+  // Follow the lesson a little on narrow screens without losing the deck.
+  const mid=(actors[8]+actors[12])*.5
+  const track=reduced?0:mid*.43
+  frame.photoCenter=[track,.54,-4.42]
+  frameActivity(frame.camera,w,h,frame.photoCenter,[5.85,4.8],{tilt:.62,top:bottom?54:0,bottom})
 }
 
 export function open(ctx){
   const {root,leader,reducedMotion}=ctx
+  const motion=poolMotion(ctx)
   root.innerHTML=`<div class="ball-note">
     <div class="ball-caption" aria-live="polite"></div>
     <div hidden><div class="ball-friends" style="grid-template-columns:repeat(3,1fr)">
@@ -104,10 +94,10 @@ export function open(ctx){
   const buttons=root.querySelector('[hidden]')
   const replay=root.querySelector('[aria-keyshortcuts="R"]')
   const captions=[cues[leader],'Harry looks back. Kevin claps and Helen waves him over.',
-    'One paw, then the other. Filippe stays beside him.',
-    'A splash at the turn! Harry races Filippe home.','Harry swam a whole lap!']
+    'Harry tries a doggy paddle. Filippe stays close.',
+    'Now the front crawl! Harry races Filippe home.','Harry swam a whole lap!']
   const actions={
-    KeyV:()=>ctx.groupPhoto((frame,w,h)=>stage(frame,w,h,0,duration,leader,reducedMotion),8),
+    KeyV:()=>ctx.groupPhoto((frame,w,h)=>stage(frame,w,h,0,duration,leader,reducedMotion,motion),8),
     KeyR:()=>{if(!replay.disabled)ctx.replay()},KeyF:()=>ctx.close()
   }
   for(const [key,action] of Object.entries(actions)){
@@ -129,7 +119,7 @@ export function open(ctx){
         ctx.send('finish')
       }
     },
-    view(frame,w,h){stage(frame,w,h,h-note.getBoundingClientRect().top+8,elapsed,leader,reducedMotion)},
+    view(frame,w,h){stage(frame,w,h,h-note.getBoundingClientRect().top+8,elapsed,leader,reducedMotion,motion)},
     key({code}){
       if(!finished||!actions[code])return false
       actions[code]()

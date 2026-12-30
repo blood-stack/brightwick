@@ -1,0 +1,88 @@
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import {owner} from '../web/runtime.js'
+import {poolMotion} from '../web/swim-motion.js'
+import {open} from '../web/swim-lesson.js'
+
+const game=await owner(readFileSync(new URL('../web/brightwick.wasm',import.meta.url)))
+game.arrange(2,[])
+game.arrange(6,[],[0,2,1,2],0,1)
+let ms=0
+const root={querySelector:()=>({getBoundingClientRect:()=>({top:560})})}
+const ctx={model:game.model,root,leader:0,elapsed:()=>ms,send:()=>true}
+function sample(time,lesson){
+  ms=time
+  const f=game.frame([0,0,0,0,1.6,1.27,0,8],0,1)
+  lesson.frame()
+  lesson.view(f,880,660)
+  return f
+}
+function joint(f,id,j){
+  const offset=(f.scene[34]+6*id+j)*16
+  return f.instances.slice(offset,offset+16)
+}
+function point(m,x,y,z=0){
+  return [0,1,2].map(i=>m[i]*x+m[i+4]*y+m[i+8]*z+m[i+12])
+}
+function distance(a,b){return Math.hypot(...a.map((v,i)=>v-b[i]))}
+
+const lesson=open(ctx)
+const demo=sample(1200,lesson)
+assert.ok(Math.abs(joint(demo,2,0)[5])<.5,'Filippe should be horizontal in the water during his crawl')
+assert.ok(joint(demo,3,0)[5]>.84,'Harry waits upright in the shallows')
+const reach=[[],[]],paddle=[],kicks=[]
+let sprayed=0
+for(let t=7000;t<13500;t+=40){
+  const f=sample(t,lesson)
+  assert.ok(f.swimWater && f.swimWater.swimmers.length===2)
+  assert.equal(f.swimWater.time,t/1000)
+  for(const id of [2,3]){
+    const body=joint(f,id,0)
+    assert.ok(body[5]<.8,'swimming bodies tilt forward')
+    assert.ok(point(joint(f,id,1),0,id===2?.538:.647)[1]>.21,'faces clear the water')
+    for(const j of [1,2,3,4,5]){
+      const side=j%2?1:-1
+      const anchor=j===1?[0,.44]:j<4?[side*.18,.38]:id===2?[side*.08,.14]:[side*.097,.245]
+      assert.ok(distance(point(body,...anchor),point(joint(f,id,j),...anchor))<1e-5,'attached joint '+j)
+    }
+    const tip=j=>point(joint(f,id,j),(j%2?1:-1)*.18,id===2?.06:.07)[1]
+    if(id===2){
+      reach[0].push(tip(2))
+      reach[1].push(tip(3))
+      kicks.push(joint(f,id,4)[5]-joint(f,id,5)[5])
+    }else if(t<9500)paddle.push(tip(2))
+  }
+  if(f.parts?.length){
+    assert.ok(f.swimWater.impacts.length)
+    for(const {matrix:m} of f.parts){
+      assert.ok(m.every(Number.isFinite))
+      assert.ok(Math.abs(m[12])<3.27 && Math.abs(m[14]+3.5)<2.27)
+    }
+    if(f.parts.some(p=>p.matrix[13]>.32))sprayed++
+  }
+}
+for(const arm of reach)assert.ok(Math.max(...arm)>.48 && Math.min(...arm)<.13,'flippers recover over water and pull underneath')
+assert.ok(reach[0].some((v,i)=>v>.45 && reach[1][i]<.15),'opposing strokes')
+assert.ok(Math.max(...paddle)<.44 && Math.max(...paddle)-Math.min(...paddle)>.15,'Harry scoops near the surface')
+assert.ok(Math.min(...kicks)<-.3 && Math.max(...kicks)>.3,'flutter kick')
+assert.ok(sprayed>30,'sustained splashes above water')
+const joined=sample(11320,open(ctx))
+const repeat=sample(11320,lesson)
+assert.deepEqual(joined.swimWater,repeat.swimWater)
+assert.deepEqual(joined.parts,repeat.parts)
+const quiet=open({...ctx,reducedMotion:true})
+assert.deepEqual(sample(7600,quiet).swimWater,sample(8700,quiet).swimWater)
+assert.equal(sample(9300,quiet).parts?.length??0,0)
+assert.equal(sample(15000,lesson).parts?.length??0,0)
+
+const motion=poolMotion({leader:3})
+let previous
+for(let i=0;i<=1500;i++){
+  const f={actors:new Float32Array(16),instances:new Float32Array(32*16),scene:{34:4,26:0}}
+  motion(f,i/100)
+  if(previous)for(let j=16*16;j<28*16;j++){
+    assert.ok(Math.abs(f.instances[j]-previous[j])<.21,'smooth stroke at '+i/100+' s, joint '+(Math.floor(j/16)-16))
+  }
+  previous=f.instances
+}
+console.log('🏊 Crawl, paddle, connected joints, alternating kicks, stroke spray and reduced motion passed')

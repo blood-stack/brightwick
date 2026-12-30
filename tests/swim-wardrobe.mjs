@@ -1,0 +1,59 @@
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import {owner} from '../web/runtime.js'
+
+const game=await owner(readFileSync(new URL('../web/brightwick.wasm',import.meta.url)))
+const frame=(stage=0)=>game.frame([0,0,0,0,1.6,1.27,0,stage],0,1)
+function joints({scene,indices,vertices},id){
+  return Array.from({length:6},(_,joint)=>{
+    const row=32+id*24+joint*4
+    const ids=indices.subarray(scene[row],scene[row]+scene[row+1])
+    assert.ok(ids.length>0)
+    return vertices.slice(Math.min(...ids)*36,(Math.max(...ids)+1)*36)
+  })
+}
+
+game.arrange(2,[])
+let plush
+for(const look of [0,1,2]){
+  const wear=[look,2-look,look,2-look]
+  game.arrange(6,[],wear)
+  const before=frame(8),position=game.position()
+  const dressed=wear.map((_,id)=>joints(before,id))
+  game.arrange(6,[],wear,0,1)
+  const lesson=frame(8)
+  assert.notEqual(lesson.wardrobe,before.wardrobe,'swim changes the renderer wardrobe key')
+  assert.ok(lesson.revision>before.revision)
+  for(const id of [0,1])assert.deepEqual(joints(lesson,id),dressed[id])
+  const swimmers=[2,3].map(id=>joints(lesson,id))
+  plush??=swimmers
+  assert.deepEqual(swimmers,plush,'same plush bodies in every outfit')
+  for(const [id,rig] of swimmers.entries()){
+    for(const [joint,mesh] of rig.entries()){
+      const bytes=new DataView(mesh.buffer,mesh.byteOffset,mesh.byteLength)
+      let bottom=Infinity,top=-Infinity
+      for(let i=0;i<mesh.length;i+=36){
+        const y=bytes.getFloat32(i+4,true)
+        bottom=Math.min(bottom,y)
+        top=Math.max(top,y)
+        if(joint===1)continue
+        assert.equal(mesh[i+35],0,'no knit material')
+        assert.equal(bytes.getUint32(i+32,true),id?0x609bd4:0xf0f8e8,'natural plush colour')
+      }
+      if(joint===1 && id===0)assert.ok(top<.761,'no bucket hat')
+      if(joint>=2){
+        const end=joint<4 ? (id ? .07 : .06) : (id ? 0 : -.1)
+        assert.ok(Math.abs(bottom-end)<.0001,'resting paw or flipper endpoint')
+      }
+    }
+  }
+  assert.deepEqual(swimmers[1][1],dressed[3][1])
+  assert.deepEqual(swimmers[0][1],dressed[2][1].slice(0,swimmers[0][1].length),'original seal face')
+  assert.deepEqual([2,3].map(id=>joints(frame(8),id)),plush,'held swim photo')
+  game.arrange(6,[])
+  const after=frame()
+  assert.equal(after.wardrobe,before.wardrobe)
+  assert.deepEqual(wear.map((_,id)=>joints(after,id)),dressed)
+  assert.deepEqual(game.position(),position)
+}
+console.log('🧸 Swim-only plush joints, adult outfits and wardrobe restoration passed')

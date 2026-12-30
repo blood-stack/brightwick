@@ -50,7 +50,7 @@ export function village(names, pause, portrait, shutter, network) {
   const data=progress(storage,modules)
   const directions=guide(data,pause)
   let game, session, room=0, action, scene, camera, prop, x=0, z=3, lastGrowthSave=0
-  let fitting, dock, sx=1, sy=1, portraits=false
+  let swimming=false, fitting, dock, sx=1, sy=1, portraits=false
   let landmark, rewardTimer, dancing, heldDance, heldScene, ready=false, moving=false, lastWalkSave=0
   const cancel=$('#cancel'), heading=$('#activity-title')
   const status=$('#save-status'), unsaved=$('#unsaved')
@@ -150,7 +150,9 @@ export function village(names, pause, portrait, shutter, network) {
     if(!room)next.unshift(...market.scenery(data.market,prop?.replace))
     const wear=fitting??data.boutique.wear
     const awards=room?0:achievements.mask(data)
-    const style=room===9?variant:room===4 ? (data.camping.trip.site?campX(data.camping.trip)/7:0) : room===2?decorating.finish(data.decorating):Number(!room && dialog.open && dialog.dataset.feature==='fishing')
+    const style=room===6 ? Number(swimming) : room===9 ? variant :
+      room===4 ? (data.camping.trip.site?campX(data.camping.trip)/7:0) :
+      room===2 ? decorating.finish(data.decorating) : Number(!room && dialog.open && dialog.dataset.feature==='fishing')
     const signature=room+JSON.stringify([next,wear,awards,style])
     if (scene===signature) return
     game.arrange(room,next,wear,awards,style)
@@ -307,7 +309,7 @@ export function village(names, pause, portrait, shutter, network) {
     function groupPhoto(view,stage=adventure?8:10,finalePhoto=false){
       close()
       open('photo')
-      heldScene={view,stage,finalePhoto}
+      heldScene={view,stage,finalePhoto,swim:id==='swim'}
     }
     session=feature.open({
       ...adventure,root,state:data[id],bag:data.bag,actor,position:game.position(),save,close,
@@ -513,6 +515,11 @@ export function village(names, pause, portrait, shutter, network) {
       if(dancing) dancing.elapsed+=Math.min(ms,100)
       if(network)adventures.update(!!session||directions.active||!!dancing)
       session?.frame?.(now)
+      const inPool=room===6 && !session?.grouping && Boolean(heldScene?.swim || (session && dialog.dataset.feature==='swim'))
+      if(swimming!==inPool){
+        swimming=inPool
+        arrange()
+      }
       if (session && dialog.dataset.feature==='greenhouse') return
       if (!data.greenhouse.pots.some(pot=>pot?.stage==='grow')) return
       if (greenhouse.advance(data.greenhouse,Math.min(ms,250)) || now-lastGrowthSave>=1000) {
