@@ -147,6 +147,38 @@ async function play(page, name) {
     }
     console.log(name,'walked to all three fronts, entered, left and found each door again')
   }
+  if(features.has('library')){
+    await choose(walker)
+    await door(2)
+    await walk(page,[0,0])
+    await frame()
+    assert.equal(await page.locator('#action strong').textContent(),'Read together')
+    const before=await save()
+    await use('#action')
+    const selected=()=>page.locator('.library-views [aria-pressed=true]').textContent()
+    assert.equal(await selected(),['Room','Room','Above','Snow'][walker])
+    for(const view of ['Room','Fire','Snow','Above']){
+      await tap('.library-views button:text-is("'+view+'")')
+      await frame()
+      assert.equal(await selected(),view)
+      await snap('library-'+view)
+      await checkGL(view)
+    }
+    await key('f')
+    assert.equal(await selected(),'Room')
+    await key('ArrowLeft')
+    assert.equal(await selected(),'Above')
+    await use('#cancel')
+    await frame()
+    assert.deepEqual((await save()).decorating,before.decorating)
+    assert.equal(await page.locator('#action strong').textContent(),'Read together')
+    await key('f')
+    await key('Escape')
+    assert.equal(await dialog.isVisible(),false)
+    await key('g')
+    await page.waitForFunction(()=>brightwick.room===0)
+    console.log(name,'read together, changed views, returned to the rug and left the house')
+  }
   if(features.has('placement')) await require('./placement-chrome.cjs').test({page,name,frame,snap,key,use,save,door})
   if([...features].some(id=>id.startsWith('market'))) await require('./market-chrome.cjs')({page,name,features,use,frame,snap,key,walk,save,dialog,choose})
   if(features.has('playground')) await require('./playground-chrome.cjs')({page,name,use,key,frame,snap,save,walk,dialog,choose,walker})

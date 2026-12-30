@@ -237,7 +237,7 @@ export function open(ctx) {
   // --- rendering -----------------------------------------------------------
   function bagCount(id) {
     const count = bag?.[id]
-    return Number.isSafeInteger(count) && count > 0 ? Math.min(MEAL_LIMIT, count) : 0
+    return Number.isSafeInteger(count) && count > 0 ? count : 0
   }
 
   function available(id) {
@@ -406,7 +406,7 @@ export function open(ctx) {
     state.meals = Math.min(MEAL_LIMIT, state.meals + 1)
     state.streak = thanks ? Math.min(state.meals, state.streak + 1) : 0
     state.bestStreak = Math.max(state.bestStreak, state.streak)
-    bag.meal = Math.min(MEAL_LIMIT, bagCount('meal') + 1)
+    bag.meal = Math.min(Number.MAX_SAFE_INTEGER, bagCount('meal') + 1)
     const key = recipeKey(used)
     const rating = Math.max(best[key] || 0, stars)
     delete best[key]

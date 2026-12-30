@@ -140,10 +140,10 @@ export async function connect(){
             if(!same(reply.save[key],sent[key])){
               // Keep open editors on their original revision until they close.
               if(key==='bag' && reply.rewards>rewards && same(reply.save.bag,
-                {...sent.bag,fish:sent.bag.fish+reply.rewards-rewards})){
+                {...sent.bag,fish:sent.bag.fish+(reply.rewards-rewards)})){
                 const delta=reply.rewards-rewards
-                data.bag.fish=Math.min(9999,data.bag.fish+delta)
-                pending.bag.fish=Math.min(9999,pending.bag.fish+delta)
+                data.bag.fish=Math.min(Number.MAX_SAFE_INTEGER,data.bag.fish+delta)
+                pending.bag.fish=Math.min(Number.MAX_SAFE_INTEGER,pending.bag.fish+delta)
               } else {
                 if(!actionOwned(key) && (busy() || !same(data[key],sent[key]))) continue
                 Object.assign(data[key],structuredClone(reply.save[key]))

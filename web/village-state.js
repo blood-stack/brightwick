@@ -40,7 +40,7 @@ export function progress(storage, modules) {
   const bag = {flower:0,vegetable:0,fish:0,meal:0}
   for (const item of Object.keys(bag)) {
     const count = raw?.bag?.[item]
-    if (Number.isSafeInteger(count) && count > 0) bag[item] = Math.min(9999,count)
+    if (Number.isSafeInteger(count) && count > 0) bag[item] = count
   }
   const place=raw?.place
   const trail=raw?.trail
@@ -107,6 +107,7 @@ export function activityAt(room, x, z, toy=room?null:nearby(x,z)) {
     if (room === 1 && Math.abs(x) <= 3.5 && z < 1.7) return 'greenhouse'
     if (room === 3 && z < 1.9) return 'boutique'
     if (room === 2 && Math.hypot(x+3,z+3) <= 2) return 'cooking'
+    if (room === 2 && Math.hypot(x,z) <= 1.6) return 'library'
     return null
   }
   if(toy) return toy.kind

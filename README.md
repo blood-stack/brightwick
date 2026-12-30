@@ -1,12 +1,14 @@
 # Brightwick
 
-[**Play Brightwick**](https://bloodstack.dev/brightwick/) · A cozy 3D winter village for phones and keyboards · [Try 2.7.0](docs/user/brightwick-2.7.0.md) · [Changelog](CHANGELOG.md#v270)
+[**Play Brightwick**](https://bloodstack.dev/brightwick/) · A cozy 3D winter village for phones and keyboards · [Try 2.8.1](docs/user/world-textures-testing.md) · [Changelog](CHANGELOG.md#v281)
 
 [![The family in Brightwick’s snowy plaza, with three cottages and a fishing pond](assets/courtyard.jpg)](https://bloodstack.dev/brightwick/)
 
 Brightwick is a cozy 3D winter village you play in the browser. Three-year-old Harry Pawter has invited a snowball to the Snow Ball. His big brother Filippe, four, spots a problem. How do you dance without feet? Dad (Kevin) starts planning a path. Mom (Helen) picks out a flower. Filippe heads to the pond to ask an expert.
 
 Tap your name to choose a family member. Walk with the stick or **WASD** and tap the glowing action when you get close. Everyone shares the garden, kitchen and bag, so you can pick a flower as Helen and put it in a vase as Kevin. Take your time. The village stays open at night. Harry and Filippe play their outdoor games during daylight.
+
+Open **Menu → Inventory** or press **I** to see what the family carries. Each number shows how many you have. Try catching a fish as Filippe, then switch to Harry and look for the same stack. Empty squares show spare room. There’s no slot limit.
 
 Open **Menu → What’s New** for things to try. The badge counts updates since your previous opening on this browser. Without a recorded visit, you’ll see three recent highlights. **Earlier versions** holds the rest. Solo, Kevin and Helen each have their own visit history on this device.
 
@@ -34,6 +36,8 @@ The kitchen and tailor shop use [Wood Table 001](https://polyhaven.com/a/wood_ta
 3. **Grow your first Frostbell.** Enter the glass greenhouse on the left. Walk to the pots. Choose a seed, tap an empty pot and tap again to water. Come back in eight seconds of play to pick the bloom.
 4. **Make tea.** Leave with **Exit** or **G**. In the middle cottage, approach the stove. Deselect the snowberry and choose a petal and honey. Tap the pot, then stir as the marker crosses gold. A miss costs no ingredients.
 5. **Find your first star.** Open **Menu → ★** or press **J**. Grow flowers, cook, fish, decorate, pave or play catch. Each activity has three goals, with three more for the village. Collect all 21. Every star lights an ornament on the tree.
+
+**Read together.** Enter the flat-roofed glass house in the middle. Stand on the star rug and tap **Read together** or press **F**. Helen reaches for an atlas while Kevin reads, Harry holds his cocoa and Filippe rests by the fire. Try **Room**, **Fire**, **Snow** and **Above** or cycle with the arrow keys. Tap **×** or press **Esc** to return to your furnished room.
 
 ## Chapter 1 · Join the Snow Ball
 
@@ -142,6 +146,7 @@ The game saves automatically in this browser on this web address. **Menu → Set
 |---|---|---|
 | Recommended quest | N | Tap the gold arrow. Tap again to skip or use › to change goals |
 | Menu | M | Tap ☰ at the top right |
+| Inventory | I | Menu → Inventory |
 | Move | WASD or arrows | Drag the stick |
 | Run at twice walking speed | Hold Shift | Push to the outer edge |
 | Swap walker | C | Tap your name |
@@ -221,7 +226,7 @@ To compare the forest, lake, bed and pool with the same camera and timing, run `
 
 For optional browser checks, make playwright-core available to Node and install Google Chrome. Run `node scripts/chrome.cjs http://127.0.0.1:3002` with your printed port. Append `--measure` to run three two-minute 1440p samples. Keep Chrome visible and in the foreground during measurements.
 
-Run `node scripts/village-chrome.cjs http://127.0.0.1:3002` for all five activities, the camera, fitting room and both wheels in desktop, portrait and landscape Chrome. Use `market market-walk market-all market-saves` for the stall, catalog, placement, interaction and save checks. Append `saves` to test returning to a room, cancelling a restart, a rejected write and two tabs sharing a save in a disposable profile. Append `orbit` for a full turn, combined gestures, camera reset, and solid scenery and manual framing around the tree, roof and indoor wall. Set `NO_MSAA=1` to test the single-sample graphics path. Append `guide` for the quiet HUD, menu, quest tips, skipping and persistence checks. Append `atlas portrait-quality boutique` to check repeated graphics loads and compare all four graphics levels, twelve looks and saved wheel images. Set `SMALL=1` to run at 320 × 568 and 568 × 320. Append `greenhouse` to check planting, watering, harvesting and growth while walking. Set `REDUCED=1` to skip the moving can and drops. Choose one size with `SCREEN=portrait` and one active walker with `WALKER=2` (Filippe). Watered plants grow during play. Hidden tabs pause growth. Screenshots and raw metrics go to the ignored captures/ directory. See the [manual checks](docs/smoke-tests.md), [ABI](docs/contract.md) and [village plan](plans/village-expansion.md).
+Run `node scripts/village-chrome.cjs http://127.0.0.1:3002` for all five activities, the camera, fitting room and both wheels in desktop, portrait and landscape Chrome. Use `market market-walk market-all market-saves` for the stall, catalog, placement, interaction and save checks. Append `library` to walk to the star rug, try all four views and return to the village. Append `saves` to test returning to a room, cancelling a restart, a rejected write and two tabs sharing a save in a disposable profile. Append `orbit` for a full turn, combined gestures, camera reset, and solid scenery and manual framing around the tree, roof and indoor wall. Set `NO_MSAA=1` to test the single-sample graphics path. Append `guide` for the quiet HUD, menu, quest tips, skipping and persistence checks. Append `atlas portrait-quality boutique` to check repeated graphics loads and compare all four graphics levels, twelve looks and saved wheel images. Set `SMALL=1` to run at 320 × 568 and 568 × 320. Append `greenhouse` to check planting, watering, harvesting and growth while walking. Set `REDUCED=1` to skip the moving can and drops. Choose one size with `SCREEN=portrait` and one active walker with `WALKER=2` (Filippe). Watered plants grow during play. Hidden tabs pause growth. Screenshots and raw metrics go to the ignored captures/ directory. See the [manual checks](docs/smoke-tests.md), [ABI](docs/contract.md) and [village plan](plans/village-expansion.md).
 
 The [performance record](docs/performance.md) covers the GTX 1070 trial, frame pacing and the limits of the measurements.
 
@@ -237,13 +242,13 @@ Append `--mobile` to the Chrome check for the touch layouts. This exercises a de
 
 The Vercel project `brightwick-hp` publishes `web/` from `blood-stack/brightwick` on `main`. Run `pnpm refresh-wasm` after changing Blood sources, workspace files or package.json. Commit both files in `deploy/` with the change. The Vercel build verifies the source and module fingerprints before copying the module into the site.
 
-Run `node scripts/prepare.mjs --vercel --dry-run` to verify the release locally and `node tests/preview.mjs` to check for stale releases. After deployment, run `node scripts/verify-live.mjs v2.7.0` for this release. The [release handoff](docs/handoffs/brightwick-2.0.md) covers the acceptance and recovery steps. It compares the bytes served at both public addresses with the tagged files.
+Run `node scripts/prepare.mjs --vercel --dry-run` to verify the release locally and `node tests/preview.mjs` to check for stale releases. After deployment, run `node scripts/verify-live.mjs v2.8.1` for this release. The [release handoff](docs/handoffs/brightwick-2.0.md) covers the acceptance and recovery steps. It compares the bytes served at both public addresses with the tagged files.
 
 To refresh the public images, start the local game, then run `node scripts/social-preview.cjs http://127.0.0.1:3002/` with the printed port. It opens a clean Google Chrome profile, captures the courtyard and greeting and uses a real group portrait for the link preview. Review the three images under `assets/`. The next build copies the card to the site. GitHub’s own social preview is a separate repository setting.
 
 ## Version history
 
-Each verified playable build has a matching browser tab, changelog entry and Git tag. The original is v1.0.0. Use a patch for refinements, a minor for new gameplay and a major for a substantial overhaul. For each minor or major release, refresh this beginner’s guide, merge the tagged build to main and push. Confirm the production deployment matches the tag and check the live build on both [Bloodstack](https://bloodstack.dev/brightwick/) and [Vercel](https://brightwick-hp.vercel.app/).
+Each verified playable build has a matching browser tab, changelog entry and Git tag. The original is v1.0.0. Use a patch for refinements, a minor for new gameplay and a major for a substantial overhaul. Refresh this guide for minor and major releases. For every release, push main and the matching version tag. Confirm the production deployment matches the tag and check the live build on both [Bloodstack](https://bloodstack.dev/brightwick/) and [Vercel](https://brightwick-hp.vercel.app/).
 
 Run `scripts/executable_brightwick-version --changelog` for all versions, newest first. Use `--md` to preview [CHANGELOG.md](CHANGELOG.md) in the terminal. With Python Rich installed, the terminal renders headings and bullets. Piping the output or running without Rich gives Markdown source. Both flags work offline.
 

@@ -1,6 +1,22 @@
 # Brightwick changelog
 
-[Play Brightwick](https://bloodstack.dev/brightwick/) · [What to try in 2.7.0](docs/user/brightwick-2.7.0.md)
+[Play Brightwick](https://bloodstack.dev/brightwick/) · [What to try in 2.8.1](docs/user/world-textures-testing.md)
+
+## v2.8.1
+
+- Explore 16 new surface textures across the village, backyard, forest, camp, Star Lake and Lantern Mine. Look for the stone fire ring and wooden bucket at camp.
+- Open **Menu → Textures** for eight illustrated stops. The glass house and its four reading views keep their original look.
+
+## v2.8.0
+
+- Open **Menu → Inventory** or press **I** to see what the family carries. Each stack shows an icon, name and quantity. Empty squares show room for more.
+- Keep gathering past 9,999 items per stack. Counts carry over when you switch leaders or reload.
+
+## v2.7.1
+
+- The middle house now has a flat snowy roof, glass walls and a lit fireplace.
+- Choose **Read together** on the star rug. Kevin reads, Helen reaches for an atlas, Harry holds cocoa and Filippe rests by the fire.
+- Switch between **Room**, **Fire**, **Snow** and **Above**. Close the scene to return to your furniture and wall finish.
 
 ## v2.7.0
 

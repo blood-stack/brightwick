@@ -173,3 +173,11 @@ checkSurfaces(engine.frame(input,0,1),[27,32])
 engine.arrange(2,[])
 engine.arrange(6,[])
 checkSurfaces(engine.frame(input,0,1),[29,30])
+
+// Shared tree and shop builders must keep the library's original painted backdrop.
+engine.arrange(2,[],0,0,3)
+const reading=engine.frame(input,0,1)
+const backdrop=new Set()
+for(let i=0;i<reading.objects[0];i++)
+  backdrop.add(reading.vertices[reading.indices[reading.scene[0]+i]*36+35])
+assert.ok(!backdrop.has(25) && !backdrop.has(31),'library trees and roof keep their original materials')

@@ -34,6 +34,7 @@ layout(location=2) in vec3 chimney;
 uniform mat4 camera;
 uniform float time, pixels, brightness;
 uniform int lights, flakes;
+uniform bool library;
 out vec4 fog;
 float hash(float n) { return fract(sin(n*73.69+4.8)*4123.57); }
 void main(){
@@ -59,6 +60,8 @@ void main(){
     p = vec3(hash(id),fract(hash(id+117.)-time*(.085+.05*hash(id+82.))),hash(id+61.));
     p *= vec3(26.,9.,26.);
     p.xz += vec2(-13.) + .48*sin(time*.7+id+p.y*.62);
+    // Keep falling snow beyond the cutaway walls.
+    if(library && abs(p.x)<4.8 && abs(p.z)<4.3) p.z-=9.;
     size = .018+.046*hash(id+95.);
     fog = vec4(1.,1.,1.,.48+.4*hash(id+12.));
   }
@@ -83,6 +86,7 @@ void main(){
   const uniform=name=>gl.getUniformLocation(shader,name)
   const camera=uniform('camera'),pixels=uniform('pixels'),time=uniform('time')
   const brightness=uniform('brightness'),flakes=uniform('flakes'),lights=uniform('lights')
+  const library=uniform('library')
   const array=gl.createVertexArray(),buffer=gl.createBuffer()
   gl.bindVertexArray(array)
   gl.bindBuffer(gl.ARRAY_BUFFER,buffer)
@@ -119,6 +123,7 @@ void main(){
       gl.uniform1f(brightness,light)
       gl.uniform1i(lights,n)
       gl.uniform1i(flakes,snow)
+      gl.uniform1i(library,Number(!!data.library))
       gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA)
       gl.drawArraysInstanced(gl.POINTS,0,n+snow+puffs,chimneys)
     },

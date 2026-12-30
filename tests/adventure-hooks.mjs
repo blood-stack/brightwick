@@ -39,7 +39,7 @@ assert.equal(read({...home,room:7,z:30}).place.room,2)
 assert.equal(read({...home,room:6}).place.room,6)
 
 let now=0,saves=0
-const data={swim:{},lake:{},bag:{fish:0}}
+const data={swim:{},lake:{},bag:{fish:9999}}
 const solo=localActions(data,()=>saves++,cards,()=>now)
 assert.ok(solo.send('start',{kind:'swim',leader:3}))
 const id=solo.scene.id
@@ -58,7 +58,7 @@ assert.equal(solo.send('catch',cast),false)
 for(const phase of ['cast','wait','bite','reel'])assert.ok(solo.send('cast',{...cast,phase}))
 assert.ok(solo.send('catch',{...cast,species:0,grams:350}))
 assert.equal(solo.send('catch',{...cast,species:0,grams:350}),false)
-assert.equal(data.bag.fish,1)
+assert.equal(data.bag.fish,10000)
 const scene={id:1,kind:'swim',area:6,floor:0,participants:[1]}
 assert.ok(invitation(scene,0,6,0))
 assert.ok(!invitation(scene,0,6,0,1))

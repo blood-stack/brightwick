@@ -2,7 +2,7 @@
 
 See the [world texture guide](world-textures-testing.md) for the other stops.
 
-Open the [playable texture review](http://127.0.0.1:3021/?textures) on the development PC. On a phone, use the shared Wi-Fi or Tailscale link ending in `/?textures`. Both take you into the village with directions on screen.
+Open the [playable texture guide](https://bloodstack.dev/brightwick/?textures=world) on a computer or phone.
 
 ## Workflow usage
 
@@ -13,7 +13,7 @@ Open the [playable texture review](http://127.0.0.1:3021/?textures) on the devel
 
 If you are already at supper, you can inspect both objects from the recipe screen. Both campsites use the same models.
 
-For a [close-up comparison](http://127.0.0.1:3021/camp.html), switch between **Before** and **After**. Drag to rotate or tap **Night** to light the fire.
+For a [close-up comparison](https://bloodstack.dev/brightwick/camp.html), switch between **Before** and **After**. Drag to rotate or tap **Night** to light the fire.
 
 | Before | After |
 | --- | --- |

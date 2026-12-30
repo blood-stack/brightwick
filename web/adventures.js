@@ -68,7 +68,7 @@ export function localActions(data,save,registry=features,now=()=>performance.now
       }
       if(current?.phase!=='reel'||!registry.lake.apply(data.lake,action))return false
       casts[data.actor]=null
-      data.bag.fish=Math.min(9999,data.bag.fish+1)
+      data.bag.fish=Math.min(Number.MAX_SAFE_INTEGER,data.bag.fish+1)
     }else if(!['strike','lift','trip'].includes(kind)||!registry.mine.apply(data.mine,action))return false
     save()
     return true

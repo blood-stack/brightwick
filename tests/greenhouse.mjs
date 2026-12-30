@@ -358,9 +358,9 @@ for(const state of [paired(0,4),paired(2,3),paired(0,1,'aurora'),paired(0,1,'tur
 }
 const row = paired(0,1)
 row.pots[3] = {stage:'ready',seed:'frostbell'}
-const capped = {flower:9998}
-assert.ok(harvest(restore(row),0,capped))
-assert.equal(capped.flower,9999)
+const stock = {flower:9998}
+assert.ok(harvest(restore(row),0,stock))
+assert.equal(stock.flower,10000)
 assert.equal(restore({pots:row.pots}).pots[0],null)
 
 const cue = harness(paired(0,1),0,{model:(_,id)=>id,reducedMotion:true})

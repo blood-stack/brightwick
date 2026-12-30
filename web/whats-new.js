@@ -1,5 +1,8 @@
 // Newest first. Keep one playable suggestion per changelog entry.
 export const releases=[
+  ['2.8.1','Winter textures','Open Menu → Textures for eight stops. Start with the snowy cobbles, then follow the right path to see the tailor shop’s slate roof.'],
+  ['2.8.0','The family inventory','Pick a flower, then open Menu → Inventory or press I. Switch leaders and check the same stack. The bag grows with you, even past 9,999 items.'],
+  ['2.7.1','Glass house prototype','Enter the middle house and choose Read together on the star rug. Try Fire for a close-up or Snow to see the family through the glass.'],
   ['2.7.0','Backyard splash','Go through the middle cottage’s glass door and choose Swim together. Watch Filippe paddle with his seal tail and spot Harry Pawter’s blue patterned shorts. Reopen What’s New from the Menu anytime.'],
   ['2.6.0','Race to the forest','Walk from the plaza to the pines at the quicker pace from 2.5.1. Hold Shift or push the stick to its rim to run twice as fast as you walk.'],
   ['2.5.1','Follow the forest compass','Take the wide path right of the middle cottage and follow the compass to Star Lake or Lantern Mine. Back home, cheer Harry on at the pool or replay bedtime upstairs.'],
@@ -108,10 +111,10 @@ export function showNews(actor,review){
 function textureGuide(){
   const stops=[
     [6,'#d4ae8a','Village square','Check snowy cobbles, fences, benches, pond rocks and dock planks. Try the Wishing well in Snow Market.'],
-    [5,'#cd8464','Middle cottage','Check pine siding, slate roof edges and brickwork. Step inside for oak floors and timber furniture.'],
-    [11,'#88b874','Backyard','Go through the cottage glass door. Look for grass, garden soil and the wooden pool deck.'],
+    [5,'#cd8464','Tailor shop','Follow the right path for pine siding, slate roof edges and brickwork. Step inside for oak floors.'],
+    [11,'#88b874','Backyard','Go through the glass house’s back door. Look for grass, garden soil and the wooden pool deck.'],
     [9,'#da9265','Family outfits','Zoom in on each walker’s knitwear. At camp, check the woven packs and leather straps.'],
-    [10,'#8ecfe9','Forest trail','Take the gold arrows beside the cottage. Look for pine bark, fir needles, packed snow and frozen ponds.'],
+    [10,'#8ecfe9','Forest trail','Take the gold arrows beside the glass house. Look for pine bark, fir needles, packed snow and frozen ponds.'],
     [8,'#e69850','Campsite','Pitch a tent at either clearing. Inspect the canvas, sleeping bags, bench, stone fire ring and bucket.'],
     [4,'#c48b60','Star Lake','Follow the blue arrows east. Compare the dock planks, seat cushions and snowy shore rocks.'],
     [7,'#9c8aa6','Lantern Mine','Go north past the ponds for rough stone, gravel floors and timber supports.']

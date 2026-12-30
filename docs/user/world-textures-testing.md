@@ -1,13 +1,14 @@
-# Explore the new textures
+# Brightwick 2.8.1 · Winter textures
 
-[Play on the development PC](http://127.0.0.1:3021/?textures=world). On a phone, use the Wi-Fi or Tailscale link in the test channel. The game opens the guide automatically. Close it with **×** or Escape to play. Choose **Menu → Textures** to bring it back. **What’s New** still shows release notes.
+[Play Brightwick](https://bloodstack.dev/brightwick/?textures=world). The game opens the guide automatically. Close it with **×** or Escape to play. Choose **Menu → Textures** to bring it back. **What’s New** still shows release notes.
 
 ![Eight stops in the in-game texture guide](world-textures.png)
 
 ## Workflow usage
 
-1. Start in the square. Compare the snowy cobbles with the pond rocks and dock. Look up at the middle cottage’s pine siding, slate roof edges and brick chimney.
-2. Step inside for oak floors and furniture. Take the glass door to the backyard for grass, garden soil and the pool deck.
+1. Start in the square. Compare the snowy cobbles with the pond rocks and dock. Follow the right path to the tailor shop’s pine siding, slate roof edges and brick chimney.
+2. Step inside for oak floors and furniture. Return to the middle glass house. Take the back door to the backyard for grass, garden soil and the pool deck.
+   Stand on the star rug in the glass house and choose **Read together** to see the original Room, Fire, Snow and Above views.
 3. Try Kevin, Helen, Harry Pawter and Filippe as leader. Zoom in on knitwear and compare the pack fabric and leather straps on the trail.
 4. Choose **Open Camp** in the village guide and pack a meal. Head north between the frozen ponds. At the tall fir, choose either path and pitch the tent. Check the canvas, sleeping bags and [campfire props](camp-textures-testing.md) in daylight and firelight.
 5. From the forest, follow the blue arrows east to Star Lake for dock boards, cushions and rocks. Go north past the ponds for Lantern Mine’s gravel, rough stone and timber.
@@ -22,7 +23,7 @@ Eight illustrated stops show where to look. The 16 maps add surface detail while
 
 ## Sources
 
-The [packing script](../../scripts/world-textures.py) lists the 15 [Poly Haven maps](https://polyhaven.com/license) and [ambientCG Ice 001](https://ambientcg.com/a/Ice001). Both libraries provide these assets under CC0. The campsite models come from the earlier trial.
+The [packing script](../../scripts/world-textures.py) lists the 15 [Poly Haven maps](https://polyhaven.com/license) and [ambientCG Ice 001](https://ambientcg.com/a/Ice001). Both libraries provide these assets under CC0. The [campsite guide](camp-textures-testing.md) lists the two models.
 
 ## Open in viewer
 

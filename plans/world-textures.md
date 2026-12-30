@@ -1,6 +1,6 @@
 # World texture review
 
-Expand the playable review branch across village, forest, campsite, lake, home, yard and mine. Keep the existing palette, characters, lighting, saves and game flow. Use redistributable CC0 sources. Keep the fire ring and bucket from the earlier review. No production release.
+Expand the playable review branch across village, forest, campsite, lake, home, yard and mine. Keep the existing palette, characters, lighting, saves and game flow. Use redistributable CC0 sources. Keep the fire ring and bucket from the earlier review. This trial preceded the [2.8.1 release](brightwick-2.8.1.md).
 
 - [x] Freeze the visible surface, menu and browser expectations.
 - [x] Verify sources and pack repeating maps. Tag the real meshes, including moving clothing and outdoor props.

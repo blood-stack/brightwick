@@ -17,9 +17,11 @@ import {framing} from './framing.js'
 import * as photo from './photo.js'
 import * as emotes from './emotes.js'
 import {respond} from './emote-friends.js'
+import * as library from './library.js'
 import * as cooking from './cooking.js'
 import * as fishing from './fishing.js'
 import * as decorating from './decorating.js'
+import * as inventory from './inventory.js'
 import * as market from './market.js'
 import * as paving from './paving.js'
 import * as achievements from './achievements.js'
@@ -27,15 +29,16 @@ import * as boutique from './boutique.js'
 import * as characters from './characters.js'
 
 export const modules = {...features,camping,campJournal,market,playground,story,greenhouse,cooking,fishing,decorating,paving,characters,boutique,achievements}
+const activityPanels = {story:party,photo,emotes,library,inventory}
 const titles = {
-  swim:'Harry’s first swim',bedtime:'Family bedtime',lake:'Star Lake',mine:'Lantern Mine',
+  inventory:'Inventory',library:'Family library',swim:'Harry’s first swim',bedtime:'Family bedtime',lake:'Star Lake',mine:'Lantern Mine',
   camping:'Family campout',market:'Snow Market',playground:'Winter play',story:'The Snow Ball',photo:'Camera',emotes:'Dance',achievements:'Village stars',boutique:'Snowdrop Tailors',greenhouse:'Winter blooms',cooking:'Hearth kitchen',fishing:'Lily pond',
   decorating:'Furnish',paving:'Lay a path',characters:'Choose a family member'
 }
 const verbs = {
   party:'Start Snow Ball','enter-boutique':'Enter clothing shop',boutique:'Try on outfits',
   'enter-greenhouse':'Enter greenhouse','enter-house':'Enter house',
-  greenhouse:'Tend flowers', cooking:'Cook a meal', fishing:'Go fishing',exit:'Go outside'
+  library:'Read together',greenhouse:'Tend flowers', cooking:'Cook a meal', fishing:'Go fishing',exit:'Go outside'
 }
 
 export function village(names, pause, portrait, shutter, network) {
@@ -146,13 +149,14 @@ export function village(names, pause, portrait, shutter, network) {
 
   function arrange() {
     const id=['paving','greenhouse','decorating'][room]
-    const next=id ? modules[id].scenery(data[id]) : []
+    const reading=room===2 && dialog.open && dialog.dataset.feature==='library'
+    const next=id && !reading ? modules[id].scenery(data[id]) : []
     if(!room)next.unshift(...market.scenery(data.market,prop?.replace))
     const wear=fitting??data.boutique.wear
     const awards=room?0:achievements.mask(data)
     const style=room===6 ? Number(swimming) : room===9 ? variant :
       room===4 ? (data.camping.trip.site?campX(data.camping.trip)/7:0) :
-      room===2 ? decorating.finish(data.decorating) : Number(!room && dialog.open && dialog.dataset.feature==='fishing')
+      reading ? 3 : room===2 ? decorating.finish(data.decorating) : Number(!room && dialog.open && dialog.dataset.feature==='fishing')
     const signature=room+JSON.stringify([next,wear,awards,style])
     if (scene===signature) return
     game.arrange(room,next,wear,awards,style)
@@ -224,7 +228,7 @@ export function village(names, pause, portrait, shutter, network) {
       if(action==='party') action=null
       document.body.append(unsaved)
       dialog.close()
-      if(dialog.dataset.feature==='fishing') arrange()
+      if(['fishing','library'].includes(dialog.dataset.feature)) arrange()
     }
     portraits=false
     announce()
@@ -287,24 +291,24 @@ export function village(names, pause, portrait, shutter, network) {
 
   function open(id,finale=false) {
     if(network && id==='characters') return
-    if((onTrail(room)||area(room)) && !['characters','photo',area(room)].includes(id)
+    if((onTrail(room)||area(room)) && !['characters','photo','inventory',area(room)].includes(id)
       && !(id==='camping' && [4,5].includes(room)))return
     if(room===5 && id==='photo') return
-    const feature=id==='camping'?{open:()=>trip.panel(finale)}:id==='story'?party:id==='photo' ? photo : id==='emotes' ? emotes : modules[id]
+    const feature=id==='camping'?{open:()=>trip.panel(finale)}:activityPanels[id]??modules[id]
     if (!game || session || adventures.waiting || !feature?.open) return
     if(id==='photo') heldDance=dancing
     pause()
     toast.hidden=true
     const adventure=features[id]?finale:null
     dialog.dataset.feature=adventure?.action==='fish'?'fishing':id
-    dialog.classList.toggle('in-world',!!adventure||['greenhouse','boutique','cooking','emotes','fishing','photo','story','playground','camping'].includes(id))
+    dialog.classList.toggle('in-world',!!adventure||['greenhouse','boutique','cooking','library','emotes','fishing','photo','story','playground','camping'].includes(id))
     dialog.classList.toggle('editor',id==='paving'||id==='decorating'||id==='market')
     finishCue(false)
     heading.textContent=id==='paving' && !data.story.done.includes('kevin')?'Tap the snow':titles[id]
     if(dialog.classList.contains('editor')) previewOf=placement(game.model)
     if(id!=='photo') dialog.append(unsaved)
     dialog.showModal()
-    if(id==='fishing') arrange()
+    if(id==='fishing'||id==='library') arrange()
     const actor=data.actor
     function groupPhoto(view,stage=adventure?8:10,finalePhoto=false){
       close()
@@ -402,6 +406,7 @@ export function village(names, pause, portrait, shutter, network) {
   $('#story').onclick=()=>open('story')
   $('#camera').onclick=()=>open('photo')
   $('#emote').onclick=()=>open('emotes')
+  $('#inventory').onclick=()=>open('inventory')
   stars.onclick=()=>open('achievements')
   switcher.onclick=()=>open('characters')
   $('#market').onclick=()=>open('market')
@@ -502,6 +507,7 @@ export function village(names, pause, portrait, shutter, network) {
       else if (e.code==='KeyY') $('#story').click()
       else if (e.code==='KeyV') $('#camera').click()
       else if (e.code==='KeyB') $('#emote').click()
+      else if (e.code==='KeyI') open('inventory')
       else if (e.code==='KeyJ') stars.click()
       else if (e.code==='KeyC') switcher.click()
       else if (e.code==='KeyO' && !room) open('market')

@@ -9,6 +9,8 @@ pub struct Vertex {
 }
 
 pub struct Mesh {
+    // The library diorama reuses outdoor builders with the original painted finishes.
+    painted: bool = false
     pub vertices: Vec<Vertex> = []
     pub indices: Vec<u32> = []
     pub objects: Vec<u32> = []
@@ -197,7 +199,7 @@ fn pine_trunk(mut m: Mesh, close: bool) {
             let y = if foot { 0.0f32 } else if ring == 0 { 1.95f32 } else if root { 0.61f32 } else { 0.24f32 }
             let color: u32 = if ring == 0 { 0x0024334a } else if root { 0x00416898 } else { 0x002a405c }
             let bark = Piece { center: math.Vec3.ZERO, radius: math.Vec3.new(1.0,1.0,1.0),
-                rotation, rgba: color | (25u32 << 24) }
+                rotation, rgba: if m.painted { color } else { color | (25u32 << 24) } }
             emit_vertex(mut m,bark,dir.scale(radius).add(math.Vec3.Y.scale(y)),dir,0.0,0.0)
             if !foot { strip(mut m,base+i.to_u32(),base+((i+1)%steps).to_u32(),steps.to_u32()) }
         }
@@ -207,7 +209,7 @@ fn pine_trunk(mut m: Mesh, close: bool) {
 // The snow rolls over the needles. Separate vertices at the lip keep the two materials sharp.
 fn pine_layer(mut m: Mesh, steps: u64, y: f32, radius: f32, yaw: f32, top: bool) {
     let snow = Piece { center: math.Vec3.new(0.0,y,0.0), radius: math.Vec3.new(radius,1.0,radius),
-        rotation: math.Mat3.from_rotation_y(yaw), rgba: (19u32 << 24) | 0x00fff6f5 }
+        rotation: math.Mat3.from_rotation_y(yaw), rgba: if m.painted { 0x00fff6f5 } else { (19u32 << 24) | 0x00fff6f5 } }
     let fir = Piece { center: snow.center, radius: snow.radius, rotation: snow.rotation, rgba: 0x0fffffff }
     let apex = m.vertices.len().to_u32()
     let height = if top { 2.06f32 } else { 1.41f32 }
