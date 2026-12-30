@@ -1,6 +1,12 @@
 # Brightwick changelog
 
-[Play Brightwick](https://bloodstack.dev/brightwick/) · [What to try in 2.6](docs/user/brightwick-2.6.0.md)
+[Play Brightwick](https://bloodstack.dev/brightwick/) · [What to try in 2.6.1](docs/user/brightwick-2.6.1.md)
+
+## v2.6.1
+
+- Open **Menu → What’s New** to see what to try since your last visit. The first time, browse three recent highlights. Expand **Earlier versions** to see the rest.
+- Take the glass door to the backyard and choose **Swim together**. Filippe now sweeps his tail from side to side and steers with his front flippers. His back stays smooth through each turn.
+- Look for the white dots and striped hems on Harry Pawter’s blue swim shorts. He changes back into his usual outfit after the lesson.
 
 ## v2.6.0
 

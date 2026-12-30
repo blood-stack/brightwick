@@ -30,7 +30,7 @@ const lesson=open(ctx)
 const demo=sample(1200,lesson)
 assert.ok(Math.abs(joint(demo,2,0)[5])<.5,'Filippe should be horizontal in the water during his crawl')
 assert.ok(joint(demo,3,0)[5]>.84,'Harry waits upright in the shallows')
-const reach=[[],[]],paddle=[],kicks=[]
+const sweep=[],tail=[],paddle=[],kicks=[]
 const crawlReach=[0,0]
 let sprayed=0
 for(let t=7000;t<13500;t+=40){
@@ -43,16 +43,21 @@ for(let t=7000;t<13500;t+=40){
     assert.ok(point(joint(f,id,1),0,id===2?.538:.647)[1]>.21,'faces clear the water')
     for(const j of [1,2,3,4,5]){
       const side=j%2?1:-1
-      const anchor=j===1?[0,.44]:j<4?[side*.18,.38]:id===2?[side*.08,.14]:[side*.097,.245]
+      const anchor=j===1?[0,.44]:j<4?[side*.18,.38]:id===2?[side*.055,.055]:[side*.097,.245]
       assert.ok(distance(point(body,...anchor),point(joint(f,id,j),...anchor))<1e-5,'attached joint '+j)
     }
     const tip=j=>point(joint(f,id,j),(j%2?1:-1)*.18,id===2?.06:.07)[1]
     if(id===2){
-      reach[0].push(tip(2))
-      reach[1].push(tip(3))
-      kicks.push(joint(f,id,4)[5]-joint(f,id,5)[5])
+      const yaw=f.actors[8]
+      const lateral=m=>-m[4]*Math.cos(yaw)+m[6]*Math.sin(yaw)
+      const left=joint(f,id,4),right=joint(f,id,5)
+      sweep.push(lateral(body))
+      tail.push((lateral(left)+lateral(right))/2)
+      assert.ok(Math.abs(left[5]-right[5])<.15,'paired tail flex')
+      assert.ok(Math.max(tip(2),tip(3))<.36,'foreflippers steer below the shoulders')
     }else if(t<9500)paddle.push(tip(2))
     else if(t>10300){
+      kicks.push(joint(f,id,4)[5]-joint(f,id,5)[5])
       const yaw=f.actors[14]
       for(const j of [2,3]){
         const paw=joint(f,3,j)
@@ -70,11 +75,11 @@ for(let t=7000;t<13500;t+=40){
     if(f.parts.some(p=>p.matrix[13]>.32))sprayed++
   }
 }
-for(const arm of reach)assert.ok(Math.max(...arm)>.48 && Math.min(...arm)<.13,'flippers recover over water and pull underneath')
-assert.ok(reach[0].some((v,i)=>v>.45 && reach[1][i]<.15),'opposing strokes')
+assert.ok(Math.min(...sweep)<-.1 && Math.max(...sweep)>.1,'pelvis sweeps both ways')
+assert.ok(Math.min(...tail)<-.45 && Math.max(...tail)>.45,'tail amplifies the sweep')
 assert.ok(Math.max(...paddle)<.44 && Math.max(...paddle)-Math.min(...paddle)>.15,'Harry scoops near the surface')
 assert.ok(crawlReach.every(v=>v>.29),'Harry reaches both paws nearly a full arm forward in crawl')
-assert.ok(Math.min(...kicks)<-.3 && Math.max(...kicks)>.3,'flutter kick')
+assert.ok(Math.min(...kicks)<-.3 && Math.max(...kicks)>.3,'Harry keeps his flutter kick')
 assert.ok(sprayed>30,'sustained splashes above water')
 const joined=sample(11320,open(ctx))
 const repeat=sample(11320,lesson)
@@ -85,14 +90,16 @@ assert.deepEqual(sample(7600,quiet).swimWater,sample(8700,quiet).swimWater)
 assert.equal(sample(9300,quiet).parts?.length??0,0)
 assert.equal(sample(15000,lesson).parts?.length??0,0)
 
-const motion=poolMotion({leader:3})
-let previous
-for(let i=0;i<=1500;i++){
-  const f={actors:new Float32Array(16),instances:new Float32Array(32*16),scene:{34:4,26:0}}
-  motion(f,i/100)
-  if(previous)for(let j=16*16;j<28*16;j++){
-    assert.ok(Math.abs(f.instances[j]-previous[j])<.21,'smooth stroke at '+i/100+' s, joint '+(Math.floor(j/16)-16))
+for(const leader of [0,1,2,3]){
+  const motion=poolMotion({leader})
+  let previous
+  for(let i=0;i<=1500;i++){
+    const f={actors:new Float32Array(16),instances:new Float32Array(32*16),scene:{34:4,26:0}}
+    motion(f,i/100)
+    if(previous)for(let j=16*16;j<28*16;j++){
+      assert.ok(Math.abs(f.instances[j]-previous[j])<.21,'smooth stroke at '+i/100+' s, joint '+(Math.floor(j/16)-16))
+    }
+    previous=f.instances
   }
-  previous=f.instances
 }
-console.log('🏊 Crawl, paddle, connected joints, alternating kicks, stroke spray and reduced motion passed')
+console.log('🏊 Crawl, paddle, connected joints, paired tail sweep, stroke spray and reduced motion passed')

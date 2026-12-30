@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Brightwick 2.6.0 · Winter Village</title>
+<title>Brightwick 2.6.1 · Winter Village</title>
 <meta name="description" content="Play a cozy 3D village game in your browser. Grow flowers, cook for family, fish through winter and dance in the snow.">
 <link rel="canonical" href="https://bloodstack.dev/brightwick/">
 <meta property="og:type" content="website">
@@ -63,7 +63,7 @@
       <small><img src="brightwick.svg" alt="Brightwick" width="330" height="96">Snow Ball <strong>0/4</strong></small>
     </button></h1>
     <button id="unpack" popovertarget="pack" popovertargetaction="hide" aria-label="Close menu">×</button>
-    <div class="village-hour"><time id="village-time" aria-label="Village time">9:00 AM</time></div>
+    <div class="village-hour"><time id="village-time" aria-label="Village time">9:00 AM</time><button id="whats-new" aria-haspopup="dialog">What’s New</button></div>
     <div id="rides">
       <button hidden data-child="2">Pick up Filippe</button>
       <button hidden data-child="3">Pick up Harry</button>
@@ -121,6 +121,10 @@
     <button id="start-over" aria-haspopup="dialog">Start over…</button>
   </div>
 </section>
+<dialog id="release-notes" aria-labelledby="news-title">
+  <form method="dialog"><h2 id="news-title">What’s New</h2><button aria-label="Close What’s New" autofocus>×</button></form>
+  <div></div>
+</dialog>
 <dialog id="restart" aria-labelledby="restart-title" aria-describedby="restart-warning">
   <h2 id="restart-title">Start a new village?</h2>
   <p id="restart-warning">This erases your progress, outfits and village edits in this browser. You can’t undo it.</p>

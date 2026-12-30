@@ -31,6 +31,7 @@ for(const look of [0,1,2]){
   for(const [id,rig] of swimmers.entries()){
     for(const [joint,mesh] of rig.entries()){
       const bytes=new DataView(mesh.buffer,mesh.byteOffset,mesh.byteLength)
+      const colours=new Set()
       let bottom=Infinity,top=-Infinity
       for(let i=0;i<mesh.length;i+=36){
         const y=bytes.getFloat32(i+4,true)
@@ -38,11 +39,18 @@ for(const look of [0,1,2]){
         top=Math.max(top,y)
         if(joint===1)continue
         assert.equal(mesh[i+35],0,'no knit material')
-        assert.equal(bytes.getUint32(i+32,true),id?0x609bd4:0xf0f8e8,'natural plush colour')
+        if(!id && !joint)assert.ok(bytes.getFloat32(i+8,true)>=-.19,'smooth seal back without walking rump')
+        const colour=bytes.getUint32(i+32,true)
+        if(!id || joint===2 || joint===3)assert.equal(colour,id?0x609bd4:0xf0f8e8,'natural plush colour')
+        else colours.add(colour)
+      }
+      if(colours.size){
+        assert.ok(colours.has(0x609bd4),'bear fur')
+        assert.ok(colours.has(0xe99534) && colours.has(0xffffff),'blue shorts with white pattern on seat and both legs')
       }
       if(joint===1 && id===0)assert.ok(top<.761,'no bucket hat')
       if(joint>=2){
-        const end=joint<4 ? (id ? .07 : .06) : (id ? 0 : -.1)
+        const end=joint<4 ? (id ? .07 : .06) : (id ? 0 : -.215)
         assert.ok(Math.abs(bottom-end)<.0001,'resting paw or flipper endpoint')
       }
     }

@@ -55,6 +55,8 @@ Readers validate each module separately. Only the writer merges unknown JSON obj
 
 For incompatible changes to identifiers, item types, rolling history or array order, increase the feature version returned by its default restore, the layout number for incompatible placement or the document version for a new envelope. Older compatible readers keep unsupported formats read-only. A second tab cannot overwrite a later save.
 
+What’s New records only the last opened release after the first rendered frame. The browser keys are `brightwick:last-opened:solo`, `brightwick:last-opened:0` for Kevin and `brightwick:last-opened:1` for Helen. They are independent of the village save and the relay. On the same release, the menu shows the latest tip. For an older recorded release, show every newer tip. Missing or unrecognized history shows the latest three highlights. A newer marker is preserved when an older client opens. Blocked storage does not prevent play.
+
 ## Village light
 
 The render clock starts at 9 AM and loops through 24 hours over 300 seconds of visible play. The menu displays quarter-hours. Camera mode holds the clock and offers independent presets. The current light never gates gameplay. The optional `daySeconds` field accepts finite values in [0, 300) and travels only with a changed gameplay checkpoint. A sky change alone cannot take over a different tab’s save.

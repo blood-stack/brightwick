@@ -28,7 +28,7 @@ const clamp=t=>Math.min(1,Math.max(0,t))
 const cues=[
   'Kevin counts out a beat. Filippe shows Harry how to paddle.',
   'Helen calls, “Watch Filippe’s flippers, Harry!”',
-  'Filippe shows Harry the front crawl. Harry stays in the shallows.',
+  'Filippe sweeps his tail and paired hind flippers to swim. Harry stays in the shallows.',
   '“Just my toes first,” says Harry. Filippe shows him a stroke.'
 ]
 

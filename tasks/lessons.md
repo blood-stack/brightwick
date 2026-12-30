@@ -32,3 +32,4 @@
 - Check the rendered view before and after an action. A correct caption can still describe a hidden face, and a restored trip can briefly show a hint from another room.
 - To simulate stale multiplayer state, replay the previous poll response. Holding a fetch while another browser acts can trigger the connection timeout and test a disconnect instead.
 - After changing speed, measure travel by distance and test cornering, followers and swept snow pickups. Refresh the deployed module before testing since the decorating check loads it directly.
+- Compare a swim mesh with the walking mesh in the actual horizontal pose. A seated shape can become a bump on the back, even when the standing silhouette looks right. Check tail motion separately from a human kick.

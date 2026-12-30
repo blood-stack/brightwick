@@ -71,17 +71,19 @@ function swimmer(id,t,leader,pose,reaction=0){
   const bearing=Math.atan2(1.85*Math.sin(a),-.47*Math.cos(a))
   const yaw=mix(look+demo*show,bearing,ease((t-6.12)/.82))*(1-ease((t-13.7)/1.3))
   const pitch=mix(.16,mix(1.04,1.43,crawl),swimming)
-  const roll=.31*Math.cos(cycle)*swimming*crawl
+  // The hips lead the paired flippers through each change of direction.
+  const sway=seal?.17*swimming*Math.sin(cycle):0
+  const roll=(seal?.09:.31)*Math.cos(cycle)*swimming*crawl
   const bob=.018*Math.sin(t*4+id)+.022*swimming*Math.cos(2*cycle)
   const shoulders=[p.x,water+.109+bob,p.z]
-  const body=axes(yaw,pitch,0,roll)
+  const body=axes(yaw+sway,pitch,0,roll)
   const tips=[]
   if(pose){
     const {actors,instances:m,scene}=pose, base=(scene[34]+id*6)*16
     actors.set([p.x,p.z,yaw,0],id*4)
     joint(m,base,shoulders,body,0,.38)
     // The head floats high. Harry checks the deck before setting off.
-    const breathe=swimming*crawl*Math.max(0,Math.cos(cycle))**3
+    const breathe=seal?0:swimming*crawl*Math.max(0,Math.cos(cycle))**3
     const face=yaw+.43*breathe-.13*side*(1-swimming)-.22*turn
     const nod=.32*(reaction-turn)
     joint(m,base+16,offset(shoulders,body,0,.06),axes(face,-.16-.24*breathe-.28*glance+nod,.18*turn),0,.44)
@@ -104,13 +106,17 @@ function swimmer(id,t,leader,pose,reaction=0){
     // Harry tucks each paw in line with his shoulder on entry, then sweeps wide.
     const tuck=seal?0:swimming*crawl*Math.max(0,Math.cos(phase))
     const spread=.43+.23*swimming+.12*Math.cos(phase)-.5*tuck
-    const arm=axes(yaw,angle,sign*spread)
+    const arm=seal
+      ?axes(yaw,mix(-.48,1.17+.14*Math.sin(phase),swimming),sign*(.43+.36*swimming))
+      :axes(yaw,angle,sign*spread)
     tips.push(offset(shoulder,arm,0,seal?-.32:-.31))
-    const hx=sign*(seal?.08:.097),hy=seal?.14:.245
+    const hx=sign*(seal?.055:.097),hy=seal?.055:.245
     const hip=offset(shoulders,body,hx,hy-.38)
     const beat=sign*Math.sin(2*cycle+.38)
-    const leg=axes(yaw,pitch+swimming*(.08+.53*beat),sign*.17)
-    tips.push(offset(hip,leg,0,seal?-.24:-.245))
+    const leg=seal
+      ?axes(yaw+.62*swimming*Math.sin(cycle-.65),pitch+.19*swimming*Math.cos(2*cycle),sign*.17)
+      :axes(yaw,pitch+swimming*(.08+.53*beat),sign*.17)
+    tips.push(offset(hip,leg,0,seal?-.27:-.245))
     if(pose){
       const base=(pose.scene[34]+id*6+Number(right))*16
       joint(pose.instances,base+32,shoulder,arm,ax,.38)

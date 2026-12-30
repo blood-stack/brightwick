@@ -1,12 +1,14 @@
 # Brightwick
 
-[**Play Brightwick**](https://bloodstack.dev/brightwick/) · A cozy 3D winter village for phones and keyboards · [Try 2.6](docs/user/brightwick-2.6.0.md) · [Changelog](CHANGELOG.md#v260)
+[**Play Brightwick**](https://bloodstack.dev/brightwick/) · A cozy 3D winter village for phones and keyboards · [Try 2.6.1](docs/user/brightwick-2.6.1.md) · [Changelog](CHANGELOG.md#v261)
 
 [![The family in Brightwick’s snowy plaza, with three cottages and a fishing pond](assets/courtyard.jpg)](https://bloodstack.dev/brightwick/)
 
 Three-year-old Harry Pawter has invited a snowball to the Snow Ball. His big brother Filippe, four, spots a problem. How do you dance without feet? Dad (Kevin) starts planning a path. Mom (Helen) picks out a flower. Filippe heads to the pond to ask an expert.
 
 Tap your name to choose a family member. Walk with the stick or **WASD** and tap the glowing action when you get close. Everyone shares the garden, kitchen and bag, so you can pick a flower as Helen and put it in a vase as Kevin. Take your time. The village stays open at night. Harry and Filippe play their outdoor games during daylight.
+
+Open **Menu → What’s New** for things to try. The badge counts updates since your previous opening on this browser. Without a recorded visit, you’ll see three recent highlights. **Earlier versions** holds the rest. Solo, Kevin and Helen each have their own visit history on this device.
 
 For a piggyback ride, walk close to either boy outdoors as Kevin or Helen. Open **Menu** and choose **Pick up Filippe** or **Pick up Harry**. Filippe peeks out of a blue fish bag and Harry rides in a black-and-gold paw bag. Switch parents to carry both at once. Use the same menu to put a boy down, or choose him to lead. Rides end when you enter a building, reset the walk or reload.
 
@@ -47,7 +49,7 @@ Head to the middle cottage or start a camping trip. Walk up to a doorway, then t
 
 | Where to go | What to try |
 |---|---|
-| Glass door at the back of the cottage | Filippe demonstrates the front crawl. Tap **Cheer Harry on** or press **F**. Harry grins if you catch his eye or nods if he’s already paddling. He learns the crawl even if you just watch. After the 15-second lap, take a family photo or try again. |
+| Glass door at the back of the cottage | Filippe sweeps his tail to swim. Watch Harry’s blue polka-dot shorts as he kicks. Tap **Cheer Harry on** or press **F**. Harry grins if you catch his eye or nods if he’s already paddling. He learns the crawl even if you just watch. After the 15-second lap, take a family photo or try again. |
 | Stairs beside the glass door | Choose **Tuck in** at the foot of the big bed. Kevin dims the lamp, Helen lifts the quilt and Harry snuggles up to Filippe. A second player upstairs can choose **Join bedtime**. The scene lasts ten seconds. Wake up upstairs with the village and camp clocks unchanged. |
 | Blue star sign on the right at camp | At Star Lake, cast from the dock and the reeds. Each bank has three fish. The lake has its own records and catches go into your bag. Sit under the lights for a portrait. |
 | North of the tall forest fir | At Lantern Mine, strike a rock to reveal its seam and again to collect ore. Two copper unlock the silver floor. Two silver unlock crystal. Use the lift to change floors. |
@@ -235,7 +237,7 @@ Append `--mobile` to the Chrome check for the touch layouts. This exercises a de
 
 The Vercel project `brightwick-hp` publishes `web/` from `blood-stack/brightwick` on `main`. Run `pnpm refresh-wasm` after changing Blood sources, workspace files or package.json. Commit both files in `deploy/` with the change. The Vercel build verifies the source and module fingerprints before copying the module into the site.
 
-Run `node scripts/prepare.mjs --vercel --dry-run` to verify the release locally and `node tests/preview.mjs` to check for stale releases. After deployment, run `node scripts/verify-live.mjs v2.6.0` for this release. The [release handoff](docs/handoffs/brightwick-2.0.md) covers the acceptance and recovery steps. It compares the bytes served at both public addresses with the tagged files.
+Run `node scripts/prepare.mjs --vercel --dry-run` to verify the release locally and `node tests/preview.mjs` to check for stale releases. After deployment, run `node scripts/verify-live.mjs v2.6.1` for this release. The [release handoff](docs/handoffs/brightwick-2.0.md) covers the acceptance and recovery steps. It compares the bytes served at both public addresses with the tagged files.
 
 To refresh the public images, start the local game, then run `node scripts/social-preview.cjs http://127.0.0.1:3002/` with the printed port. It opens a clean Google Chrome profile, captures the courtyard and greeting and uses a real group portrait for the link preview. Review the three images under `assets/`. The next build copies the card to the site. GitHub’s own social preview is a separate repository setting.
 
@@ -245,7 +247,7 @@ Each verified playable build has a matching browser tab, changelog entry and Git
 
 Run `scripts/executable_brightwick-version --changelog` for all versions, newest first. Use `--md` to preview [CHANGELOG.md](CHANGELOG.md) in the terminal. With Python Rich installed, the terminal renders headings and bullets. Piping the output or running without Rich gives Markdown source. Both flags work offline.
 
-For each version bump, prepend a `## vX.Y.Z` heading and a bullet per change in the same commit. Keep previous versions. The watcher falls back to courtyard trial notes or a Git summary while a new entry is pending.
+For each version bump, prepend a `## vX.Y.Z` heading and a bullet per change in the same commit. Keep previous versions. Add one short activity per version to the top of the release list in `web/whats-new.js` and update the browser title. Run `node tests/whats-new.mjs` to check the order and visit history. The watcher falls back to courtyard trial notes or a Git summary while a new entry is pending.
 
 ## Daily Use of the Optional Linux Service
 

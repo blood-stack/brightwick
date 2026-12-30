@@ -1,3 +1,4 @@
+import {showNews} from './whats-new.js'
 import {connect} from './multiplayer.js'
 import {thoughtUI} from './thoughts.js'
 import {greeting as familyGreeting} from './characters.js'
@@ -38,6 +39,8 @@ const talk = $('#talk'), greeting = $('#greeting')
 const names = ['Kevin', 'Helen', 'Filippe', 'Harry']
 const shot=shutter(canvas)
 const network=await connect()
+const news=$('#release-notes')
+let newsReady=false
 const world = village(names,clear,(id,target,angle)=>gpu.portrait(id,target,angle),shot,network)
 let sceneTime=0
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
@@ -211,7 +214,7 @@ recenter.onclick=()=>{
 }
 $('#reset').onclick=()=>{ clear(); outsideCamera=undefined; camera=cameraZoom(); if(game) try {world.reset()} catch(error){recover(error)} }
 addEventListener('keydown',e=>{
-  if(restart.open) return
+  if(restart.open || news.open) return
   if(world.photo && (e.ctrlKey || e.metaKey) && !e.altKey && ['KeyC','KeyS'].includes(e.code)) {
     world.key(e)
     return
@@ -398,6 +401,10 @@ function loop(now) {
     }
     network?.draw(data)
     const stats=gpu.draw(data,sceneTime,level,canScale && adapt.probeGPU)
+    if(!newsReady){
+      showNews(network?.actor)
+      newsReady=true
+    }
     shot.finish(data.photo)
     gpuMs=stats.gpuMs
     graphics.sample(ms,level)
