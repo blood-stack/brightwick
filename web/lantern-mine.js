@@ -1,8 +1,192 @@
-// Inactive until this adventure supplies its room and activity.
-export const enabled=false
-export const restore=()=>({version:1})
-export const apply=()=>false
-export const nearby=()=>null
-export const target=()=>null
-export const open=()=>({})
-export const unlocked=()=>false
+import {frameActivity,modelAt} from './scene.js'
+
+export const enabled=true
+const ores=['Copper','Silver','Crystal']
+const seams=[[-4,-3],[4,-3],[-4,2],[4,2]]
+const validFloor=n=>[0,1,2].includes(n)
+const validTrip=id=>Number.isSafeInteger(id)&&id>0 ||
+  typeof id==='string' && /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(id)
+
+export function unlocked(state,floor){
+  return floor===0 || (validFloor(floor) && state.totals.slice(0,floor).every(n=>n>=2))
+}
+
+export function restore(raw){
+  const state={version:1,tripId:null,totals:[0,0,0],stages:Array(12).fill(0)}
+  if(raw?.version!==1)return state
+  if(validTrip(raw.tripId))state.tripId=raw.tripId
+  for(let floor=0;floor<3 && unlocked(state,floor);floor++){
+    const n=raw.totals?.[floor]
+    if(Number.isSafeInteger(n)&&n>=0)state.totals[floor]=n
+    if(!state.tripId)continue
+    for(let i=floor*4;i<floor*4+4;i++){
+      const stage=raw.stages?.[i]
+      if(stage===1||stage===2)state.stages[i]=stage
+    }
+  }
+  return state
+}
+
+export function apply(state,{kind,tripId,floor,seam,stage,to,leader}){
+  if(!validTrip(tripId))return false
+  if(kind==='trip'){
+    if(state.tripId===tripId)return false
+    state.tripId=tripId
+    state.stages.fill(0)
+    return true
+  }
+  if(state.tripId!==tripId || !unlocked(state,floor))return false
+  if(kind==='lift')return floor!==to && unlocked(state,to)
+  const i=4*floor+seam
+  if(kind!=='strike'||![0,1,2,3].includes(leader)||![0,1,2,3].includes(seam)||
+     ![0,1].includes(stage)||state.stages[i]!==stage||state.totals[floor]===Number.MAX_SAFE_INTEGER)return false
+  state.stages[i]++
+  if(stage===1)state.totals[floor]++
+  return true
+}
+
+export function target(x,z,floor){
+  if(!validFloor(floor))return null
+  const i=seams.findIndex(([a,b])=>Math.hypot(x-a,z-b)<=2.35)
+  return i<0?null:i
+}
+
+export function nearby(x,z,floor){
+  if(target(x,z,floor)!==null)return 'strike'
+  return validFloor(floor)&&Math.hypot(x,z+5.5)<=2.25?'lift':null
+}
+
+// Copy the outcrop once per floor, like the playground snowball. Rebase the
+// vertices so all four sockets share one mesh without changing scene groups.
+const models=[]
+function sample({indices,vertices,scene,objects},id){
+  const ids=indices.slice(scene[0]+(objects[id-1]??0),scene[0]+objects[id])
+  const first=Math.min(...ids)
+  const bytes=vertices.slice(first*36,(Math.max(...ids)+1)*36)
+  const floats=new Float32Array(bytes.buffer)
+  for(let i=2;i<floats.length;i+=9)floats[i]+=10.5
+  return {vertices:bytes,indices:ids.map(i=>i-first)}
+}
+
+export function draw(frame,{state,variant}){
+  const [rock,vein,light]=models[variant]??=[0,1,2,3].map(i=>sample(frame,i))
+  const parts=frame.parts??=[]
+  seams.forEach(([x,z],i)=>{
+    const stage=state.stages[variant*4+i]
+    if(stage!==2)parts.push(modelAt(rock,x,0,z))
+    if(stage===1)parts.push(modelAt(vein,x,0,z))
+  })
+  ores.forEach((_,i)=>{
+    if(unlocked(state,i))parts.push(modelAt(light,(i-1)*.7,2.14,-5.1))
+  })
+}
+
+const jobs=['Kevin braces the rock','Helen lights the seam','Filippe rinses the ore','Harry Pawter finds a hollow spot']
+const names=['Kevin','Helen','Filippe','Harry Pawter']
+const heights=[1,.94,.38,.38]
+const poses=[1.25,1.8,1.35,.92]
+
+function crew(frame,ctx,impact,water){
+  const {leader,variant,target}=ctx
+  const [x,z]=seams[target]
+  const [,,lamp,hammer]=models[variant]
+  const {actors,instances,scene,parts}=frame
+  const sides=[-1.34,1.22,1.58,-1.62]
+  for(let id=0;id<4;id++){
+    const lead=id===leader, adult=id<2
+    const dx=lead?-.72:sides[id], a=x+dx, b=z+(lead?-.65:adult?-.67:.42)
+    const yaw=lead?.81:-Math.sign(dx)*.98
+    const c=Math.cos(yaw),s=Math.sin(yaw)
+    actors.set([a,b,yaw,0],4*id)
+    const shadow=(scene[26]+id)*16
+    instances[shadow+12]=a
+    instances[shadow+14]=b
+    const height=heights[id]
+    for(let joint=0;joint<6;joint++){
+      const arm=joint===2||joint===3
+      const angle=arm?(poses[id]+(lead?(.62-poses[id])*impact:0)):0
+      const u=Math.cos(angle),v=Math.sin(angle),pivot=arm?height:0
+      instances.set([c,0,-s,0, -s*v,u,-c*v,0, s*u,v,c*u,0,
+        a+s*v*pivot,(1-u)*pivot,b+c*v*pivot,1],(scene[34]+id*6+joint)*16)
+    }
+    const reach=adult?.46:.34
+    if(id===1)parts.push(modelAt(lamp,a+s*reach,1.24,b+c*reach,.84))
+    if(id===2)parts.push(modelAt(water,a+s*reach,.55,b+c*reach,1.4))
+    if(lead)parts.push(modelAt(hammer,x-.4,adult?1.04:.61,z-.36,1.05,-.74,-.18-impact*(adult?1.76:1.23)))
+  }
+}
+
+export function open(ctx){
+  const {root,state,variant,leader,target:seam}=ctx
+  const lift=ctx.action==='lift',i=4*variant+seam
+  const water=lift?null:ctx.model('garden',1)
+  root.style.cssText='position:absolute;bottom:max(12px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(94vw,470px);box-sizing:border-box;background:#fff5dc;color:#513324;padding:10px;border:2px solid #865233;border-radius:18px;text-align:center;font:600 15px/1.35 system-ui'
+  const line=document.createElement('div')
+  line.setAttribute('aria-live','polite')
+  root.append(line)
+  if(!lift){
+    const team=document.createElement('div')
+    team.style.cssText='font-size:13px;font-weight:500'
+    team.textContent=jobs.filter((_,id)=>id!==leader).join(' · ')
+    root.append(team)
+  }
+  let pending=false,notice='',start=-Infinity,shown,displayedStage
+  const buttons=(lift?ores:[ores[variant]]).map((ore,to)=>{
+    const button=document.createElement('button')
+    button.style.cssText='min-height:44px;margin:6px 2px 0;padding:5px 10px'
+    button.onclick=async()=>{
+      if(pending||button.disabled)return
+      pending=true
+      const stage=displayedStage
+      start=ctx.elapsed()
+      notice=lift?'Calling the lift…':jobs[leader]+'…'
+      refresh()
+      const ok=await ctx.send(ctx.action,lift?{to}:{seam,stage})
+      pending=false
+      notice=!ok?'The mine changed. Check again.':lift?'':stage===0?'Vein revealed!':'+1 '+ore
+      refresh()
+    }
+    root.append(button)
+    return button
+  })
+  function refresh(){
+    const key=[...state.totals,state.stages[i],pending,notice].join('/')
+    if(shown===key)return
+    shown=key
+    if(lift){
+      const next=ores.findIndex((_,j)=>!unlocked(state,j))
+      const hint=next<0?'All lanterns lit':(2-state.totals[next-1])+' more '+ores[next-1]+' for '+ores[next]
+      line.textContent=ores.map((name,j)=>name+' '+state.totals[j]).join(' · ')+' — '+(notice||hint)
+      buttons.forEach((button,j)=>{
+        button.disabled=pending||j===variant||!unlocked(state,j)
+        button.textContent=(j===variant?'Here · ':unlocked(state,j)?(j>variant?'↓ ':'↑ '):'')+ores[j]
+      })
+    }else{
+      const stage=state.stages[i]
+      displayedStage=stage
+      if(stage===2&&notice==='Vein revealed!')notice=''
+      const status=['Whole rock','Open vein','Empty socket'][stage]
+      line.textContent=ores[variant]+' · '+status+' · '+(notice||(stage===2?'Try another seam':jobs[leader]))
+      buttons[0].disabled=pending||stage===2
+      buttons[0].textContent=stage===2?'Collected':names[leader]+(stage?' · Break ore':' · Strike')
+    }
+  }
+  refresh()
+  return {
+    frame:refresh,
+    key(e){
+      if(lift||e.repeat||!['KeyF','Enter','Space'].includes(e.code)||e.target.closest('button'))return false
+      buttons[0].click()
+      return true
+    },
+    view(frame,w,h){
+      const [x,z]=lift?[0,-5.5]:seams[seam]
+      frameActivity(frame.camera,w,h,[x,lift?1.35:.82,z],lift?[5,3.7]:[4.9,2.9],
+        {tilt:lift?.34:.49,top:60,bottom:root.offsetHeight+30})
+      if(lift)return
+      const t=ctx.elapsed()-start
+      const impact=ctx.reducedMotion||t>=450?0:Math.sin(Math.PI*t/450)
+      crew(frame,ctx,impact,water)
+    }
+  }
+}
