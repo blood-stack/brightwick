@@ -1,6 +1,10 @@
 # Brightwick changelog
 
-[Play Brightwick](https://bloodstack.dev/brightwick/) · [What to try in 2.5.1](docs/user/brightwick-2.5.1.md)
+[Play Brightwick](https://bloodstack.dev/brightwick/) · [What to try in 2.6](docs/user/brightwick-2.6.0.md)
+
+## v2.6.0
+
+- Try the faster pace introduced in 2.5.1. Walk at 5.2 units per second and hold **Shift** or push the stick to its rim for 10.4. Release **Shift** to slow down. This release keeps the same speeds and adds no other gameplay changes.
 
 ## v2.5.1
 

@@ -1,6 +1,6 @@
 # Brightwick
 
-[**Play Brightwick**](https://bloodstack.dev/brightwick/) · A cozy 3D winter village for phones and keyboards · [Try 2.5.1](docs/user/brightwick-2.5.1.md) · [Changelog](CHANGELOG.md#v251)
+[**Play Brightwick**](https://bloodstack.dev/brightwick/) · A cozy 3D winter village for phones and keyboards · [Try 2.6](docs/user/brightwick-2.6.0.md) · [Changelog](CHANGELOG.md#v260)
 
 [![The family in Brightwick’s snowy plaza, with three cottages and a fishing pond](assets/courtyard.jpg)](https://bloodstack.dev/brightwick/)
 
@@ -27,7 +27,7 @@ The kitchen and tailor shop use [Wood Table 001](https://polyhaven.com/a/wood_ta
 
 ## Your first five minutes
 
-1. **Pick a family member.** Tap your name or press **C**. Drag the stick or use **WASD** to walk. Push the stick to its rim or hold **Shift** to run twice as fast.
+1. **Pick a family member.** Tap your name or press **C**. Drag the stick or use **WASD** to walk. Push the stick to its rim or hold **Shift** to run twice as fast. Ease the stick back or release **Shift** for a slower approach to a doorway.
 2. **Follow the compass.** The arrow turns with your camera. Tap it or press **N** for a quick look. Walk to skip. A heart means you’ve arrived. Try the glowing button. For Kevin’s first stone, choose **Menu → Paths**, tap the snow and choose **Done**.
 3. **Grow your first Frostbell.** Enter the glass greenhouse on the left. Walk to the pots. Choose a seed, tap an empty pot and tap again to water. Come back in eight seconds of play to pick the bloom.
 4. **Make tea.** Leave with **Exit** or **G**. In the middle cottage, approach the stove. Deselect the snowberry and choose a petal and honey. Tap the pot, then stir as the marker crosses gold. A miss costs no ingredients.
@@ -235,7 +235,7 @@ Append `--mobile` to the Chrome check for the touch layouts. This exercises a de
 
 The Vercel project `brightwick-hp` publishes `web/` from `blood-stack/brightwick` on `main`. Run `pnpm refresh-wasm` after changing Blood sources, workspace files or package.json. Commit both files in `deploy/` with the change. The Vercel build verifies the source and module fingerprints before copying the module into the site.
 
-Run `node scripts/prepare.mjs --vercel --dry-run` to verify the release locally and `node tests/preview.mjs` to check for stale releases. After deployment, run `node scripts/verify-live.mjs v2.5.1` for this release. The [release handoff](docs/handoffs/brightwick-2.0.md) covers the acceptance and recovery steps. It compares the bytes served at both public addresses with the tagged files.
+Run `node scripts/prepare.mjs --vercel --dry-run` to verify the release locally and `node tests/preview.mjs` to check for stale releases. After deployment, run `node scripts/verify-live.mjs v2.6.0` for this release. The [release handoff](docs/handoffs/brightwick-2.0.md) covers the acceptance and recovery steps. It compares the bytes served at both public addresses with the tagged files.
 
 To refresh the public images, start the local game, then run `node scripts/social-preview.cjs http://127.0.0.1:3002/` with the printed port. It opens a clean Google Chrome profile, captures the courtyard and greeting and uses a real group portrait for the link preview. Review the three images under `assets/`. The next build copies the card to the site. GitHub’s own social preview is a separate repository setting.
 
