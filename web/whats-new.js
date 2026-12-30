@@ -71,7 +71,7 @@ export function notes(recent,count){
     (end<releases.length?`<details><summary>Earlier versions (${releases.length-end})</summary>${entries(releases.slice(end))}</details>`:'')
 }
 
-export function showNews(actor){
+export function showNews(actor,review){
   const {recent,count}=visit(actor)
   const menu=document.querySelector('#menu'),button=document.querySelector('#whats-new')
   const dialog=document.querySelector('#release-notes')
@@ -83,10 +83,34 @@ export function showNews(actor){
       menu.setAttribute('aria-label','Open menu')
     },{once:true})
   }
-  button.onclick=()=>{
-    dialog.querySelector('div').innerHTML=notes(recent,count)
+  const content=dialog.querySelector('div')
+  function open(launch){
+    content.innerHTML=launch?'':notes(recent,count)
+    if(review){
+      const camp=document.querySelector('#camp')
+      content.insertAdjacentHTML('afterbegin',`<article class="camp-review">
+        <h3>New at the campsite</h3>
+        <p>Red marks the <strong>stone fire ring</strong> and <strong>wooden bucket</strong> beside the bench.</p>
+        <p>Pack a meal in <strong>Camp</strong>. Walk north between the frozen ponds. At the tall fir, turn left for <strong>Lantern Hollow</strong> or right for <strong>Starlight Ridge</strong>. Tap <strong>Pitch</strong> or press <strong>F</strong>.</p>
+        <p>Already camping? Return to your tent. Toggle the glow in <strong>Menu → What’s New</strong>.</p>
+        <footer><button id="review-glow" aria-pressed="${review.glow}">Red glow</button>
+        ${camp.hidden || camp.disabled?'':'<button id="review-camp">Open Camp</button>'}</footer>
+      </article>`)
+      const toggle=dialog.querySelector('#review-glow')
+      toggle.onclick=()=>{
+        review.glow=!review.glow
+        toggle.setAttribute('aria-pressed',String(review.glow))
+      }
+      const go=dialog.querySelector('#review-camp')
+      if(go) go.onclick=()=>{
+        dialog.close()
+        camp.click()
+      }
+    }
     dialog.showModal()
     dialog.scrollTop=0
   }
+  button.onclick=()=>open(false)
   dialog.onclose=()=>menu.focus()
+  if(review) open(true)
 }

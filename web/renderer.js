@@ -105,7 +105,7 @@ uniform sampler2DShadow depthMap;
 uniform float time;
 uniform int quality;
 uniform int room;
-uniform float campFire;
+uniform float campFire, reviewSite;
 uniform vec3 eyeDir;
 out vec4 color;
 
@@ -269,6 +269,18 @@ void main() {
     float warmth = 1./(1.+dot(fromLamp,fromLamp)*.4);
     rgb *= room==3 ? vec3(1.07,1.,.98) : (room==2 || room==7) ? vec3(1.08,1.,.93)+vec3(.35,.16,.04)*warmth : vec3(.99,1.045,.985);
   }
+  if(reviewSite!=0.) {
+    vec2 p=world.xz-vec2(reviewSite,-6.);
+    if(tile==24) {
+      float edge=smoothstep(.015,.28,lighting.y);
+      rgb=mix(rgb,vec3(1.6,.015,.025),.18+.72*edge);
+    } else if(world.y<.06) {
+      float ring=abs(length(p)-.64);
+      float bucket=abs(length(p-vec2(.89,.22))-.2);
+      float d=min(ring,bucket);
+      rgb=mix(rgb,vec3(1.5,.01,.015),.9*exp(-55.*d*d));
+    }
+  }
   // Compress bright snow without losing the warm window colors.
   rgb = min(rgb,vec3(.82)) + .18*(1.-exp(-max(vec3(0.),rgb-.82)*5.));
   color = vec4(mix(rgb,haze,mist),1.);
@@ -370,6 +382,7 @@ export function renderer(gl, data, profile = false) {
   const quality = gl.getUniformLocation(main, 'quality')
   const room = gl.getUniformLocation(main, 'room')
   const campFire = gl.getUniformLocation(main, 'campFire')
+  const reviewSite = gl.getUniformLocation(main, 'reviewSite')
 
   const vao = gl.createVertexArray()
   gl.bindVertexArray(vao)
@@ -679,6 +692,7 @@ export function renderer(gl, data, profile = false) {
       pool.draw(data,seconds)
     }
     gl.uniform1f(campFire,data.campFire??0)
+    gl.uniform1f(reviewSite,data.reviewSite??0)
     gl.uniform2f(day,sunset,night)
     gl.uniform1i(asleep,Number(!!data.asleep))
     gl.uniform1i(smiling,Number(!!data.smiling))

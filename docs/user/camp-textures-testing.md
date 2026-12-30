@@ -1,12 +1,15 @@
 # Campsite texture testing
 
-Compare the fire ring and wooden bucket in the same light, then see how they look while playing. The close-up opens directly, with no trip or saved game required.
+Open the [playable texture review](http://127.0.0.1:3021/?textures) on the development PC. On a phone, use the shared Wi-Fi or Tailscale link ending in `/?textures`. Both take you into the village with directions on screen.
 
 ## Workflow usage
 
-1. Open the [local campsite preview](http://127.0.0.1:3021/camp.html) on the development PC. On a phone, use the shared Wi-Fi or Tailscale link ending in `/camp.html`.
-2. Tap **Before**, then **After**. Look along the top edge of the stones and around the bucket’s metal bands. Drag the scene or tap **Rotate** to see the other side.
-3. Tap **Night** to light the fire. Switch between **Before** and **After** again. Tap **Night** once more to return to daylight.
+1. Choose **Open Camp** in the pop-up. Pack smoked tofu or vegan sausages. If you already have a tent, return to it.
+2. Walk north between the two frozen ponds. At the tall fir, turn left for Lantern Hollow or right for Starlight Ridge.
+3. Tap the **Pitch** prompt or press **F**. Step aside to see the stone fire ring and wooden bucket beside the bench. Both glow red.
+4. Open **Menu → What’s New → Red glow** and close the pop-up to see the natural textures. Toggle it again to bring the glow back. Reloading the review link restores the directions and glow.
+
+For a [close-up comparison](http://127.0.0.1:3021/camp.html), switch between **Before** and **After**. Drag to rotate or tap **Night** to light the fire.
 
 | Before | After |
 | --- | --- |
@@ -16,11 +19,11 @@ The [texture sheet](../../web/camp-detail.jpg) holds the stone surface on the le
 
 ## Smoke test
 
-Choose **Play Brightwick → Menu → Camp**. Pack smoked tofu or vegan sausages. Follow either side trail and press **F** or tap the prompt to pitch a tent at Lantern Hollow or Starlight Ridge.
+At either campsite, switch **Red glow** off and on without moving the camera.
 
 ## Expected output
 
-The irregular stone ring and bucket appear beside the bench. If only the original round stones appear, reload the close-up to check that the textures loaded. The game keeps the original campfire if the new files cannot load.
+Only the stone ring and bucket gain a red halo. The logs, bench and tent keep their usual colors. If only the original round stones appear, reload the close-up to check that the textures loaded. The game keeps the original campfire if the new files cannot load.
 
 ## Open in viewer
 

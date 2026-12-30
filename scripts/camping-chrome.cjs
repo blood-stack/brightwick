@@ -62,6 +62,28 @@ async function hike(page,id) {
     if(id)await tap('#action')
     else await use()
   }
+  if(url.searchParams.has('textures')){
+    const dialog=page.locator('#release-notes[open]')
+    assert.match(await dialog.innerText({timeout:4000}),/stone fire ring/)
+    await snap('directions')
+    await tap('#review-camp')
+    await tap('[data-protein="'+protein+'"]')
+    await room(4)
+    await walk(page,0,-6)
+    await walk(page,x,-6)
+    await use()
+    assert.equal((await save()).camping.trip.site,site)
+    await page.waitForFunction(()=>brightwick.highlight===true)
+    await snap('glow')
+    await tap('#menu')
+    await tap('#whats-new')
+    await tap('#review-glow')
+    await tap('#release-notes form button')
+    await page.waitForFunction(()=>brightwick.highlight===false)
+    await snap('natural')
+    console.log('🔥 Directions, red highlights and natural textures passed at',site)
+    return
+  }
   if(trail){
     await snap('plaza')
     const entry=id===1?[2.05,-1.35]:id===2?[4.95,-1.35]:[3.5,-3.8]
@@ -282,7 +304,7 @@ async function recovery(browser){
   const browser=await chromium.launch({channel:'chrome',headless:true,args:['--enable-gpu','--disable-dev-shm-usage']})
   try {
     if(process.argv.includes('--tent')) return await tent(browser)
-    if(!process.argv.includes('--trail'))await recovery(browser)
+    if(!process.argv.includes('--trail') && !url.searchParams.has('textures'))await recovery(browser)
     if(process.argv.includes('--recovery')) return
     const screens=[[1366,768],[390,844],[320,568],[568,320]]
     for(const [id,[width,height]] of screens.entries()) {
