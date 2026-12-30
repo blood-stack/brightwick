@@ -1,5 +1,7 @@
 # Campsite texture testing
 
+See the [world texture guide](world-textures-testing.md) for the other stops.
+
 Open the [playable texture review](http://127.0.0.1:3021/?textures) on the development PC. On a phone, use the shared Wi-Fi or Tailscale link ending in `/?textures`. Both take you into the village with directions on screen.
 
 ## Workflow usage
@@ -21,7 +23,7 @@ The [texture sheet](../../web/camp-detail.jpg) holds the stone surface on the le
 
 ## Smoke test
 
-Open **Menu → What’s New** and check the campsite directions. Return to the game and inspect the ground around both props.
+Open **Menu → Textures** and check the campsite directions. Return to the game and inspect the ground around both props.
 
 ## Expected output
 

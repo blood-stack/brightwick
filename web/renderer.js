@@ -100,6 +100,7 @@ in vec2 cloth, localXZ;
 flat in int tile;
 
 uniform sampler2D fabric, grainMap, woodMap;
+uniform highp sampler2DArray surfaces;
 uniform bool smiling, asleep;
 uniform sampler2DShadow depthMap;
 uniform float time;
@@ -114,6 +115,11 @@ float noiseAt(vec2 p) {
   return textureLod(grainMap,(p+.5)/256.,0.).r;
 }
 
+// Layer order matches scripts/world-textures.py. Preserve the village palette.
+float relief(float layer,vec2 uv,float amount) {
+  return 1.+amount*(texture(surfaces,vec3(uv,layer)).r-.5);
+}
+
 vec3 paving() {
   vec2 p = world.xz;
   float fleck = noiseAt(p*64.);
@@ -125,7 +131,7 @@ vec3 paving() {
   float pits = 1.-smoothstep(.10,.25,fleck);
   float radius = length(cloth-.5) + .05*(grain-.5);
   float rim = smoothstep(.39,.50,radius);
-  return shade*(1. + .24*(mineral-.5) + .18*detail*(grain-.5) - .24*rim
+  return shade*relief(6.,p*.14,.40)*(1. + .24*(mineral-.5) + .18*detail*(grain-.5) - .24*rim
                 + fine*(.18*(fleck-.5) - .22*pits));
 }
 
@@ -138,21 +144,16 @@ vec3 cottage() {
     float seam = 1.-smoothstep(0.,.09, min(y,1.-y));
     float fade = 1.-smoothstep(.1,.5,fwidth(row));
     float grain = noiseAt(wall*vec2(3.,55.));
-    return shade*(.99 + fade*(.09*(.5-y) - .24*seam + .06*(grain-.5)
+    return shade*relief(3.,wall*.56,.43)*(.99 + fade*(.09*(.5-y) - .24*seam + .06*(grain-.5)
                   + .055*(noiseAt(vec2(floor(row),0))-.5)));
   }
   if(tile==18) {
-    vec2 p = wall/vec2(.32,.21);
-    p.x += .5*mod(floor(p.y),2.);
-    vec2 edge = abs(fract(p)-.5);
-    float brick = 1.-smoothstep(.43,.5,max(edge.x,edge.y));
-    vec3 clay = shade*vec3(1.16,.89,.82)*(.84+.32*noiseAt(floor(p)));
-    return mix(vec3(.85,.71,.58),clay,brick);
+    return shade*relief(5.,wall*.68,1.15)*vec3(1.2,.9,.8);
   }
   if(tile==19) {
     vec2 p = world.xz;
     float powder = .66*noiseAt(p*3.) + .34*noiseAt(p*22.);
-    return shade - vec3(.14,.095,.045)*(1.-powder);
+    return shade*relief(0.,p*.13,.24) - vec3(.1,.07,.035)*(1.-powder);
   }
   if((room==2 || room==3 || room==7) && tile==17) {
     // Cut adjacent floorboards from different parts of the same grain.
@@ -165,13 +166,23 @@ vec3 cottage() {
       float join = abs(fract(st.y)-.5);
       bevel = .19*(1.-smoothstep(.0005,max(.003,fwidth(st.y)),join));
     }
-    return shade*(.79 + .77*texture(woodMap,st).r - bevel);
+    return shade*relief(4.,st,.55)*(.79 + .77*texture(woodMap,st).r - bevel);
   }
+  if(tile==25) return shade*relief(1.,vec2(world.x+world.z,world.y)*.56,1.12);
+  if(tile==26) return shade*relief(10.,world.xz*.24,.85);
+  if(tile==27) return shade*relief(7.,world.xz*.55+world.y*vec2(.28,.47),.96);
+  if(tile==28) return shade*relief(8.,cloth*1.8,.68);
+  if(tile==29) return shade*relief(11.,world.xz*.28,.69);
+  if(tile==30) return shade*relief(12.,world.xz*.58,.86);
+  if(tile==31) return shade*relief(13.,cloth.yx,1.);
+  if(tile==32) return shade*relief(14.,world.xz*.28,.8);
+  if(tile==33) return shade*relief(15.,cloth,.75);
+  if(tile==34) return shade*relief(9.,cloth*1.5,.65);
   // Follow each timber's long axis, including the sloping rafters.
   vec2 p = (tile==21 ? cloth.yx : cloth)*vec2(6.,13.);
   p.y += .65*noiseAt(p*.42);
   float grain = noiseAt(p) + .45*noiseAt(p*vec2(2.,3.));
-  return shade*(.84+.29*grain);
+  return shade*relief(3.,(tile==21 ? cloth.yx : cloth),.86)*(.84+.29*grain);
 }
 void main() {
   if(tile==7) {
@@ -224,6 +235,8 @@ void main() {
       }
     }
     albedo *= sampleColor.rgb;
+    if(tile==15) albedo *= relief(2.,(cloth*vec2(16.,8.)),.94);
+    if(tile<=4) albedo *= relief(9.,cloth*vec2(6.,3.),.54);
   }
   float lit = 1.;
   if(room>=0 && max(abs(lightUV.x-.5),abs(lightUV.y-.5)) < .499) {
@@ -506,12 +519,29 @@ export function renderer(gl, data, profile = false) {
     }
     plank.src = new URL('./wood-table-001.jpg',import.meta.url)
   }
+  // One mip chain per layer prevents neighboring surfaces bleeding at a distance.
+  const layers=gl.TEXTURE_2D_ARRAY, surfaces=gl.createTexture()
+  gl.activeTexture(gl.TEXTURE6)
+  gl.bindTexture(layers,surfaces)
+  // Each one-byte row has four-byte WebGL unpack alignment.
+  gl.texImage3D(layers,0,gl.R8,1,1,16,0,gl.RED,gl.UNSIGNED_BYTE,new Uint8Array(16*4).fill(128))
+  const sheet=new Image()
+  sheet.onload=()=>{
+    if(sheet.height!==16*sheet.width) return console.warn('Unexpected surface sheet size')
+    gl.activeTexture(gl.TEXTURE6)
+    gl.texImage3D(layers,0,gl.R8,sheet.width,sheet.width,16,0,gl.RED,gl.UNSIGNED_BYTE,sheet)
+    gl.generateMipmap(layers)
+    gl.activeTexture(gl.TEXTURE1)
+  }
+  sheet.onerror=()=>console.warn('Using base colors without surface detail')
+  sheet.src=new URL('./world-textures.jpg',import.meta.url)
   for (const surface of [main,pines,ball]) {
     gl.useProgram(surface)
     gl.uniform1i(gl.getUniformLocation(surface, 'fabric'), 0)
     gl.uniform1i(gl.getUniformLocation(surface, 'depthMap'), 1)
     gl.uniform1i(gl.getUniformLocation(surface, 'grainMap'), 2)
     gl.uniform1i(gl.getUniformLocation(surface, 'woodMap'), 3)
+    gl.uniform1i(gl.getUniformLocation(surface, 'surfaces'), 6)
   }
   const framebuffer = gl.createFramebuffer()
   const depth = gl.createTexture()
@@ -776,6 +806,8 @@ export function renderer(gl, data, profile = false) {
     gl.deleteTexture(grain)
     if(plank) plank.onload=null
     gl.deleteTexture(wood)
+    sheet.onload=sheet.onerror=null
+    gl.deleteTexture(surfaces)
   }
   return {draw, portrait, dispose}
 }

@@ -110,9 +110,9 @@ priv fn frozen_pool(mut m: Mesh, side: f32) {
     let first = m.vertices.len()
     garden_lantern(mut m,0xad4934)
     place_foliage(mut m,first,side*1.62,1.39,0.73)
-    part(mut m,2,x,0.006,0.0,4.1,0.032,4.1,0.0,0.0,0.0,0x9ed9ef,0)
-    part(mut m,2,x,0.019,0.0,3.67,0.029,3.67,0.0,0.21,0.0,0x56b5db,0)
-    part(mut m,2,x,0.028,-0.12,3.05,0.026,2.78,0.0,0.38,0.0,0x459cca,0)
+    part(mut m,2,x,0.006,0.0,4.1,0.032,4.1,0.0,0.0,0.0,0x9ed9ef,26)
+    part(mut m,2,x,0.019,0.0,3.67,0.029,3.67,0.0,0.21,0.0,0x56b5db,26)
+    part(mut m,2,x,0.028,-0.12,3.05,0.026,2.78,0.0,0.38,0.0,0x459cca,26)
     for j in 0..16 {
         let a = j.to_f32()*0.392699+side*0.15
         let (s,c) = std.f32.sin_cos(a)
@@ -121,7 +121,7 @@ priv fn frozen_pool(mut m: Mesh, side: f32) {
         let px = x+1.94*s
         let pz = 1.94*c
         part(mut m,5,px,0.01,pz,width,h,0.51,0.0,a,0.0,0x81a8bd,0)
-        part(mut m,5,px,h*0.34,pz,width*0.96,h*0.66,0.50,0.0,a,0.0,0xf7fbff,0)
+        part(mut m,5,px,h*0.34,pz,width*0.96,h*0.66,0.50,0.0,a,0.0,0xf7fbff,19)
     }
     for dir in [-1.0f32,1.0] {
         let a = dir*side
@@ -146,9 +146,9 @@ priv fn snow_path(mut m: Mesh, x: f32, z: f32, dx: f32, dz: f32, n: i32) {
         let pz = z+dz*t-wave*s
         let broad = (dx == 0.0 && x == 0.0 && pz.abs() > 2.15) || (dx > 0.0 && z > 0.0)
         let width = if broad { 3.4f32 } else { 1.92f32 }
-        part(mut m,9,px,-0.008,pz,width+wave,0.03,1.79,0.0,yaw,0.0,0xb5cedc,0)
+        part(mut m,9,px,-0.008,pz,width+wave,0.03,1.79,0.0,yaw,0.0,0xb5cedc,19)
         let edge = (width*0.5-0.24)*(if i%2 == 0 { 1.0f32 } else { -1.0f32 })
-        part(mut m,5,px+c*edge,0.003,pz-s*edge,0.45,0.057,0.69,0.0,yaw,0.0,0xe9f3fa,0)
+        part(mut m,5,px+c*edge,0.003,pz-s*edge,0.45,0.057,0.69,0.0,yaw,0.0,0xe9f3fa,19)
         part(mut m,9,px+c*edge*0.48,0.01,pz-s*edge*0.48,0.12,0.01,0.24,0.0,yaw+wave,0.0,0x9abaca,0)
     }
 }
@@ -195,7 +195,7 @@ priv fn lake_fork(mut m: Mesh) {
 }
 
 pub fn forest(mut m: Mesh) {
-    part(mut m,0,0.0,-0.26,0.0,80.0,0.5,80.0,0.0,0.0,0.0,0xe2eff7,0)
+    part(mut m,0,0.0,-0.26,0.0,80.0,0.5,80.0,0.0,0.0,0.0,0xe2eff7,19)
     yard_mesh(mut m,9,2.0,-9.8,0,0xc17542)
     lake_fork(mut m)
     yard_mesh(mut m,9,11.0,0.0,3,0x318a99)
@@ -222,7 +222,7 @@ pub fn forest(mut m: Mesh) {
         snow_path(mut m,8.0*side,1.0,-side,-3.0,5)
         snow_path(mut m,7.0*side,-2.0,0.0,-4.0,6)
         snow_path(mut m,7.0*side,-6.0,-7.0*side,0.0,10)
-        part(mut m,2,7.0*side,-0.02,-6.0,5.68,0.064,5.45,0.0,0.26,0.0,0xc5dce7,0)
+        part(mut m,2,7.0*side,-0.02,-6.0,5.68,0.064,5.45,0.0,0.26,0.0,0xc5dce7,19)
         for j in 0..10 {
             let k = j.to_f32()
             let wave = std.f32.sin(k*2.71+side)

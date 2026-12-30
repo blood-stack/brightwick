@@ -1,12 +1,12 @@
 namespace brightwicknative
 
 // The host owns one aligned allocation for the lifetime of this instance.
-priv const MATERIAL_COUNT: u32 = 24
+priv const MATERIAL_COUNT: u32 = 35
 priv const MATERIAL: u32 = 256
-priv const SCENE: u32 = 352
+priv const SCENE: u32 = 400
 priv const OBJECTS: u32 = SCENE + 32 * 16
-priv const STATE: u32 = 1024
-priv const TRAIL: u32 = 4096
+priv const STATE: u32 = OBJECTS + 40 * 4
+priv const TRAIL: u32 = STATE + 3072
 priv const INSTANCES: u32 = TRAIL + 120 * 12
 priv const LIMIT: u32 = 2048
 priv const VERTICES: u32 = INSTANCES + LIMIT * 64

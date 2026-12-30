@@ -84,27 +84,41 @@ export function showNews(actor,review){
     },{once:true})
   }
   const content=dialog.querySelector('div')
-  function open(launch){
-    content.innerHTML=launch?'':notes(recent,count)
-    if(review){
-      const camp=document.querySelector('#camp')
-      content.insertAdjacentHTML('afterbegin',`<article class="camp-review">
-        <h3>New at the campsite</h3>
-        <p>Check the <strong>stone fire ring</strong> and <strong>wooden bucket</strong> beside the bench.</p>
-        <p>Pack a meal in <strong>Camp</strong>. Walk north between the frozen ponds. At the tall fir, turn left for <strong>Lantern Hollow</strong> or right for <strong>Starlight Ridge</strong>. Tap <strong>Pitch</strong> or press <strong>F</strong>.</p>
-        <p>Already camping? Compare the rough stone edges, wood grain and metal hoops before and after lighting the fire.</p>
-        ${camp.hidden || camp.disabled?'':'<button id="review-camp">Open Camp</button>'}
-      </article>`)
-      const go=dialog.querySelector('#review-camp')
-      if(go) go.onclick=()=>{
-        dialog.close()
-        camp.click()
-      }
+  function open(textures){
+    const title=textures?'New textures':'What’s New'
+    dialog.querySelector('h2').textContent=title
+    dialog.querySelector('form button').setAttribute('aria-label','Close '+title)
+    dialog.classList.toggle('texture-guide',textures)
+    content.innerHTML=textures?textureGuide():notes(recent,count)
+    const go=content.querySelector('#review-camp')
+    if(go) go.onclick=()=>{
+      dialog.close()
+      document.querySelector('#camp').click()
     }
     dialog.showModal()
     dialog.scrollTop=0
   }
   button.onclick=()=>open(false)
+  document.querySelector('#textures').onclick=()=>open(true)
   dialog.onclose=()=>menu.focus()
   if(review) open(true)
+}
+
+// Each swatch previews the same layer sampled by the game.
+function textureGuide(){
+  const stops=[
+    [6,'#d4ae8a','Village square','Check snowy cobbles, fences, benches, pond rocks and dock planks. Try the Wishing well in Snow Market.'],
+    [5,'#cd8464','Middle cottage','Check pine siding, slate roof edges and brickwork. Step inside for oak floors and timber furniture.'],
+    [11,'#88b874','Backyard','Go through the cottage glass door. Look for grass, garden soil and the wooden pool deck.'],
+    [9,'#da9265','Family outfits','Zoom in on each walker’s knitwear. At camp, check the woven packs and leather straps.'],
+    [10,'#8ecfe9','Forest trail','Take the gold arrows beside the cottage. Look for pine bark, fir needles, packed snow and frozen ponds.'],
+    [8,'#e69850','Campsite','Pitch a tent at either clearing. Inspect the canvas, sleeping bags, bench, stone fire ring and bucket.'],
+    [4,'#c48b60','Star Lake','Follow the blue arrows east. Compare the dock planks, seat cushions and snowy shore rocks.'],
+    [7,'#9c8aa6','Lantern Mine','Go north past the ponds for rough stone, gravel floors and timber supports.']
+  ]
+  const camp=document.querySelector('#camp')
+  return `<p>Reopen this guide in Menu → Textures.</p>
+    <ul>${stops.map(([layer,tint,title,tip])=>`<li><i aria-hidden="true" style="--row:${layer};--tint:${tint}"></i>
+    <div><h3>${title}</h3>${tip}</div></li>`).join('')}</ul>
+    ${camp.hidden || camp.disabled?'':'<button id="review-camp">Open Camp</button>'}`
 }

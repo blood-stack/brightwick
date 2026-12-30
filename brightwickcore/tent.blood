@@ -6,7 +6,7 @@ priv const LINING: [u32;4] = [0x73cbb2,0xff9c94,0x89cbea,0xffbe56]
 
 priv fn quilt_roll(mut m: Mesh, center: f32, length: f32, width: f32, height: f32, color: u32) {
     let first = m.vertices.len()
-    part(mut m,2,0.0,0.10,center,width,length,height*2.0,1.570796,0.0,0.0,color,0)
+    part(mut m,2,0.0,0.10,center,width,length,height*2.0,1.570796,0.0,0.0,color,34)
     // Flatten only the underside against the mat, leaving the rounded foot closed.
     for i in first..m.vertices.len() {
         let v = m.vertices[i]
@@ -47,12 +47,12 @@ priv fn bedroll(mut m: Mesh, x: f32, id: u64) {
 }
 
 priv fn tent_wall(mut m: Mesh) {
-    part(mut m,6,0.0,1.80,-2.98,8.4,3.6,0.13,0.0,0.0,0.0,0xc76838,0)
+    part(mut m,6,0.0,1.80,-2.98,8.4,3.6,0.13,0.0,0.0,0.0,0xc76838,28)
     board(mut m,0.0,1.79,-2.87,0.09,3.58,0.09,TIMBER)
     for s in [-1.0f32,1.0] {
-        part(mut m,0,2.1*s,1.80,-2.93,0.14,5.54,0.52,0.0,0.0,s*0.862,0xeb944e,0)
+        part(mut m,0,2.1*s,1.80,-2.93,0.14,5.54,0.52,0.0,0.0,s*0.862,0xeb944e,28)
         part(mut m,0,2.1*s,1.80,-2.65,0.10,5.54,0.08,0.0,0.0,s*0.862,MOSS,0)
-        part(mut m,0,s*3.91,0.34,0.0,0.10,0.94,6.0,0.0,0.0,s*0.70,0xe9934a,0)
+        part(mut m,0,s*3.91,0.34,0.0,0.10,0.94,6.0,0.0,0.0,s*0.70,0xe9934a,28)
         board(mut m,s*3.61,0.69,0.0,0.09,0.1,6.0,MOSS)
         for i in 0..8 {
             let k = i.to_f32()

@@ -10,6 +10,7 @@ const base = e.blood_alloc(e.capacity(),16)
 assert.equal(e.init(base),base)
 const h = new Uint32Array(e.memory.buffer,base,16)
 const palette = new Uint32Array(e.memory.buffer,h[12],h[13])
+assert.equal(palette[34],34,'the palette includes the last sleeping bag material')
 const vertices = new DataView(e.memory.buffer,h[4],h[5]*e.stride())
 for (let i=35; i<vertices.byteLength; i+=36) {
   const tile = vertices.getUint8(i)

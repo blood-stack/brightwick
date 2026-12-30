@@ -1,7 +1,7 @@
 namespace brightwickcore
 
 pub fn lake(mut m: Mesh, variant: i32) {
-    part(mut m,0,0.0,-0.15,4.5,21.0,0.3,12.0,0.0,0.0,0.0,0xe1eff7,0)
+    part(mut m,0,0.0,-0.15,4.5,21.0,0.3,12.0,0.0,0.0,0.0,0xe1eff7,19)
     part(mut m,0,0.0,-0.15,-6.0,21.0,0.18,9.0,0.0,0.0,0.0,0x236884,5)
     snow_path(mut m,0.0,2.85,-6.0,-2.35,9)
     snow_path(mut m,5.0,0.5,-5.0,2.35,8)
@@ -12,8 +12,8 @@ pub fn lake(mut m: Mesh, variant: i32) {
         if (x+6.0).abs() < 1.65 || (x-5.0).abs() < 1.65 { continue }
         let wave = std.f32.sin(x*2.45)
         let z = -1.52+0.08*wave
-        part(mut m,5,x,-0.05,z,1.14,0.22,0.65,0.0,wave*0.24,0.0,0x81a8bd,0)
-        part(mut m,5,x,0.02,z,1.12,0.18+wave*0.07,0.56,0.0,wave*0.24,0.0,0xf7fbff,0)
+        part(mut m,5,x,-0.05,z,1.14,0.22,0.65,0.0,wave*0.24,0.0,0x81a8bd,27)
+        part(mut m,5,x,0.02,z,1.12,0.18+wave*0.07,0.56,0.0,wave*0.24,0.0,0xf7fbff,19)
     }
     end_object(mut m)
     // Broken reflections under the string lights, clear of both floats.
@@ -26,7 +26,7 @@ pub fn lake(mut m: Mesh, variant: i32) {
     // Two level approaches leave the east side of each point open for the line.
     for i in 0..13 {
         let color = if i%2 == 0 { 0xad6946u32 } else { 0xc58453u32 }
-        part(mut m,0,-6.0,-0.065,-1.65-i.to_f32()*0.32,2.5,0.13,0.31,0.0,0.0,0.0,color,0)
+        part(mut m,0,-6.0,-0.065,-1.65-i.to_f32()*0.32,2.5,0.13,0.31,0.0,0.0,0.0,color,17)
     }
     for x in [-7.1f32,-4.9] {
         let first = m.vertices.len()
@@ -34,13 +34,13 @@ pub fn lake(mut m: Mesh, variant: i32) {
         place_foliage(mut m,first,x,-5.48,0.74)
     }
     end_object(mut m)
-    part(mut m,0,5.0,-0.11,-3.55,2.5,0.22,4.1,0.0,0.0,0.0,0xa1ba91,0)
+    part(mut m,0,5.0,-0.11,-3.55,2.5,0.22,4.1,0.0,0.0,0.0,0xa1ba91,29)
     for side in [-1.0f32,1.0] {
         for i in 0..6 {
             let z = -1.94-i.to_f32()*0.65
             let x = 5.0+side*(1.22+0.09*std.f32.sin(z*3.0+side))
-            part(mut m,5,x,-0.05,z,0.59,0.33,0.92,0.0,0.14*side,0.0,0x557885,0)
-            part(mut m,5,x,0.05,z,0.53,0.24,0.86,0.0,0.14*side,0.0,0xe9f3fa,0)
+            part(mut m,5,x,-0.05,z,0.59,0.33,0.92,0.0,0.14*side,0.0,0x557885,27)
+            part(mut m,5,x,0.05,z,0.53,0.24,0.86,0.0,0.14*side,0.0,0xe9f3fa,19)
         }
     }
     for i in 0..16 {
@@ -55,17 +55,17 @@ pub fn lake(mut m: Mesh, variant: i32) {
     for i in 0..4 {
         let x = (i.to_f32()-1.5)*0.76
         for side in [-0.27f32,0.27] {
-            part(mut m,0,x+side,0.32,-0.96,0.08,0.64,0.51,0.0,0.0,0.0,0x784639,0)
+            part(mut m,0,x+side,0.32,-0.96,0.08,0.64,0.51,0.0,0.0,0.0,0x784639,21)
         }
-        part(mut m,0,x,0.65,-0.96,0.73,0.12,0.64,0.0,0.0,0.0,0xc77a4c,0)
-        part(mut m,0,x,1.0,-1.28,0.7,0.71,0.1,-0.1,0.0,0.0,0x965039,0)
+        part(mut m,0,x,0.65,-0.96,0.73,0.12,0.64,0.0,0.0,0.0,0xc77a4c,17)
+        part(mut m,0,x,1.0,-1.28,0.7,0.71,0.1,-0.1,0.0,0.0,0x965039,17)
         board(mut m,x,1.35,-1.315,0.72,0.075,0.15,0xffd594)
         part(mut m,0,x,1.1,-1.22,0.18,0.18,0.045,0.0,0.0,0.7854,BRASS,0)
-        part(mut m,5,x,0.71,-0.96,0.72,0.1,0.61,0.0,0.0,0.0,0xf5c473,0)
+        part(mut m,5,x,0.71,-0.96,0.72,0.1,0.61,0.0,0.0,0.0,0xf5c473,28)
         end_object(mut m)
     }
     for x in [-2.4f32,2.4] {
-        part(mut m,2,x,1.48,-1.31,0.14,2.96,0.14,0.0,0.0,0.0,0x734638,0)
+        part(mut m,2,x,1.48,-1.31,0.14,2.96,0.14,0.0,0.0,0.0,0x734638,21)
     }
     for i in 0..12 {
         let x = i.to_f32()*0.4-2.2
@@ -79,8 +79,8 @@ pub fn lake(mut m: Mesh, variant: i32) {
         let x = i.to_f32()*1.65-9.9
         let wave = std.f32.sin(x*1.63+0.7)
         let z = -10.12+0.34*wave
-        part(mut m,5,x,-0.18,z,2.7,1.04,1.8,0.0,0.0,0.0,0x81a8bd,0)
-        part(mut m,5,x,0.12,z,2.66,0.64,1.73,0.0,0.0,0.0,0xf7fbff,0)
+        part(mut m,5,x,-0.18,z,2.7,1.04,1.8,0.0,0.0,0.0,0x81a8bd,27)
+        part(mut m,5,x,0.12,z,2.66,0.64,1.73,0.0,0.0,0.0,0xf7fbff,19)
         forest_fir(mut m,x+0.18*wave,z,0.73+0.19*wave)
         end_object(mut m)
     }

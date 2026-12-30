@@ -13,7 +13,7 @@ for(let i=0;i<vertices.length;i+=36) {
   for(let lane=0;lane<32;lane+=4) assert.ok(Number.isFinite(data.getFloat32(i+lane,true)))
   materials.add(data.getUint8(i+35))
 }
-assert.deepEqual(materials, new Set(Array.from({length:24}, (_,i)=>i)))
+assert.deepEqual(materials, new Set([...Array.from({length:24}, (_,i)=>i),25,27,31]))
 let triangles=0
 for(let g=0;g<32;g++){
   const [start,count,offset,n]=scene.slice(g*4,g*4+4)
@@ -155,3 +155,21 @@ assert.equal(inside(2,0,0).length,1,'furniture blocks the view independently')
 assert.equal(inside(2,2,0).length,0,'an object behind the walker stays solid')
 assert.deepEqual(observe(0)(0,6,0),[3],'after returning to the static village')
 console.log('Foreground buildings, tree, indoor fixtures and furniture can obstruct the camera independently')
+
+
+function checkSurfaces(mesh,expected) {
+  const tiles=new Set()
+  for(let i=35;i<mesh.vertices.length;i+=36) tiles.add(mesh.vertices[i])
+  for(const id of expected) assert.ok(tiles.has(id),'missing surface '+id)
+}
+engine.arrange(4,[])
+checkSurfaces(engine.frame(input,0,1),[15,19,25,26])
+checkSurfaces(engine.model('camp',0),[28,33])
+checkSurfaces(engine.model('camp',4),[28])
+checkSurfaces(engine.model('camp',22),[34])
+checkSurfaces(engine.model('festival',3),[27])
+engine.arrange(9,[])
+checkSurfaces(engine.frame(input,0,1),[27,32])
+engine.arrange(2,[])
+engine.arrange(6,[])
+checkSurfaces(engine.frame(input,0,1),[29,30])

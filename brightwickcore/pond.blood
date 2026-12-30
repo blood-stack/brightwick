@@ -10,7 +10,7 @@ priv fn village_pond(mut m: Mesh, parked: bool) {
         let z = 3.0+r*std.f32.cos(a)
         let h = 0.28+(j%4).to_f32()*0.08
         let color = if j%3 == 0 { 0x716e79u32 } else { 0x928886u32 }
-        part(mut m,5,x,0.04,z,1.04,h,0.72,0.0,a,0.0,color,0)
+        part(mut m,5,x,0.04,z,1.04,h,0.72,0.0,a,0.0,color,27)
         drift(mut m,x,h*0.4,z,0.83,0.2,0.56)
     }
     end_object(mut m)
@@ -38,8 +38,8 @@ priv fn village_pond(mut m: Mesh, parked: bool) {
     }
     end_object(mut m)
     for z in [2.52f32,3.48] {
-        block_world(mut m,4.21,0.11,z,1.54,0.18,0.13,0x663f32)
-        part(mut m,2,4.81,0.31,z,0.21,0.66,0.21,0.0,0.0,0.0,0x925c39,0)
+        board(mut m,4.21,0.11,z,1.54,0.18,0.13,0x663f32)
+        part(mut m,2,4.81,0.31,z,0.21,0.66,0.21,0.0,0.0,0.0,0x925c39,21)
         for y in [0.44f32,0.5] {
             part(mut m,2,4.81,y,z,0.24,0.055,0.24,0.0,0.0,0.0,0xe5b977,0)
         }
@@ -47,7 +47,7 @@ priv fn village_pond(mut m: Mesh, parked: bool) {
     }
     for i in 0..7 {
         let color = if i%2 == 0 { 0xb77749u32 } else { 0xcc9058u32 }
-        block_world(mut m,3.55+i.to_f32()*0.22,0.23,3.0,0.21,0.09,1.18,color)
+        part(mut m,0,3.55+i.to_f32()*0.22,0.23,3.0,0.21,0.09,1.18,0.0,0.0,0.0,color,21)
     }
     // A snow-capped beacon marks the lantern landing.
     block_world(mut m,4.81,0.73,3.48,0.14,0.28,0.14,0x563933)

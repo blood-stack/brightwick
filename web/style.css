@@ -268,3 +268,15 @@ body:has(#replies:not([hidden])) #greeting:after{display:none}
 #release-notes :focus-visible{outline:3px solid #197364;outline-offset:2px}
 
 #release-notes #review-camp{width:100%;margin-top:16px;background:#236451;color:#fff9ea;font:700 15px system-ui}
+#pack #textures{display:flex;gap:10px;justify-content:center;width:100%;margin-top:12px;font:700 15px system-ui}
+#textures i,.texture-guide i{
+  display:block;flex:none;width:44px;height:44px;border-radius:13px;
+  background:var(--tint,#be8454) url(world-textures.jpg) center calc(var(--row,4)*100%/15) / 100% 1600%;
+  background-blend-mode:soft-light;box-shadow:inset 0 0 0 1px #40291c33
+}
+#textures i{width:24px;height:24px;border-radius:7px;transform:rotate(-7deg)}
+#release-notes.texture-guide{width:min(740px,calc(100vw - 24px))}
+.texture-guide ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:10px;list-style:none;margin:12px 0 0;padding:0}
+.texture-guide li{display:flex;align-items:flex-start;gap:11px;background:#f8ebcf;border-radius:15px;padding:13px;font:500 14px/1.4 system-ui}
+#release-notes.texture-guide h3{margin-bottom:4px;font-size:18px}
+.texture-guide form{z-index:1}

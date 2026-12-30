@@ -61,6 +61,8 @@ What’s New records only the last opened release after the first rendered frame
 
 The render clock starts at 9 AM and loops through 24 hours over 300 seconds of visible play. The menu displays quarter-hours. Camera mode holds the clock and offers independent presets. The current light never gates gameplay. The optional `daySeconds` field accepts finite values in [0, 300) and travels only with a changed gameplay checkpoint. A sky change alone cannot take over a different tab’s save.
 
+The review build loads world-textures.jpg as sixteen 384 × 384 mipmapped R8 layers. A neutral fallback preserves the base colors during loading. Material IDs 25–34 select bark, ice, rock, linen, grass, soil, slate, gravel, leather and fleece respectively. The palette has 35 entries and the scene starts at byte 400.
+
 The main surface, cutout firs and snowball share the light palette. Materials 6 and 20 provide the actual bulb and window locations for a depth-tested glow pass after dark. Rebuild the light list with each scenery revision. Portrait previews use studio light. The test-only bench interface can sample a given second without speeding up the simulation.
 
 ## Family campout

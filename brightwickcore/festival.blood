@@ -103,7 +103,7 @@ priv fn wishing_well(mut m: Mesh, color: u32) {
         let x = std.f32.sin(a)*0.83
         let z = std.f32.cos(a)*0.83
         let stone = if i%2 == 0 { 0xbba193u32 } else { 0xd2bdac }
-        part(mut m,0,x,0.36,z,0.61,0.72,0.24,0.0,a,0.0,stone,0)
+        part(mut m,0,x,0.36,z,0.61,0.72,0.24,0.0,a,0.0,stone,27)
         part(mut m,0,x,0.79,z,0.63,0.16,0.34,0.0,a,0.0,WOOL,0)
     }
     part(mut m,2,0.0,0.54,0.0,1.55,0.14,1.55,0.0,0.0,0.0,0x4bb6c8,0)

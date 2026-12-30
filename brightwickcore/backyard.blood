@@ -1,18 +1,18 @@
 namespace brightwickcore
 
 pub fn backyard(mut m: Mesh, variant: i32) {
-    part(mut m,0,0.0,-0.1,0.0,21.0,0.2,21.0,0.0,0.0,0.0,0x92c9a3,0)
+    part(mut m,0,0.0,-0.1,0.0,21.0,0.2,21.0,0.0,0.0,0.0,0x92c9a3,29)
     // Bare furrows leave the future vegetable patch walkable.
-    part(mut m,0,7.0,0.005,5.5,3.4,0.01,4.4,0.0,0.0,0.0,0xc59263,0)
+    part(mut m,0,7.0,0.005,5.5,3.4,0.01,4.4,0.0,0.0,0.0,0xc59263,30)
     for i in 0..5 {
-        part(mut m,0,5.8+i.to_f32()*0.6,0.012,5.5,0.42,0.012,4.0,0.0,0.0,0.0,0xa87351,0)
+        part(mut m,0,5.8+i.to_f32()*0.6,0.012,5.5,0.42,0.012,4.0,0.0,0.0,0.0,0xa87351,30)
     }
     end_object(mut m)
 
     // Cedar surround, cream coping and a turquoise shallow shelf.
     for i in 0..18 {
         let color = if i%2 == 0 { 0xdca473 } else { 0xe8b784 }
-        part(mut m,0,-4.25+i.to_f32()*0.5,0.0,-3.5,0.488,0.016,8.0,0.0,0.0,0.0,color,0)
+        part(mut m,0,-4.25+i.to_f32()*0.5,0.0,-3.5,0.488,0.016,8.0,0.0,0.0,0.0,color,21)
     }
     part(mut m,0,0.0,0.07,-3.5,7.0,0.14,5.0,0.0,0.0,0.0,0xffedcb,0)
     // Sea-glass diamonds mark the coping, with coral at the shallow end.
