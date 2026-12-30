@@ -12,3 +12,4 @@ web/*.wasm
 web/social-preview.png
 node_modules/
 captures/
+prompts/upload-temp/
