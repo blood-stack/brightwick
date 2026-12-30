@@ -39,6 +39,7 @@ export function restore(raw) {
   const state={version:1,trip:null}
   const t=raw?.trip
   if(raw?.version!==1 || !start(state,t?.protein)) return state
+  if(Number.isSafeInteger(t.id)&&t.id>0)state.trip.id=t.id
   // Replay the same prerequisites as a live trip, ignoring impossible progress.
   if(Array.isArray(t.gathered)) for(const id of t.gathered.slice(0,32)) act(state,'gather',id)
   act(state,'pitch',t.site)

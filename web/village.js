@@ -1,3 +1,6 @@
+import {area,daytime,features,onTrail,parent,playtime,route} from './adventures.js'
+import {activities} from './adventure-activities.js'
+export {daytime} from './adventures.js'
 import {nearestBag} from './camp-sleep.js'
 import * as camping from './camping.js'
 import * as campJournal from './camp-journal.js'
@@ -23,8 +26,9 @@ import * as achievements from './achievements.js'
 import * as boutique from './boutique.js'
 import * as characters from './characters.js'
 
-export const modules = {camping,campJournal,market,playground,story,greenhouse,cooking,fishing,decorating,paving,characters,boutique,achievements}
+export const modules = {...features,camping,campJournal,market,playground,story,greenhouse,cooking,fishing,decorating,paving,characters,boutique,achievements}
 const titles = {
+  swim:'Harry’s first swim',bedtime:'Family bedtime',lake:'Star Lake',mine:'Lantern Mine',
   camping:'Family campout',market:'Snow Market',playground:'Winter play',story:'The Snow Ball',photo:'Camera',emotes:'Dance',achievements:'Village stars',boutique:'Snowdrop Tailors',greenhouse:'Winter blooms',cooking:'Hearth kitchen',fishing:'Lily pond',
   decorating:'Furnish',paving:'Lay a path',characters:'Choose a family member'
 }
@@ -39,7 +43,8 @@ export function village(names, pause, portrait, shutter, network) {
   const dialog=$('#activity'), root=$('#activity-body'), act=$('#action'), edit=$('#edit')
   const switcher=$('#switch'), leave=$('#leave'), preview=$('#preview')
   const stars=$('#stars'), toast=$('#star-toast')
-  let networkStarted=false
+  let networkStarted=false,variant=0,idle,destination
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
   let storage=network
   if(!network) try { storage=window.localStorage } catch { /* Play in memory. */ }
   const data=progress(storage,modules)
@@ -63,6 +68,7 @@ export function village(names, pause, portrait, shutter, network) {
     unsaved.textContent='A newer version saved this village. Playing without saving.'
     unsaved.hidden=false
   }
+  const adventures=activities({network,data,names,save,moveTo,open,close,position:()=>game.position()})
   const trip=expedition({data,save,moveTo,open,close,root,photo(view,stage){
     close()
     open('photo')
@@ -79,7 +85,12 @@ export function village(names, pause, portrait, shutter, network) {
   }
   function persist() {
     if(!ready || data.newer()) return
-    if(room<4) data.place=game.position()
+    if(onTrail(room)){
+      if(!network)data.trail=game.position()
+    }else{
+      data.place=game.position()
+      data.trail=null
+    }
     const saved=data.save()
     if(unsaved.hidden!==saved || !status.textContent || !saved) {
       unsaved.hidden=saved
@@ -139,10 +150,10 @@ export function village(names, pause, portrait, shutter, network) {
     if(!room)next.unshift(...market.scenery(data.market,prop?.replace))
     const wear=fitting??data.boutique.wear
     const awards=room?0:achievements.mask(data)
-    const variant=room===4 ? (data.camping.trip.site?campX(data.camping.trip)/7:0) : room===2?decorating.finish(data.decorating):Number(dialog.open && dialog.dataset.feature==='fishing')
-    const signature=room+JSON.stringify([next,wear,awards,variant])
+    const style=room===9?variant:room===4 ? (data.camping.trip.site?campX(data.camping.trip)/7:0) : room===2?decorating.finish(data.decorating):Number(!room && dialog.open && dialog.dataset.feature==='fishing')
+    const signature=room+JSON.stringify([next,wear,awards,style])
     if (scene===signature) return
-    game.arrange(room,next,wear,awards,variant)
+    game.arrange(room,next,wear,awards,style)
     scene=signature
   }
 
@@ -166,7 +177,7 @@ export function village(names, pause, portrait, shutter, network) {
       announce()
     }
     persist()
-    directions.refresh(room)
+    directions.refresh(area(room)?5:room)
     arrange()
   }
 
@@ -193,6 +204,7 @@ export function village(names, pause, portrait, shutter, network) {
   }
 
   function close() {
+    adventures.dispose()
     unbind?.()
     unbind=previewOf=ghost=undefined
     const prior=session
@@ -221,39 +233,45 @@ export function village(names, pause, portrait, shutter, network) {
     pause()
   }
 
-  function moveTo(place) {
+  function moveTo(place,floor=0) {
     close()
     const returning=room===4 && place===0 && ready
     if(returning){
-      trip.leave()
+      trip.leave(!!network)
       if(data.place?.room===2){
         game.arrange(0,[])
         place=2
       }
     }
     if(place===5) trip.tent(game.model)
-    if(place===4 && room!==5){
+    if(place===4 && !onTrail(room)){
       if(ready) data.place=game.position()
       // The native forest parks the entire outdoor cast, including the walker in the doorway.
       if(room===2) game.arrange(0,[])
+      if(!network && !data.camping.trip.id && features.mine.enabled){
+        const tripId=data.camping.trip.id=Date.now()
+        features.mine.apply(data.mine,{kind:'trip',tripId})
+      }
       trip.enter(game.model)
     }
     room=place
+    variant=room===9?floor:0
+    destination=null
     bags.hidden=room!==5
     $('#camp').hidden=room!==0 && room!==2
-    $('#emote').hidden=room>=4
-    $('#stars').hidden=room>=4
-    leave.querySelector('strong').textContent=room===4?'Home':room===5?'Camp':'Exit'
-    leave.title=room===4?'Return home (G)':room===5?'Return to camp (G)':'Go outside (G)'
-    directions.refresh(room,true)
+    $('#emote').hidden=onTrail(room)||!!area(room)
+    $('#stars').hidden=onTrail(room)||!!area(room)
+    leave.querySelector('strong').textContent=room===4?'Home':room===5?'Camp':parent(room)===4?'Forest':parent(room)===2?'Cottage':'Exit'
+    leave.title=room===4?'Return home (G)':room===5?'Return to camp (G)':area(room)?'Go back (G)':'Go outside (G)'
+    directions.refresh(area(room)?5:room,true)
     action=null
     act.hidden=true
     leave.hidden=room===0
     $('#market').hidden=room!==0
-    edit.hidden=room===1 || room===3 || room>=4
+    edit.hidden=room!==0&&room!==2
     edit.querySelector('strong').textContent=room===2?'Decorate':'Paths'
     edit.title=room===2?'Decorate (P)':'Lay paths (P)'
-    document.body.dataset.room=['outside','greenhouse','house','boutique','forest','tent'][room]
+    document.body.dataset.room=['outside','greenhouse','house','boutique','forest','tent','backyard','bedroom','lake','mine'][room]
     arrange()
     if(returning && place===2) game.resume(data.place)
     persist()
@@ -267,15 +285,17 @@ export function village(names, pause, portrait, shutter, network) {
 
   function open(id,finale=false) {
     if(network && id==='characters') return
-    if(room>=4 && !['camping','characters','photo'].includes(id)) return
+    if((onTrail(room)||area(room)) && !['characters','photo',area(room)].includes(id)
+      && !(id==='camping' && [4,5].includes(room)))return
     if(room===5 && id==='photo') return
     const feature=id==='camping'?{open:()=>trip.panel(finale)}:id==='story'?party:id==='photo' ? photo : id==='emotes' ? emotes : modules[id]
-    if (!game || session || !feature?.open) return
+    if (!game || session || adventures.waiting || !feature?.open) return
     if(id==='photo') heldDance=dancing
     pause()
     toast.hidden=true
-    dialog.dataset.feature=id
-    dialog.classList.toggle('in-world',['greenhouse','boutique','cooking','emotes','fishing','photo','story','playground','camping'].includes(id))
+    const adventure=features[id]?finale:null
+    dialog.dataset.feature=adventure?.action==='fish'?'fishing':id
+    dialog.classList.toggle('in-world',!!adventure||['greenhouse','boutique','cooking','emotes','fishing','photo','story','playground','camping'].includes(id))
     dialog.classList.toggle('editor',id==='paving'||id==='decorating'||id==='market')
     finishCue(false)
     heading.textContent=id==='paving' && !data.story.done.includes('kevin')?'Tap the snow':titles[id]
@@ -284,8 +304,13 @@ export function village(names, pause, portrait, shutter, network) {
     dialog.showModal()
     if(id==='fishing') arrange()
     const actor=data.actor
+    function groupPhoto(view,stage=adventure?8:10,finalePhoto=false){
+      close()
+      open('photo')
+      heldScene={view,stage,finalePhoto}
+    }
     session=feature.open({
-      root,state:data[id],bag:data.bag,actor,position:game.position(),save,close,
+      ...adventure,root,state:data[id],bag:data.bag,actor,position:game.position(),save,close,
       async capture(action){
         const first=heldScene?.finalePhoto && !session?.grouping && !data.story.photo && action==='save'
         const photo=await shutter.capture(action,first)
@@ -303,11 +328,7 @@ export function village(names, pause, portrait, shutter, network) {
         if(target===action || (target==='paving' && !room) || (target==='decorating' && room===2)) open(target)
         else directions.follow(target,room)
       },
-      groupPhoto(view,stage=10,finalePhoto=false) {
-        close()
-        open('photo')
-        heldScene={view,stage,finalePhoto}
-      },
+      photo:groupPhoto,groupPhoto,
       portrait(...args) { portraits=true; portrait(...args) },
       model:game.model, reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches,
       perform(index) {
@@ -341,6 +362,12 @@ export function village(names, pause, portrait, shutter, network) {
 
   function interact() {
     if (!action || !game) return
+    if(destination){
+      if(adventures.waiting)return
+      if(destination.room!=null)return moveTo(destination.room)
+      if(destination.action==='pass')return idle.pass(data.actor,performance.now())
+      return adventures.begin(destination.action)
+    }
     if(room===5) return open('camping','sleep')
     if(room===4){
       const target=nearbyCamp(data.camping.trip,x,z)
@@ -357,7 +384,7 @@ export function village(names, pause, portrait, shutter, network) {
     else open(action)
   }
 
-  $('#camp').onclick=()=>open('camping','pack')
+  $('#camp').onclick=()=>data.camping.trip?moveTo(4):open('camping','pack')
   $('#camp-book').onclick=()=>open('camping','journal')
   $('#story').onclick=()=>open('story')
   $('#camera').onclick=()=>open('photo')
@@ -366,7 +393,7 @@ export function village(names, pause, portrait, shutter, network) {
   switcher.onclick=()=>open('characters')
   $('#market').onclick=()=>open('market')
   edit.onclick=()=>open(room===2?'decorating':'paving')
-  leave.onclick=()=>moveTo(room===5?4:0)
+  leave.onclick=()=>moveTo(parent(room))
   act.onclick=interact
   cancel.onclick=close
   dialog.oncancel=e=>{e.preventDefault();close()}
@@ -384,29 +411,42 @@ export function village(names, pause, portrait, shutter, network) {
     get room(){return room},
     get daySeconds(){
       const t=data.camping.trip
-      return room<4?data.daySeconds:camping.night(t)?151:t.phase==='day'?290:t.site?90:47
+      return !onTrail(room)?data.daySeconds:camping.night(t)?151:t.phase==='day'?290:t.site?90:47
     },
-    get active(){return Boolean(session) || directions.active},
+    get active(){return Boolean(session) || directions.active || adventures.waiting},
+    interrupt(){idle?.stop()},
     get portraits(){return portraits},
     get photo(){return session && dialog.dataset.feature==='photo'},
     attach(next) {
       ready=false
       game=next
+      idle=playtime(game,network)
       game.select(data.actor)
       if(data.actor) game.reset()
       scene=undefined
       moveTo(0)
     },
     resume() {
-      if(data.place) {
-        if(data.place.room) moveTo(data.place.room)
-        game.resume(data.place)
+      const home=data.place
+      if(home) {
+        const id=area(home.room)
+        if(id)moveTo(2)
+        if(!id||features[id].enabled){
+          if(home.room)moveTo(home.room)
+          if(!game.resume(home)&&id)moveTo(2)
+        }
       }
-      if(data.camping.trip && (!network || network.place?.room>=4)){
+      const trail=network?network.place:data.trail
+      if(data.camping.trip && (!network || onTrail(trail?.room))){
         moveTo(4)
         trailCheckpoint()
-        if(network?.place?.room===5) moveTo(5)
-        else if(network?.place) game.resume(network.place)
+        if(trail?.room===5&&data.camping.trip.site)moveTo(5)
+        else if(features[area(trail?.room)]?.enabled &&
+          (trail.room!==9||features.mine.unlocked(data.mine,trail.variant))){
+          moveTo(trail.room,trail.variant)
+          if(!game.resume(trail))moveTo(4)
+        }else if(trail?.room===4)game.resume(trail)
+        else if(trail?.room===9)game.resume({room:4,x:2,z:-9,yaw:0})
       }
       const initial=!ready && !networkStarted
       ready=true
@@ -416,7 +456,7 @@ export function village(names, pause, portrait, shutter, network) {
         network.start(data,()=>game.position(),()=>!!session,()=>{
           countStars()
           arrange()
-          directions.refresh(room)
+          directions.refresh(area(room)?5:room)
         })
       }
     },
@@ -425,12 +465,13 @@ export function village(names, pause, portrait, shutter, network) {
       ready=false
       return true
     },
-    reset(){if(room===5) moveTo(4); else if(room===4) trailCheckpoint(); else {game.reset();moveTo(0)}},
+    reset(){if(area(room))moveTo(parent(room)); else if(room===5) moveTo(4); else if(room===4) trailCheckpoint(); else {game.reset();moveTo(0)}},
     close,
     release(e) {
       if(dialog.dataset.feature==='fishing') session?.key?.(e)
     },
     key(e) {
+      if(adventures.waiting)return true
       if (session) {
         if (e.code==='Escape') { e.preventDefault();close() }
         else if (e.code==='Enter' && e.target.closest('button')) return true
@@ -443,7 +484,7 @@ export function village(names, pause, portrait, shutter, network) {
       }
       if (e.repeat) return false
       if (e.code==='Escape' && directions.active) directions.stop()
-      else if (e.code==='KeyN') $('#quest').click()
+      else if (e.code==='KeyN'&&!area(room)) $('#quest').click()
       else if (e.code==='Escape' && dancing) stopDance()
       else if (e.code==='KeyY') $('#story').click()
       else if (e.code==='KeyV') $('#camera').click()
@@ -458,8 +499,9 @@ export function village(names, pause, portrait, shutter, network) {
       return true
     },
     tick(now,ms) {
-      data.daySeconds=advanceDay(data.daySeconds,ms,this.photo)
+      data.daySeconds=advanceDay(data.daySeconds,ms,this.photo||adventures.holdsClock)
       if(dancing) dancing.elapsed+=Math.min(ms,100)
+      if(network)adventures.update(!!session||directions.active||!!dancing)
       session?.frame?.(now)
       if (session && dialog.dataset.feature==='greenhouse') return
       if (!data.greenhouse.pots.some(pot=>pot?.stage==='grow')) return
@@ -518,6 +560,17 @@ export function village(names, pause, portrait, shutter, network) {
         }
         danceCamera.view(frame,innerWidth,innerHeight)
       }
+      if(!room&&!session&&!dancing&&!directions.active)idle.update(frame,now,data.daySeconds,reduced.matches)
+      else idle.stop()
+      const card=features[area(room)]
+      if(card){
+        // Staged family poses must never write back into the simulation.
+        frame.actors=frame.actors.slice()
+        frame.instances=frame.instances.slice()
+        if((session&&dialog.dataset.feature!=='photo')||heldScene)frame.staged=true
+        card.draw?.(frame,{state:data[area(room)],model:game.model,casts:network?.casts??[],
+          actor:data.actor,now,reducedMotion:reduced.matches,variant,tripId:network?.tripId??data.camping.trip?.id})
+      }
       if(!session?.grouping) heldScene?.view(frame,innerWidth,innerHeight)
       session?.view?.(frame,innerWidth,innerHeight)
       if(room===5){
@@ -534,8 +587,9 @@ export function village(names, pause, portrait, shutter, network) {
         if(!session && !directions.active){
           x=frame.actors[data.actor*4]
           z=frame.actors[data.actor*4+1]
-          const near=nearbyCamp(data.camping.trip,x,z)
-          action=near?.id
+          destination=route(room,x,z,variant)
+          const near=destination??nearbyCamp(data.camping.trip,x,z)
+          action=destination?'travel':near?.id
           act.hidden=!near
           if(near && act.querySelector('strong').textContent!==near.verb) act.querySelector('strong').textContent=near.verb
         }
@@ -543,7 +597,7 @@ export function village(names, pause, portrait, shutter, network) {
         trip.draw(frame,now)
         return
       }
-      if(session?.pose || session?.tableau || heldScene) return
+      if(session?.pose || session?.tableau || heldScene || (card&&session)) return
       const px=x,pz=z
       x=frame.actors[data.actor*4]
       z=frame.actors[data.actor*4+1]
@@ -556,12 +610,14 @@ export function village(names, pause, portrait, shutter, network) {
       const partyHere=!room && story.ready(data) && Math.hypot(x,z-7.4)<1.2
       const prior=landmark
       landmark=room || partyHere ? null : playground.nearby(x,z)??market.visit(data.market.pieces,x,z)
-      const next=partyHere?'party':activityAt(room,x,z,landmark??null)
-      if (action!==next || prior?.verb!==landmark?.verb) {
+      destination=route(room,x,z,variant)
+      if(!room&&idle.event&&daytime.canPass?.(frame,idle.event,data.actor))destination={action:'pass',verb:'Pass back'}
+      const next=destination?destination.action??'travel':card?null:partyHere?'party':activityAt(room,x,z,landmark??null)
+      if (action!==next || prior?.verb!==landmark?.verb || destination&&act.querySelector('strong').textContent!==destination.verb) {
         action=next
         act.hidden=!next
         leave.hidden=!room || next==='exit'
-        act.querySelector('strong').textContent=next==='party' && data.story.seen.includes('party')?'Dance again':landmark?.verb??verbs[next]??''
+        act.querySelector('strong').textContent=next==='party' && data.story.seen.includes('party')?'Dance again':destination?.verb??landmark?.verb??verbs[next]??''
       }
       if(!session && !dancing) directions.view(frame,action,x,z)
       if (prop) showCursor(prop)

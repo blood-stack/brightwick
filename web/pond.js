@@ -1,8 +1,6 @@
 import {anchor,frameActivity,modelAt} from './scene.js'
 import {groundPoint} from './village-state.js'
 
-const WATER=.024, DECK=.275
-const X=4.03, Z=2.96
 
 // Keep the cylinder's local Y axis on the two anchors as the rod tips.
 function thread(mesh,rod,float) {
@@ -18,7 +16,7 @@ function thread(mesh,rod,float) {
 }
 
 // Bring the left mitten forward at the shoulder without changing the walk cycle.
-function grip(frame,yaw,cast) {
+function grip(frame,yaw,cast,X,Z,DECK) {
   const {player:id,scene,instances}=frame
   const start=scene[34]*16+id*96
   for(let j=0;j<6;j++)instances[start+j*16+13]+=DECK
@@ -37,17 +35,19 @@ function grip(frame,yaw,cast) {
 }
 
 export function pond(ctx) {
+  const {x:cx=6,z:cz=3,water:WATER=.024,deck:DECK=.275}=ctx.geometry??{}
+  const X=cx-1.97,Z=cz-.04
   const strike=ctx.root.querySelector('.fw-strike')
   const label=ctx.root.querySelector('.fw-shoal')
   // The fish circle a fixed feeding ground. Only landing one moves the shoal.
-  const grounds=[[6.88,3.59],[5.72,2.21],[6.7,2.31],[6.15,4.05]]
+  const grounds=[[cx+.88,cz+.59],[cx-.28,cz-.79],[cx+.7,cz-.69],[cx+.15,cz+1.05]]
   const shoal=()=>grounds[ctx.state.total%grounds.length]
   const tools=Array.from({length:5},(_,id)=>ctx.model('tackle',id))
   const fish=[]
   let x,z,camera,width,height
   function bank(spot) {
-    x=spot?7.14:5.68
-    z=spot?2.77:3.73
+    x=cx+(spot?1.14:-.32)
+    z=cz+(spot?-.23:.73)
   }
   bank(0)
   function aim(event){
@@ -57,12 +57,12 @@ export function pond(ctx) {
     return target(p[0],p[1])
   }
   function target(px,pz){
-    const dx=px-6,dz=pz-3,r=Math.hypot(dx,dz)
-    if(r>2.5 || px<5 && Math.abs(dz)<.62)return null
+    const dx=px-cx,dz=pz-cz,r=Math.hypot(dx,dz)
+    if(r>2.5 || px<cx-1 && Math.abs(dz)<.62)return null
     const scale=Math.min(1,1.77/(r||1))
-    x=Math.max(5.09,6+dx*scale)
-    z=3+dz*scale
-    return x>6.36?1:0
+    x=Math.max(cx-.91,cx+dx*scale)
+    z=cz+dz*scale
+    return ctx.bank??(x>cx+.36?1:0)
   }
   const angle=()=>Math.atan2(x-X,z-Z)
   return {
@@ -73,7 +73,7 @@ export function pond(ctx) {
       return Math.hypot(x-sx,z-sz)<=.48
     },
     pose:landed=>[X,Z,landed?.68:angle()],
-    catch(kind){fish[kind]??=ctx.model('fish',kind)},
+    catch(kind){fish[kind]??=ctx.model(ctx.fishModel??'fish',kind)},
     view(frame,w,h,v,clock){
       const {phase,age,progress,result}=v
       const side=w>h && h<530
@@ -81,7 +81,7 @@ export function pond(ctx) {
       const t=ctx.reducedMotion ? 0 : clock*.001
       const landed=phase==='landed'
       const mix=landed ? ctx.reducedMotion?1:Math.min(1,age/440) : 0
-      frameActivity(frame.camera,w,h,[5.72-mix*.46,.40+mix*.7,3],
+      frameActivity(frame.camera,w,h,[cx-.28-mix*.46,.40+mix*.7,cz],
         [6.55-mix*2.23,4.87-mix*1.55],{...inset,tilt:.95-mix*.55})
       camera=frame.camera
       width=w
@@ -91,10 +91,10 @@ export function pond(ctx) {
       const arc=phase==='cast' && !ctx.reducedMotion ? Math.min(1,age/620) : 1
       const lift=Math.sin(Math.PI*arc)
       const yaw=landed?.68:angle()
-      const [gx,gy,gz]=grip(frame,yaw,lift)
+      const [gx,gy,gz]=grip(frame,yaw,lift,X,Z,DECK)
       if(landed){
         const leap=ctx.reducedMotion?0:Math.sin(Math.PI*mix)
-        parts.push(modelAt(fish[result.kind],5.78,1.32+leap*.47+.04*Math.sin(t*4),3.36,
+        parts.push(modelAt(fish[result.kind],cx-.22,1.32+leap*.47+.04*Math.sin(t*4),cz+.36,
           1.52,.17*Math.sin(t*3),-.12+.09*Math.sin(t*5)))
         return
       }
@@ -120,7 +120,7 @@ export function pond(ctx) {
         return
       }
       const pull=reel?progress/100:0
-      const bx=4.98+(x-4.98)*arc*(1-pull),bz=3+(z-3)*arc*(1-pull)
+      const bx=cx-1.02+(x-cx+1.02)*arc*(1-pull),bz=cz+(z-cz)*arc*(1-pull)
       const by=WATER+.02+(1-arc)*1.2+lift*.94+
         (bite ? -.10+.095*Math.cos(t*20) : .018*Math.sin(t*4))
       if(bite)anchor(strike,camera,bx,.51,bz)
@@ -131,7 +131,7 @@ export function pond(ctx) {
       parts.push(modelAt(tools[1],bx,WATER+.01,bz,ripple,t*.55))
       const near=phase==='wait'?Math.min(1,v.untilBite/2400):0
       const swim=reel?.22*Math.sin(t*5):0
-      const dir=bx>6.3?-1:1
+      const dir=bx>cx+.3?-1:1
       parts.push(modelAt(tools[4],bx+dir*(.12+near),WATER+.005,bz-.33*near+swim,.95,
         (dir>0?0:Math.PI)+.26*Math.cos(t*(reel?9:3))))
     }

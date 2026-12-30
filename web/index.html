@@ -144,6 +144,11 @@
 <button id="action" aria-keyshortcuts="F" hidden><kbd>F</kbd><strong></strong></button>
 <svg id="preview" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" hidden><polygon vector-effect="non-scaling-stroke"/></svg>
 <div id="star-toast" role="status" aria-live="polite" hidden></div>
+<div id="adventure-invite" hidden><button>Join</button><button class="decline">Later</button></div>
+<dialog id="adventure-leader" aria-labelledby="leader-title">
+  <h2 id="leader-title">Who leads?</h2>
+  <form method="dialog"><button aria-label="Cancel">×</button></form>
+</dialog>
 <dialog id="activity" aria-labelledby="activity-title">
   <div class="activity-head"><h2 id="activity-title"></h2><button id="cancel" aria-label="Close activity" title="Close (Esc)">×</button></div>
   <div id="activity-body" tabindex="-1"></div>

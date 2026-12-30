@@ -117,3 +117,10 @@ body:has(#activity[data-feature="photo"][open]) #unsaved{display:none}
 #village-login input{display:block;margin-top:6px;width:100%;padding:12px;font:16px system-ui;border:1px solid #815138;border-radius:12px;user-select:text;touch-action:auto}
 #village-login p{font-size:14px;color:#913023}
 #village-login button{width:100%;font:700 17px system-ui;background:#236451;color:#fff9ea;border-color:#184b40;box-shadow:0 3px #133d35}
+
+#adventure-invite{position:fixed;top:max(68px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:6;white-space:nowrap}
+#adventure-leader{position:fixed;background:#fff7e4;color:#613625;border:2px solid #815138;border-radius:22px;max-width:calc(100vw - 26px)}
+#adventure-leader h2{margin:0 46px 12px 0}
+#adventure-leader form{position:absolute;right:10px;top:6px}
+:is(#adventure-leader,#adventure-invite) button{padding:8px 12px;min-height:44px;min-width:44px;margin:3px;border:2px solid #815138;border-radius:18px;background:#fff7e4;color:#613625;box-shadow:0 3px #613625;font-weight:bold}
+body:is([data-room="backyard"],[data-room="bedroom"],[data-room="lake"],[data-room="mine"]) :is(#guide,#story,#photo-group){display:none}
