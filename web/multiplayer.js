@@ -55,7 +55,7 @@ async function signIn(actor,exchange){
       button.disabled=true
       error.textContent=''
       try {
-        const first=await exchange({},input.value.trim())
+        const first=await exchange({adventures:1},input.value.trim())
         dialog.close()
         dialog.remove()
         resolve(first)
@@ -88,7 +88,7 @@ export async function connect(){
       'Both players edited the same activity. The first save was kept.':'Connection lost. Recent changes may be missing.')
   }
   let first
-  try { first=await exchange({}) } catch(error){
+  try { first=await exchange({adventures:1}) } catch(error){
     if(error.message!=='401'){ failed(error); throw error }
     first=await signIn(actor,exchange)
   }
@@ -101,7 +101,7 @@ export async function connect(){
   }
   const snapshot=JSON.stringify({...base,actor,place:first.home===undefined?first.place:first.home})
   let pending=JSON.parse(snapshot)
-  const fields=Object.keys(base).filter(k=>!['actor','place','daySeconds','layout','version'].includes(k))
+  const fields=Object.keys(base).filter(k=>!['actor','place','trail','daySeconds','layout','version'].includes(k))
   return Object.assign(network,{
     actor,place:first.place,
     stopped:false,

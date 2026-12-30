@@ -15,6 +15,7 @@ const types={html:'text/html',js:'text/javascript',css:'text/css',svg:'image/svg
 function restore(raw,modules){
   const data=progress({getItem:()=>JSON.stringify(raw)},modules)
   if(data.newer()) throw Error('Unsupported village format')
+  delete data.trail
   return JSON.parse(JSON.stringify(data))
 }
 export function host(dir,code,{features,daytime=village.daytime,now=Date.now}={}){
@@ -39,7 +40,7 @@ export function host(dir,code,{features,daytime=village.daytime,now=Date.now}={}
   let live=initAdventures(state)
   const unlocked=p=>p.room!==9 || p.variant===0 || modules.mine?.unlocked?.(state.save.mine,p.variant)
   for(const p of state.places) if(p && !unlocked(p)) p.variant=0
-  const tokens=[],poses=[],omitted=[new Set(),new Set()]
+  const tokens=[],poses=[],legacy=[]
   return createServer(async(req,res)=>{
     res.setHeader('Cache-Control','no-store')
     function send(code,value={}){
@@ -69,7 +70,7 @@ export function host(dir,code,{features,daytime=village.daytime,now=Date.now}={}
       const msg=JSON.parse(body)
       if(!msg || typeof msg!=='object'||Array.isArray(msg)) return send(400)
       const {token,place,pose,changes={}}=msg
-      if(!Object.keys(msg).length){
+      if(!Object.keys(msg).length || (Object.keys(msg).length===1 && msg.adventures===1)){
         if(expected && !req.headers.authorization){
           const saved=req.headers['x-village-ticket'] || ''
           const expiry=Number(saved.split('.')[0])
@@ -90,7 +91,7 @@ export function host(dir,code,{features,daytime=village.daytime,now=Date.now}={}
         }
         if(expected) res.setHeader('x-village-ticket',ticket(id,Date.now()+180*86400000))
         tokens[id]=randomUUID()
-        omitted[id].clear()
+        legacy[id]=msg.adventures!==1
       }
       else if(!token || token!==tokens[id]) return send(403)
       if(place!==undefined && (!validPlace(place)||!unlocked(place))) return send(400)
@@ -100,8 +101,13 @@ export function host(dir,code,{features,daytime=village.daytime,now=Date.now}={}
       function reply(){
         const peer={place:state.places[1-id],pose:poses[1-id]}
         const save={...state.save}
-        for(const key of omitted[id]) delete save[key]
-        send(200,{token:tokens[id],place:state.places[id],home:state.homes[id],save,peer,clock,
+        let place=state.places[id]
+        if(legacy[id]){
+          for(const key of Object.keys(save)) if(actionOwned(key)) delete save[key]
+          if([6,7].includes(place?.room)) place={room:2,x:0,z:2,yaw:0}
+          if([8,9].includes(place?.room)) place={room:4,x:0,z:8,yaw:0}
+        }
+        send(200,{token:tokens[id],place,home:state.homes[id],save,peer,clock,
           ack:state.acks[id],castId:state.castIds[id],tripId:state.tripId,rewards:state.rewards,
           scene:live.scene,idle:live.idle,casts:state.places[id]?.room===8?live.casts:[null,null]})
       }
@@ -117,11 +123,12 @@ export function host(dir,code,{features,daytime=village.daytime,now=Date.now}={}
       if(place) next.places[id]=place
       const current=structuredClone(live)
       for(const [key,pair] of Object.entries(changes)){
+        if(key==='trail' && same(pair,[null,null])) continue
         if(!(Object.hasOwn(modules,key)||key==='bag')||!Array.isArray(pair)||pair.length!==2) return send(400)
         const [before,after]=pair
         if(actionOwned(key)){
           // A legacy checkpoint serializes unknown fields as null.
-          if(after===null && msg.rewards===undefined){omitted[id].add(key);continue}
+          if(after===null && legacy[id]) continue
           return send(400)
         }
         if(key==='camping' && state.tripId && (!before?.trip || !after?.trip)) continue

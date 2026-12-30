@@ -20,7 +20,7 @@ The beach would repeat fishing in this batch. Revisit it with shell collecting a
 
 - [x] Inspect the game at `ab17982`, review five independent Astra Medium assessments and confirm both play modes.
 - [x] Prepare five local worktrees and test simultaneous builds, serving and save isolation on the existing game.
-- [ ] **Lead** — land and test the shared contracts below before starting writers. Fast-forward each clean feature branch to that same integration commit. Preserve any diverged work and reconcile it before launch.
+- [x] **Lead** — land and test the shared contracts below before starting writers. Fast-forward each clean feature branch to that same integration commit. Preserve any diverged work and reconcile it before launch.
 - [ ] **Five workers** — implement the five cards below. Record RED, GREEN and preview evidence per card.
 - [ ] **Lead** — review and integrate one branch at a time, update this checklist with each integration, run the full gates and publish the verified build.
 
@@ -202,3 +202,5 @@ Reviewed on 2026-12-30. Use Brightwick's mesh, casting and activity code through
 - Shared play · 7df93e1. The initial host rejected new rooms. Eleven protocol tests passed with fixture cards, including two simultaneous rewards, a lost response, a restart and last-player exit. The native, web, relay and four-session Chrome suites passed after integration.
 
 - Activity hooks · 6f3ae3e. Missing-module and clock-hold checks failed first. Routing, save, fishing, clock, invitation and movement tests passed. Full gates and four Chrome sessions passed. Card-specific hooks are inactive.
+
+- Compatibility · 4231552. The legacy checkpoint reproduced HTTP 400 and now returns 200. Modern clients identify themselves at login. The merged foundation passed all 156 native tests, build and test scripts, 13 protocol checks, four Chrome contexts with zero page errors, the relay suites and Vercel dry run. Each card starts from this same tested revision.
