@@ -23,6 +23,8 @@ const before=stars()
 assert.equal(data.lake.total,0)
 assert.equal(route(4,10,0).room,8)
 assert.equal(route(8,0,2.85).room,4)
+assert.deepEqual(lake.lakeQuests.map(q=>[route(q.room,q.x,q.z).action,lake.target(q.x,q.z)]),
+  [['fish',0],['fish',1],['sit',2]])
 const places=[-6,5].map(x=>({room:8,x,z:-4.4,yaw:0}))
 const host={places,save:data},live=initAdventures(host)
 let clock=0
@@ -135,6 +137,22 @@ for(let leader=0;leader<4;leader++){
   game.select(leader)
   game.arrange(4,[])
   game.arrange(8,[])
+  if(leader===0){
+    const {scene,vertices,indices}=frame()
+    const data=new DataView(vertices.buffer,vertices.byteOffset,vertices.length)
+    const shore=new Set(),paths=new Set(),chairs=new Set()
+    for(let j=scene[0];j<scene[0]+scene[1];j++){
+      const i=indices[j]*36
+      const x=data.getFloat32(i,true),y=data.getFloat32(i+4,true),z=data.getFloat32(i+8,true)
+      if(y>0&&y<.03&&z>0&&Math.abs(x)>3&&vertices[i+32]===181)paths.add(Math.sign(x))
+      if(y>1.3&&y<1.5&&z< -1&&z> -1.6&&Math.abs(x)<1.6&&vertices[i+32]===255)
+        chairs.add(Math.floor(x/.76+2))
+      if(vertices[i+35]===15&&z< -9&&y>1)shore.add(Math.sign(x))
+    }
+    assert.deepEqual(paths,new Set([-1,1]),'Packed paths lead to both banks')
+    assert.equal(chairs.size,4,'All four seats have a contrasting top rail')
+    assert.deepEqual(shore,new Set([-1,1]),'Snowy forest firs continue across the far shore')
+  }
   const entry=game.position()
   assert.equal(game.resume({...entry,z:-4}),false)
   const bank=leader%2,x=places[bank].x

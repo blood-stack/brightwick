@@ -179,7 +179,7 @@ export function village(names, pause, portrait, shutter, network) {
       announce()
     }
     persist()
-    directions.refresh(area(room)?5:room)
+    directions.refresh(room)
     arrange()
   }
 
@@ -265,7 +265,7 @@ export function village(names, pause, portrait, shutter, network) {
     $('#stars').hidden=onTrail(room)||!!area(room)
     leave.querySelector('strong').textContent=room===4?'Home':room===5?'Camp':parent(room)===4?'Forest':parent(room)===2?'Cottage':'Exit'
     leave.title=room===4?'Return home (G)':room===5?'Return to camp (G)':area(room)?'Go back (G)':'Go outside (G)'
-    directions.refresh(area(room)?5:room,true)
+    directions.refresh(room,true)
     action=null
     act.hidden=true
     leave.hidden=room===0
@@ -469,7 +469,7 @@ export function village(names, pause, portrait, shutter, network) {
         network.start(data,()=>game.position(),()=>!!session,()=>{
           countStars()
           arrange()
-          directions.refresh(area(room)?5:room)
+          directions.refresh(room)
         })
       }
     },
@@ -497,7 +497,7 @@ export function village(names, pause, portrait, shutter, network) {
       }
       if (e.repeat) return false
       if (e.code==='Escape' && directions.active) directions.stop()
-      else if (e.code==='KeyN'&&!area(room)) $('#quest').click()
+      else if (e.code==='KeyN'&&!$('#guide').hidden) $('#quest').click()
       else if (e.code==='Escape' && dancing) stopDance()
       else if (e.code==='KeyY') $('#story').click()
       else if (e.code==='KeyV') $('#camera').click()
@@ -607,7 +607,7 @@ export function village(names, pause, portrait, shutter, network) {
           z=frame.actors[data.actor*4+1]
           destination=route(room,x,z,variant)
           const near=destination??nearbyCamp(data.camping.trip,x,z)
-          action=destination?'travel':near?.id
+          action=destination?area(destination.room)??'travel':near?.id
           act.hidden=!near
           if(near && act.querySelector('strong').textContent!==near.verb) act.querySelector('strong').textContent=near.verb
         }
@@ -634,7 +634,7 @@ export function village(names, pause, portrait, shutter, network) {
       if (action!==next || prior?.verb!==landmark?.verb || destination&&act.querySelector('strong').textContent!==destination.verb) {
         action=next
         act.hidden=!next
-        leave.hidden=!room || next==='exit'
+        leave.hidden=!room || next==='exit' || (room===8 && destination?.room===4)
         act.querySelector('strong').textContent=next==='party' && data.story.seen.includes('party')?'Dance again':destination?.verb??landmark?.verb??verbs[next]??''
       }
       if(!session && !dancing) directions.view(frame,action,x,z)

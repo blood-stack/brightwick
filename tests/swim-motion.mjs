@@ -31,6 +31,7 @@ const demo=sample(1200,lesson)
 assert.ok(Math.abs(joint(demo,2,0)[5])<.5,'Filippe should be horizontal in the water during his crawl')
 assert.ok(joint(demo,3,0)[5]>.84,'Harry waits upright in the shallows')
 const reach=[[],[]],paddle=[],kicks=[]
+const crawlReach=[0,0]
 let sprayed=0
 for(let t=7000;t<13500;t+=40){
   const f=sample(t,lesson)
@@ -51,6 +52,14 @@ for(let t=7000;t<13500;t+=40){
       reach[1].push(tip(3))
       kicks.push(joint(f,id,4)[5]-joint(f,id,5)[5])
     }else if(t<9500)paddle.push(tip(2))
+    else if(t>10300){
+      const yaw=f.actors[14]
+      for(const j of [2,3]){
+        const paw=joint(f,3,j)
+        const forward=-.31*(paw[4]*Math.sin(yaw)+paw[6]*Math.cos(yaw))
+        crawlReach[j-2]=Math.max(crawlReach[j-2],forward)
+      }
+    }
   }
   if(f.parts?.length){
     assert.ok(f.swimWater.impacts.length)
@@ -64,6 +73,7 @@ for(let t=7000;t<13500;t+=40){
 for(const arm of reach)assert.ok(Math.max(...arm)>.48 && Math.min(...arm)<.13,'flippers recover over water and pull underneath')
 assert.ok(reach[0].some((v,i)=>v>.45 && reach[1][i]<.15),'opposing strokes')
 assert.ok(Math.max(...paddle)<.44 && Math.max(...paddle)-Math.min(...paddle)>.15,'Harry scoops near the surface')
+assert.ok(crawlReach.every(v=>v>.29),'Harry reaches both paws nearly a full arm forward in crawl')
 assert.ok(Math.min(...kicks)<-.3 && Math.max(...kicks)>.3,'flutter kick')
 assert.ok(sprayed>30,'sustained splashes above water')
 const joined=sample(11320,open(ctx))

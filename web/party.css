@@ -51,3 +51,11 @@
   position:fixed;top:64px;left:50%;transform:translateX(-50%);max-width:85vw;max-height:calc(100% - 78px);
   border:7px solid #fffae9;box-shadow:0 3px 18px #39251488;z-index:2
 }
+.swim-cue{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#activity .swim-cheer{
+  display:block;width:auto;height:auto;flex:none;max-width:42%;min-height:44px;padding:4px 9px;background:#21604f;color:#fff8dc;
+  font:700 14px/1.2 system-ui;white-space:normal
+}
+#activity .swim-cheer[hidden]{display:none}
+.swim-cheer kbd{font:inherit}
+@media(any-pointer:coarse){.swim-cheer kbd{display:none}}

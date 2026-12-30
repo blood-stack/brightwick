@@ -1,5 +1,7 @@
 # Brightwick integration contract
 
+Movement uses 60 simulation ticks per second. Full keyboard input reaches 5.2 m/s walking and 10.4 m/s with Shift. Stick displacement controls the fraction of the active speed, with the outer edge selecting a run. Trail followers sample the route every 0.1 m, including multiple samples in a fast tick. A rolling snowball checks the ground along the entire step.
+
 All Blood core files use namespace brightwickcore. Coordinates in meters, Y up, camera at positive Z looking toward negative Z, +X right. Yaw zero faces positive Z. Angles radians. 36 m square, tree (0,10) radius 1.45, pond (6,3) radius 2.5, bench (-9.5,4) half extents (1.6,.55), cottages centered (-7,-7),(0,-8),(7,-7) half extents (2.25,2), fences along perimeter. Spawn Kevin (0,3), Helen (1.55,3), companions flanking just behind at z=2. Actors in order Kevin Helen Filippe Harry.
 
 Outdoor patrol stops turn the three autonomous walkers toward a landmark for up to 360 ticks. Bytes 252–255 relative to the allocation base hold one topic per actor. Zero means no thought. Values 1–7 represent the pond, tailor shop, greenhouse, bench, tree, moving snowball and kitchen. Interior and staged frames return zero. The host uses the existing conversation camera and pauses simulation while choosing an answer.

@@ -51,7 +51,7 @@ function joint(m,at,anchor,basis,px,py){
   m.set([...basis[0],0,...basis[1],0,...basis[2],0,...origin,1],at)
 }
 
-function swimmer(id,t,leader,pose){
+function swimmer(id,t,leader,pose,reaction=0){
   const seal=id===2, side=seal?1:-1
   const p=path(id,t,leader)
   const glance=ease((t-3.6)/.75)*(1-ease((t-5.7)/.7))
@@ -64,7 +64,9 @@ function swimmer(id,t,leader,pose){
   // Follow the tangent even when the swimmer is stopped at the start.
   const a=lapAngle(id,t,leader)
   const d=tau*clamp(t/4)
-  const look=seal?Math.PI:Math.PI/2+.98*glance
+  // Turn with the shoulders in the shallows. Once paddling, just nod.
+  const turn=reaction*(1-ease((t-5.65)/.47))
+  const look=seal?Math.PI:mix(Math.PI/2+.98*glance,.32,turn)
   const show=Math.atan2(-1.275*Math.sin(d),-.32*Math.cos(d))
   const bearing=Math.atan2(1.85*Math.sin(a),-.47*Math.cos(a))
   const yaw=mix(look+demo*show,bearing,ease((t-6.12)/.82))*(1-ease((t-13.7)/1.3))
@@ -80,8 +82,9 @@ function swimmer(id,t,leader,pose){
     joint(m,base,shoulders,body,0,.38)
     // The head floats high. Harry checks the deck before setting off.
     const breathe=swimming*crawl*Math.max(0,Math.cos(cycle))**3
-    const face=yaw+.43*breathe-.13*side*(1-swimming)
-    joint(m,base+16,offset(shoulders,body,0,.06),axes(face,-.16-.24*breathe-.28*glance),0,.44)
+    const face=yaw+.43*breathe-.13*side*(1-swimming)-.22*turn
+    const nod=.32*(reaction-turn)
+    joint(m,base+16,offset(shoulders,body,0,.06),axes(face,-.16-.24*breathe-.28*glance+nod,.18*turn),0,.44)
     m.set([p.x,.161,p.z],(scene[26]+id)*16+12)
   }
   for(const sign of [-1,1]){
@@ -98,7 +101,9 @@ function swimmer(id,t,leader,pose){
     const transition=t<2?.23:t<5?3.74:t<8?6.53:t<12?9.88:14.07
     const turns=Math.round((reach+tau*rate*(transition-t)+.7)/tau)
     const angle=mix(-.48,mix(scoop,reach-tau*turns,crawl),swimming)
-    const spread=.43+.23*swimming+.12*Math.cos(phase)
+    // Harry tucks each paw in line with his shoulder on entry, then sweeps wide.
+    const tuck=seal?0:swimming*crawl*Math.max(0,Math.cos(phase))
+    const spread=.43+.23*swimming+.12*Math.cos(phase)-.5*tuck
     const arm=axes(yaw,angle,sign*spread)
     tips.push(offset(shoulder,arm,0,seal?-.32:-.31))
     const hx=sign*(seal?.08:.097),hy=seal?.14:.245
@@ -151,8 +156,8 @@ function bead(model){
 export function poolMotion({leader,model,reducedMotion}){
   const hits=reducedMotion?[]:contacts(leader)
   const drop=model&&bead(model)
-  return (frame,time)=>{
-    const swimmers=[2,3].map(id=>swimmer(id,time,leader,frame).p)
+  return (frame,time,reaction=0)=>{
+    const swimmers=[2,3].map(id=>swimmer(id,time,leader,frame,id===3?reaction:0).p)
     const impacts=[]
     frame.swimWater={time,reduced:!!reducedMotion,swimmers,impacts}
     for(const {x,z,at,power} of hits){

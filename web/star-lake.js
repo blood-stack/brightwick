@@ -26,6 +26,11 @@ export function apply(state,{kind,species,bank,grams,castId}){
 }
 
 const banks=[-6,5]
+export const lakeQuests=[
+  {id:'pier',feature:'fish',bank:0,room:8,x:banks[0],z:-4.4,label:'Fish at the pier',tip:'Walk out between the two lanterns'},
+  {id:'reeds',feature:'fish',bank:1,room:8,x:banks[1],z:-4.4,label:'Fish by the reeds',tip:'Walk to the cattails on the right bank'},
+  {id:'seats',feature:'sit',room:8,x:0,z:0,label:'Sit together',tip:'Meet under the string lights'}
+]
 const seatX=i=>(i-1.5)*.76
 export function nearby(x,z){
   if(banks.some(b=>Math.abs(x-b)<=.96)&&z>=-5.12&&z<=-3.22)return 'fish'

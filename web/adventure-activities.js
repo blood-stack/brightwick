@@ -65,10 +65,15 @@ export function activities({network,data,names,save,moveTo,open,close,position})
     }
     enter(scene.kind,scene.leader,scene)
   }
+  function canJoin(scene){
+    const {room,variant=0}=position()
+    return scene&&!pending&&!choose.open&&invitation(scene,data.actor,room,variant,declined,channel.elapsed(scene))
+  }
   invite.querySelector('button').onclick=()=>{
+    if(invite.hidden)return
     const scene=channel.scene
     invite.hidden=true
-    if(here(scene))start(scene.kind,scene.leader,scene)
+    if(canJoin(scene))start(scene.kind,scene.leader,scene)
   }
   invite.querySelector('.decline').onclick=()=>{
     declined=channel.scene?.id
@@ -95,14 +100,11 @@ export function activities({network,data,names,save,moveTo,open,close,position})
     update(busy){
       const scene=channel.scene
       if(active?.sceneId!=null&&scene?.id!==active.sceneId)close()
-      const {room,variant=0}=position()
-      const show=!busy&&!pending&&!choose.open&&invitation(scene,data.actor,room,variant,declined)
-      invite.hidden=!show
-      if(show){
+      invite.hidden=busy||!canJoin(scene)
+      if(invite.hidden)return
       const button=invite.querySelector('button')
       const label='Join '+({swim:'swim',bedtime:'bedtime',sit:'lake seats'}[scene.kind])
       if(button.textContent!==label)button.textContent=label
-    }
     },
     dispose(){
       ++request

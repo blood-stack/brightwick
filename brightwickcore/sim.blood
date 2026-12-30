@@ -324,9 +324,9 @@ pub fn tick(mut g: Game, x: f32, z: f32, jog: bool, orbit: f32) {
     g.old_angle = g.angle
     g.angle = wrap(g.angle + orbit * 0.025)
     let input = math.Vec2.new(x, z)
-    let speed: f32 = if jog { 3.8 } else { 2.6 }
+    let speed: f32 = if jog { 10.4 } else { 5.2 }
     let target = std.f32.min(1.0, input.length()) * speed
-    g.speed = std.f32.min(g.speed + 0.64, target)
+    g.speed = std.f32.min(g.speed + 1.28, target)
     let motion = rotate(input.normalize_or_zero().scale(g.speed / 60.0), g.angle)
     move_actor(mut g, g.player, motion)
     if trail_room(g.room) { follow_trail(mut g) }

@@ -57,16 +57,44 @@ async function saved(page,file,kind){
   assert.equal(JSON.parse(readFileSync(file,'utf8')).save[kind].done,true)
 }
 
-async function bedtime(pages,file,advance){
+async function bedtime(pages,file,advance,delay){
   const [kevin,helen]=pages
   for(const page of pages)await page.getByText(/Sweet dreams/).waitFor()
   advance(4600)
   for(const page of pages)await page.getByText(/one of you tap Done/).waitFor()
   await saved(pages[0],file,'bedtime')
-  await kevin.getByRole('button',{name:'Done',exact:true}).click()
-  await helen.getByRole('button',{name:'Replay'}).click()
+  // Keep Kevin one scene behind without stalling the transport's idle polls.
+  let stale
+  if(delay)await kevin.route('**/kevin',async route=>{
+    const action=route.request().postDataJSON()?.action
+    if(action?.kind==='leave')stale=await (await route.fetch()).json()
+    else if(action||!stale)return route.continue()
+    await route.fulfill({json:stale})
+  })
+  const responseFor=(page,kind)=>page.waitForResponse(response=>
+    response.request().method()==='POST' && response.request().postDataJSON()?.action?.kind===kind)
+  async function click(page,kind,name){
+    const [response]=await Promise.all([
+      responseFor(page,kind),page.getByRole('button',{name,exact:true}).click()
+    ])
+    return response.json()
+  }
+  const old=await click(kevin,'leave','Done')
+  const replay=await click(helen,'replay','Replay')
+  assert.notEqual(replay.scene.id,old.scene.id)
   await helen.getByText(/Harry Pawter says goodnight/).waitFor({timeout:5000})
-  await kevin.getByRole('button',{name:'Join bedtime'}).click()
+  if(delay){
+    const poll=await responseFor(kevin,undefined)
+    assert.equal((await poll.json()).scene.id,old.scene.id)
+    assert.equal(await kevin.getByRole('button',{name:'Join bedtime'}).isVisible(),false,
+      'Completed bedtime must stay retired during a delayed poll')
+    await kevin.unroute('**/kevin')
+  }
+  const joined=await click(kevin,'join','Join bedtime')
+  assert.equal(joined.ack.accepted,true)
+  assert.equal(joined.scene.id,replay.scene.id)
+  assert.deepEqual(joined.scene.participants,[1,0])
+  await kevin.locator('#activity[open]').waitFor()
   advance(5500)
   for(const page of pages)await page.getByText(/Sweet dreams/).waitFor()
   advance(4700)
@@ -97,6 +125,18 @@ async function cast(pages){
     await page.locator('.fw-main').waitFor()
     // A complete idle frame draws rod, ripples, shoal, net and spotter cue.
     await page.waitForFunction(()=>brightwick.props>=13)
+    // Hold at the first settled float while both real network polls catch up.
+    // These pages close after this cast, before either player needs a bite.
+    await page.evaluate(()=>{
+      const frame=window.requestAnimationFrame.bind(window)
+      const panel=document.querySelector('.fw-main').closest('[data-phase]')
+      let settled
+      window.requestAnimationFrame=callback=>frame(now=>{
+        callback(settled??now)
+        if(panel.dataset.phase==='wait')settled??=now
+      })
+      return new Promise(frame)
+    })
   }))
   const starts=pages.map((page,id)=>page.waitForResponse(async response=>{
     if(response.request().method()!=='POST')return false
@@ -139,7 +179,9 @@ async function strike(pages,file){
 }
 
 try{
-  if(features.bedtime.enabled)await paired([1,2.85].map(z=>({room:7,x:0,z,yaw:0})),bedtime,5600)
+  if(features.bedtime.enabled)for(const delay of [false,true]){
+    await paired([1,2.85].map(z=>({room:7,x:0,z,yaw:0})),(...args)=>bedtime(...args,delay),5600)
+  }
   if(features.swim.enabled)await paired([.25,2.85].map(z=>({room:6,x:0,z,yaw:0})),swim,7700)
   await paired([-6,5].map(x=>({room:8,x,z:-4.4,yaw:0})),cast)
   if(features.mine.enabled)await paired(roles.map(()=>({room:9,x:-4,z:-1.5,yaw:0,variant:0})),strike)

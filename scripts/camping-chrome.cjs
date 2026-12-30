@@ -17,9 +17,11 @@ async function walk(page,x,z) {
         b.control=null
         return
       }
-      input[0]=dx/d
-      input[1]=dz/d
-      input[2]=Number(d>.65)
+      // Feather the stick for the last unit, even on six-tick frames.
+      const scale=Math.max(1,d)
+      input[0]=dx/scale
+      input[1]=dz/scale
+      input[2]=Number(d>1.25)
     }
   },[x,z])
   try {
@@ -62,7 +64,8 @@ async function hike(page,id) {
   }
   if(trail){
     await snap('plaza')
-    await walk(page,3.5,-3.8)
+    const entry=id===1?[2.05,-1.35]:id===2?[4.95,-1.35]:[3.5,-3.8]
+    await walk(page,...entry)
     await snap('forest')
     await gate('Forest')
   }else{
@@ -74,16 +77,31 @@ async function hike(page,id) {
   await room(4)
   assert.equal((await save()).camping.trip.protein,protein)
   if(trail){
+    const preview=async(label,skips)=>{
+      if(id)await tap('#quest')
+      else await page.keyboard.press('n')
+      for(let i=0;i<skips;i++)await tap('#another')
+      assert.equal(await page.locator('#quest strong').textContent(),label)
+      await page.locator('#quest[aria-pressed="true"]').waitFor({state:'detached',timeout:8000})
+    }
+    const arrived=()=>page.locator('#guide.arrived #quest').waitFor({timeout:4000})
     const fork=[[3,6.5],[6,5],[8,1]]
     await snap('fork')
+    await preview('Star Lake',2)
     for(const point of fork)await walk(page,...point)
     await walk(page,10,0)
+    await arrived()
     await snap('lake-gate')
     await gate('Star Lake')
     await room(8)
+    await page.locator('#action:visible').getByText('Back to forest',{exact:true}).waitFor({timeout:4000})
+    assert.equal(await page.locator('#leave').isVisible(),false)
+    assert.equal(await page.locator('#trail-note').isVisible(),false)
     const bank=id%2?5:-6
+    await preview(id%2?'Fish by the reeds':'Fish at the pier',id%2)
     await walk(page,bank,1)
     await walk(page,bank,-4.4)
+    await arrived()
     await gate('Fish here')
     await page.locator('.fw-main').waitFor()
     await snap('fishing')

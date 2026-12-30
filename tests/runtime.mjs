@@ -186,9 +186,11 @@ assert.equal(nearbySpeaker([0,0,0,0,2.4,0,0,0],0),1)
 game.reset()
 let target = 0
 for (let i=0; i<140; i++) {
-  const {actors} = game.frame([Number(i<20),0,0,0,1.6,1,0],1,1)
-  target = nearbySpeaker(actors,0,i<20 ? 0 : target)
-  if (i>=19) assert.equal(target,1,'Helen stays selected after approach')
+  const walking = game.position().x<.72
+  const {actors} = game.frame([Number(walking),0,0,0,1.6,1,0],1,1)
+  target = nearbySpeaker(actors,0,walking ? 0 : target)
+  if (i>=19) assert.ok(!walking,'Kevin reached Helen')
+  if (!walking) assert.equal(target,1,'Helen stays selected after approach')
   if (i===139) assert.equal(nearbySpeaker(actors,1<<1,target),3)
 }
 

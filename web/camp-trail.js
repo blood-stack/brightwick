@@ -46,9 +46,12 @@ export function campQuests(t){
   if(t.gathered.includes('wood-east') && !t.site) ids.reverse()
   return ids.map(id=>{
     const [,x,z,verb]=stops.find(s=>s[0]===id)
-    const label=t.site && site(id)?atCamp(t)[1]:verb
+    const label=site(id)?(t.site?atCamp(t)[1]:verb):(x<0?'West firewood':'East firewood')
     return {id:id+label,x,z,room:4,feature:id,label,tip:site(id)?'Gather the family at the clearing':'Collect fallen branches beside the trail'}
-  })
+  }).concat(
+    {id:'lake',feature:'lake',room:4,x:10,z:0,label:'Star Lake',tip:'Follow the blue arrows to the lake gate'},
+    {id:'mine',feature:'mine',room:4,x:2,z:-8.6,label:'Lantern Mine',tip:'Follow the gold arrows between the ponds'}
+  )
 }
 
 export function expedition({data,save,moveTo,open,close,root,photo}){

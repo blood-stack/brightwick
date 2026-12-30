@@ -62,6 +62,16 @@ for(let leader=0;leader<4;leader++){
   assert.ok(game.resume({...entry,x:4,z:-1.77}))
   assert.ok(game.resume({...entry,x:0,z:1}))
   const walking=render()
+  // Each pillow gets its own upholstered headboard panel, clear of the pillow tops.
+  const room=new Float32Array(walking.vertices.buffer,walking.vertices.byteOffset,walking.vertices.length/4)
+  for(const x of [-1.74,-.58,.58,1.74]){
+    const panel=[]
+    for(let i=0;i<room.length;i+=9){
+      if(Math.abs(room[i]-x)<.57 && room[i+1]>.82 && room[i+1]<1.47
+        && room[i+2]>-2.97 && room[i+2]<-2.85)panel.push(room[i]-x)
+    }
+    assert.ok(Math.min(...panel)<-.45 && Math.max(...panel)>.45,'Missing wide headboard panel at '+x)
+  }
   bed.draw(walking,{model:game.model})
   assert.ok(walking.parts[0].mesh.indices.length)
   const actors=walking.actors.slice(),instances=walking.instances.slice()
@@ -93,6 +103,10 @@ for(let leader=0;leader<4;leader++){
     }
     sample(9999)
     assert.equal(requests,0)
+    assert.equal(session.key({code:'KeyF'}),false)
+    assert.equal(session.key({code:'KeyR'}),false)
+    assert.equal(replays,0)
+    assert.ok(channel.scene)
     ctx.close()
     assert.equal(data.bedtime.done,false)
     assert.ok(begin())
@@ -128,17 +142,28 @@ for(let leader=0;leader<4;leader++){
     const awake=sample(10000)
     assert.equal(awake.asleep,false)
     assert.ok(awake.smiling)
+    for(let id=0;id<4;id++){
+      const head=(awake.scene[34]+id*6+1)*16
+      const facing=-32*(awake.instances[head+9]*awake.camera[6]+awake.instances[head+10]*awake.camera[10])
+      assert.ok(facing>.9,'Waking face looks towards the camera for actor '+id)
+      assert.ok(awake.instances[head+16]>.9,'Left arm relaxes after stretching')
+    }
     assert.equal(awake.instances[awake.scene[34]*16+5],1)
     assert.equal(requests,1)
     sample(11000)
     assert.equal(requests,1)
     assert.equal(controls.children[1].style.display,'grid')
-    controls.children[1].onclick()
+    for(const code of ['KeyF','KeyR'])assert.equal(session.key({code,repeat:true}),false)
+    assert.ok(channel.scene)
+    assert.equal(replays,0)
+    if(reducedMotion)assert.equal(session.key({code:'KeyR'}),true)
+    else controls.children[1].onclick()
     assert.equal(replays,1)
     assert.equal(channel.elapsed(),0)
     session=bed.open(ctx)
     sample(10000)
-    controls.children[2].onclick()
+    if(reducedMotion)assert.equal(session.key({code:'KeyF'}),true)
+    else controls.children[2].onclick()
     assert.equal(channel.scene,null)
     assert.equal(saves,1)
     assert.deepEqual(load(data.bedtime).bedtime,{version:1,done:true,extra:7})
@@ -166,6 +191,8 @@ for(let leader=0;leader<4;leader++){
   assert.equal(send(0,10000,'finish'),false)
   shared.frame()
   assert.equal(controls.children[1].style.display,'none','Cannot restart a scene the peer still holds')
+  assert.equal(shared.key({code:'KeyR'}),false)
+  assert.equal(replayed,false)
   assert.ok(send(1,10100,'leave'))
   assert.deepEqual(live.scene.participants,[0])
   shared.frame()

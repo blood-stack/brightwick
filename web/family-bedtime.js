@@ -47,6 +47,7 @@ function stage(frame,ms,leader,reduced,model){
     return t*t*(3-2*t)
   }
   const wake=step(8900,1100)
+  const stretch=reduced?0:step(8900,620)-step(9520,480)
   const dim=step(1450,500)-wake
   const lift=step(2000,750)-step(3900,750)
   const tuck=step(2400,1800)-wake
@@ -76,11 +77,13 @@ function stage(frame,ms,leader,reduced,model){
     for(let j=0;j<6;j++){
       const arm=j===2 || j===3
       const side=j===2?-1:1
-      const pivot=arm?shoulder:hip, dx=arm?side*width:0
+      const pivot=arm?shoulder:j===1?face-.12:hip, dx=arm?side*width:0
       // Helen and Harry have a raised right hand in the standing mesh.
       const fold=j===3 && id%2?1.7:.22
-      const roll=arm?side*(wave*2.3-fold*lie+reach*(side<0?1.7:0)+wake*1.1):0
-      const pitch=j>=4?-Math.PI/2:body-(arm && id===1?1.45*lift:0)
+      const relax=j===3 && id%2?-1.45:.12
+      const roll=arm?side*(wave*2.3-fold*lie+reach*(side<0?1.7:0)+stretch*.92+relax*wake):0
+      // Tip chins up towards the fixed camera and rest hands near the knees.
+      const pitch=j>=4?-Math.PI/2:body-(arm && id===1?1.45*lift:0)-(j===1?.74:arm?.65:0)*wake
       const a=Math.sin(pitch),b=Math.cos(pitch),s=Math.sin(roll),c=Math.cos(roll)
       const offset=dx*s+pivot*c
       instances.set([c,b*s,a*s,0, -s,b*c,a*c,0, 0,-a,b,0,
@@ -98,14 +101,14 @@ export function open(ctx){
     <div style="position:absolute;translate:-50% -50%;pointer-events:none;background:radial-gradient(#fff7a9cc,transparent 70%)"></div>
     <div style="position:absolute;bottom:max(16px,env(safe-area-inset-bottom));width:100%;display:flex;justify-content:center;align-items:center;gap:10px">
       <strong role="status" style="background:#fff3d9;color:#593625;padding:8px 14px;border-radius:20px"></strong>
-      <button style="display:none;min-height:44px;padding:0 16px">Replay</button>
-      <button style="display:none;min-height:44px;padding:0 16px">Done</button>
+      <button aria-keyshortcuts="R" style="display:none;min-height:44px;padding:0 16px">Replay</button>
+      <button aria-keyshortcuts="F" style="display:none;min-height:44px;padding:0 16px">Done</button>
     </div>`
   const [shade,glow,controls]=root.children
   const [caption,replay,done]=controls.children
   replay.onclick=ctx.replay
   done.onclick=ctx.close
-  let finished=false
+  let finished=false,alone=false
   return {
     tableau:8,
     frame(){
@@ -117,10 +120,17 @@ export function open(ctx){
       }
       if(finished){
         // A start while the partner remains would rejoin the old host timeline.
-        const alone=(ctx.participants?.().length??1)===1
+        alone=(ctx.participants?.().length??1)===1
         caption.hidden=alone
         replay.style.display=alone?'grid':'none'
       }
+    },
+    key({code,repeat}){
+      if(!finished||repeat)return false
+      if(code==='KeyF')ctx.close()
+      else if(code==='KeyR'&&alone)ctx.replay()
+      else return false
+      return true
     },
     view(frame,w,h){
       const ms=finished?duration:ctx.elapsed()

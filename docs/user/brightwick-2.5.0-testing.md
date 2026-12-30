@@ -1,34 +1,48 @@
-# Brightwick 2.5.0 Testing
+# Brightwick 2.5.1 playtest
 
-Walk from the village to Star Lake, try bedtime together, then check that both live sites serve the 2.5.0 release.
+[Quick guide with screenshots](brightwick-2.5.1.md) · [Changelog](../../CHANGELOG.md#v251)
 
-## Workflow Usage
+Revisit the 2.5.0 family adventures with the new compass, a cheer for Harry and a one-tap invitation to replay bedtime. Kevin, Helen, Harry Pawter or Filippe can lead any outing.
 
-[Play solo](https://bloodstack.dev/brightwick/) or open [Kevin](https://bloodstack.dev/brightwick/kevin) and [Helen](https://bloodstack.dev/brightwick/helen) on separate devices. For two players, enter the private code on each device and choose **Join village**. Move with **WASD** or the stick. Tap an action or press **F**. Press **G** to go back.
+[Play solo](https://bloodstack.dev/brightwick/) or open [Kevin](https://bloodstack.dev/brightwick/kevin) and [Helen](https://bloodstack.dev/brightwick/helen) on separate devices. For two players, enter the private code on each device and choose **Join village**.
 
-1. **Forest and lake.** Follow the gold arrows between the middle cottage and the shop on its right. Choose **Forest** and pack either meal. Turn right at the blue star for **Star Lake**. Try **Fish here** at the bank. Close fishing with **Esc** and return to the fork. Follow gold arrows north to **Lantern Mine**, then head south through the forest to **Return home**.
-2. **Family bedtime.** Choose **Upstairs** in the middle cottage. At the foot of the bed, choose **Tuck in**. In a shared village, pick a leader. The other player can choose **Join bedtime** from the stairs. Kevin, Helen, Harry Pawter and Filippe wake upstairs after ten seconds. Have one player choose **Done** and the other choose **Replay**.
-3. **Swim and catch.** Downstairs, take the glass slider to the **Backyard**. Choose **Swim together** by the pool. Watch Harry switch from doggy paddle to front crawl. Back in the village during daylight, walk up when Harry and Filippe play ball and choose **Pass back**.
+Walk with **WASD** or the stick. Hold **Shift** or push the stick to its rim to run twice as fast. Release **Shift** to walk again. Tap an action or press **F**. Press **G** to go back.
 
-**Rejoining a replay can take two taps.** If you tap **Join bedtime** just as the other player starts a replay and you stay by the bed, wait for the button to reappear and tap it again.
+## Forest and Star Lake
 
-## Smoke Test
+1. Step onto the wide path just right of the middle cottage. **Forest** should appear near either edge of the gold arrows, even on a new save or at night. Choose it and pack either meal.
+2. Tap the compass or press **N**. On a fresh trip, press **›** twice to move past **West firewood** and **East firewood** to **Star Lake**. Follow the blue arrows to the right.
+3. At the lake, use the compass again. Choose **Fish at the pier** or **Fish by the reeds**. Follow the packed snow to that bank. The compass should only signal arrival on the side you picked.
+4. Choose **Fish here**. Close fishing with **Esc** or **×**. Try **Sit together** under the string lights. At the entrance, look for one **Back to forest** button.
+5. Back in the forest, choose **Lantern Mine** on the compass and follow the gold arrows between the frozen ponds. Return through the forest and head south to **Return home**.
 
-From the repo root with Node.js, Git, the local `v2.5.0` tag and internet access, run this check. It compares the live files with the tag without opening a save.
+## Family bedtime
+
+Choose **Upstairs** in the middle cottage, then **Tuck in** at the foot of the bed. In a shared village, pick a leader. The second player can choose **Join bedtime** from the stairs.
+
+After ten seconds, Kevin, Helen, Harry Pawter and Filippe wake upstairs. Have one player choose **Done** (**F**) and the other **Replay** (**R**). The old invitation should disappear. Tap **Join bedtime** once when the new invitation appears. Both players should see the same round. Try swapping who leaves first.
+
+## Harry’s swim
+
+Take the glass slider downstairs to the **Backyard**. Choose **Swim together** by the pool. Tap **Cheer Harry on** or press **F** once. Kevin and Helen raise their arms. Cheer as Harry looks back to see him grin, or wait until he paddles to see him nod. Each player sees their own cheer.
+
+Watch Harry switch from doggy paddle to front crawl beside Filippe. After 15 seconds, try **Photo** or replay without cheering. The lesson finishes either way. Back in the village during daylight, walk up when Harry and Filippe play ball and choose **Pass back**.
+
+## Check the release
+
+From the repo root with Node.js, Git, the local `v2.5.1` tag and internet access, run this check. It compares the live files with the tag without opening a save.
 
 ```sh
-node scripts/verify-live.mjs v2.5.0
+node scripts/verify-live.mjs v2.5.1
 ```
 
-## Expected Output
-
-The command exits with status **0** and prints both lines.
+Expect exit status **0** and the same short commit ID on both lines.
 
 ```text
-v2.5.0 8c27e19 https://brightwick-hp.vercel.app/ 87 matching files
-v2.5.0 8c27e19 https://bloodstack.dev/brightwick/ 87 matching files
+v2.5.1 <commit> https://brightwick-hp.vercel.app/ 87 matching files
+v2.5.1 <commit> https://bloodstack.dev/brightwick/ 87 matching files
 ```
 
-## Open In Viewer
+## Open in viewer
 
 From the repo root, run `nvim docs/user/brightwick-2.5.0-testing.md`. Press **F8** to toggle the `github-preview.nvim` window in Chrome. Press **F9** to restart the preview.

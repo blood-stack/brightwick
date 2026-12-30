@@ -147,7 +147,7 @@ function walkTo(axis, target) {
   const input = [0,0,0,0,1.6,1.27,0]
   let {actors} = engine.frame(input,0,1)
   for (let i = 0; i < 160 && Math.abs(target - actors[axis]) > .04; i++) {
-    input[axis] = Math.sign(target - actors[axis])
+    input[axis] = Math.max(-1, Math.min(1, (target - actors[axis]) * 60 / 5.2))
     actors = engine.frame(input,1,1).actors
   }
   assert.ok(Math.abs(target - actors[axis]) <= .04)

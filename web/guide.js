@@ -1,3 +1,4 @@
+import {lakeQuests,target as lakeTarget} from './star-lake.js'
 import {campQuests} from './camp-trail.js'
 import {storyCompass,storyQuests} from './story-compass.js'
 import {recommend} from './quests.js'
@@ -12,16 +13,20 @@ const clamp=n=>Math.max(0,Math.min(1,n))
 // Interpolate the focus, heading and scale separately. Blending two matrices
 // flattens the scene halfway through a turn when the player faces south.
 function showPlace(m,w,h,q,t) {
-  const y=q.room ? .82 : q.feature==='fishing' ? .45 : 1.13
+  const lake=q.room===4 && q.feature==='lake'
+  const gate=lake || (q.room===4 && q.feature==='mine')
+  const y=gate ? 1.65 : q.room ? .82 : q.feature==='fishing' ? .45 : 1.13
   const [x,z]=groundPoint(m,0,0,y)
   const yaw=Math.atan2(-m[8],m[0])
   const tilt=Math.atan2(-m[6],Math.hypot(m[2],m[10]))
   const from=Math.hypot(m[0],m[8])*w/2
-  const to=Math.min(w/(q.room?5:6.8),h/(q.room?4.4:5.5))
+  const to=gate?Math.min(w/6.8,h/6.2):Math.min(w/(q.room?5:6.8),h/(q.room?4.4:5.5))
   const px=from+(to-from)*t
-  const lift=q.room?0:q.feature==='fishing'?0:-.8
-  frameActivity(m,w,h,[x+(q.x-x)*t,y,z+(q.z+lift-z)*t],[w/px,h/px],
-    {yaw:yaw*(1-t),tilt:tilt+(.73-tilt)*t})
+  const targetX=lake?11:q.x
+  const targetZ=gate&&!lake?-9.8:q.z-(!q.room&&q.feature!=='fishing' ? .8 : 0)
+  const turn=(lake?-Math.PI/2:0)-yaw
+  frameActivity(m,w,h,[x+(targetX-x)*t,y,z+(targetZ-z)*t],[w/px,h/px],
+    {yaw:yaw+Math.atan2(Math.sin(turn),Math.cos(turn))*t,tilt:tilt+(.73-tilt)*t})
 }
 
 export function guide(data,pause) {
@@ -72,7 +77,9 @@ export function guide(data,pause) {
       show()
     },
     refresh(room,reset=false) {
-      list=room===5?[]:room===4?campQuests(data.camping.trip):storyQuests(data,room,recommend(data,room),preferred)
+      if(room===4) list=campQuests(data.camping.trip)
+      else if(room===8) list=lakeQuests
+      else list=room>=5?[]:storyQuests(data,room,recommend(data,room),preferred)
       const carry=chosen && room && current?.room===0 && doors[current.feature]
       if(carry) chosen=list.find(q=>q.feature===current.feature)?.id
       else if(reset || !list.some(q=>q.id===chosen)) chosen=undefined
@@ -92,7 +99,7 @@ export function guide(data,pause) {
       const now=performance.now(), q=current, m=frame.camera
       const target=q.room?q.feature:doors[q.feature]??q.feature
       const control=controls[target]
-      const match=action===target
+      const match=action===target && (q.bank==null || lakeTarget(x,z)===q.bank)
       const near=match || Boolean(control && target!=='exit' && Math.hypot(q.x-x,q.z-z)<1.2)
       const cue=start!=null?'':match?'action':control??''
       if(box.dataset.cue!==cue) box.dataset.cue=cue

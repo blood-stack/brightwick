@@ -68,15 +68,14 @@ fn exposed_snow(p: math.Vec2) -> bool {
     true
 }
 
-fn collect(mut g: Game) {
-    let p = g.snow.center
+fn collect(mut g: Game, p: math.Vec2) {
     if g.picked == 120 || !exposed_snow(p) { return }
     for i in 0u64..g.picked {
         let mark = g.trail[i]
         if p.distance_sq(math.Vec2.new(mark.x,mark.y)) < 0.0144 { return }
     }
     g.snow.size += 0.005
-    if !snow_clear(g,-1,p) {
+    if !snow_clear(g,-1,g.snow.center) {
         g.snow.size -= 0.005
         return
     }
@@ -101,7 +100,13 @@ fn roll(mut g: Game) {
         s.spin = step.mul(s.spin).normalize_or_identity()
     }
     g.snow = s
-    if delta.length_sq() > 0.00000001 { collect(mut g) }
+    if delta.length_sq() > 0.00000001 {
+        // Sample the swept path so a fast push cannot skip fresh snow between ticks.
+        let samples = (delta.length()/0.05).to_i32()+1
+        for i in 1..(samples+1) {
+            collect(mut g,s.previous.lerp(s.center,i.to_f32()/samples.to_f32()))
+        }
+    }
 }
 
 pub fn snowball_matrix(g: Game, alpha: f32) -> [f32;16] {

@@ -48,7 +48,9 @@ for(const [x,z,id] of [[-6,5,'berry'],[-8,1,'mushroom'],[6,5,'nut'],[8,1,'greens
 }
 assert.ok(act(state,'pitch','ridge'))
 assert.equal(nearbyCamp(trip,7,-5).action,'hint')
-assert.deepEqual(campQuests(trip).map(q=>q.feature),['wood-west','wood-east'])
+const {route,area}=await import('../web/adventures.js')
+assert.deepEqual(campQuests(trip).map(q=>q.feature),['wood-west','wood-east','lake','mine'])
+for(const q of campQuests(trip).slice(2))assert.equal(area(route(4,q.x,q.z).room),q.feature)
 assert.ok(act(state,'gather','wood-east'))
 assert.equal(nearbyCamp(trip,-7,-5),undefined)
 assert.equal(nearbyCamp(trip,7,-5).action,'split')
@@ -88,3 +90,7 @@ for(let id=0;id<4;id++){
   assert.deepEqual(frame().actors,village)
 }
 console.log('⛺ All four sleeping bags, both tent doors and home checkpoints passed')
+
+const woodTrip={gathered:[]}
+assert.deepEqual(campQuests(woodTrip).slice(0,2).map(q=>q.label),['West firewood','East firewood'])
+for(const x of [-7,7])assert.equal(nearbyCamp(woodTrip,x,-2).verb,'Gather wood')

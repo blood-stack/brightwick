@@ -48,4 +48,16 @@ The lookup for “Brightwick bedtime Sweet dreams replay join clock timeout” f
 
 Delaying Kevin’s next update after **Done** reproduced a stale invitation. Helen started a replay with a new scene ID while Kevin still saw **Join bedtime** for the previous round. The disposable host rejected the old ID. Once Kevin received the new invitation, a second tap succeeded. A separate run waited for the new ID on Kevin’s screen before tapping. The first tap then worked, both players replayed bedtime and the shared swim passed.
 
-The [2.5.0 guide](../user/brightwick-2.5.0-testing.md) records the second tap as a workaround. The released client can still show the old button. A future fix should retire completed invitations while preserving mid-scene joins. Test with one delayed update as well as a synchronized pair.
+The original 2.5.0 guide recorded the second tap as a workaround. The 2.5.0 client could still show the old button. The fix needed to retire completed invitations while preserving mid-scene joins.
+
+The gameplay follow-up targets that stale invitation. The memory search for “Brightwick replay old scene invitation second tap” returned unrelated replay and UI cases. The two-player recording above directly isolates the stale ID. Test the visible button before and after a held update, preserving legitimate mid-scene joins, and keep the host’s rejection of outdated IDs.
+
+In 2.5.1 the client checks elapsed time when showing an invitation and again when accepting one. Bedtime expires at ten seconds and swimming at fifteen. Seats stay open. The host still verifies the scene ID. Run `node tests/adventures-browser.mjs` with Chrome and Playwright available. Both exit orders passed in disposable villages. On the first run, the test held the first poll after Done and the old button stayed hidden. The first tap after the response joined the new ID with both participants. The same test passed with normal timing. The [playtest guide](../user/brightwick-2.5.0-testing.md) now checks that behavior.
+
+The final local Chrome run passed the normal pair, then exceeded 30 seconds waiting for Kevin’s join response in the delayed test at tests/adventures-browser.mjs line 93. An earlier run passed both. Pause release and inspect the held poll, current scene and attempted join before changing the test or retrying.
+
+The “Brightwick waitForResponse join timeout delayed bedtime poll” search returned adapter error handling, media SDK and VM login guidance. Those cases do not cover the game’s own eight-second request deadline. The test holds Kevin’s unrelated idle fetch while Playwright waits for Helen’s replay and caption. Check whether that hold can stop the connection before a join can be sent.
+
+Holding the idle request after Done reproduced a failed POST with net::ERR_ABORTED and the Connection lost dialog. No join could follow. The revised test serves the real leave reply to Kevin’s idle polls while Helen starts the next scene. It checks that an actual stale reply still contains the finished ID, checks the invitation is hidden, then restores normal replies. This exercises stale state independently of the eight-second network deadline. Leave the production timeout unchanged.
+
+The revised Google Chrome check passed with ordinary updates and with repeated stale replies. It observed the completed ID without a visible join button, accepted the first new invitation with participants in the expected order, and allowed the other player to replay in turn. A genuine disconnect still requires the existing reconnection flow.

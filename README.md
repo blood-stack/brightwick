@@ -1,6 +1,6 @@
 # Brightwick
 
-[**Play Brightwick**](https://bloodstack.dev/brightwick/) · A cozy 3D winter village for phones and keyboards · [What’s new in 2.5](CHANGELOG.md#v250)
+[**Play Brightwick**](https://bloodstack.dev/brightwick/) · A cozy 3D winter village for phones and keyboards · [Try 2.5.1](docs/user/brightwick-2.5.1.md) · [Changelog](CHANGELOG.md#v251)
 
 [![The family in Brightwick’s snowy plaza, with three cottages and a fishing pond](assets/courtyard.jpg)](https://bloodstack.dev/brightwick/)
 
@@ -27,7 +27,7 @@ The kitchen and tailor shop use [Wood Table 001](https://polyhaven.com/a/wood_ta
 
 ## Your first five minutes
 
-1. **Pick a family member.** Tap your name or press **C**. Drag the stick or use **WASD** to walk. Push the stick to its rim or hold **Shift** to jog.
+1. **Pick a family member.** Tap your name or press **C**. Drag the stick or use **WASD** to walk. Push the stick to its rim or hold **Shift** to run twice as fast.
 2. **Follow the compass.** The arrow turns with your camera. Tap it or press **N** for a quick look. Walk to skip. A heart means you’ve arrived. Try the glowing button. For Kevin’s first stone, choose **Menu → Paths**, tap the snow and choose **Done**.
 3. **Grow your first Frostbell.** Enter the glass greenhouse on the left. Walk to the pots. Choose a seed, tap an empty pot and tap again to water. Come back in eight seconds of play to pick the bloom.
 4. **Make tea.** Leave with **Exit** or **G**. In the middle cottage, approach the stove. Deselect the snowberry and choose a petal and honey. Tap the pot, then stir as the marker crosses gold. A miss costs no ingredients.
@@ -47,21 +47,21 @@ Head to the middle cottage or start a camping trip. Walk up to a doorway, then t
 
 | Where to go | What to try |
 |---|---|
-| Glass door at the back of the cottage | Find the pool. Filippe demonstrates the front crawl. Harry starts with a doggy paddle, then races him through the ripples while Kevin and Helen cheer. After the 15-second lap, take a family photo or try again. |
+| Glass door at the back of the cottage | Filippe demonstrates the front crawl. Tap **Cheer Harry on** or press **F**. Harry grins if you catch his eye or nods if he’s already paddling. He learns the crawl even if you just watch. After the 15-second lap, take a family photo or try again. |
 | Stairs beside the glass door | Choose **Tuck in** at the foot of the big bed. Kevin dims the lamp, Helen lifts the quilt and Harry snuggles up to Filippe. A second player upstairs can choose **Join bedtime**. The scene lasts ten seconds. Wake up upstairs with the village and camp clocks unchanged. |
 | Blue star sign on the right at camp | At Star Lake, cast from the dock and the reeds. Each bank has three fish. The lake has its own records and catches go into your bag. Sit under the lights for a portrait. |
 | North of the tall forest fir | At Lantern Mine, strike a rock to reveal its seam and again to collect ore. Two copper unlock the silver floor. Two silver unlock crystal. Use the lift to change floors. |
 | Village paths from 6 AM to 6 PM | Watch Harry and Filippe water flowers, dance, pass a ball or shoot baskets. Step close and tap the pass prompt or press **F** to join in. |
 
-Any family member can lead. In the shared village, pick a leader for the activity and keep your own walker afterward. The other player can join a swim, a bedtime or a lakeside seat from the same room, or keep exploring. When a shared swim or bedtime finishes, one player can choose **Done** so the other can replay it. Fish separately or help finish each other’s rocks. Collected ore and unlocked floors last across outings. Rocks return on a new trip after the last walker comes home.
+Any family member can lead. In the shared village, pick a leader for the activity and keep your own walker afterward. The other player can join a swim, a bedtime or a lakeside seat from the same room, or keep exploring. After a shared swim or bedtime, one player chooses **Done** (**F**) so the other can choose **Replay** (**R**). Tap the new invitation to join the replay. Each player can cheer on their own screen. Fish separately or help finish each other’s rocks. Collected ore and unlocked floors last across outings. Rocks return on a new trip after the last walker comes home.
 
 ## Camp under the pines
 
 [![Kevin, Filippe, Harry and Helen sharing supper beside their campfire](assets/family-camping.png)](https://bloodstack.dev/brightwick/)
 
-Harry packed four bowls. Filippe packed a map. Take Kevin, Helen and the boys into the snowy forest for as long as you like. Pick any family member to lead. From the plaza, follow the gold arrows between the middle cottage and the shop on its right. Choose **Forest** at the pines. You can also use **Menu → Camp** outdoors or in the cottage.
+Harry packed four bowls. Filippe packed a map. Take Kevin, Helen and the boys into the snowy forest for as long as you like. Pick any family member to lead. Just right of the middle cottage, step onto the wide path with gold arrows and choose **Forest**. The entrance is open from the start, day or night. You can also use **Menu → Camp** outdoors or in the cottage.
 
-At the fork, blue arrows on the right lead to **Star Lake**. Gold arrows take you north between two frozen ponds to **Lantern Mine**. To walk home, follow the trail south to **Return home**.
+At the fork, blue arrows on the right lead to **Star Lake**. Gold arrows take you north between two frozen ponds to **Lantern Mine**. Tap the compass or press **N**, then use **›** to preview the next destination. The lake compass points to the pier, the reeds or the seats. To walk home, follow the trail south to **Return home**.
 
 1. Pack vegan sausages or smoked tofu. The family brings enough food for skewers even if you skip foraging.
 2. Follow the centre path to snow hares, two frozen ponds and a tall fir. Tap the nearby action or press **F** to save a memory. Walk around the ice on either side to find berries, mushrooms, greens and pine nuts.
@@ -141,7 +141,7 @@ The game saves automatically in this browser on this web address. **Menu → Set
 | Recommended quest | N | Tap the gold arrow. Tap again to skip or use › to change goals |
 | Menu | M | Tap ☰ at the top right |
 | Move | WASD or arrows | Drag the stick |
-| Jog | Hold Shift | Push to the outer edge |
+| Run at twice walking speed | Hold Shift | Push to the outer edge |
 | Swap walker | C | Tap your name |
 | Dance | B, then 1–6 or arrows and Enter | Open Menu → Dance and choose a gesture, or drag from the center |
 | Camera | V, arrow keys to pan, Q / E to turn, W / S to tilt, + / − to zoom | Menu → Photo. Drag to pan, pinch to zoom, twist to turn and double tap to reset |
@@ -215,6 +215,8 @@ To test two walkers, set `PLAYWRIGHT_MODULE` to the absolute path to Playwright�
 
 For the family hike, run `node scripts/camping-chrome.cjs http://127.0.0.1:3002` with your printed port, Google Chrome and playwright-core available to Node. Add `--trail` for a walk from the plaza to the fishing banks, mine and home. Add `--tent` for the daytime nap, cancellation and repeat sleep checks, or `--leader=0` through `--leader=3` to run one viewport at a time. The check uses disposable saves and writes screenshots under `captures/camping/`. Append `--recovery` for the kitchen return check alone.
 
+To compare the forest, lake, bed and pool with the same camera and timing, run `node scripts/scene-chrome.cjs web current` after building. Use a different built web folder and capture name for an older version. Chrome writes desktop and portrait images under `captures/scenes/` without opening a save.
+
 For optional browser checks, make playwright-core available to Node and install Google Chrome. Run `node scripts/chrome.cjs http://127.0.0.1:3002` with your printed port. Append `--measure` to run three two-minute 1440p samples. Keep Chrome visible and in the foreground during measurements.
 
 Run `node scripts/village-chrome.cjs http://127.0.0.1:3002` for all five activities, the camera, fitting room and both wheels in desktop, portrait and landscape Chrome. Use `market market-walk market-all market-saves` for the stall, catalog, placement, interaction and save checks. Append `saves` to test returning to a room, cancelling a restart, a rejected write and two tabs sharing a save in a disposable profile. Append `orbit` for a full turn, combined gestures, camera reset, and solid scenery and manual framing around the tree, roof and indoor wall. Set `NO_MSAA=1` to test the single-sample graphics path. Append `guide` for the quiet HUD, menu, quest tips, skipping and persistence checks. Append `atlas portrait-quality boutique` to check repeated graphics loads and compare all four graphics levels, twelve looks and saved wheel images. Set `SMALL=1` to run at 320 × 568 and 568 × 320. Append `greenhouse` to check planting, watering, harvesting and growth while walking. Set `REDUCED=1` to skip the moving can and drops. Choose one size with `SCREEN=portrait` and one active walker with `WALKER=2` (Filippe). Watered plants grow during play. Hidden tabs pause growth. Screenshots and raw metrics go to the ignored captures/ directory. See the [manual checks](docs/smoke-tests.md), [ABI](docs/contract.md) and [village plan](plans/village-expansion.md).
@@ -233,7 +235,7 @@ Append `--mobile` to the Chrome check for the touch layouts. This exercises a de
 
 The Vercel project `brightwick-hp` publishes `web/` from `blood-stack/brightwick` on `main`. Run `pnpm refresh-wasm` after changing Blood sources, workspace files or package.json. Commit both files in `deploy/` with the change. The Vercel build verifies the source and module fingerprints before copying the module into the site.
 
-Run `node scripts/prepare.mjs --vercel --dry-run` to verify the release locally and `node tests/preview.mjs` to check for stale releases. After deployment, run `node scripts/verify-live.mjs v2.5.0` for this release. The [release handoff](docs/handoffs/brightwick-2.0.md) covers the acceptance and recovery steps. It compares the bytes served at both public addresses with the tagged files.
+Run `node scripts/prepare.mjs --vercel --dry-run` to verify the release locally and `node tests/preview.mjs` to check for stale releases. After deployment, run `node scripts/verify-live.mjs v2.5.1` for this release. The [release handoff](docs/handoffs/brightwick-2.0.md) covers the acceptance and recovery steps. It compares the bytes served at both public addresses with the tagged files.
 
 To refresh the public images, start the local game, then run `node scripts/social-preview.cjs http://127.0.0.1:3002/` with the printed port. It opens a clean Google Chrome profile, captures the courtyard and greeting and uses a real group portrait for the link preview. Review the three images under `assets/`. The next build copies the card to the site. GitHub’s own social preview is a separate repository setting.
 

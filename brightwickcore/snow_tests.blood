@@ -75,12 +75,32 @@ test "Kevin can keep pushing from either edge of the circular reach" {
 
 test "rolling off the plaza grows the ball and lifts its center" {
     let g = start()
-    for _ in 0..40 { tick(mut g,1.0,1.0,false,0.0) }
+    for _ in 0..40 {
+        if g.snow.center.x >= 1.75 { break }
+        tick(mut g,1.0,1.0,false,0.0)
+    }
+    assert g.snow.center.x >= 1.75
     assert snowball_matrix(g,1.0)[13] == BALL_RADIUS
     for _ in 0..85 { tick(mut g,1.0,1.0,false,0.0) }
     let m = snowball_matrix(g,1.0)
     assert m[13] > 0.4
     assert (math.Vec3.new(m[0],m[1],m[2]).length()*BALL_RADIUS-m[13]).abs() < 0.0001
+}
+
+test "snow pickup density holds at walk and run speed" {
+    for jog in [false,true] {
+        let g = start()
+        for _ in 0..168 {
+            tick(mut g,1.0,1.0,jog,0.0)
+            assert snow_clear(g,-1,g.snow.center)
+        }
+        assert g.snow.size > 0.48
+        for i in 1u64..g.picked {
+            let a = g.trail[i-1]
+            let b = g.trail[i]
+            assert math.Vec2.new(a.x,a.y).distance_sq(math.Vec2.new(b.x,b.y)) >= 0.0144
+        }
+    }
 }
 
 test "a sustained push keeps gathering fresh snow without farming the same strip" {
@@ -91,7 +111,7 @@ test "a sustained push keeps gathering fresh snow without farming the same strip
     assert g.snow.size > 0.48
     let count = g.picked
     g.snow.center = math.Vec2.new(-2.7,6.5)
-    collect(mut g)
+    collect(mut g,g.snow.center)
     assert g.picked == count
     assert !exposed_snow(math.Vec2.new(7.0,-5.51))
 }

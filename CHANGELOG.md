@@ -1,5 +1,15 @@
 # Brightwick changelog
 
+[Play Brightwick](https://bloodstack.dev/brightwick/) · [What to try in 2.5.1](docs/user/brightwick-2.5.1.md)
+
+## v2.5.1
+
+- Walk twice as fast as before. Hold **Shift** or push the stick to its rim to run at twice the new walking speed. The family stays together on bends and the snowball collects snow along its path.
+- Enter camp from the wider path just right of the middle cottage. The path is open from your first visit, day or night.
+- Use the forest compass to find Star Lake and Lantern Mine. At the lake, follow packed snow to the lantern pier or the reeds, or gather under the string lights.
+- Cheer Harry on when he looks back at the pool. Watch him grin and stretch each paw forward in the crawl. The lesson still finishes on its own.
+- Tuck in under the moonlit window. Press **R** to replay or **F** to finish after waking. In co-op, finished invitations disappear until the next round is ready.
+
 ## v2.5.0
 
 - Take the cottage stairs and tuck in together. Either player can now replay bedtime or the swim after the other leaves, even after joining from the doorway.

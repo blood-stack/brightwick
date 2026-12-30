@@ -62,11 +62,13 @@ fn follow_trail(mut g: Game) {
     let head = point(g.now[g.player.to_u64()])
     let delta = head.sub(g.steps[0])
     let distance = delta.length()
-    if distance >= 0.1 {
+    while distance >= 0.1 {
         for i in 1u64..28u64 { g.steps[28-i] = g.steps[27-i] }
         g.steps[0] = g.steps[1].add(delta.scale(0.1/distance))
+        delta = head.sub(g.steps[0])
+        distance = delta.length()
     }
-    let t = head.sub(g.steps[0]).length()*10.0
+    let t = distance*10.0
     for slot in 1u64..4u64 {
         let id = g.hikers[slot]
         let index = slot*9
@@ -105,17 +107,21 @@ priv fn place_foliage(mut m: Mesh, first: u64, x: f32, z: f32, scale: f32) {
 
 priv fn frozen_pool(mut m: Mesh, side: f32) {
     let x = side*3.0
+    let first = m.vertices.len()
+    garden_lantern(mut m,0xad4934)
+    place_foliage(mut m,first,side*1.62,1.39,0.73)
     part(mut m,2,x,0.006,0.0,4.1,0.032,4.1,0.0,0.0,0.0,0x9ed9ef,0)
     part(mut m,2,x,0.019,0.0,3.67,0.029,3.67,0.0,0.21,0.0,0x56b5db,0)
     part(mut m,2,x,0.028,-0.12,3.05,0.026,2.78,0.0,0.38,0.0,0x459cca,0)
     for j in 0..16 {
         let a = j.to_f32()*0.392699+side*0.15
         let (s,c) = std.f32.sin_cos(a)
-        let h = if j%3 == 0 { 0.49f32 } else { 0.26f32 }
+        let h = 0.36+0.14*std.f32.sin(a*5.0+side)
+        let width = 0.97+0.12*std.f32.cos(a*3.0)
         let px = x+1.94*s
         let pz = 1.94*c
-        part(mut m,5,px,0.01,pz,1.02,h,0.51,0.0,a,0.0,0x81a8bd,0)
-        part(mut m,5,px,h*0.34,pz,0.97,h*0.66,0.50,0.0,a,0.0,0xf7fbff,0)
+        part(mut m,5,px,0.01,pz,width,h,0.51,0.0,a,0.0,0x81a8bd,0)
+        part(mut m,5,px,h*0.34,pz,width*0.96,h*0.66,0.50,0.0,a,0.0,0xf7fbff,0)
     }
     for dir in [-1.0f32,1.0] {
         let a = dir*side
@@ -174,6 +180,9 @@ priv fn lake_fork(mut m: Mesh) {
     part(mut m,2,21.0,0.0,0.0,20.6,0.045,11.2,0.0,0.0,0.0,0x68cce4,0)
     part(mut m,2,21.0,0.014,0.0,19.2,0.04,9.8,0.0,0.0,0.0,0x308bc8,0)
     for side in [-1.0f32,1.0] {
+        let first = m.vertices.len()
+        garden_lantern(mut m,0x12669e)
+        place_foliage(mut m,first,10.68,side*1.98,0.72)
         for i in 0..8 {
             let t = i.to_f32()
             let x = 11.74+t*1.1

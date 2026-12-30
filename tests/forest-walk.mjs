@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {owner} from '../web/runtime.js'
+import {canPlace,items} from '../web/market.js'
 import {route} from '../web/adventures.js'
 import {activityAt} from '../web/village-state.js'
 
@@ -41,7 +42,21 @@ for(const high of [false,true]){
 }
 for(const side of [-1,1])assert.ok(hasVertex((x,y,z,m)=>m===22&&Math.abs(x-3.5-side)<.25&&z<-3&&z>-5),
   'Wide cobbled fork joins the avenue')
+for(const side of [-1,1])assert.ok(hasVertex((x,y,z,m)=>
+  m===22&&Math.abs(x-3.5-side*1.65)<.05&&z>-3.8&&z< -3.1),
+  'The front of the fork opens to the full width of the Forest action')
+game.arrange(0,[{kind:'path',x:3,z:-2},{kind:'path',x:4,z:-2}])
+assert.ok(hasVertex((x,y,z,m,r,g,b)=>x>3&&x<4&&z> -2.5&&z< -2&&y>.026&&y<.04&&
+  r===242&&g===186&&b===91),'The trail arrow clears player paving')
+for(const {kind} of items)for(const x of [2,3,4,5])
+  assert.equal(canPlace({kind,x,z:-2,turn:0},[]),false)
 game.arrange(4,[])
+for(const side of [-1,1])assert.ok(hasVertex((x,y,z,m,r,g,b)=>
+  x*side>1&&x*side<2&&z>1&&z<2&&y>.6&&m===6&&r>b+60),
+  'Pool lanterns stay clear of the centre trail')
+for(const side of [-1,1])assert.ok(hasVertex((x,y,z,m,r,g,b)=>
+  x>10&&x<11.5&&z*side>1.5&&z*side<2.5&&y>.6&&m===6&&r>b+60),
+  'Warm lanterns frame both banks outside the lake crossing')
 assert.ok(hasVertex((x,y,z,m,r,g,b)=>x>1&&x<3&&z>7&&y>1&&b>r+75),'Blue lake sign at the right fork')
 assert.ok(hasVertex((x,y,z,m,r,g,b)=>x>10&&Math.abs(z)<3&&y<.15&&b>r+90),'Blue water beyond the east gate')
 assert.equal(hasVertex((x,y,z,m)=>m===15&&x>1&&x<3&&z<-7&&z>-8.9&&y>.1),false,
@@ -57,6 +72,10 @@ for(const x of [4.4,3.5,2.6])assert.equal(route(0,x,-3.8,0)?.action,'camp')
 for(let id=0;id<4;id++){
   game.select(id)
   game.reset()
+  for(const x of [2.05,4.95]){
+    assert.equal(walk(x,-1.35)?.action,'camp')
+    game.reset()
+  }
   const trail=walk(3.5,-3.8)
   assert.equal(trail?.verb,'Forest')
   const departure=game.position()

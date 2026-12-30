@@ -4,6 +4,12 @@ import {progress} from '../web/village-state.js'
 import {game,restore,FISH} from '../web/fishing.js'
 import {pond} from '../web/pond.js'
 
+// The village trail works before any adventure or story is enabled.
+for(const x of [1.85,3.5,5.15])for(const z of [-1,-3.8,-6.5])
+  assert.equal(route(0,x,z,0,{})?.action,'camp')
+for(const [x,z] of [[1.8,-6],[5.2,-5],[6,-1],[0,7.4]])
+  assert.equal(route(0,x,z,0,{}),null)
+
 const cards={}
 for(const [name,feature] of Object.entries(features)){
   assert.equal(typeof feature.restore,'function')
@@ -99,7 +105,8 @@ const picker={dataset:{},append:button=>buttons.push(button),open:false,
   showModal(){this.open=true},close(){this.open=false}}
 globalThis.document={querySelector:s=>s==='#adventure-invite'?invite:picker,createElement:()=>({})}
 const role={actor:0},calls=[]
-const host={scene:null,elapsed:()=>7400,async send(kind,payload){
+let age=7400
+const host={scene:null,elapsed:()=>age,async send(kind,payload){
   calls.push([kind,payload])
   if(kind==='join')this.scene.participants.push(role.actor)
   if(kind==='leave')this.scene=null
@@ -109,6 +116,21 @@ const host={scene:null,elapsed:()=>7400,async send(kind,payload){
 let panel
 const controller=activities({network:host,data:role,names:['K','H','F','H'],
   open:(id,ctx)=>panel=ctx,close:()=>{controller.dispose();panel=null},position:()=>({room:7})})
+for(const [kind,end] of [['bedtime',10000],['swim',15000]]){
+  host.scene={id:3,area:7,floor:0,kind,leader:1,participants:[1]}
+  age=end-1
+  controller.update(false)
+  assert.equal(invite.hidden,false)
+  age=end
+  join.onclick()
+  assert.deepEqual(calls,[],'Do not send a join after the last frame')
+  controller.update(false)
+  assert.equal(invite.hidden,true)
+}
+host.scene={...host.scene,kind:'sit'}
+controller.update(false)
+assert.equal(invite.hidden,false)
+age=7400
 host.scene={id:1,area:7,floor:0,kind:'bedtime',leader:2,participants:[1]}
 controller.update(false)
 assert.equal(invite.hidden,false)

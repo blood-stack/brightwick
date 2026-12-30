@@ -80,20 +80,47 @@ priv fn advance(mut g: Game, z: f32, jog: bool, n: i32) {
     }
 }
 
-test "sim walk at 2.6 after acceleration" {
+test "sim walk at 5.2 after five ticks and scale analog input" {
     let g = start()
-    advance(mut g, 1.0, false, 10)
+    set_room(mut g,4)
+    advance(mut g, -1.0, false, 5)
+    assert g.speed == 5.2
     let z = g.now[0].z
-    advance(mut g, 1.0, false, 60)
-    assert (g.now[0].z-z-2.6).abs() < 0.001
+    advance(mut g, -1.0, false, 60)
+    assert (z-g.now[0].z-5.2).abs() < 0.001
+    tick(mut g, 0.3, -0.4, false, 0.0)
+    assert (g.speed-2.6).abs() < 0.001
+    assert (g.now[0].x-1.56/60.0).abs() < 0.00001
 }
 
-test "sim jog at 3.8 after acceleration" {
+test "sim jog at 10.4 after acceleration" {
     let g = start()
-    advance(mut g, 1.0, true, 10)
+    set_room(mut g,4)
+    advance(mut g, -1.0, true, 10)
     let z = g.now[0].z
-    advance(mut g, 1.0, true, 60)
-    assert (g.now[0].z-z-3.8).abs() < 0.001
+    advance(mut g, -1.0, true, 60)
+    assert (z-g.now[0].z-10.4).abs() < 0.001
+    advance(mut g, -1.0, false, 1)
+    assert g.speed == 5.2
+}
+
+test "sim fast trail steps stay evenly spaced through a turn" {
+    let g = start()
+    set_room(mut g,4)
+    for dir in [math.Vec2.new(0.0,-1.0),math.Vec2.new(1.0,0.0)] {
+        for frame in 0..21 {
+            g.now[0].x += dir.x*10.4/60.0
+            g.now[0].z += dir.y*10.4/60.0
+            follow_trail(mut g)
+            assert point(g.now[0]).distance(g.steps[0]) < 0.1
+            for i in 1u64..28u64 {
+                assert (g.steps[i].distance(g.steps[i-1])-0.1).abs() < 0.00001
+            }
+        }
+        for i in 1u64..4u64 {
+            assert (point(g.now[i]).distance(point(g.now[i-1]))-0.9).abs() < 0.001
+        }
+    }
 }
 
 test "sim diagonal speed normalized" {
@@ -269,7 +296,11 @@ test "sim independent companions meet Kevin on approach" {
 
 test "sim Helen waits for a greeting after approach then resumes patrol" {
     let g = start()
-    for i in 0..12 { tick(mut g, 1.0, 0.0, false, 0.0) }
+    for i in 0..12 {
+        if g.now[0].x >= 0.4 { break }
+        tick(mut g, 1.0, 0.0, false, 0.0)
+    }
+    assert g.now[0].x >= 0.4
     let p = point(g.now[1])
     advance(mut g, 0.0, false, 120)
     assert point(g.now[1]) == p

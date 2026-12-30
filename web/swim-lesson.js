@@ -33,14 +33,14 @@ const cues=[
 ]
 
 // Turn each sleeve about its shoulder. Helen's right hand is already raised.
-function cheer(frame,id,beat){
+function cheer(frame,id,beat,lift){
   const {instances:m,scene,actors}=frame
   const [x,z,yaw]=actors.subarray(id*4,id*4+3)
   const height=id ? .94 : 1
   for(const side of [-1,1]){
     const px=side*(id ? .17 : .19)
     const turn=yaw-side*(id ? .25 : .53+.16*beat)
-    const pitch=id?(side>0?-.25+.5*beat:-1.15-.35*beat):-1.72
+    const pitch=(id?(side>0?-.25+.5*beat:-1.15-.35*beat):-1.72)-.86*lift
     const c=Math.cos(turn),s=Math.sin(turn),d=Math.cos(pitch),e=Math.sin(pitch)
     const at=(scene[34]+id*6+(side>0?3:2))*16
     m.set([c,0,-s,0,s*e,d,c*e,0,s*d,-e,c*d,0,
@@ -49,7 +49,7 @@ function cheer(frame,id,beat){
   }
 }
 
-function stage(frame,w,h,bottom,elapsed,leader,reduced,motion){
+function stage(frame,w,h,bottom,elapsed,leader,reduced,motion,reaction=0){
   const t=reduced ? stills[phase(elapsed)] : elapsed/1000
   frame.staged=true
   frame.actors=frame.actors.slice()
@@ -68,11 +68,11 @@ function stage(frame,w,h,bottom,elapsed,leader,reduced,motion){
   for(const id of [0,1]){
     const x=id?1:-1
     pose(id,x,-6.64,-x*.32,.01,0)
-    if(glance||finish||leader===id)cheer(frame,id,Math.cos(t*9)*(glance||finish||.55))
+    if(reaction||glance||finish||leader===id)cheer(frame,id,Math.cos(t*9)*(glance||finish||.55),reaction)
   }
 
-  motion(frame,t)
-  frame.smiling=t>=6.5
+  motion(frame,t,reaction)
+  frame.smiling=t>=6.5||reaction>0
   // Follow the lesson a little on narrow screens without losing the deck.
   const mid=(actors[8]+actors[12])*.5
   const track=reduced?0:mid*.43
@@ -84,15 +84,17 @@ export function open(ctx){
   const {root,leader,reducedMotion}=ctx
   const motion=poolMotion(ctx)
   root.innerHTML=`<div class="ball-note">
-    <div class="ball-caption" aria-live="polite"></div>
-    <div hidden><div class="ball-friends" style="grid-template-columns:repeat(3,1fr)">
+    <div class="swim-cue"><div class="ball-caption" aria-live="polite"></div>
+      <button class="swim-cheer" aria-keyshortcuts="F" hidden>Cheer Harry on<kbd> · F</kbd></button>
+    </div>
+    <div class="swim-end" hidden><div class="ball-friends" style="grid-template-columns:repeat(3,1fr)">
       <button aria-keyshortcuts="V">Photo</button>
       <button aria-keyshortcuts="R">Replay</button>
       <button aria-keyshortcuts="F">Done</button>
     </div></div></div>`
-  const note=root.querySelector('.ball-note'), line=root.querySelector('.ball-caption')
-  const buttons=root.querySelector('[hidden]')
-  const replay=root.querySelector('[aria-keyshortcuts="R"]')
+  const line=root.querySelector('.ball-caption')
+  const buttons=root.querySelector('.swim-end'), prompt=root.querySelector('.swim-cheer')
+  const replay=root.querySelector('.swim-end [aria-keyshortcuts="R"]')
   const captions=[cues[leader],'Harry looks back. Kevin claps and Helen waves him over.',
     'Harry tries a doggy paddle. Filippe stays close.',
     'Now the front crawl! Harry races Filippe home.','Harry swam a whole lap!']
@@ -101,9 +103,15 @@ export function open(ctx){
     KeyR:()=>{if(!replay.disabled)ctx.replay()},KeyF:()=>ctx.close()
   }
   for(const [key,action] of Object.entries(actions)){
-    root.querySelector(`[aria-keyshortcuts="${key.slice(-1)}"]`).onclick=action
+    root.querySelector(`.swim-end [aria-keyshortcuts="${key.slice(-1)}"]`).onclick=action
   }
-  let elapsed=0,finished=false
+  let elapsed=0,finished=false,cheeredAt=null,reaction=0
+  const canCheer=()=>cheeredAt===null&&elapsed>=4000&&elapsed<9500
+  prompt.onclick=()=>{
+    if(!canCheer())return
+    cheeredAt=elapsed
+    prompt.hidden=true
+  }
   return {
     tableau:8,
     frame(){
@@ -111,7 +119,12 @@ export function open(ctx){
       // The host coalesces starts until the last participant leaves.
       const together=elapsed===duration && ctx.participants?.().length>1
       replay.disabled=together
-      const caption=together?'Harry did it! Choose Done so the other player can replay.':captions[phase(elapsed)]
+      prompt.hidden=!canCheer()
+      const age=elapsed-cheeredAt
+      const responding=cheeredAt!==null&&age>=0&&age<1800
+      reaction=responding?(reducedMotion?1:Math.sin(Math.PI/2*clamp(age/580))**2*Math.sin(Math.PI/2*clamp((1800-age)/500))**2):0
+      const answer=cheeredAt<5400?'Harry grins!':'Harry nods!'
+      const caption=responding?'Kevin and Helen cheer. '+answer:together?'Harry did it! Choose Done so the other player can replay.':captions[phase(elapsed)]
       if(line.textContent!==caption)line.textContent=caption
       if(!finished&&elapsed===duration){
         finished=true
@@ -119,8 +132,14 @@ export function open(ctx){
         ctx.send('finish')
       }
     },
-    view(frame,w,h){stage(frame,w,h,h-note.getBoundingClientRect().top+8,elapsed,leader,reducedMotion,motion)},
-    key({code}){
+    // Reserve the caption space even when the cheer button disappears.
+    view(frame,w,h){stage(frame,w,h,h<=440?88:112,elapsed,leader,reducedMotion,motion,reaction)},
+    key({code,repeat,ctrlKey,metaKey,altKey}){
+      if(repeat||ctrlKey||metaKey||altKey)return false
+      if(code==='KeyF'&&canCheer()){
+        prompt.onclick()
+        return true
+      }
       if(!finished||!actions[code])return false
       actions[code]()
       return true

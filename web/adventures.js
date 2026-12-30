@@ -17,7 +17,7 @@ export const onTrail=room=>[4,5,8,9].includes(room)
 const labels={swim:'Swim together',bedtime:'Tuck in',strike:'Mine ore',lift:'Use lift',fish:'Fish here',sit:'Sit together'}
 
 export function route(room,x,z,floor,registry=features){
-  if(room===0 && Math.abs(x-3.5)<=1.25 && z<=-2.8 && z>=-6.5)return {action:'camp',verb:'Forest'}
+  if(room===0 && x>=1.85 && x<=5.15 && z<=-1 && z>=-6.5)return {action:'camp',verb:'Forest'}
   if(room===4 && Math.abs(x)<=1.8 && z>=9)return {room:0,verb:'Return home'}
   const key=area(room)
   if(key){
@@ -34,9 +34,10 @@ export function route(room,x,z,floor,registry=features){
   return best
 }
 
-export function invitation(scene,actor,room,floor,declined){
+const duration={swim:15000,bedtime:10000,sit:Infinity}
+export function invitation(scene,actor,room,floor,declined,elapsed=0){
   return scene && scene.id!==declined && scene.area===room && scene.floor===floor &&
-    !scene.participants.includes(actor)
+    !scene.participants.includes(actor) && elapsed<duration[scene.kind]
 }
 
 export function localActions(data,save,registry=features,now=()=>performance.now()){
@@ -53,7 +54,7 @@ export function localActions(data,save,registry=features,now=()=>performance.now
     if(kind==='leave'||kind==='finish'){
       if(!scene||scene.id!==payload.sceneId)return false
       if(kind==='leave'){scene=null;return true}
-      if(scene.finished||elapsed()<({swim:15000,bedtime:10000}[scene.kind]??Infinity))return false
+      if(scene.finished||elapsed()<duration[scene.kind])return false
       scene.finished=true
       if(registry[scene.kind].apply(data[scene.kind],{...action,leader:scene.leader,elapsed:elapsed()}))save()
       return true

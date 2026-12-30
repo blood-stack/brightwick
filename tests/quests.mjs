@@ -129,3 +129,65 @@ for(const {room,x,z,feature} of targets.values()) {
   walk(x,z)
 }
 console.log('Quest progression and '+targets.size+' walkable targets passed')
+
+// Cycle the same preview controls as touch or N, including shared action names.
+const {guide}=await import('../web/guide.js')
+const label={},another={},tip={}
+const svg={dataset:{},setAttribute(){},querySelector:()=>({style:{}})}
+const quest={querySelector:s=>s==='svg'?svg:label,setAttribute(k,v){this[k]=v},removeAttribute(k){delete this[k]}}
+const box={dataset:{},classList:{remove(){},toggle(){}},
+  querySelector:s=>({'#quest':quest,'#another':another,'#quest-tip':tip})[s]}
+globalThis.document={querySelector:()=>box}
+globalThis.matchMedia=()=>({matches:true})
+globalThis.innerWidth=390
+globalThis.innerHeight=760
+const compass=guide({camping:{trip:{gathered:[]}}},()=>{})
+function arrive(action,x,z,expected){
+  compass.view({camera:new Float32Array(16)},action,x,z)
+  assert.equal(quest['aria-label'].includes('Arrived'),expected,label.textContent)
+}
+compass.refresh(4)
+quest.onclick()
+another.onclick()
+another.onclick()
+assert.equal(label.textContent,'Star Lake')
+arrive('travel',0,9,false)
+arrive('mine',2,-9,false)
+arrive('lake',10,0,true)
+another.onclick()
+assert.equal(label.textContent,'Lantern Mine')
+arrive('lake',10,0,false)
+arrive('mine',2,-9,true)
+compass.refresh(8)
+quest.onclick()
+assert.ok(compass.active&&!another.hidden)
+arrive('travel',0,2.85,false)
+arrive('fish',5,-4,false)
+arrive('fish',-6,-4,true)
+another.onclick()
+arrive('fish',-6,-4,false)
+arrive('fish',5,-4,true)
+another.onclick()
+arrive('sit',-1,0,true)
+
+// At full preview the arch crown clears the HUD and both posts face the camera.
+const {frameActivity}=await import('../web/scene.js')
+let clock=0
+globalThis.performance={now:()=>clock}
+globalThis.matchMedia=()=>({matches:false})
+globalThis.innerWidth=1280
+globalThis.innerHeight=720
+const preview=guide({camping:{trip:{gathered:[]}}},()=>{})
+preview.refresh(4)
+quest.onclick()
+another.onclick()
+for(const [x,z,axis] of [[11,0,8],[2,-9.8,0]]){
+  another.onclick()
+  clock+=600
+  const m=new Float32Array(16)
+  frameActivity(m,1280,720,[0,1,8],[12,8])
+  preview.view({camera:m},null,0,8)
+  assert.ok(Math.abs(m[axis])>.12,'Both gate posts visible')
+  const top=m[1]*x+m[5]*3.6+m[9]*z+m[13]
+  assert.ok(top>0&&top<.72,'Gate crown below controls')
+}

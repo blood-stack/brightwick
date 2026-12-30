@@ -253,8 +253,10 @@ function run(player,name,points,start){
    if(steps>680){
     blocked.push({player,name,at:a});return
    }
-   engine.frame([dx/d,dz/d,1,0,1.6,1.27,0],3,1)
-   steps+=3
+   // Three sprint ticks can cross the entire arrival circle.
+   const ticks=d<.52 || steps>678 ? 1 : 3
+   engine.frame([dx/d,dz/d,1,0,1.6,1.27,0],ticks,1)
+   steps+=ticks
   }
  }
  count++

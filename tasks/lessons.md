@@ -29,3 +29,6 @@
 - Test an expedition from both the cottage and courtyard. A movement reset must preserve the outing, and indoor coordinates must never become an outdoor checkpoint.
 - Preserve the seal’s floor contact curve when rounding his silhouette. Check every dance with tests/emotes.mjs before shipping.
 - When testing a replay, check that the returning player received the new scene ID before advancing the clock. Also delay one update to catch a visible invitation left over from the previous round.
+- Check the rendered view before and after an action. A correct caption can still describe a hidden face, and a restored trip can briefly show a hint from another room.
+- To simulate stale multiplayer state, replay the previous poll response. Holding a fetch while another browser acts can trigger the connection timeout and test a disconnect instead.
+- After changing speed, measure travel by distance and test cornering, followers and swept snow pickups. Refresh the deployed module before testing since the decorating check loads it directly.
