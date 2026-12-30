@@ -142,26 +142,16 @@ export function open(ctx){
   if(ctx.action==='sit')return portrait(ctx)
   const x=banks[ctx.bank],z=-4.4
   const geometry={x:x+1.97,z:z+.04,water:-.06,deck:0}
-  let turn=0,landedCast=false
+  let turn=0
   const rod=fishing.open({...ctx,catalog,geometry,castPhase(phase,bank){
-    if(phase==='cast'){turn++;landedCast=false}
+    if(phase==='cast')turn++
     return ctx.castPhase(phase,bank)
   }})
-  // Pond cancellation ends active casts only. Clear the shared landing on Aim or exit.
-  function clearLanding(){
-    if(landedCast)ctx.castPhase('end',ctx.bank)
-    landedCast=false
-  }
-  return {...rod,dispose(){
-    clearLanding()
-    rod.dispose()
-  },view(frame,w,h){
+  return {...rod,view(frame,w,h){
     rod.view(frame,w,h)
     const now=ctx.elapsed(),t=ctx.reducedMotion?0:now*.006
     const peer=ctx.casts()[1-ctx.actor]
-    const phase=ctx.root.getAttribute('data-phase')
-    if(phase==='landed')landedCast=true
-    if(phase==='idle')clearLanding()
+    const landedCast=ctx.root.getAttribute('data-phase')==='landed'
     const landed=landedCast||peer?.phase==='landed'
     const helpers=[0,1,2,3].filter(id=>id!==ctx.leader)
     if(peer){

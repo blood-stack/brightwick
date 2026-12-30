@@ -67,6 +67,57 @@ function panel(){
     }
   }
 }
+// Wait for the village to confirm each landing before showing it.
+for(const outcome of ['rejected','accepted','closed','offline']){
+  const root=panel(),state=lake.restore(),phases=[]
+  const ack=Promise.withResolvers()
+  let proposal
+  const rod=lake.open({root,action:'fish',actor:0,leader:0,bank:0,state,
+    castPhase:phase=>phases.push(phase),catchSink:fish=>{
+      assert.equal(proposal,undefined)
+      proposal=fish
+      return ack.promise
+    }})
+  const press=()=>rod.key({type:'keydown',code:'Space'})
+  press()
+  for(let t=0;t<20000&&!proposal;t+=100){
+    rod.frame(t)
+    const tension=Number(root.querySelector('.fw-tension-track')['aria-valuenow'])
+    if(root['data-phase']==='bite'||tension<40&&root['data-phase']==='reel')press()
+    if(tension>76)rod.key({type:'keyup',code:'Space'})
+  }
+  assert.ok(proposal)
+  assert.equal(root['data-phase'],'confirming')
+  assert.equal(root.querySelector('summary').textContent,'Fish · 0/6')
+  assert.equal(state.total,0)
+  press()
+  assert.equal(phases.at(-1),'reel')
+  if(outcome==='closed')rod.dispose()
+  if(outcome==='accepted')assert.ok(lake.apply(state,{kind:'catch',castId:1,bank:0,species:proposal.kind,grams:proposal.grams}))
+  if(outcome==='offline')ack.reject(Error('offline'))
+  else ack.resolve(outcome!=='rejected')
+  await Promise.resolve()
+  if(outcome==='closed'){
+    assert.equal(phases.at(-1),'end')
+    assert.equal(root.innerHTML,'')
+    continue
+  }
+  rod.frame(20100)
+  if(outcome==='accepted'){
+    assert.equal(root['data-phase'],'landed')
+    assert.equal(root.querySelector('summary').textContent,'Fish · 1/6')
+    assert.equal(state.total,1)
+  }else{
+    assert.equal(root['data-phase'],'rejected')
+    assert.match(root.querySelector('.fw-status').textContent,/not confirmed/i)
+    assert.equal(root.querySelector('summary').textContent,'Fish · 0/6')
+    assert.equal(phases.at(-1),'end')
+    press()
+    assert.equal(root['data-phase'],'cast')
+  }
+  rod.dispose()
+  assert.equal(phases.at(-1),'end')
+}
 const game=await owner(readFileSync(new URL('../web/brightwick.wasm',import.meta.url)))
 function frame(stage=0,[x=0,z=0,yaw=0]=[]){
   const f=game.frame([x,z,0,yaw,1.6,1.27,0,stage],0,1)
