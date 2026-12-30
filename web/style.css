@@ -267,10 +267,4 @@ body:has(#replies:not([hidden])) #greeting:after{display:none}
 #release-notes summary{cursor:pointer;padding:13px 0;color:#236451;font-weight:750}
 #release-notes :focus-visible{outline:3px solid #197364;outline-offset:2px}
 
-.camp-review footer{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
-#release-notes .camp-review button{flex:1 0 auto;width:auto;padding:0 14px;font:700 15px system-ui}
-#release-notes #review-camp{background:#236451;color:#fff9ea}
-#review-glow::before{content:"";width:10px;height:10px;border-radius:50%;background:#9c8874}
-#release-notes #review-glow{display:flex;align-items:center;justify-content:center;gap:9px}
-#release-notes #review-glow[aria-pressed=true]{background:#ffe6da;color:#91221c}
-#review-glow[aria-pressed=true]::before{background:#ed2026;box-shadow:0 0 8px #ff3030}
+#release-notes #review-camp{width:100%;margin-top:16px;background:#236451;color:#fff9ea;font:700 15px system-ui}

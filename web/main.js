@@ -32,7 +32,7 @@ let dx=0,dz=0,camera=cameraZoom(),outsideCamera,stickId,tilt=0
 const recenter=$('#recenter')
 const params = new URLSearchParams(location.search)
 const bench = params.has('bench')
-const review=params.has('textures') ? {glow:true} : null
+const review=params.has('textures')
 const metrics = {frames:[],ready:false}
 if (bench) window.brightwick=metrics
 
@@ -401,10 +401,6 @@ function loop(now) {
       }
     }
     network?.draw(data)
-    if(review?.glow && data.room===4){
-      const ring=data.parts?.find(part=>part.mesh.image)
-      if(ring) data.reviewSite=ring.matrix[12]
-    }
     const stats=gpu.draw(data,sceneTime,level,canScale && adapt.probeGPU)
     if(!newsReady){
       showNews(network?.actor,review)
@@ -425,7 +421,7 @@ function loop(now) {
       metrics.room=world.room
       metrics.player=world.actor
       metrics.dance=world.dance
-      metrics.highlight=!!data.reviewSite
+      metrics.texturedProps=data.parts?.filter(part=>part.mesh.image).length??0
       metrics.props=data.parts?.length??0
       metrics.fences=data.scene[11]
       metrics.ready=true

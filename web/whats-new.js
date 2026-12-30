@@ -90,17 +90,11 @@ export function showNews(actor,review){
       const camp=document.querySelector('#camp')
       content.insertAdjacentHTML('afterbegin',`<article class="camp-review">
         <h3>New at the campsite</h3>
-        <p>Red marks the <strong>stone fire ring</strong> and <strong>wooden bucket</strong> beside the bench.</p>
+        <p>Check the <strong>stone fire ring</strong> and <strong>wooden bucket</strong> beside the bench.</p>
         <p>Pack a meal in <strong>Camp</strong>. Walk north between the frozen ponds. At the tall fir, turn left for <strong>Lantern Hollow</strong> or right for <strong>Starlight Ridge</strong>. Tap <strong>Pitch</strong> or press <strong>F</strong>.</p>
-        <p>Already camping? Return to your tent. Toggle the glow in <strong>Menu → What’s New</strong>.</p>
-        <footer><button id="review-glow" aria-pressed="${review.glow}">Red glow</button>
-        ${camp.hidden || camp.disabled?'':'<button id="review-camp">Open Camp</button>'}</footer>
+        <p>Already camping? Compare the rough stone edges, wood grain and metal hoops before and after lighting the fire.</p>
+        ${camp.hidden || camp.disabled?'':'<button id="review-camp">Open Camp</button>'}
       </article>`)
-      const toggle=dialog.querySelector('#review-glow')
-      toggle.onclick=()=>{
-        review.glow=!review.glow
-        toggle.setAttribute('aria-pressed',String(review.glow))
-      }
       const go=dialog.querySelector('#review-camp')
       if(go) go.onclick=()=>{
         dialog.close()

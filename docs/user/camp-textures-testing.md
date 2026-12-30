@@ -6,8 +6,10 @@ Open the [playable texture review](http://127.0.0.1:3021/?textures) on the devel
 
 1. Choose **Open Camp** in the pop-up. Pack smoked tofu or vegan sausages. If you already have a tent, return to it.
 2. Walk north between the two frozen ponds. At the tall fir, turn left for Lantern Hollow or right for Starlight Ridge.
-3. Tap the **Pitch** prompt or press **F**. Step aside to see the stone fire ring and wooden bucket beside the bench. Both glow red.
-4. Open **Menu → What’s New → Red glow** and close the pop-up to see the natural textures. Toggle it again to bring the glow back. Reloading the review link restores the directions and glow.
+3. Tap the **Pitch** prompt or press **F**. Step aside to see the stone fire ring and wooden bucket beside the bench.
+4. Check the uneven stone rim, the bucket’s wood grain and its metal hoops. Gather firewood on either side trail, chop it, light the fire and choose **Cook supper**. Check the same surfaces in firelight.
+
+If you are already at supper, you can inspect both objects from the recipe screen. Both campsites use the same models.
 
 For a [close-up comparison](http://127.0.0.1:3021/camp.html), switch between **Before** and **After**. Drag to rotate or tap **Night** to light the fire.
 
@@ -19,11 +21,11 @@ The [texture sheet](../../web/camp-detail.jpg) holds the stone surface on the le
 
 ## Smoke test
 
-At either campsite, switch **Red glow** off and on without moving the camera.
+Open **Menu → What’s New** and check the campsite directions. Return to the game and inspect the ground around both props.
 
 ## Expected output
 
-Only the stone ring and bucket gain a red halo. The logs, bench and tent keep their usual colors. If only the original round stones appear, reload the close-up to check that the textures loaded. The game keeps the original campfire if the new files cannot load.
+The fire casts warm light. No red outline or red circle covers either prop or the snow. If only the original round stones appear, reload the close-up to check that the textures loaded. The game keeps the original campfire if the new files cannot load.
 
 ## Open in viewer
 
