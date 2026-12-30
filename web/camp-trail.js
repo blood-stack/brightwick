@@ -1,3 +1,4 @@
+import {campDetail,hearth} from './camp-detail.js'
 import {modelAt} from './scene.js'
 import {tentView} from './camp-sleep.js'
 import {act,start,recipes,night} from './camping.js'
@@ -160,7 +161,7 @@ export function expedition({data,save,moveTo,open,close,root,photo}){
     add(4,x+2.5,.02,-8.4,1,-.45)
     add(20,x,.02,-8.05)
     add(13,x,.02,-7.24)
-    add(5,x,.025,-6)
+    frame.parts.push(...hearth(models[5],models[26],models.detail,x))
     if(t.lit){
       frame.campFire=x
       add(6,x,.2,-6,1+.045*Math.sin(clock*7),.12*Math.sin(clock*4))
@@ -181,6 +182,10 @@ export function expedition({data,save,moveTo,open,close,root,photo}){
     covers??=Array.from({length:4},(_,i)=>model('camp',22+i))
   },enter(model){
     models=Array.from({length:22},(_,i)=>model('camp',i))
+    models[26]=model('camp',26)
+    const current=models
+    if(typeof Image!=='undefined') campDetail().then(detail=>current.detail=detail)
+      .catch(error=>console.warn('Using original campfire',error))
     if(!state.trip.site) note('Filippe · Blue arrows lead right to Star Lake. Both trails have firewood!')
   },leave(shared=false){
     clearTimeout(timer)

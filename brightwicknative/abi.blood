@@ -51,6 +51,8 @@ priv fn ptr<T>(base: u32, offset: u32) -> std.ffi.MutPtr<T> needs { std.Unsafe }
         brightwickcore.camp_prop(mut m,kind)
     } else if family == 9 && kind >= 22 && kind < 26 {
         brightwickcore.sleeping_bag(mut m,kind-22)
+    } else if family == 9 && kind == 26 {
+        brightwickcore.trail_logs(mut m)
     } else if family == 10 && kind >= 0 && kind < 2 {
         brightwickcore.daytime_prop(mut m,kind)
     } else if family == 11 && kind >= 0 && kind < 6 {

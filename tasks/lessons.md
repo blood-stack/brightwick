@@ -33,3 +33,4 @@
 - To simulate stale multiplayer state, replay the previous poll response. Holding a fetch while another browser acts can trigger the connection timeout and test a disconnect instead.
 - After changing speed, measure travel by distance and test cornering, followers and swept snow pickups. Refresh the deployed module before testing since the decorating check loads it directly.
 - Compare a swim mesh with the walking mesh in the actual horizontal pose. A seated shape can become a bump on the back, even when the standing silhouette looks right. Check tail motion separately from a human kick.
+- When a fresh Brightwick worktree rejects the math pin, select the installed Blood toolchain matching package.lock before rebuilding. A stale preview can return the compiler error as the Wasm response.

@@ -1,7 +1,10 @@
+import './camp-detail.mjs'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {owner} from '../web/runtime.js'
 const game=await owner(readFileSync(new URL('../web/brightwick.wasm',import.meta.url)))
+const loose=game.model('camp',26)
+assert.ok(loose.indices.length>0 && loose.indices.length<game.model('camp',7).indices.length)
 const frame=()=>game.frame([0,0,0,0,1.6,1.27,0],0,1)
 for(let id=0;id<4;id++){
   game.select(id)

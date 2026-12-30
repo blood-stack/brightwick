@@ -201,7 +201,7 @@ void main() {
     color = vec4(mix(shade*(1.08+daylight.y*.25) + vec3(.14,.065,.025)+vec3(.17,.13,.055)*daylight.y,haze,mist),1.);
     return;
   }
-  vec3 albedo = tile==22 ? paving() : tile>=16 ? cottage() : shade;
+  vec3 albedo = tile==24 ? texture(fabric,cloth).rgb : tile==22 ? paving() : tile>=16 ? cottage() : shade;
   if((tile>=1 && tile<=4) || (tile>=8 && tile<=15)) {
     vec2 uv = cloth;
     if(smiling && tile==10) {
@@ -258,7 +258,7 @@ void main() {
       rgb+=daylight.y*albedo*vec3(.37,.245,.13);
     if(room==4 && campFire!=0.) {
       vec3 delta=world-vec3(campFire,.58,-6.);
-      rgb+=(albedo+.24)*vec3(1.,.46,.14)*1.38/(1.+dot(delta,delta)*.56);
+      rgb+=(albedo+.24)*vec3(1.,.46,.14)*.85/(1.+dot(delta,delta)*.56);
     }
   } else if(room==5 || room==9) {
     float glow=1./(1.+.28*dot(world.xz,world.xz));
@@ -421,6 +421,7 @@ export function renderer(gl, data, profile = false) {
   // Tools use the world shader and their own tiny static buffers. Only a
   // transform changes during animation, and closing a session frees the buffers.
   const models=new Map()
+  let campTexture
   function drawModels(parts) {
     gl.vertexAttribI4ui(8,0,0,0,0)
     for(const {mesh,matrix} of parts) {
@@ -438,8 +439,21 @@ export function renderer(gl, data, profile = false) {
         const i=j*4
         gl.vertexAttrib4f(j+4,matrix[i],matrix[i+1],matrix[i+2],matrix[i+3])
       }
+      if(mesh.image){
+        gl.activeTexture(gl.TEXTURE0)
+        if(!campTexture){
+          campTexture=gl.createTexture()
+          gl.bindTexture(tex,campTexture)
+          gl.texImage2D(tex,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,mesh.image)
+          gl.generateMipmap(tex)
+        } else gl.bindTexture(tex,campTexture)
+      }
       gl.drawElements(gl.TRIANGLES,mesh.indices.length,gl.UNSIGNED_INT,0)
       stats.calls++
+      if(mesh.image){
+        gl.bindTexture(tex,fabric)
+        gl.activeTexture(gl.TEXTURE1)
+      }
       stats.triangles+=mesh.indices.length/3
     }
     gl.bindVertexArray(vao)
@@ -451,6 +465,8 @@ export function renderer(gl, data, profile = false) {
       gl.deleteBuffer(v)
       gl.deleteBuffer(i)
     }
+    if(campTexture) gl.deleteTexture(campTexture)
+    campTexture=undefined
     models.clear()
   }
 

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Brightwick · Fireside</title>
+<link rel="icon" href="brightwick.svg">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#c2daec;color:#41291d;font:600 15px system-ui}
+canvas{display:block;width:100%;height:100dvh;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+header,footer{position:fixed;inset:18px 16px auto;display:flex;align-items:center;justify-content:space-between;gap:10px}
+footer{inset:auto 8px max(20px,env(safe-area-inset-bottom));justify-content:center;flex-wrap:wrap}
+button,a,nav,output{border:2px solid #815138;box-shadow:0 3px #613625,0 6px 12px #3a304830;background:#fff7e4;border-radius:26px}
+button,a{font:inherit;color:inherit;padding:0 15px;min-height:44px;cursor:pointer;display:grid;place-items:center;text-decoration:none}
+nav{display:flex;padding:3px}
+nav button{border:0;box-shadow:none;min-height:40px}
+[aria-pressed=true]{background:#20645b;color:white}
+output{position:fixed;top:40%;left:50%;transform:translateX(-50%);padding:14px}
+img{width:min(42vw,175px);filter:drop-shadow(0 3px 3px #46202738)}
+@media(max-width:480px){button,a{font-size:14px;padding:0 11px}footer{gap:6px}}
+</style>
+<canvas tabindex="0" aria-label="Campsite close-up. Drag or use arrow keys to rotate."></canvas>
+<header><img src="brightwick.svg" alt="Brightwick"><a href="./">Play Brightwick</a></header>
+<footer>
+<nav aria-label="Campfire model"><button aria-pressed="false">Before</button><button aria-pressed="true">After</button></nav>
+<button aria-pressed="false">Night</button><button aria-label="Rotate view">Rotate</button>
+</footer>
+<output>Loading campsite…</output>
+<script type="module">
+import {owner} from './runtime.js'
+import {renderer} from './renderer.js'
+import {frameActivity,modelAt} from './scene.js'
+import {campDetail,hearth} from './camp-detail.js'
+
+const canvas=document.querySelector('canvas'), status=document.querySelector('output')
+const [before,after,night,rotate]=document.querySelectorAll('button')
+async function show(){
+  const [game,detail]=await Promise.all([
+    fetch('./brightwick.wasm').then(r=>r.arrayBuffer()).then(owner),campDetail()
+  ])
+  game.arrange(4,[])
+  const frame=game.frame([0,0,0,0,1,1.27,0],0,1)
+  const gpu=renderer(canvas.getContext('webgl2',{alpha:false,antialias:true}),frame)
+  const [tent,ring,fire,logs,bench,lights]=[4,5,6,26,13,20].map(i=>game.model('camp',i))
+  let yaw=.22, last
+  function draw(){
+    const scale=Math.min(devicePixelRatio,1.75)
+    const w=canvas.clientWidth,h=canvas.clientHeight
+    if(canvas.width!==Math.round(w*scale)) canvas.width=Math.round(w*scale)
+    if(canvas.height!==Math.round(h*scale)) canvas.height=Math.round(h*scale)
+    const lit=night.ariaPressed==='true'
+    frame.daySeconds=lit?160:65
+    frame.campFire=lit?7:0
+    frame.parts=[modelAt(tent,9.5,.02,-8.4,1,-.45),modelAt(lights,7,.02,-8.05),
+      modelAt(bench,7,.02,-7.24),...hearth(ring,logs,after.ariaPressed==='true'?detail:null,7)]
+    if(lit) frame.parts.push(modelAt(fire,7,.2,-6))
+    frameActivity(frame.camera,w,h,[7.14,.3,-6],[2.42,1.83],{yaw,tilt:.54,top:58,bottom:62})
+    gpu.draw(frame,12,1)
+  }
+  before.onclick=after.onclick=e=>{
+    before.ariaPressed=String(e.target===before)
+    after.ariaPressed=String(e.target===after)
+    draw()
+  }
+  night.onclick=()=>{night.ariaPressed=String(night.ariaPressed!=='true');draw()}
+  rotate.onclick=()=>{yaw+=Math.PI/4;draw()}
+  canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);last=e.clientX}
+  canvas.onpointermove=e=>{
+    if(!canvas.hasPointerCapture(e.pointerId)) return
+    yaw-=(e.clientX-last)*.01
+    last=e.clientX
+    draw()
+  }
+  canvas.onkeydown=e=>{
+    if(['ArrowLeft','ArrowRight'].includes(e.key)){yaw+=e.key==='ArrowLeft'?-.18:.18;draw()}
+  }
+  window.onresize=draw
+  draw()
+  status.hidden=true
+}
+show().catch(error=>{status.textContent='Campsite unavailable. Reload with WebGL 2 enabled.';console.error(error)})
+</script>
+</html>

@@ -45,7 +45,7 @@ priv fn trail_tent(mut m: Mesh) {
     lamp(mut m,0.0,1.411,0.96)
 }
 
-priv fn trail_logs(mut m: Mesh) {
+pub fn trail_logs(mut m: Mesh) {
     for i in 0..3 {
         let z = (i.to_f32()-1.0)*0.105
         let y: f32 = if i == 1 { 0.273 } else { 0.097 }
