@@ -10,13 +10,15 @@ assert.equal(first.actor,0)
 assert.deepEqual(first.bag,{flower:0,vegetable:0,fish:0,meal:0})
 first.actor = 3
 first.fishing.caught = 2
-first.bag.fish = 2
+Object.assign(first.bag,{flower:10000,vegetable:123456,fish:Number.MAX_SAFE_INTEGER,meal:50000})
 assert.ok(first.save())
 const again = progress(storage,modules)
 assert.equal(again.actor,3)
 assert.equal(again.fishing.caught,2)
-assert.equal(again.bag.fish,2)
+assert.deepEqual(again.bag,first.bag)
 const key = 'brightwick.village'
+storage[key]=JSON.stringify({version:1,bag:{fish:Number.MAX_SAFE_INTEGER+1}})
+assert.equal(progress(storage,modules).bag.fish,0)
 const tiles=[{x:0,z:10,color:0xd9a45f,turn:3},{x:-1,z:9,color:0x3f6b57},{x:3,z:10,color:0xd9a45f}]
 storage[key]=JSON.stringify({version:1,actor:2,paving:{tiles}})
 const moved=progress(storage,{paving})

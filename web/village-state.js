@@ -40,7 +40,7 @@ export function progress(storage, modules) {
   const bag = {flower:0,vegetable:0,fish:0,meal:0}
   for (const item of Object.keys(bag)) {
     const count = raw?.bag?.[item]
-    if (Number.isSafeInteger(count) && count > 0) bag[item] = Math.min(9999,count)
+    if (Number.isSafeInteger(count) && count > 0) bag[item] = count
   }
   const place=raw?.place
   const trail=raw?.trail

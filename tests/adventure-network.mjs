@@ -167,7 +167,8 @@ test('one trip survives races, one exit and reload until the last explicit exit'
 
 test('only host-confirmed landings may rebase a pending bag edit',async t=>{
   const {k,h,advance}=await village(t)
-  const bag=k.first.save.bag
+  const bag={...k.first.save.bag,fish:9999}
+  await k.send({changes:{bag:[k.first.save.bag,bag]}})
   for(const phase of ['cast','wait','bite','reel']){
     await h.act('cast',{castId:1,bank:0,phase},at(8))
     advance(2300)
@@ -175,7 +176,7 @@ test('only host-confirmed landings may rebase a pending bag edit',async t=>{
   await h.act('catch',{castId:1,bank:0,species:0,grams:300})
   const stale={rewards:0,changes:{bag:[bag,{...bag,meal:1}]}}
   const result=await k.send(stale)
-  assert.deepEqual(result.save.bag,{...bag,fish:1,meal:1})
+  assert.deepEqual(result.save.bag,{...bag,fish:10000,meal:1})
   await k.send(stale,409)
 })
 

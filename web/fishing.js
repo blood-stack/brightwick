@@ -353,7 +353,7 @@ export function open(ctx) {
   const save = typeof ctx.save === 'function' ? ctx.save : () => false
   const sink = () => {
     const count = Number.isSafeInteger(bag?.fish) && bag.fish > 0 ? bag.fish : 0
-    if (bag) bag.fish = Math.min(9999, count + 1)
+    if (bag) bag.fish = Math.min(Number.MAX_SAFE_INTEGER, count + 1)
     save()
   }
   const g = game(state, sink, actor, catalog, ctx.castPhase, ctx.catchSink)
