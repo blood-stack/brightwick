@@ -17,6 +17,8 @@ export const onTrail=room=>[4,5,8,9].includes(room)
 const labels={swim:'Swim together',bedtime:'Tuck in',strike:'Mine ore',lift:'Use lift',fish:'Fish here',sit:'Sit together'}
 
 export function route(room,x,z,floor,registry=features){
+  if(room===0 && Math.abs(x+3.5)<=1.25 && z<=-2.8 && z>=-6.5)return {action:'camp',verb:'Forest'}
+  if(room===4 && Math.abs(x)<=1.8 && z>=9)return {room:0,verb:'Return home'}
   const key=area(room)
   if(key){
     if(Math.hypot(x,z-2.85)<=1.25)return {room:parent(room),verb:room<8?'Back to cottage':'Back to forest'}

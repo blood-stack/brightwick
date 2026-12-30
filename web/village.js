@@ -365,6 +365,7 @@ export function village(names, pause, portrait, shutter, network) {
     if(destination){
       if(adventures.waiting)return
       if(destination.room!=null)return moveTo(destination.room)
+      if(destination.action==='camp')return $('#camp').click()
       if(destination.action==='pass')return idle.pass(data.actor,performance.now())
       return adventures.begin(destination.action)
     }
@@ -621,7 +622,7 @@ export function village(names, pause, portrait, shutter, network) {
       const prior=landmark
       landmark=room || partyHere ? null : playground.nearby(x,z)??market.visit(data.market.pieces,x,z)
       destination=route(room,x,z,variant)
-      if(!room&&idle.event&&daytime.canPass?.(frame,idle.event,data.actor))destination={action:'pass',verb:'Pass back'}
+      if(!room&&!destination&&idle.event&&daytime.canPass?.(frame,idle.event,data.actor))destination={action:'pass',verb:'Pass back'}
       const next=destination?destination.action??'travel':card?null:partyHere?'party':activityAt(room,x,z,landmark??null)
       if (action!==next || prior?.verb!==landmark?.verb || destination&&act.querySelector('strong').textContent!==destination.verb) {
         action=next
