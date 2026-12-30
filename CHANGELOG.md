@@ -1,6 +1,11 @@
 # Brightwick changelog
 
-[Play Brightwick](https://bloodstack.dev/brightwick/) · [What to try in 2.7.0](docs/user/brightwick-2.7.0.md)
+[Play Brightwick](https://bloodstack.dev/brightwick/) · [What to try in 2.8.0](docs/user/brightwick-2.8.0.md)
+
+## v2.8.0
+
+- Open **Menu → Inventory** or press **I** to see what the family carries. Each stack shows an icon, name and quantity. Empty squares show room for more.
+- Keep gathering past 9,999 items per stack. Counts carry over when you switch leaders or reload.
 
 ## v2.7.1
 
