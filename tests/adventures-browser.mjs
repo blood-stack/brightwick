@@ -50,12 +50,19 @@ async function paired(places,play,joinAt){
   }
 }
 
+async function saved(page,file,kind){
+  // The last caption can render before the next multiplayer exchange.
+  await page.waitForResponse(async response=>response.request().method()==='POST' &&
+    (await response.json()).save?.[kind]?.done===true)
+  assert.equal(JSON.parse(readFileSync(file,'utf8')).save[kind].done,true)
+}
+
 async function bedtime(pages,file,advance){
   const [kevin,helen]=pages
   for(const page of pages)await page.getByText(/Sweet dreams/).waitFor()
   advance(4600)
   for(const page of pages)await page.getByText(/one of you tap Done/).waitFor()
-  assert.equal(JSON.parse(readFileSync(file,'utf8')).save.bedtime.done,true)
+  await saved(pages[0],file,'bedtime')
   await kevin.getByRole('button',{name:'Done',exact:true}).click()
   await helen.getByRole('button',{name:'Replay'}).click()
   await helen.getByText(/Harry Pawter says goodnight/).waitFor({timeout:5000})
@@ -78,7 +85,7 @@ async function swim(pages,file,advance){
   for(const page of pages)await page.getByText(/front crawl!/).waitFor()
   advance(3500)
   for(const page of pages)await page.getByText(/Choose Done/).waitFor()
-  assert.equal(JSON.parse(readFileSync(file,'utf8')).save.swim.done,true)
+  await saved(pages[0],file,'swim')
   await pages[0].getByRole('button',{name:'Done',exact:true}).click()
   await pages[1].getByRole('button',{name:'Replay'}).click()
   await pages[1].getByText(/Just my toes/).waitFor({timeout:5000})

@@ -279,6 +279,7 @@ async function recovery(browser){
         }]}]}
       })
       context.setDefaultTimeout(10000)
+      context.setDefaultNavigationTimeout(60000)
       try { await hike(await context.newPage(),id) }
       finally { await context.close() }
     }

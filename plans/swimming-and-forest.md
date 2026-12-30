@@ -40,3 +40,11 @@ After the first forest preview, move the entrance to the right of the cottage an
 Chrome walked the route as Kevin on 4412 and as Helen with touch on the integrated build. Each reached fishing, entered Lantern Mine and came home. The four-leader simulation passed, as did all 156 native tests, the game suite, sign-in, takeover, relay and paired Chrome checks. The full yard uses 99,772 of 99,796 triangles. Keep that narrow margin in mind when adding scenery.
 
 For the v2.5.0 rollout, back up the shared save, update the host before publishing the client, and verify the tagged files with `node scripts/verify-live.mjs v2.5.0`. Check each role in a fresh Chrome context. Keep gameplay tests on a disposable village to avoid taking over a real walker. The previous host and client can both read the existing save.
+
+## Live verification
+
+- [x] Pushed the v2.5.0 tag and game to main and multiplayer at `8c27e19`. Vercel reached Ready and both public addresses matched all 87 release files. The dedicated service restarted after an owner-only save backup.
+- [x] Both sign-in pages matched the tagged HTML. Both relays challenged an anonymous POST. The new `node scripts/verify-village.mjs` checks the Tailscale game listener and loopback relay without replacing an active walker.
+- [x] Rechecked the local, Wi-Fi and Tailscale builds, the browser guide and both Discord receipts. The 4411 save stays separate. Port 4412 has both mine and lake active.
+
+Chrome at 568 × 320 walked Harry from the public plaza to the lake, reached a fishing bank and returned via the mine. Separate live sign-in checks displayed the correct role and Join village button. The deployed client passed both shared replays with a temporary host. Wait for the multiplayer reply before testing the saved completion, since the caption can change first. No credentials or active walkers were needed.
