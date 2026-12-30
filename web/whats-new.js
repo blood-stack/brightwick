@@ -1,5 +1,6 @@
 // Newest first. Keep one playable suggestion per changelog entry.
 export const releases=[
+  ['2.7.1','Glass house prototype','Enter the middle house and choose Read together on the star rug. Try Fire for a close-up or Snow to see the family through the glass.'],
   ['2.7.0','Backyard splash','Go through the middle cottage’s glass door and choose Swim together. Watch Filippe paddle with his seal tail and spot Harry Pawter’s blue patterned shorts. Reopen What’s New from the Menu anytime.'],
   ['2.6.0','Race to the forest','Walk from the plaza to the pines at the quicker pace from 2.5.1. Hold Shift or push the stick to its rim to run twice as fast as you walk.'],
   ['2.5.1','Follow the forest compass','Take the wide path right of the middle cottage and follow the compass to Star Lake or Lantern Mine. Back home, cheer Harry on at the pool or replay bedtime upstairs.'],

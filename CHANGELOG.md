@@ -2,6 +2,12 @@
 
 [Play Brightwick](https://bloodstack.dev/brightwick/) · [What to try in 2.7.0](docs/user/brightwick-2.7.0.md)
 
+## v2.7.1
+
+- The middle house now has a flat snowy roof, glass walls and a lit fireplace.
+- Choose **Read together** on the star rug. Kevin reads, Helen reaches for an atlas, Harry holds cocoa and Filippe rests by the fire.
+- Switch between **Room**, **Fire**, **Snow** and **Above**. Close the scene to return to your furniture and wall finish.
+
 ## v2.7.0
 
 - Open **Menu → What’s New** to see what to try since your last visit. The first time, browse three recent highlights. Expand **Earlier versions** to see the rest.
