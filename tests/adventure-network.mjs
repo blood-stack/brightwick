@@ -32,7 +32,7 @@ const features={
   }
 }
 const at=(room,x=0)=>({room,x,z:0,yaw:0,...room===9?{variant:0}:{}})
-async function village(t){
+async function village(t,handshake){
   const dir=mkdtempSync(tmpdir()+'/adventure-')
   let server,url,time=50000
   const request=fetch
@@ -44,18 +44,18 @@ async function village(t){
   }
   t.after(()=>{server.close();rmSync(dir,{recursive:true,force:true})})
   await restart()
-  async function login(role){
+  async function login(role,body={adventures:1}){
     async function post(body,status=200){
       const response=await request(url+'/'+role,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
       assert.equal(response.status,status,JSON.stringify(body))
       return response.json()
     }
-    const first=await post({})
+    const first=await post(body)
     let seq=first.ack?.seq??0
     return {first,send:(body,status)=>post({...body,token:first.token},status),
       act:(kind,payload={},place)=>post({token:first.token,place,action:{kind,payload,seq:++seq}})}
   }
-  return {login,restart,url,file:dir+'/village.json',advance:ms=>time+=ms,k:await login('kevin'),h:await login('helen')}
+  return {login,restart,url,file:dir+'/village.json',advance:ms=>time+=ms,k:await login('kevin',handshake),h:await login('helen',handshake)}
 }
 
 test('host authenticates roles, validates rooms, coalesces starts and times completion',async t=>{
@@ -247,11 +247,35 @@ test('upgrade a pre-adventure camp once and preserve unknown fields on every wri
 })
 
 test('legacy checkpoints discard omitted adventure fields without losing other edits',async t=>{
-  const {k,h}=await village(t)
-  const {swim,bag}=k.first.save
+  const {login,h}=await village(t)
+  const k=await login('kevin',{})
+  const {swim,bag}=h.first.save
   const result=await k.send({changes:{swim:[swim,null],bag:[bag,{...bag,meal:1}]}})
   assert.equal(result.save.swim,undefined)
   assert.equal((await k.send({})).save.swim,undefined)
   assert.deepEqual((await h.send({})).save.swim,swim)
   assert.equal(result.save.bag.meal,1)
+})
+
+test('legacy login maps adventure rooms to parents before the first checkpoint',async t=>{
+  const {k,login}=await village(t)
+  await k.send({place:at(6)})
+  const old=await login('kevin',{})
+  assert.equal(old.first.place.room,2)
+  for(const key of ['swim','mine','bedtime','lake','trail']) assert.ok(!(key in old.first.save))
+  const legacy=await old.send({place:old.first.place,changes:{trail:[null,null]}})
+  assert.equal(legacy.place.room,2)
+  const fresh=await login('kevin')
+  assert.ok(fresh.first.save.swim)
+  await fresh.send({place:at(9)})
+  const returning=await login('kevin',{})
+  assert.equal(returning.first.place.room,4)
+  assert.equal((await returning.send({place:returning.first.place})).tripId,returning.first.tripId)
+})
+
+test('old login never writes a solo trail to the shared save',async t=>{
+  const {k:old}=await village(t,{})
+  const reply=await old.send({changes:{trail:[null,null]}})
+  assert.ok(!('trail' in reply.save))
+  await old.send({changes:{trail:[null,at(8)]}},400)
 })
