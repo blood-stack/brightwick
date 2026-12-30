@@ -42,12 +42,21 @@ function leave(live,id){
   if(!s.participants.length) live.scene=null
 }
 
+function trackPass(idle,id,p){
+  idle.positions[id*4]=p.x
+  idle.positions[id*4+1]=p.z
+}
+
 export function travel(state,live,id,modules,now,login){
   const p=state.places[id]
   if(p && !away(p)) state.homes[id]=p
   if(login || !inside(live.scene,p)) leave(live,id)
   if(login || p?.room!==8) live.casts[id]=null
-  if(live.idle && (now-live.idle.start>=live.idle.duration || (live.idle.owner===id && p?.room!==0))) live.idle=null
+  const {idle}=live
+  if(idle){
+    if(now-idle.start>=idle.duration || ((idle.owner===id || idle.pass===id) && p?.room!==0)) live.idle=null
+    else if(idle.pass===id) trackPass(idle,id,p)
+  }
   if(!state.tripId && state.places.some(away)){
     state.tripId=randomUUID()
     apply(state,modules,'mine',{kind:'trip',tripId:state.tripId})
@@ -78,8 +87,10 @@ export function act(state,live,id,modules,daytime,now,{kind,payload:a}){
     return true
   }
   if(kind==='pass'){
-    if(!idle || room!==0 || !family(a.actor) || (a.actor<2 && a.actor!==id)) return false
-    idle.pass=a.actor
+    if(!idle || room!==0 || a.actor!==id ||
+      !idle.eligible.some(n=>Math.hypot(x-idle.positions[n*4],z-idle.positions[n*4+1])<=2.5)) return false
+    trackPass(idle,id,p)
+    idle.pass=id
     idle.passed=now
     return true
   }

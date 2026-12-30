@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs'
 import {owner} from '../web/runtime.js'
 import {playtime} from '../web/adventures.js'
 import * as card from '../web/daytime-play.js'
-import {act,initAdventures} from '../scripts/adventure-host.mjs'
+import {act,initAdventures,travel} from '../scripts/adventure-host.mjs'
 
 const choices=ids=>Array.from({length:8},(_,i)=>card.chooseIdle(ids,()=>i/8))
 assert.equal(card.chooseIdle([],()=>0),null)
@@ -162,6 +162,31 @@ for(const random of [0,.25,.5,.75]){
   assert.equal(live.idle,null)
   assert.equal(screen(1).parts,undefined)
 }
+// Helen walks into an existing game, moves during the return and leaves before Kevin.
+now+=10000
+choose(.5,()=>screen(0))
+const pass=actor=>act(state,live,1,{},card,now,{kind:'pass',payload:{actor}})
+const helen=state.places[1]
+helen.x=2
+helen.z=2
+assert.ok(pass(1))
+assert.equal(ball(screen(0))[0],2)
+assert.deepEqual(ball(screen(0)),ball(screen(1)))
+assert.equal(pass(0),false)
+assert.equal(pass(2),false)
+assert.equal(pass(3),false)
+now+=1800
+helen.x=1
+helen.z=1
+travel(state,live,1,{},now)
+assert.equal(ball(screen(1))[0],1)
+assert.equal(ball(screen(1))[2],Math.fround(1.32))
+assert.deepEqual(ball(screen(0)),ball(screen(1)))
+helen.x=15
+assert.equal(pass(1),false)
+helen.room=2
+travel(state,live,1,{},now)
+assert.equal(live.idle,null)
 assert.deepEqual(state.save,saved)
 assert.deepEqual(Array.from(frame().actors),positions)
 console.log('☀️ Daytime games, four leaders, shared passes and interruptions passed')
