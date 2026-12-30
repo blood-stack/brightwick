@@ -208,3 +208,5 @@ Reviewed on 2026-12-30. Use Brightwick's mesh, casting and activity code through
 - [x] Bedroom · f319528. The missing bedroom failed first. The new suite and all integration gates passed, including four browser contexts, 156 native tests and the deploy dry run. Chrome verified entry and return as all four leaders, joining and leaving, a 10-second wake and one completion. A follow-up will cover the shoes visible through the quilt.
 
 - Five writers started from 6d86e03. The lead rebuilt every worktree and reran the room, activity and card tests. All exited 0. The preview runner proved separate saves and code rejection. All fifteen PC, Wi-Fi and Tailscale URLs returned matching HTML, Wasm and card JavaScript. The solo playtest links were posted to the configured channel.
+
+- [x] Swim · 09fbcd8. The slider test failed against the inactive card. Room, action and swim checks now pass, as do all integration gates and the deploy dry run. Chrome checked the dry deck, mid-lesson, the final photo controls and saved completion, and a second player joining then staying after the first left.
