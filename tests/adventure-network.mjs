@@ -1,0 +1,257 @@
+import assert from 'node:assert/strict'
+import {mkdtempSync,rmSync,readFileSync,writeFileSync} from 'node:fs'
+import {tmpdir} from 'node:os'
+import {test} from 'node:test'
+import {host} from '../scripts/multiplayer.mjs'
+import {connect} from '../web/multiplayer.js'
+
+const lesson=kind=>({
+  enabled:true,
+  nearby: x=>x===0?kind:null,
+  restore:raw=>({done:!!raw?.done}),
+  apply(s,a){return a.kind==='finish' && !s.done && (s.done=true)}
+})
+const features={
+  swim:lesson('swim'),bedtime:lesson('bedtime'),
+  lake:{
+    enabled:true,
+    nearby:x=>x===2?'sit':'fish',target:x=>x,
+    restore:raw=>({total:raw?.total??0}),
+    apply(s,a){if(a.kind!=='catch') return false; s.total++; return true}
+  },
+  mine:{
+    enabled:true,
+    nearby:x=>x===4?'lift':'strike',target:x=>x,
+    restore:raw=>({tripId:raw?.tripId??null,stage:raw?.stage??0}),
+    apply(s,a){
+      if(a.kind==='trip'){s.tripId=a.tripId;s.stage=0;return true}
+      if(a.kind!=='strike'||a.tripId!==s.tripId||s.stage!==a.stage||s.stage>=2) return false
+      s.stage++
+      return true
+    }
+  }
+}
+const at=(room,x=0)=>({room,x,z:0,yaw:0,...room===9?{variant:0}:{}})
+async function village(t){
+  const dir=mkdtempSync(tmpdir()+'/adventure-')
+  let server,url,time=50000
+  const request=fetch
+  async function restart(){
+    if(server) await new Promise(resolve=>server.close(resolve))
+    server=host(dir,undefined,{features,now:()=>time,daytime:{chooseIdle:()=> 'dance'}})
+    await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve))
+    url='http://127.0.0.1:'+server.address().port
+  }
+  t.after(()=>{server.close();rmSync(dir,{recursive:true,force:true})})
+  await restart()
+  async function login(role){
+    async function post(body,status=200){
+      const response=await request(url+'/'+role,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+      assert.equal(response.status,status,JSON.stringify(body))
+      return response.json()
+    }
+    const first=await post({})
+    let seq=first.ack?.seq??0
+    return {first,send:(body,status)=>post({...body,token:first.token},status),
+      act:(kind,payload={},place)=>post({token:first.token,place,action:{kind,payload,seq:++seq}})}
+  }
+  return {login,restart,url,file:dir+'/village.json',advance:ms=>time+=ms,k:await login('kevin'),h:await login('helen')}
+}
+
+test('host authenticates roles, validates rooms, coalesces starts and times completion',async t=>{
+  const {k,h,advance}=await village(t)
+  await k.send({place:at(6)})
+  await k.send({place:at(7,6)},400)
+  await k.send({place:{...at(9),variant:3}},400)
+  assert.equal((await k.act('start',{kind:'swim',leader:4})).ack.accepted,false)
+  assert.equal((await k.act('start',{kind:'swim',leader:1},at(6,1))).scene,null)
+  const {scene}=await k.act('start',{kind:'swim',leader:3},at(6))
+  const other=await h.act('start',{kind:'swim',leader:2},at(6))
+  assert.equal(other.scene.id,scene.id)
+  assert.equal(other.scene.leader,3)
+  assert.deepEqual(other.scene.participants,[0,1])
+  const ref={sceneId:scene.id}
+  advance(14999)
+  assert.equal((await k.act('finish',ref)).ack.accepted,false)
+  advance(1)
+  assert.ok((await h.act('finish',ref)).save.swim.done)
+  assert.deepEqual((await k.act('leave',ref)).scene.participants,[1])
+  assert.equal((await h.act('leave',ref)).scene,null)
+})
+
+test('busy client receives and joins a scene with host time',async t=>{
+  const {url,k,advance}=await village(t)
+  const request=fetch,timeout=setTimeout
+  t.after(()=>{globalThis.fetch=request;globalThis.setTimeout=timeout;delete globalThis.location})
+  globalThis.location={pathname:'/helen'}
+  globalThis.fetch=(path,options)=>request(url+path,options)
+  const client=await connect()
+  let sync,ready
+  const started=new Promise(resolve=>ready=resolve)
+  globalThis.setTimeout=(fn,ms,...args)=>{
+    if(ms!==90) return timeout(fn,ms,...args)
+    sync=fn;ready()
+  }
+  const data=JSON.parse(client.getItem())
+  client.start(data,()=>at(7),()=>true,()=>{})
+  await started
+  const {scene}=await k.act('start',{kind:'bedtime',leader:2},at(7))
+  advance(3500)
+  await sync()
+  assert.equal(client.scene.id,scene.id)
+  let attempts=0
+  globalThis.fetch=async(path,options)=>{
+    const response=await request(url+path,options)
+    if(++attempts===1){await response.json();throw Error('Lost acknowledgment')}
+    return response
+  }
+  const joined=client.send('join',{sceneId:scene.id})
+  await sync()
+  assert.ok(await joined)
+  assert.equal(attempts,2)
+  assert.deepEqual(client.scene.participants,[0,1])
+  assert.ok(client.elapsed()>=3500)
+  globalThis.document={createElement:()=>({append(){},showModal(){}}),body:{append(){}}}
+  globalThis.addEventListener=()=>{}
+  t.after(()=>{delete globalThis.document;delete globalThis.addEventListener})
+  globalThis.fetch=async()=>new Response('{}',{status:403})
+  await sync()
+  assert.ok(client.stopped)
+})
+
+test('two anglers land independently, one lost acknowledgment survives restart',async t=>{
+  const {k,h,restart,login,advance}=await village(t)
+  const anglers=[k,h]
+  const fish=bank=>({castId:1,bank,species:bank,grams:500})
+  for(const phase of ['cast','wait','bite','reel']){
+    await Promise.all(anglers.map((p,bank)=>p.act('cast',{castId:1,bank,phase},at(8,bank))))
+    advance(2300)
+  }
+  assert.equal((await k.act('catch',fish(1))).ack.accepted,false)
+  await Promise.all(anglers.map((p,i)=>p.act('catch',fish(i))))
+  const retry={action:{kind:'catch',payload:fish(0),seq:6}}
+  const result=await k.send(retry)
+  assert.ok(result.ack.accepted)
+  assert.equal(result.save.lake.total,2)
+  assert.equal(result.save.bag.fish,2)
+  assert.equal(result.casts[1].phase,'landed')
+  await k.send({changes:{lake:[result.save.lake,{total:999}]}},400)
+  await restart()
+  const resumed=await login('kevin')
+  assert.deepEqual((await resumed.send(retry)).ack,result.ack)
+  assert.equal((await resumed.act('catch',fish(0))).ack.accepted,false)
+  assert.equal((await resumed.act('cast',{...fish(0),phase:'cast'})).ack.accepted,false)
+  assert.equal((await resumed.send({})).save.bag.fish,2)
+})
+
+test('one trip survives races, one exit and reload until the last explicit exit',async t=>{
+  const {k,h,restart,login}=await village(t)
+  const {tripId}=await k.send({place:at(9)})
+  assert.ok(tripId)
+  assert.equal((await h.send({place:at(9)})).tripId,tripId)
+  const hit={tripId,floor:0,seam:0,stage:0}
+  for(const wrong of [{floor:1},{seam:2},{tripId:'expired'}])
+    assert.equal((await k.act('strike',{...hit,...wrong})).ack.accepted,false)
+  const race=await Promise.all([k,h].map(p=>p.act('strike',hit)))
+  assert.equal(race.filter(r=>r.ack.accepted).length,1)
+  assert.equal((await k.send({place:at(0)})).tripId,tripId)
+  await restart()
+  const other=await login('helen')
+  assert.equal(other.first.save.mine.stage,1)
+  assert.equal(other.first.tripId,tripId)
+  assert.equal((await other.send({place:at(0)})).tripId,null)
+  const next=await other.send({place:at(4)})
+  assert.notEqual(next.tripId,tripId)
+  assert.equal(next.save.mine.stage,0)
+})
+
+test('only host-confirmed landings may rebase a pending bag edit',async t=>{
+  const {k,h,advance}=await village(t)
+  const bag=k.first.save.bag
+  for(const phase of ['cast','wait','bite','reel']){
+    await h.act('cast',{castId:1,bank:0,phase},at(8))
+    advance(2300)
+  }
+  await h.act('catch',{castId:1,bank:0,species:0,grams:300})
+  const stale={rewards:0,changes:{bag:[bag,{...bag,meal:1}]}}
+  const result=await k.send(stale)
+  assert.deepEqual(result.save.bag,{...bag,fish:1,meal:1})
+  await k.send(stale,409)
+})
+
+test('host chooses one daytime game, shares passes and rejects stale sequences',async t=>{
+  const {k,h,advance}=await village(t)
+  const args={eligible:[2,3],positions:Array(16).fill(0),daySeconds:112.5}
+  await k.send({action:{seq:2,kind:'idle',payload:args}},409)
+  assert.equal((await k.act('idle',args,at(0))).idle,null)
+  args.daySeconds=262.5
+  const {idle}=await k.act('idle',args)
+  assert.equal(idle.kind,'dance')
+  assert.deepEqual((await h.act('idle',args,at(0))).idle,idle)
+  assert.equal((await h.act('pass',{actor:1})).idle.pass,1)
+  assert.equal((await k.act('interrupt')).idle,null)
+  await k.act('idle',args)
+  advance(8000)
+  assert.equal((await h.send({})).idle,null)
+})
+
+test('only a matching retry receives an earlier acknowledgment',async t=>{
+  const {k}=await village(t)
+  await k.act('start',{kind:'swim',leader:0},at(6))
+  await k.send({action:{seq:1,kind:'finish',payload:{sceneId:'fake'}}},409)
+})
+
+test('each walker retains a separate home checkpoint while camping',async t=>{
+  const {k,h,restart,login}=await village(t)
+  await k.send({place:at(2,1)})
+  await h.send({place:at(0,3)})
+  await k.send({place:at(4)})
+  await h.send({place:at(9)})
+  await restart()
+  assert.deepEqual((await login('kevin')).first.home,at(2,1))
+  assert.deepEqual((await login('helen')).first.home,at(0,3))
+})
+
+test('a landing requires ordered cast phases and elapsed host time',async t=>{
+  const {k}=await village(t)
+  const fish={castId:1,bank:0,species:0,grams:300}
+  const step=phase=>k.act('cast',{...fish,phase},at(8))
+  await step('cast')
+  assert.equal((await step('reel')).ack.accepted,false)
+  for(const phase of ['wait','bite','reel']) assert.ok((await step(phase)).ack.accepted)
+  assert.equal((await k.act('catch',fish)).ack.accepted,false)
+})
+
+test('upgrade a pre-adventure camp once and preserve unknown fields on every write',async t=>{
+  const {k,h,file,restart,login}=await village(t)
+  const camping=k.first.save.camping
+  const trip={protein:'tofu',gathered:[],site:null,split:false,lit:false,dish:null}
+  const packed={...camping,trip}
+  await k.send({place:at(4),changes:{camping:[camping,packed]}})
+  await h.send({place:at(4)})
+  const {save,places}=JSON.parse(readFileSync(file))
+  save.extension={favorite:'juniper'}
+  delete save.mine
+  writeFileSync(file,JSON.stringify({save,places}))
+  await restart()
+  const first=(await login('kevin')).first
+  assert.ok(first.tripId)
+  assert.equal(first.save.mine.tripId,first.tripId)
+  await restart()
+  const other=await login('helen')
+  assert.equal(other.first.tripId,first.tripId)
+  const exit=await other.send({place:at(0),changes:{camping:[packed,camping]}})
+  assert.deepEqual(exit.save.camping.trip,trip)
+  assert.equal((await (await login('kevin')).send({place:at(0)})).save.camping.trip,null)
+  assert.deepEqual(JSON.parse(readFileSync(file)).save.extension,save.extension)
+})
+
+test('legacy checkpoints discard omitted adventure fields without losing other edits',async t=>{
+  const {k,h}=await village(t)
+  const {swim,bag}=k.first.save
+  const result=await k.send({changes:{swim:[swim,null],bag:[bag,{...bag,meal:1}]}})
+  assert.equal(result.save.swim,undefined)
+  assert.equal((await k.send({})).save.swim,undefined)
+  assert.deepEqual((await h.send({})).save.swim,swim)
+  assert.equal(result.save.bag.meal,1)
+})

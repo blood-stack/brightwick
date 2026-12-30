@@ -198,3 +198,5 @@ Reviewed on 2026-12-30. Use Brightwick's mesh, casting and activity code through
 ## Integration record
 
 - Native rooms · c39238c. The runtime rejected room 6 before the change. All 156 native tests, the build, the full Node suite, adventure room checks, the four multiplayer and relay suites and four Chrome sessions passed on Blood 0.0.25. Destinations remain inactive until their cards land.
+
+- Shared play · 7df93e1. The initial host rejected new rooms. Eleven protocol tests passed with fixture cards, including two simultaneous rewards, a lost response, a restart and last-player exit. The native, web, relay and four-session Chrome suites passed after integration.
