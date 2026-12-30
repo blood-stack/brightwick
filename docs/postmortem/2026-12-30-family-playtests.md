@@ -23,3 +23,5 @@ The rendered rod used a temporary frame when the leader differed from the accoun
 The host now tracks the accepted passer, validates identity and distance, and ends the rally on departure. The moving-passer test and all four leader checks pass.
 
 The hammer and lantern now sit between the family and the seam. Four-leader mesh projection tests and portrait and landscape captures show clear faces. Kevin and Helen struck one seam together in Chrome, then Helen finished it for one ore.
+
+The lake now waits for an accepted response before displaying the catch. The two-bank run with Harry and Filippe leading added two fish and two journal entries with no browser errors. The permanent paired Chrome check covers the first-frame regression and same-seam race. The visibility lookup covered browser probes, but the exact cause was the zero-size wrapper.

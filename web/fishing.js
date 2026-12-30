@@ -54,7 +54,7 @@ function delayFor(cast) {
   return 2400 + ((cast * 617) % 5) * 260
 }
 
-export function game(state, sink = () => {}, actor = 0, catalog=FISH, onPhase=()=>{}) {
+export function game(state, sink = () => {}, actor = 0, catalog=FISH, onPhase=()=>{}, confirmCatch) {
   const P = {
     phase:'idle', at:0, hookAt:0, biteAt:0, biteUntil:0,
     tension:0, progress:0, reeling:false, cast:0, fish:0, result:null,
@@ -118,20 +118,42 @@ export function game(state, sink = () => {}, actor = 0, catalog=FISH, onPhase=()
   function land(t) {
     const info = catalog[P.fish]
     const grams = P.bonus + 260 + Math.floor(P.fish/2)*400 + ((P.cast * 173 + state.total * 97) % 780)
-    P.phase = 'landed'
+    const result = {kind:P.fish, name:info.name, grams, color:info.color, bonus:P.bonus}
     P.at = t
     P.reeling = false
     P.tension = 0
-    P.progress = LAND
-    P.result = {kind:P.fish, name:info.name, grams, color:info.color, bonus:P.bonus}
+    if (confirmCatch) {
+      const cast = P.cast
+      P.phase = 'confirming'
+      P.progress = 0
+      P.message = 'Confirming catch…'
+      P.note = 'Waiting for the village.'
+      const finish = accepted => {
+        if (P.phase !== 'confirming' || P.cast !== cast) return
+        if (accepted) showCatch()
+        else fail('rejected', last ?? t, 'Catch not confirmed.', 'Check your bag and connection before casting again.')
+      }
+      const reply = confirmCatch(result)
+      if (reply?.then) reply.then(finish, () => finish(false))
+      else finish(reply)
+      return
+    }
+    // The lake reducer owns its journal. Only pond catches are recorded here.
     state.total = Math.min(9999, state.total + 1)
     state.best = Math.max(state.best, grams)
     state.records[P.fish] = Math.max(state.records[P.fish],grams)
     state.catches.push({kind:P.fish, grams})
     if (state.catches.length > 8) state.catches.splice(0, state.catches.length - 8)
-    P.message = `${info.name}, ${grams} g. ${info.rarity} catch!`
-    P.note = line
-    sink(P.result)
+    showCatch()
+    sink(result)
+
+    function showCatch() {
+      P.phase = 'landed'
+      P.progress = LAND
+      P.result = result
+      P.message = `${info.name}, ${grams} g. ${info.rarity} catch!`
+      P.note = line
+    }
   }
   function fail(phase, t, message, note) {
     P.phase = phase
@@ -155,7 +177,7 @@ export function game(state, sink = () => {}, actor = 0, catalog=FISH, onPhase=()
         phase:P.phase,
         age:Math.max(0,(last??P.at)-P.at),
         untilBite:Math.max(0,P.biteAt-(last??P.at)),
-        active:['cast','wait','bite','reel'].includes(P.phase),
+        active:['cast','wait','bite','reel','confirming'].includes(P.phase),
         reeling:P.reeling,
         tension:Math.max(0, Math.min(SNAP, P.tension)),
         progress:Math.max(0, Math.min(LAND, P.progress)),
@@ -184,7 +206,7 @@ export function game(state, sink = () => {}, actor = 0, catalog=FISH, onPhase=()
           if (P.reeling) return null
           P.reeling = true
           return 'reel'
-        case 'landed': case 'early': case 'late': case 'snapped':
+        case 'landed': case 'rejected': case 'early': case 'late': case 'snapped':
           beginCast(t,onShoal)
           return 'cast'
         default:
@@ -199,7 +221,7 @@ export function game(state, sink = () => {}, actor = 0, catalog=FISH, onPhase=()
       return false
     },
     cancel(now) {
-      if(api.view().active)onPhase('end',spot)
+      if(api.view().active || (confirmCatch && P.phase==='landed'))onPhase('end',spot)
       const t = local(now)
       P.phase = 'idle'
       P.at = t
@@ -318,14 +340,13 @@ const PANEL = `
 </div>`
 
 const ACTIONS = {
-  idle:'Cast', cast:'Casting…', wait:'Watch the float', bite:'Hook!', reel:'Hold to reel'
+  idle:'Cast', cast:'Casting…', wait:'Watch the float', bite:'Hook!', reel:'Hold to reel', confirming:'Confirming…'
 }
 
 export function open(ctx) {
   const root = ctx.root
   const catalog=ctx.catalog??FISH
-  // A remote journal changes only when the host accepts the landing.
-  const state = ctx.catchSink?restore(ctx.state,catalog):ctx.state
+  const state = ctx.state
   const bag = ctx.bag
   const leader=ctx.leader??ctx.actor
   const actor = Number.isInteger(leader) ? Math.max(0, Math.min(3, leader)) : 0
@@ -335,7 +356,7 @@ export function open(ctx) {
     if (bag) bag.fish = Math.min(9999, count + 1)
     save()
   }
-  const g = game(state, ctx.catchSink??sink, actor, catalog, ctx.castPhase)
+  const g = game(state, sink, actor, catalog, ctx.castPhase, ctx.catchSink)
   root.innerHTML = PANEL
   const gear=ctx.model && pond(ctx)
   const $ = selector => root.querySelector(selector)
@@ -396,9 +417,9 @@ export function open(ctx) {
       status.textContent = ({late:'Missed the bite',early:'Too soon',snapped:'Line broke'})[v.phase] ?? v.message
       main.textContent = ACTIONS[v.phase] ?? 'Cast again'
       main.setAttribute('aria-label', `${main.textContent}. ${v.phase === 'reel' ? 'Hold to reel, release to ease the line.' : 'Space or Enter casts, hooks and reels.'}`)
-      main.setAttribute('aria-disabled', String(v.phase === 'cast'))
+      main.setAttribute('aria-disabled', String(v.phase === 'cast' || v.phase === 'confirming'))
       shoal.hidden = !gear || v.active || v.phase==='landed'
-      stop.hidden = !v.active && !(gear && v.phase==='landed')
+      stop.hidden = v.phase==='confirming' || (!v.active && !(gear && v.phase==='landed'))
       stop.textContent = v.phase==='landed' ? 'Aim' : 'Stop'
       note.textContent = v.note || ''
       setup.hidden = book.hidden = log.hidden = v.active
@@ -509,6 +530,7 @@ export function open(ctx) {
   const api = {
     pose:gear && (()=>gear.pose(g.phase==='landed')),
     view(data,w,h){
+      let staged=data
       if(gear&&ctx.leader!=null&&data.player!==actor){
         // The lake frame is a clone. Swap staged transforms, never account ownership.
         function swap(buffer,start,count){
@@ -520,9 +542,10 @@ export function open(ctx) {
         swap(data.actors,0,4)
         swap(data.instances,data.scene[34]*16,96)
         swap(data.instances,data.scene[26]*16,16)
-        data={...data,player:actor}
+        staged={...data,player:actor}
       }
-      gear?.view(data,w,h,g.view(),clock)
+      gear?.view(staged,w,h,g.view(),clock)
+      if(staged!==data)data.parts=staged.parts
     },
     key(event) {
       if (!event || event.ctrlKey || event.metaKey || event.altKey) return false
