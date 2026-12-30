@@ -22,6 +22,33 @@ for(const change of [{kind:'start'},{elapsed:9999},{elapsed:Infinity},{leader:4}
   assert.equal(bed.apply(bed.restore(),{...finish,...change}),false)
 }
 
+// Compare each limb vertex to the actual cross-section of the solid quilt beneath the stitching.
+function checkCover({scene,instances,vertices,indices,parts}){
+  const {matrix:q,mesh}=parts[0]
+  const quilt=new Float32Array(mesh.vertices.buffer,mesh.vertices.byteOffset,mesh.vertices.length/4)
+  const top=[]
+  for(let i=0;i<quilt.length;i+=9){
+    if(Math.abs(quilt[i+2]-1.29)<.001 && quilt[i]>=0 && quilt[i+1]>.10001)top.push([quilt[i],quilt[i+1]])
+  }
+  top.sort((a,b)=>a[0]-b[0])
+  const points=new Float32Array(vertices.buffer,vertices.byteOffset,vertices.length/4)
+  for(let id=0;id<4;id++)for(let joint=2;joint<6;joint++){
+    const row=32+id*24+joint*4,k=scene[row+2]*16
+    for(const index of indices.subarray(scene[row],scene[row]+scene[row+1])){
+      const i=index*9
+      const coord=n=>instances[k+12+n]+points[i]*instances[k+n]+points[i+1]*instances[k+4+n]+points[i+2]*instances[k+8+n]
+      const x=Math.abs(coord(0)-q[12])/q[0],z=(coord(2)-q[14])/q[10]
+      if(z<-.39 && (joint<4 || id>=2))continue // Shoulders and plush hips can rest beside the pillows.
+      const y=(coord(1)-q[13])/q[5]
+      const edge=top.findIndex(([u],i)=>i>0 && u>=x)
+      assert.ok(edge>0 && z>=-.39 && z<=1.29)
+      const [a,b]=top[edge-1],[c,d]=top[edge]
+      assert.ok(y<b+(d-b)*(x-a)/(c-a),
+        'Uncovered limb '+id+'/'+joint+' at '+[x,y,z])
+    }
+  }
+}
+
 for(let leader=0;leader<4;leader++){
   game.select(leader)
   game.arrange(2,[])
@@ -82,6 +109,7 @@ for(let leader=0;leader<4;leader++){
     assert.equal(sleep.parts.length,1)
     assert.ok(lift.parts[0].matrix[13]>sleep.parts[0].matrix[13])
     assert.ok(sleep.asleep)
+    checkCover(sleep)
     const late=bed.open(ctx)
     const joined={...walking,camera:walking.camera.slice()}
     late.view(joined,1280,720)
