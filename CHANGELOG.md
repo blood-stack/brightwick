@@ -1,5 +1,11 @@
 # Brightwick changelog
 
+## v2.5.0
+
+- Take the cottage stairs and tuck in together. Either player can now replay bedtime or the swim after the other leaves, even after joining from the doorway.
+- Follow the gold arrows to the wide forest entrance right of the cottage. Walk north through the firs to Lantern Mine or follow the blue star signs on the right to Star Lake.
+- Return to the village on foot at the south end of the trail. The Camp menu still works.
+
 ## v2.4.0
 
 - Watch Filippe demonstrate the front crawl. Harry tries a doggy paddle before they race home. Their outfits return when they leave the pool.

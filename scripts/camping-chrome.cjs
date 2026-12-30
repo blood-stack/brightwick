@@ -54,12 +54,61 @@ async function hike(page,id) {
   const x=id%2?7:-7, site=x<0?'hollow':'ridge', protein=id%2?'tofu':'sausage'
   await page.goto(url.href)
   await room(0)
-  await tap('#menu')
-  await tap('#camp')
+  const trail=process.argv.includes('--trail')
+  const gate=async label=>{
+    assert.equal(await page.locator('#action strong').textContent(),label)
+    if(id)await tap('#action')
+    else await use()
+  }
+  if(trail){
+    await snap('plaza')
+    await walk(page,3.5,-3.8)
+    await snap('forest')
+    await gate('Forest')
+  }else{
+    await tap('#menu')
+    await tap('#camp')
+  }
   await snap('packing')
   await tap('[data-protein="'+protein+'"]')
   await room(4)
   assert.equal((await save()).camping.trip.protein,protein)
+  if(trail){
+    const fork=[[3,6.5],[6,5],[8,1]]
+    await snap('fork')
+    for(const point of fork)await walk(page,...point)
+    await walk(page,10,0)
+    await snap('lake-gate')
+    await gate('Star Lake')
+    await room(8)
+    const bank=id%2?5:-6
+    await walk(page,bank,1)
+    await walk(page,bank,-4.4)
+    await gate('Fish here')
+    await page.locator('.fw-main').waitFor()
+    await snap('fishing')
+    await page.keyboard.press('Escape')
+    await page.keyboard.press('g')
+    await room(4)
+    for(const point of fork.reverse())await walk(page,...point)
+    await walk(page,0,8)
+    await walk(page,0,-4.5)
+    await walk(page,2,-6)
+    await walk(page,2,-8.6)
+    await snap('mine-gate')
+    await gate('Lantern Mine')
+    await room(9)
+    await page.keyboard.press('g')
+    await room(4)
+    await walk(page,2,-6)
+    await walk(page,0,-4.5)
+    await walk(page,0,9.5)
+    await gate('Return home')
+    await room(0)
+    await snap('home')
+    console.log('🌲 Leader',id,'walked from the plaza to Star Lake, Lantern Mine and home')
+    return
+  }
   for(const [z,memory] of [[4,'tracks'],[0,'ice'],[-6,'pine']]) {
     await walk(page,0,z)
     await use()
@@ -215,7 +264,7 @@ async function recovery(browser){
   const browser=await chromium.launch({channel:'chrome',headless:true,args:['--enable-gpu','--disable-dev-shm-usage']})
   try {
     if(process.argv.includes('--tent')) return await tent(browser)
-    await recovery(browser)
+    if(!process.argv.includes('--trail'))await recovery(browser)
     if(process.argv.includes('--recovery')) return
     const screens=[[1366,768],[390,844],[320,568],[568,320]]
     for(const [id,[width,height]] of screens.entries()) {

@@ -77,4 +77,6 @@ The cottage leads to the backyard (6) and bedroom (7). Forest trails lead to Sta
 
 Layout 4 keeps the home checkpoint in `place` and solo expedition checkpoints in `trail`. The private host stores a home and current position for each role. The last explicit exit ends an expedition. New sign-ins send `{adventures:1}` through the existing authenticated exchange. An empty login object selects the legacy view with parent rooms and classic features.
 
+Only the last participant in a completed swim or bedtime can send `replay` with the current scene ID. The host checks the room and elapsed time, preserves the leader and starts a new clock with a new ID. A replay leaves walking coordinates and completion rewards alone. Starting a new scene still requires proximity.
+
 The host returns its clock, active scene, participants, casts, idle event and expedition ID. A role sends one action at a time. Its sequence, request digest and accepted result persist atomically with any reward. An identical retry returns the prior acknowledgment. Whole-feature edits cannot replace the adventure records. Timed scenes, casts and idle poses stay in memory. Stage poses on copies and keep the walking checkpoint separate.

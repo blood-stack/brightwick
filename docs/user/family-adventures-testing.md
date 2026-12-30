@@ -6,7 +6,7 @@ Choose one adventure and try the action below. Each address keeps its own browse
 
 Use the PC links on the computer running the previews. On a phone, choose the matching port from the playtest message. Use Wi-Fi on the same network or turn on Tailscale for mobile data.
 
-Walk with the stick or **WASD**. Tap the action prompt or press **F**. Close an activity with **×** or **Esc**, then use the return prompt or **G** to go back one room. For the mine and lake, choose **Menu → Camp** and pack either meal.
+Walk with the stick or **WASD**. Tap the action prompt or press **F**. Close an activity with **×** or **Esc**, then use the return prompt or **G** to go back one room. The **Menu → Camp** shortcut also takes you to the forest. Pack either meal.
 
 ### 🏊 Harry’s first swim
 
@@ -14,11 +14,11 @@ Walk with the stick or **WASD**. Tap the action prompt or press **F**. Close an 
 
 In the middle cottage, walk to the glass slider and choose **Backyard**. At the pool, choose **Swim together**. Watch Filippe’s front crawl, then look for spray from Harry’s paws as he switches from doggy paddle to freestyle. Kevin and Helen cheer from the deck. After 15 seconds, try **Photo** or **Replay**.
 
-### ⛏️ Lantern Mine
+### 🌲 Forest, Star Lake and Lantern Mine
 
 [PC](http://127.0.0.1:4412/) · Port 4412
 
-Follow the forest path north to **Lantern Mine**. Choose **Mine ore**, then strike the same rock twice. The first hit reveals a vein. The second gives one copper and leaves an empty socket.
+Follow gold arrows from the plaza to the right of the middle cottage. Choose **Forest** by the firs and pack. At camp, take the blue arrows on the right to **Star Lake** for fishing. Back at the fork, follow the gold arrows north to **Lantern Mine**. Choose **Mine ore**, then strike the same rock twice. The first hit reveals a vein. The second gives one copper and leaves an empty socket.
 
 ### 🏀 Daytime games
 
@@ -30,7 +30,7 @@ Between 6 AM and 6 PM on the village clock, watch Harry and Filippe. When they p
 
 [PC](http://127.0.0.1:4414/) · Port 4414
 
-Go east from camp to **Star Lake**. Try **Fish here** at each bank, then **Sit together** by the lights. Each bank has three kinds of fish. Try **Stand** and **Photo** and check that all four faces fit.
+On this lake-only build, use **Menu → Camp** and go east to **Star Lake**. Try **Fish here** at each bank, then **Sit together** by the lights. Each bank has three kinds of fish. Try **Stand** and **Photo** and check that all four faces fit.
 
 ### 🌙 Family bedtime
 

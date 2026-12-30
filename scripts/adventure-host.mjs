@@ -106,7 +106,7 @@ export function act(state,live,id,modules,daytime,now,{kind,payload:a}){
     casts[id]=null
     return true
   }
-  if(['join','finish','leave'].includes(kind)){
+  if(['join','finish','leave','replay'].includes(kind)){
     if(!inside(scene,p)||scene.id!==a.sceneId) return false
     if(kind==='join'){
       if(!scene.participants.includes(id)) scene.participants.push(id)
@@ -117,6 +117,12 @@ export function act(state,live,id,modules,daytime,now,{kind,payload:a}){
     if(kind==='leave'){leave(live,id);return true}
     const elapsed=now-scene.start
     if(scene.kind==='sit'||elapsed<(scene.kind==='swim'?15000:10000)) return false
+    if(kind==='replay'){
+      if(scene.participants.length!==1)return false
+      // An invited walker can be anywhere in the room. Keep their walking spot.
+      live.scene={...scene,id:randomUUID(),start:now}
+      return true
+    }
     return apply(state,modules,scene.kind,{kind,elapsed,leader:scene.leader})
   }
   if(kind==='joinTrip'){

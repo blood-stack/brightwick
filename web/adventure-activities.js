@@ -29,6 +29,8 @@ export function activities({network,data,names,save,moveTo,open,close,position})
         return false
       },
       replay(){
+        if(pending||active!==details)return
+        if(network)return start(action,leader,null,scene.id)
         close()
         start(action,leader)
       },
@@ -44,18 +46,23 @@ export function activities({network,data,names,save,moveTo,open,close,position})
     active=details
     open(key,details)
   }
-  async function start(action,leader,join){
+  async function start(action,leader,join,replayId){
     if(!['swim','bedtime','sit'].includes(action))return enter(action,leader)
     const token=++request
     const {room,variant=0,x,z}=position()
     const payload={kind:action,leader,area:room,floor:variant}
     if(action==='sit'&&!join)payload.seat=features.lake.target(x,z,variant)
     pending=true
-    const accepted=await (join?channel.send('join',{sceneId:join.id}):channel.send('start',payload))
+    const accepted=await (replayId?channel.send('replay',{sceneId:replayId}):
+      join?channel.send('join',{sceneId:join.id}):channel.send('start',payload))
     const scene=channel.scene
     if(token===request)pending=false
     if(!accepted||!scene)return
     if(token!==request||!here(scene)||scene.kind!==action)return channel.send('leave',{sceneId:scene.id})
+    if(replayId){
+      active=null
+      close()
+    }
     enter(scene.kind,scene.leader,scene)
   }
   invite.querySelector('button').onclick=()=>{

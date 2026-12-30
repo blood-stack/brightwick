@@ -9,13 +9,13 @@ const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swi
 const roles=['kevin','helen']
 const leaders=[3,2]
 
-async function paired(places,play){
+async function paired(places,play,joinAt){
   const dir=mkdtempSync(tmpdir()+'/brightwick-pair-')
   const file=dir+'/village.json'
   const save={version:1,layout:4,camping:{version:1,trip:{protein:'tofu'}}}
   writeFileSync(file,JSON.stringify({save,places}))
   let clock=1000000
-  const server=host(dir,undefined,play===swim?{now:()=>clock}:{})
+  const server=host(dir,undefined,joinAt?{now:()=>clock}:{})
   const pages=[],errors=[]
   try{
     await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve))
@@ -28,8 +28,8 @@ async function paired(places,play){
       await page.goto('http://127.0.0.1:'+server.address().port+'/'+role+'?bench')
       await page.waitForFunction(()=>window.brightwick?.ready)
       assert.deepEqual(await page.evaluate(()=>[brightwick.player,brightwick.room]),[id,places[id].room])
-      if(play===swim&&id===1){
-        clock+=7700
+      if(joinAt&&id===1){
+        clock+=joinAt
         await page.locator('#adventure-invite button').first().click()
       }else{
         await page.keyboard.press('f')
@@ -50,6 +50,25 @@ async function paired(places,play){
   }
 }
 
+async function bedtime(pages,file,advance){
+  const [kevin,helen]=pages
+  for(const page of pages)await page.getByText(/Sweet dreams/).waitFor()
+  advance(4600)
+  for(const page of pages)await page.getByText(/one of you tap Done/).waitFor()
+  assert.equal(JSON.parse(readFileSync(file,'utf8')).save.bedtime.done,true)
+  await kevin.getByRole('button',{name:'Done',exact:true}).click()
+  await helen.getByRole('button',{name:'Replay'}).click()
+  await helen.getByText(/Harry Pawter says goodnight/).waitFor({timeout:5000})
+  await kevin.getByRole('button',{name:'Join bedtime'}).click()
+  advance(5500)
+  for(const page of pages)await page.getByText(/Sweet dreams/).waitFor()
+  advance(4700)
+  await helen.getByRole('button',{name:'Done',exact:true}).click()
+  await kevin.getByRole('button',{name:'Replay'}).click()
+  await kevin.getByText(/Harry Pawter says goodnight/).waitFor({timeout:5000})
+  console.log('🌙 Both players replayed bedtime after joining from opposite ends of the room')
+}
+
 async function swim(pages,file,advance){
   for(const page of pages){
     await page.getByText(/doggy paddle/).waitFor()
@@ -61,7 +80,8 @@ async function swim(pages,file,advance){
   for(const page of pages)await page.getByText(/Choose Done/).waitFor()
   assert.equal(JSON.parse(readFileSync(file,'utf8')).save.swim.done,true)
   await pages[0].getByRole('button',{name:'Done',exact:true}).click()
-  await pages[1].waitForFunction(()=>!document.querySelector('[aria-keyshortcuts="R"]').disabled)
+  await pages[1].getByRole('button',{name:'Replay'}).click()
+  await pages[1].getByText(/Just my toes/).waitFor({timeout:5000})
   console.log('🏊 Helen joined Harry’s swim during the paddle and both players finished the crawl')
 }
 
@@ -112,7 +132,8 @@ async function strike(pages,file){
 }
 
 try{
-  if(features.swim.enabled)await paired(roles.map(()=>({room:6,x:0,z:.25,yaw:0})),swim)
+  if(features.bedtime.enabled)await paired([1,2.85].map(z=>({room:7,x:0,z,yaw:0})),bedtime,5600)
+  if(features.swim.enabled)await paired([.25,2.85].map(z=>({room:6,x:0,z,yaw:0})),swim,7700)
   await paired([-6,5].map(x=>({room:8,x,z:-4.4,yaw:0})),cast)
   if(features.mine.enabled)await paired(roles.map(()=>({room:9,x:-4,z:-1.5,yaw:0,variant:0})),strike)
 }finally{await browser.close()}

@@ -314,3 +314,34 @@ test('Camp joins only the observed expedition and reserves a place before the la
   assert.equal(resumed.first.tripId,current.tripId)
   assert.equal((await resumed.send({place:home})).tripId,null)
 })
+
+for(const [kind,room,duration] of [['bedtime',7,10000],['swim',6,15000]]){
+  test(kind+' replay belongs to the last participant, even at the room entrance',async t=>{
+    const {k,h,advance}=await village(t)
+    const entrance=at(room,1)
+    const {scene}=await k.act('start',{kind,leader:2},at(room))
+    const ref={sceneId:scene.id}
+    assert.ok((await h.act('join',ref,entrance)).ack.accepted)
+    advance(duration-1)
+    assert.equal((await h.act('replay',ref)).ack.accepted,false)
+    advance(1)
+    assert.ok((await k.act('finish',ref)).ack.accepted)
+    assert.equal((await h.act('replay',ref)).ack.accepted,false)
+    assert.ok((await k.act('leave',ref)).ack.accepted)
+    assert.equal((await k.act('replay',ref)).ack.accepted,false)
+    const next=await h.act('replay',ref)
+    assert.ok(next.ack.accepted,'invited walker can replay without returning to the trigger')
+    assert.notEqual(next.scene.id,scene.id)
+    assert.equal(next.scene.start,next.clock)
+    assert.equal(next.scene.leader,2)
+    assert.deepEqual(next.scene.participants,[1])
+    assert.deepEqual(next.place,entrance)
+    assert.equal((await h.act('leave',ref)).ack.accepted,false)
+    const again={sceneId:next.scene.id}
+    assert.equal((await h.act('replay',again)).ack.accepted,false)
+    advance(duration)
+    assert.equal((await h.act('finish',again)).ack.accepted,false)
+    assert.ok((await h.act('leave',again)).ack.accepted)
+    assert.equal((await h.act('start',{kind,leader:2})).ack.accepted,false)
+  })
+}

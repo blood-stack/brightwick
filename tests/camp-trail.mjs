@@ -64,6 +64,10 @@ trail.use(nearbyCamp(trip,0,0))
 assert.match(note.textContent,/^Kevin · I drew the path/)
 assert.deepEqual(data.campJournal.seen,['ice'])
 trail.leave()
+start(state,'tofu')
+trail.enter(game.model)
+assert.match(note.textContent,/blue arrows.*right.*Star Lake/i)
+trail.leave()
 
 for(let id=0;id<4;id++){
   game.select(id)

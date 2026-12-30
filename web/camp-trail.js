@@ -178,7 +178,7 @@ export function expedition({data,save,moveTo,open,close,root,photo}){
     covers??=Array.from({length:4},(_,i)=>model('camp',22+i))
   },enter(model){
     models=Array.from({length:22},(_,i)=>model('camp',i))
-    if(!state.trip.site) note('Filippe · Both side trails have firewood. Follow the tracks between them!')
+    if(!state.trip.site) note('Filippe · Blue arrows lead right to Star Lake. Both trails have firewood!')
   },leave(shared=false){
     clearTimeout(timer)
     message.hidden=true

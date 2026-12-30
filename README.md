@@ -1,6 +1,6 @@
 # Brightwick
 
-[**Play Brightwick**](https://bloodstack.dev/brightwick/) · A cozy 3D winter village for phones and keyboards · [What’s new in 2.4](CHANGELOG.md#v240)
+[**Play Brightwick**](https://bloodstack.dev/brightwick/) · A cozy 3D winter village for phones and keyboards · [What’s new in 2.5](CHANGELOG.md#v250)
 
 [![The family in Brightwick’s snowy plaza, with three cottages and a fishing pond](assets/courtyard.jpg)](https://bloodstack.dev/brightwick/)
 
@@ -48,8 +48,8 @@ Head to the middle cottage or start a camping trip. Walk up to a doorway, then t
 | Where to go | What to try |
 |---|---|
 | Glass door at the back of the cottage | Find the pool. Filippe demonstrates the front crawl. Harry starts with a doggy paddle, then races him through the ripples while Kevin and Helen cheer. After the 15-second lap, take a family photo or try again. |
-| Stairs beside the glass door | Go to the big bed. The family settles under one quilt for ten seconds. Wake up upstairs with the village and camp clocks unchanged. |
-| East side of the forest | At Star Lake, cast from the dock and the reeds. Each bank has three fish. The lake has its own records and catches go into your bag. Sit under the lights for a portrait. |
+| Stairs beside the glass door | Choose **Tuck in** at the foot of the big bed. Kevin dims the lamp, Helen lifts the quilt and Harry snuggles up to Filippe. A second player upstairs can choose **Join bedtime**. The scene lasts ten seconds. Wake up upstairs with the village and camp clocks unchanged. |
+| Blue star sign on the right at camp | At Star Lake, cast from the dock and the reeds. Each bank has three fish. The lake has its own records and catches go into your bag. Sit under the lights for a portrait. |
 | North of the tall forest fir | At Lantern Mine, strike a rock to reveal its seam and again to collect ore. Two copper unlock the silver floor. Two silver unlock crystal. Use the lift to change floors. |
 | Village paths from 6 AM to 6 PM | Watch Harry and Filippe water flowers, dance, pass a ball or shoot baskets. Step close and tap the pass prompt or press **F** to join in. |
 
@@ -59,7 +59,9 @@ Any family member can lead. In the shared village, pick a leader for the activit
 
 [![Kevin, Filippe, Harry and Helen sharing supper beside their campfire](assets/family-camping.png)](https://bloodstack.dev/brightwick/)
 
-Harry packed four bowls. Filippe packed a map. Take Kevin, Helen and the boys into the snowy forest for as long as you like. Pick any family member to lead, then choose **Menu → Camp** outdoors or in the middle cottage.
+Harry packed four bowls. Filippe packed a map. Take Kevin, Helen and the boys into the snowy forest for as long as you like. Pick any family member to lead. From the plaza, follow the gold arrows between the middle cottage and the shop on its right. Choose **Forest** at the pines. You can also use **Menu → Camp** outdoors or in the cottage.
+
+At the fork, blue arrows on the right lead to **Star Lake**. Gold arrows take you north between two frozen ponds to **Lantern Mine**. To walk home, follow the trail south to **Return home**.
 
 1. Pack vegan sausages or smoked tofu. The family brings enough food for skewers even if you skip foraging.
 2. Follow the centre path to snow hares, two frozen ponds and a tall fir. Tap the nearby action or press **F** to save a memory. Walk around the ice on either side to find berries, mushrooms, greens and pine nuts.
@@ -207,9 +209,9 @@ The server listens on all interfaces by default. Use the Wi-Fi link on the same 
 
 Run `blood check`, `blood test --release`, `pnpm build` and `pnpm test` in order. The final command compares native and Wasm actor poses after 30,000 ticks. For the native timing alone use `blood run brightwick.main --release`. It prints JSON. CPU timings cannot establish display performance.
 
-To test two walkers, set `PLAYWRIGHT_MODULE` to the absolute path to Playwright’s `index.mjs` and install Google Chrome. Run `node tests/multiplayer-browser.mjs` for sign-ins and device takeover. Run `node tests/adventures-browser.mjs` for a late swim invitation, paired casting and competing strikes. Both checks use disposable villages.
+To test two walkers, set `PLAYWRIGHT_MODULE` to the absolute path to Playwright’s `index.mjs` and install Google Chrome. Run `node tests/multiplayer-browser.mjs` for sign-ins and device takeover. Run `node tests/adventures-browser.mjs` for shared bedtime, swim replays, paired casting and competing strikes. Both checks use disposable villages.
 
-For the family hike, run `node scripts/camping-chrome.cjs http://127.0.0.1:3002` with your printed port, Google Chrome and playwright-core available to Node. Add `--tent` for the daytime nap, cancellation and repeat sleep checks, or `--leader=0` through `--leader=3` to run one viewport at a time. The check uses disposable saves and writes screenshots under `captures/camping/`. Append `--recovery` for the kitchen return check alone.
+For the family hike, run `node scripts/camping-chrome.cjs http://127.0.0.1:3002` with your printed port, Google Chrome and playwright-core available to Node. Add `--trail` for a walk from the plaza to the fishing banks, mine and home. Add `--tent` for the daytime nap, cancellation and repeat sleep checks, or `--leader=0` through `--leader=3` to run one viewport at a time. The check uses disposable saves and writes screenshots under `captures/camping/`. Append `--recovery` for the kitchen return check alone.
 
 For optional browser checks, make playwright-core available to Node and install Google Chrome. Run `node scripts/chrome.cjs http://127.0.0.1:3002` with your printed port. Append `--measure` to run three two-minute 1440p samples. Keep Chrome visible and in the foreground during measurements.
 
@@ -229,7 +231,7 @@ Append `--mobile` to the Chrome check for the touch layouts. This exercises a de
 
 The Vercel project `brightwick-hp` publishes `web/` from `blood-stack/brightwick` on `main`. Run `pnpm refresh-wasm` after changing Blood sources, workspace files or package.json. Commit both files in `deploy/` with the change. The Vercel build verifies the source and module fingerprints before copying the module into the site.
 
-Run `node scripts/prepare.mjs --vercel --dry-run` to verify the release locally and `node tests/preview.mjs` to check for stale releases. After deployment, run `node scripts/verify-live.mjs v2.4.0` for this release. The [release handoff](docs/handoffs/brightwick-2.0.md) covers the acceptance and recovery steps. It compares the bytes served at both public addresses with the tagged files.
+Run `node scripts/prepare.mjs --vercel --dry-run` to verify the release locally and `node tests/preview.mjs` to check for stale releases. After deployment, run `node scripts/verify-live.mjs v2.5.0` for this release. The [release handoff](docs/handoffs/brightwick-2.0.md) covers the acceptance and recovery steps. It compares the bytes served at both public addresses with the tagged files.
 
 To refresh the public images, start the local game, then run `node scripts/social-preview.cjs http://127.0.0.1:3002/` with the printed port. It opens a clean Google Chrome profile, captures the courtyard and greeting and uses a real group portrait for the link preview. Review the three images under `assets/`. The next build copies the card to the site. GitHub’s own social preview is a separate repository setting.
 
