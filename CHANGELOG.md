@@ -1,5 +1,11 @@
 # Brightwick changelog
 
+## v2.4.0
+
+- Watch Filippe demonstrate the front crawl. Harry tries a doggy paddle before they race home. Their outfits return when they leave the pool.
+- See each kick and stroke send up droplets, rings and a trailing wake. Reduced motion holds a pose for each part of the lesson.
+- Play catch with both companions in daylight and join a shared swim mid-lap as Kevin or Helen. The photo controls leave room for all four faces.
+
 ## v2.3.0
 
 - Slip through the cottage slider for Harry’s first swim or climb the stairs for family bedtime.

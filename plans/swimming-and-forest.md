@@ -13,7 +13,7 @@ Use natural plush meshes for the two swimmers during the lesson and its photo on
 - [x] Inspect the active release, the two preview roots, the walking poses and the source of the fluid.
 - [x] Pin missing stroke mechanics, wardrobe switching, surface response and the forest route with failing checks.
 - [x] Integrate the swim wardrobe and animation. Mesh comparisons verified the dressed adults and restored outfits. All four leaders passed a continuity probe at 10 ms intervals.
-- [ ] Add the water pass and check visibility on both phone and desktop.
+- [x] Add the water pass and check visibility on both phone and desktop.
 - [ ] Verify the forest walk separately on 4412, including the approach to the mine.
 - [ ] Run the focused tests, native and game suites, real Chrome checks and play through the two requested links.
 - [ ] Update the player guides, deploy with the matching Wasm pair and verify the live files.
@@ -23,3 +23,12 @@ Use natural plush meshes for the two swimmers during the lesson and its photo on
 Run `node tests/swim-motion.mjs`, `node tests/swim-wardrobe.mjs`, `node tests/pool-water.mjs`, `node tests/forest-walk.mjs` and `node tests/swim-lesson.mjs`. Run `blood check`, `blood test --release`, `pnpm build`, `pnpm test`, both multiplayer browser suites and the release check. Watch the swim, cancel, replay, check the photo and walk the trail in Chrome. Verify the PC, Wi-Fi and Tailscale addresses.
 
 Check for detached shoulders, backward motion, frozen or excessive spray, blocked paths, save changes and low-end rendering cost. Use the previous tagged web and Wasm pair and retain the existing saves if rollback is needed.
+
+## Release checkpoints
+
+The v2.4.0 swim and ball build includes the existing village activities. The request for v2.5.0 follows this release. Verify each tag separately, then exercise bedtime as two players for v2.5.0. Leave the new trail in the isolated review build.
+
+- [x] Fit swim poses and restore clothes. Chrome showed each stroke, contact rings and spray, then held all four faces clear in the family photo. The 4411 build loaded the simulation and saved completion.
+- [x] Run Blood checks, 156 native tests, the production build, the game suite and both Chrome suites. Two players joined during the paddle, finished the crawl and took turns passing to both companions. The host and relay checks passed.
+- [ ] Push and verify v2.4.0 on Vercel and Bloodstack, including both sign-in prompts.
+- [ ] Verify bedtime replay from the stairs and the pool for a guest remaining after the first player leaves. Publish v2.5.0 and check the final multiplayer experience.

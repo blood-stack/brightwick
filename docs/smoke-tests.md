@@ -5,6 +5,8 @@ Build the module, open the preview in Chrome and check the game before collectin
 | Action | Expected |
 |---|---|
 | With each leader, enter the cottage and use the glass door or stairs. Repeat by touch at 320 × 568 and 568 × 320. | All four walkers reach both rooms with the kitchen and front door accessible. G returns to the cottage. |
+| At the pool, compare the first four seconds, the paddle and the race home. Repeat with reduced motion and try Photo. | Filippe rolls through alternating strokes. Harry scoops, then reaches overhead. Splashes land near paws and flippers. Reduced motion uses still poses. The photo keeps the swim outfits and shows four clear faces. Leaving restores the walking outfits. |
+| In two browsers, take turns choosing Pass back during a daytime ball game. | Each return follows the player on both screens. The prompt clears when play ends. |
 | Cancel the swim before 15 seconds, finish it, take a photo and replay. Cancel bedtime, then finish it with reduced motion. | Only a finished scene records completion. Parents stay on the deck. All four faces remain visible in bed. After ten seconds everyone wakes upstairs at the same time of day. |
 | Walk east from the forest. Fish at both banks and pick each lakeside seat. Try a photo, then leave. | Six lake records stay separate from the pond. A landing adds one fish. The picture stays on the device. |
 | Follow the north trail. Hit a rock twice, collect two copper, use the lift and repeat with silver. Reload on each floor. | Each socket pays once. Leaving and returning to the mine during one outing preserves cracks. Starting a new outing restores seams and keeps totals. |

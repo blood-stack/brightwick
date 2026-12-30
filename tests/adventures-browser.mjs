@@ -14,7 +14,8 @@ async function paired(places,play){
   const file=dir+'/village.json'
   const save={version:1,layout:4,camping:{version:1,trip:{protein:'tofu'}}}
   writeFileSync(file,JSON.stringify({save,places}))
-  const server=host(dir)
+  let clock=1000000
+  const server=host(dir,undefined,play===swim?{now:()=>clock}:{})
   const pages=[],errors=[]
   try{
     await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve))
@@ -27,11 +28,16 @@ async function paired(places,play){
       await page.goto('http://127.0.0.1:'+server.address().port+'/'+role+'?bench')
       await page.waitForFunction(()=>window.brightwick?.ready)
       assert.deepEqual(await page.evaluate(()=>[brightwick.player,brightwick.room]),[id,places[id].room])
-      await page.keyboard.press('f')
-      await page.locator('#adventure-leader > button').nth(leaders[id]).click()
+      if(play===swim&&id===1){
+        clock+=7700
+        await page.locator('#adventure-invite button').first().click()
+      }else{
+        await page.keyboard.press('f')
+        await page.locator('#adventure-leader > button').nth(leaders[id]).click()
+      }
       await page.locator('#activity[open]').waitFor()
     }
-    await play(pages,file)
+    await play(pages,file,ms=>clock+=ms)
     for(const page of pages){
       assert.equal(await page.evaluate(()=>document.querySelector('canvas').getContext('webgl2').getError()),0)
     }
@@ -42,6 +48,21 @@ async function paired(places,play){
     rmSync(dir,{recursive:true,force:true})
     assert.deepEqual(errors,[])
   }
+}
+
+async function swim(pages,file,advance){
+  for(const page of pages){
+    await page.getByText(/doggy paddle/).waitFor()
+    await page.waitForFunction(()=>brightwick.props>0)
+  }
+  advance(3900)
+  for(const page of pages)await page.getByText(/front crawl!/).waitFor()
+  advance(3500)
+  for(const page of pages)await page.getByText(/Choose Done/).waitFor()
+  assert.equal(JSON.parse(readFileSync(file,'utf8')).save.swim.done,true)
+  await pages[0].getByRole('button',{name:'Done',exact:true}).click()
+  await pages[1].waitForFunction(()=>!document.querySelector('[aria-keyshortcuts="R"]').disabled)
+  console.log('🏊 Helen joined Harry’s swim during the paddle and both players finished the crawl')
 }
 
 async function cast(pages){
@@ -91,6 +112,7 @@ async function strike(pages,file){
 }
 
 try{
+  if(features.swim.enabled)await paired(roles.map(()=>({room:6,x:0,z:.25,yaw:0})),swim)
   await paired([-6,5].map(x=>({room:8,x,z:-4.4,yaw:0})),cast)
   if(features.mine.enabled)await paired(roles.map(()=>({room:9,x:-4,z:-1.5,yaw:0,variant:0})),strike)
 }finally{await browser.close()}

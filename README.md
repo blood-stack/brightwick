@@ -1,6 +1,6 @@
 # Brightwick
 
-[**Play Brightwick**](https://bloodstack.dev/brightwick/) · A cozy 3D winter village for phones and keyboards · [What’s new in 2.3](CHANGELOG.md#v230)
+[**Play Brightwick**](https://bloodstack.dev/brightwick/) · A cozy 3D winter village for phones and keyboards · [What’s new in 2.4](CHANGELOG.md#v240)
 
 [![The family in Brightwick’s snowy plaza, with three cottages and a fishing pond](assets/courtyard.jpg)](https://bloodstack.dev/brightwick/)
 
@@ -47,7 +47,7 @@ Head to the middle cottage or start a camping trip. Walk up to a doorway, then t
 
 | Where to go | What to try |
 |---|---|
-| Glass door at the back of the cottage | Find the pool. Watch Filippe show Harry how to swim while Kevin and Helen cheer from the deck. After the 15-second lap, take a family photo or try again. |
+| Glass door at the back of the cottage | Find the pool. Filippe demonstrates the front crawl. Harry starts with a doggy paddle, then races him through the ripples while Kevin and Helen cheer. After the 15-second lap, take a family photo or try again. |
 | Stairs beside the glass door | Go to the big bed. The family settles under one quilt for ten seconds. Wake up upstairs with the village and camp clocks unchanged. |
 | East side of the forest | At Star Lake, cast from the dock and the reeds. Each bank has three fish. The lake has its own records and catches go into your bag. Sit under the lights for a portrait. |
 | North of the tall forest fir | At Lantern Mine, strike a rock to reveal its seam and again to collect ore. Two copper unlock the silver floor. Two silver unlock crystal. Use the lift to change floors. |
@@ -105,7 +105,7 @@ Press **B** and hover, drag or use the arrow keys to try a dance on your walker.
 
 ## Play together
 
-Open [Kevin](https://bloodstack.dev/brightwick/kevin) or [Helen](https://bloodstack.dev/brightwick/helen) on a computer or phone. Enter the shared private code and choose **Join village**. Wi-Fi and mobile data both work without a VPN. The [regular game](https://bloodstack.dev/brightwick/) keeps using its own browser save.
+Open [Kevin](https://bloodstack.dev/brightwick/kevin) or [Helen](https://bloodstack.dev/brightwick/helen) on a computer or phone. Enter the shared private code and choose **Join village**. Wi-Fi and mobile data both work without a VPN. Try a pass during daylight, then walk both players through the middle cottage’s glass door. One player chooses **Swim together** and a leader. The other can join from anywhere in the backyard. The [regular game](https://bloodstack.dev/brightwick/) keeps using its own browser save.
 
 Each walker has one active device. Stop walking for a second before joining as the same person elsewhere. The old screen pauses and the other walker can continue. On the public site, enter the code once per browser and role. Reload to take control again. A secure cookie lasts 180 days from the last successful sign-in. Clear site cookies to forget this browser. Anyone using that browser can reclaim the walker. If the saved spot is blocked, you may return to the plaza. Anyone with the code can play either role and change the village. Keep it private.
 
@@ -207,7 +207,7 @@ The server listens on all interfaces by default. Use the Wi-Fi link on the same 
 
 Run `blood check`, `blood test --release`, `pnpm build` and `pnpm test` in order. The final command compares native and Wasm actor poses after 30,000 ticks. For the native timing alone use `blood run brightwick.main --release`. It prints JSON. CPU timings cannot establish display performance.
 
-To test two walkers, set `PLAYWRIGHT_MODULE` to the absolute path to Playwright’s `index.mjs` and install Google Chrome. Run `node tests/multiplayer-browser.mjs` for sign-ins and device takeover. Run `node tests/adventures-browser.mjs` for paired casting and competing strikes. Both checks use disposable villages.
+To test two walkers, set `PLAYWRIGHT_MODULE` to the absolute path to Playwright’s `index.mjs` and install Google Chrome. Run `node tests/multiplayer-browser.mjs` for sign-ins and device takeover. Run `node tests/adventures-browser.mjs` for a late swim invitation, paired casting and competing strikes. Both checks use disposable villages.
 
 For the family hike, run `node scripts/camping-chrome.cjs http://127.0.0.1:3002` with your printed port, Google Chrome and playwright-core available to Node. Add `--tent` for the daytime nap, cancellation and repeat sleep checks, or `--leader=0` through `--leader=3` to run one viewport at a time. The check uses disposable saves and writes screenshots under `captures/camping/`. Append `--recovery` for the kitchen return check alone.
 
@@ -229,7 +229,7 @@ Append `--mobile` to the Chrome check for the touch layouts. This exercises a de
 
 The Vercel project `brightwick-hp` publishes `web/` from `blood-stack/brightwick` on `main`. Run `pnpm refresh-wasm` after changing Blood sources, workspace files or package.json. Commit both files in `deploy/` with the change. The Vercel build verifies the source and module fingerprints before copying the module into the site.
 
-Run `node scripts/prepare.mjs --vercel --dry-run` to verify the release locally and `node tests/preview.mjs` to check for stale releases. After deployment, run `node scripts/verify-live.mjs v2.3.0` for this release. The [release handoff](docs/handoffs/brightwick-2.0.md) covers the acceptance and recovery steps. It compares the bytes served at both public addresses with the tagged files.
+Run `node scripts/prepare.mjs --vercel --dry-run` to verify the release locally and `node tests/preview.mjs` to check for stale releases. After deployment, run `node scripts/verify-live.mjs v2.4.0` for this release. The [release handoff](docs/handoffs/brightwick-2.0.md) covers the acceptance and recovery steps. It compares the bytes served at both public addresses with the tagged files.
 
 To refresh the public images, start the local game, then run `node scripts/social-preview.cjs http://127.0.0.1:3002/` with the printed port. It opens a clean Google Chrome profile, captures the courtyard and greeting and uses a real group portrait for the link preview. Review the three images under `assets/`. The next build copies the card to the site. GitHub’s own social preview is a separate repository setting.
 

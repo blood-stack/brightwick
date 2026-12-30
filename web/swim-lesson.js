@@ -28,7 +28,7 @@ const clamp=t=>Math.min(1,Math.max(0,t))
 const cues=[
   'Kevin counts out a beat. Filippe shows Harry how to paddle.',
   'Helen calls, “Watch Filippe’s flippers, Harry!”',
-  'Filippe shows Harry a slow paddle. Harry stays in the shallows.',
+  'Filippe shows Harry the front crawl. Harry stays in the shallows.',
   '“Just my toes first,” says Harry. Filippe shows him a stroke.'
 ]
 
@@ -77,7 +77,7 @@ function stage(frame,w,h,bottom,elapsed,leader,reduced,motion){
   const mid=(actors[8]+actors[12])*.5
   const track=reduced?0:mid*.43
   frame.photoCenter=[track,.54,-4.42]
-  frameActivity(frame.camera,w,h,frame.photoCenter,[5.85,4.8],{tilt:.62,top:bottom?54:0,bottom})
+  frameActivity(frame.camera,w,h,frame.photoCenter,[5.85,4.8],{tilt:.62,top:bottom?54:62,bottom:bottom||Math.min(120,h*.27)})
 }
 
 export function open(ctx){

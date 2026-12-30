@@ -168,7 +168,7 @@ export function poolMotion({leader,model,reducedMotion}){
         if(height<=0)continue
         const dx=x+speed*age*Math.cos(a),dz=z+speed*age*Math.sin(a)
         if(Math.abs(dx)>3.2||Math.abs(dz+3.5)>2.2)continue
-        const spray=modelAt(drop,dx,water+height,dz,(1.55-.14*i)*power,a)
+        const spray=modelAt(drop,dx,water+height,dz,(2.18-.18*i)*power,a)
         spray.matrix[5]*=1.4
         const parts=frame.parts??=[]
         parts.push(spray)

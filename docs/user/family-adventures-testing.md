@@ -12,7 +12,7 @@ Walk with the stick or **WASD**. Tap the action prompt or press **F**. Close an 
 
 [PC](http://127.0.0.1:4411/) · Port 4411
 
-In the middle cottage, walk to the glass slider and choose **Backyard**. At the pool, choose **Swim together**. Filippe shows Harry how to paddle. Kevin and Helen cheer from the deck. After 15 seconds, try **Photo** or **Replay**.
+In the middle cottage, walk to the glass slider and choose **Backyard**. At the pool, choose **Swim together**. Watch Filippe’s front crawl, then look for spray from Harry’s paws as he switches from doggy paddle to freestyle. Kevin and Helen cheer from the deck. After 15 seconds, try **Photo** or **Replay**.
 
 ### ⛏️ Lantern Mine
 

@@ -155,4 +155,17 @@ for(let leader=0;leader<4;leader++){
   held.key({code:'KeyR'})
   assert.equal(replays,2)
 }
+
+// Keep the photo controls above the adults' heads, including the Copy button.
+let photo
+const picture=swim.open({leader:0,root:panel(),elapsed:()=>15000,send(){},groupPhoto(view){photo=view}})
+picture.frame()
+picture.key({code:'KeyV'})
+for(const [w,h] of [[850,540],[320,568],[568,320]]){
+  const shot=frame(8)
+  photo(shot,w,h)
+  const m=shot.camera
+  const top=(1-(1.65*m[5]-6.64*m[9]+m[13]))*h/2
+  assert.ok(top>=55,'camera toolbar clears Kevin at '+w+' by '+h)
+}
 console.log('🏊 Backyard, four leaders, staged swim, replay and shared completion passed')

@@ -71,7 +71,9 @@ Room 5 is the tent. Access it through a pitched site and return to the same clea
 
 ## Family adventures
 
-The cottage leads to the backyard (6) and bedroom (7). Forest trails lead to Star Lake (8) and Lantern Mine (9). Arrange the parent before restoring a child. Only room 9 uses a floor variant from 0 through 2. The 32 draw groups are unchanged. Model family 10 provides the ball and hoop. Family 11 provides six lake fish. The idle mask pauses autonomous patrols by actor bit and always yields to the player.
+The pool uses water material 5. During an animated lesson the renderer loads the MIT-licensed Airlock simulation from `fluid.wasm` (see `LICENSE-blood.txt`). The shared clock drives the strokes, spray and rings. The local 30 Hz particle wake may differ on late joins. If loading fails, surface ripples still work. Photos and reduced motion skip simulation.
+
+The cottage leads to the backyard (6) and bedroom (7). Forest trails lead to Star Lake (8) and Lantern Mine (9). Arrange the parent before restoring a child. Only room 9 uses a floor variant from 0 through 2. In room 6 variant 1, wardrobe bit 256 selects the two swim meshes. The low byte still holds the four saved outfits. The 32 draw groups are unchanged. Model family 10 provides the ball and hoop. Family 11 provides six lake fish. The idle mask pauses autonomous patrols by actor bit and always yields to the player.
 
 Layout 4 keeps the home checkpoint in `place` and solo expedition checkpoints in `trail`. The private host stores a home and current position for each role. The last explicit exit ends an expedition. New sign-ins send `{adventures:1}` through the existing authenticated exchange. An empty login object selects the legacy view with parent rooms and classic features.
 
