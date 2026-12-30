@@ -135,9 +135,9 @@ export function host(dir,code,{features,daytime=village.daytime,now=Date.now}={}
         if(key==='bag' && Number.isSafeInteger(msg.rewards) && msg.rewards>=0 && msg.rewards<state.rewards){
           // Only confirmed lake landings can be rebased over a pending bag edit.
           const extra=state.rewards-msg.rewards
-          if(!Number.isSafeInteger(after?.fish) || after.fish<0 || after.fish>9999) return send(400)
+          if(!Number.isSafeInteger(after?.fish) || after.fish<0) return send(400)
           before.fish+=extra
-          after.fish=Math.min(9999,after.fish+extra)
+          after.fish=Math.min(Number.MAX_SAFE_INTEGER,after.fish+extra)
         }
         if(!same(next.save[key],before)) return send(409)
         next.save[key]=after

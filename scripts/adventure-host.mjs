@@ -157,7 +157,7 @@ export function act(state,live,id,modules,daytime,now,{kind,payload:a}){
   }
   // The shortest game takes 620 ms to cast, 2400 to bite and 5556 to reel. Allow polling jitter.
   if(old.phase!=='reel' || now-old.start<8000 || !Number.isInteger(species) || species<0 || species>5
-    || !Number.isInteger(grams) || grams<1 || grams>9999 || state.save.bag.fish>=9999
+    || !Number.isInteger(grams) || grams<1 || grams>9999 || state.save.bag.fish>=Number.MAX_SAFE_INTEGER
     || !apply(state,modules,'lake',{kind,bank,castId,species,grams})) return false
   state.save.bag={...state.save.bag,fish:state.save.bag.fish+1}
   state.rewards++

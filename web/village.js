@@ -21,6 +21,7 @@ import * as library from './library.js'
 import * as cooking from './cooking.js'
 import * as fishing from './fishing.js'
 import * as decorating from './decorating.js'
+import * as inventory from './inventory.js'
 import * as market from './market.js'
 import * as paving from './paving.js'
 import * as achievements from './achievements.js'
@@ -28,9 +29,9 @@ import * as boutique from './boutique.js'
 import * as characters from './characters.js'
 
 export const modules = {...features,camping,campJournal,market,playground,story,greenhouse,cooking,fishing,decorating,paving,characters,boutique,achievements}
-const activityPanels = {story:party,photo,emotes,library}
+const activityPanels = {story:party,photo,emotes,library,inventory}
 const titles = {
-  library:'Family library',swim:'Harry’s first swim',bedtime:'Family bedtime',lake:'Star Lake',mine:'Lantern Mine',
+  inventory:'Inventory',library:'Family library',swim:'Harry’s first swim',bedtime:'Family bedtime',lake:'Star Lake',mine:'Lantern Mine',
   camping:'Family campout',market:'Snow Market',playground:'Winter play',story:'The Snow Ball',photo:'Camera',emotes:'Dance',achievements:'Village stars',boutique:'Snowdrop Tailors',greenhouse:'Winter blooms',cooking:'Hearth kitchen',fishing:'Lily pond',
   decorating:'Furnish',paving:'Lay a path',characters:'Choose a family member'
 }
@@ -290,7 +291,7 @@ export function village(names, pause, portrait, shutter, network) {
 
   function open(id,finale=false) {
     if(network && id==='characters') return
-    if((onTrail(room)||area(room)) && !['characters','photo',area(room)].includes(id)
+    if((onTrail(room)||area(room)) && !['characters','photo','inventory',area(room)].includes(id)
       && !(id==='camping' && [4,5].includes(room)))return
     if(room===5 && id==='photo') return
     const feature=id==='camping'?{open:()=>trip.panel(finale)}:activityPanels[id]??modules[id]
@@ -405,6 +406,7 @@ export function village(names, pause, portrait, shutter, network) {
   $('#story').onclick=()=>open('story')
   $('#camera').onclick=()=>open('photo')
   $('#emote').onclick=()=>open('emotes')
+  $('#inventory').onclick=()=>open('inventory')
   stars.onclick=()=>open('achievements')
   switcher.onclick=()=>open('characters')
   $('#market').onclick=()=>open('market')
@@ -505,6 +507,7 @@ export function village(names, pause, portrait, shutter, network) {
       else if (e.code==='KeyY') $('#story').click()
       else if (e.code==='KeyV') $('#camera').click()
       else if (e.code==='KeyB') $('#emote').click()
+      else if (e.code==='KeyI') open('inventory')
       else if (e.code==='KeyJ') stars.click()
       else if (e.code==='KeyC') switcher.click()
       else if (e.code==='KeyO' && !room) open('market')

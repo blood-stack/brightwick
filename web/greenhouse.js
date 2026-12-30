@@ -130,7 +130,7 @@ export function harvest(state, index, bag) {
   state.pots[index] = null
   if (bag && typeof bag === 'object') {
     const count = Number.isSafeInteger(bag[item]) && bag[item] > 0 ? bag[item] : 0
-    bag[item] = Math.min(9999, count + yieldCount)
+    bag[item] = Math.min(Number.MAX_SAFE_INTEGER, count + yieldCount)
   }
   return true
 }

@@ -244,7 +244,7 @@ function fakeRoot() {
 for (const useModel of [true,false]) {
   const key = 'brightwick.village'
   const storage = {
-    data: {[key]:JSON.stringify({version:1,actor:2,bag:{flower:0,vegetable:0,fish:1,meal:0},fishing:{total:1,best:333,catches:[{kind:0,grams:333}]}})},
+    data: {[key]:JSON.stringify({version:1,actor:2,bag:{flower:0,vegetable:0,fish:9999,meal:0},fishing:{total:1,best:333,catches:[{kind:0,grams:333}]}})},
     getItem(name) { return this.data[name] ?? null },
     setItem(name, value) { this.data[name] = value }
   }
@@ -316,13 +316,13 @@ for (const useModel of [true,false]) {
   assert.equal(FISH[kind].spot,spot.selectedIndex)
   assert.match(root.querySelector('.fw-status').innerHTML,/Personal best/)
   assert.equal(state.total, 2)
-  assert.equal(bag.fish, 2)
+  assert.equal(bag.fish, 10000)
   assert.equal(saves, 1)
   assert.ok(root.querySelector('.fw-log').textContent.includes(String(state.best)))
   const reread = progress(storage, {fishing:{restore}})
   assert.equal(reread.fishing.total, 2)
   assert.equal(reread.fishing.best, state.best)
-  assert.equal(reread.bag.fish, 2)
+  assert.equal(reread.bag.fish, 10000)
   assert.equal(reread.actor, 2)
 
   // A touch tap on the real button casts, and Stop cancels the transient cast.

@@ -8,6 +8,8 @@ Brightwick is a cozy 3D winter village you play in the browser. Three-year-old H
 
 Tap your name to choose a family member. Walk with the stick or **WASD** and tap the glowing action when you get close. Everyone shares the garden, kitchen and bag, so you can pick a flower as Helen and put it in a vase as Kevin. Take your time. The village stays open at night. Harry and Filippe play their outdoor games during daylight.
 
+Open **Menu → Inventory** or press **I** to see what the family carries. Each number shows how many you have. Empty squares are spare room. You can keep gathering even when every square fills.
+
 Open **Menu → What’s New** for things to try. The badge counts updates since your previous opening on this browser. Without a recorded visit, you’ll see three recent highlights. **Earlier versions** holds the rest. Solo, Kevin and Helen each have their own visit history on this device.
 
 For a piggyback ride, walk close to either boy outdoors as Kevin or Helen. Open **Menu** and choose **Pick up Filippe** or **Pick up Harry**. Filippe peeks out of a blue fish bag and Harry rides in a black-and-gold paw bag. Switch parents to carry both at once. Use the same menu to put a boy down, or choose him to lead. Rides end when you enter a building, reset the walk or reload.
@@ -144,6 +146,7 @@ The game saves automatically in this browser on this web address. **Menu → Set
 |---|---|---|
 | Recommended quest | N | Tap the gold arrow. Tap again to skip or use › to change goals |
 | Menu | M | Tap ☰ at the top right |
+| Inventory | I | Menu → Inventory |
 | Move | WASD or arrows | Drag the stick |
 | Run at twice walking speed | Hold Shift | Push to the outer edge |
 | Swap walker | C | Tap your name |
