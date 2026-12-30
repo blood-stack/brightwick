@@ -91,28 +91,32 @@ function crew(frame,ctx,impact,water){
   const [x,z]=seams[target]
   const [,,lamp,hammer]=models[variant]
   const {actors,instances,scene,parts}=frame
-  const sides=[-1.34,1.22,1.58,-1.62]
+  // Trade places with the striker, leaving the centre clear for the hammer arc.
+  const sides=[-1.18,1.18,1.98,-1.98]
+  sides[0]=sides[leader]
+  sides[leader]=-1.18
   for(let id=0;id<4;id++){
     const lead=id===leader, adult=id<2
-    const dx=lead?-.72:sides[id], a=x+dx, b=z+(lead?-.65:adult?-.67:.42)
-    const yaw=lead?.81:-Math.sign(dx)*.98
-    const c=Math.cos(yaw),s=Math.sin(yaw)
+    const dx=sides[id], a=x+dx, b=z+(lead?-.32:adult?-.62:.33)
+    const yaw=-Math.sign(dx)*.78
     actors.set([a,b,yaw,0],4*id)
     const shadow=(scene[26]+id)*16
     instances[shadow+12]=a
     instances[shadow+14]=b
     const height=heights[id]
     for(let joint=0;joint<6;joint++){
+      const facing=joint===1?yaw*.55:yaw
+      const c=Math.cos(facing),s=Math.sin(facing)
       const arm=joint===2||joint===3
       const angle=arm?(poses[id]+(lead?(.62-poses[id])*impact:0)):0
       const u=Math.cos(angle),v=Math.sin(angle),pivot=arm?height:0
       instances.set([c,0,-s,0, -s*v,u,-c*v,0, s*u,v,c*u,0,
         a+s*v*pivot,(1-u)*pivot,b+c*v*pivot,1],(scene[34]+id*6+joint)*16)
     }
-    const reach=adult?.46:.34
-    if(id===1)parts.push(modelAt(lamp,a+s*reach,1.24,b+c*reach,.84))
-    if(id===2)parts.push(modelAt(water,a+s*reach,.55,b+c*reach,1.4))
-    if(lead)parts.push(modelAt(hammer,x-.4,adult?1.04:.61,z-.36,1.05,-.74,-.18-impact*(adult?1.76:1.23)))
+    const toward=-Math.sign(dx)
+    if(id===1)parts.push(modelAt(lamp,a+toward*(lead?.13:.49),lead?.83:1,b+.43,.84))
+    if(id===2)parts.push(modelAt(water,a+toward*(lead?.12:.37),.38,b+.27,1.25))
+    if(lead)parts.push(modelAt(hammer,x-.77,adult?.94:.43,z-.18,1.05,-.38,-.55-impact*(adult?1.13:.57)))
   }
 }
 
@@ -181,8 +185,8 @@ export function open(ctx){
     },
     view(frame,w,h){
       const [x,z]=lift?[0,-5.5]:seams[seam]
-      frameActivity(frame.camera,w,h,[x,lift?1.35:.82,z],lift?[5,3.7]:[4.9,2.9],
-        {tilt:lift?.34:.49,top:60,bottom:root.offsetHeight+30})
+      frameActivity(frame.camera,w,h,[x,lift?1.35:.82,z],lift?[5,3.7]:[5,2.55],
+        {tilt:lift?.34:.49,top:!lift&&h<=400?24:60,bottom:root.offsetHeight+30})
       if(lift)return
       const t=ctx.elapsed()-start
       const impact=ctx.reducedMotion||t>=450?0:Math.sin(Math.PI*t/450)

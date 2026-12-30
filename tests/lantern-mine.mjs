@@ -144,13 +144,44 @@ game.arrange(4,[])
 game.arrange(9,[])
 const controls=[]
 const root={style:{},offsetHeight:128,append:el=>controls.push(el)}
-let panel,place,moved
+// Project the face centres and tool silhouettes into the usable phone viewport.
+function checkCrew(f,w,h,id,impact,tools){
+  const m=f.camera
+  const screen=(x,y,z)=>[(1+m[0]*x+m[12])*w/2,(1-m[5]*y-m[9]*z-m[13])*h/2]
+  const pixels=m[0]*w/2
+  const faces=[1.39,1.31,.56,.65].map((height,i)=>{
+    const head=(f.scene[34]+6*i+1)*16
+    const [x,y]=screen(f.instances[head+12]+.23*f.instances[head+8],height,
+      f.instances[head+14]+.23*f.instances[head+10])
+    assert.ok(x>.2*pixels&&x<w-.2*pixels&&y>.2*pixels&&y<h-root.offsetHeight-12-.2*pixels)
+    assert.ok(Math.abs(x-w/2)>.92*pixels,names[i]+' clear of the seam')
+    return [x,y]
+  })
+  for(const [i,[x,y]] of faces.entries()){
+    for(const [a,b] of faces.slice(i+1))assert.ok(Math.hypot(a-x,b-y)>.5*pixels,'separate faces')
+  }
+  let reached=false
+  for(const {mesh,matrix:t} of tools){
+    const vertices=new Float32Array(mesh.vertices.buffer,mesh.vertices.byteOffset,mesh.vertices.length/4)
+    for(let i=0;i<vertices.length;i+=9){
+      const x=t[12]+vertices[i]*t[0]+vertices[i+1]*t[4]+vertices[i+2]*t[8]
+      const y=t[13]+vertices[i]*t[1]+vertices[i+1]*t[5]+vertices[i+2]*t[9]
+      const z=t[14]+vertices[i]*t[2]+vertices[i+1]*t[6]+vertices[i+2]*t[10]
+      const [a,b]=screen(x,y,z)
+      assert.ok(a>0&&a<w&&b>0&&b<h-root.offsetHeight-12,'visible tool')
+      for(const [j,[u,v]] of faces.entries())assert.ok(Math.hypot(a-u,b-v)>.17*pixels,names[j]+' face clear of tools')
+      if(Math.hypot(x-place.x,z-2)<.58&&y<1&&y>.3)reached=true
+    }
+  }
+  if(impact)assert.ok(reached,names[id]+' reaches the seam')
+}
+let panel,place,moved,ms=0,reducedMotion=false
 const controller=activities({data,names,save(){},position:()=>place,
   moveTo:(room,floor)=>moved=[room,floor],
   open(key,ctx){
     assert.equal(key,'mine')
     controls.length=0
-    panel=mine.open({...ctx,root,state:data.mine,model:game.model,reducedMotion:data.actor===2})
+    panel=mine.open({...ctx,root,state:data.mine,model:game.model,elapsed:()=>ms,get reducedMotion(){return reducedMotion}})
   }})
 for(let id=0;id<4;id++){
   data.actor=id
@@ -163,6 +194,7 @@ for(let id=0;id<4;id++){
   f.actors=f.actors.slice()
   f.instances=f.instances.slice()
   mine.draw(f,{state:data.mine,variant:0})
+  const base=f.parts.length
   panel.view(f,360,640)
   assert.ok(f.camera.every(Number.isFinite)&&f.instances.every(Number.isFinite))
   assert.deepEqual(game.position(),original)
@@ -170,6 +202,23 @@ for(let id=0;id<4;id++){
   if(id%2)await button.click()
   else assert.ok(panel.key({code:'KeyF',target:{closest:()=>null}}))
   assert.equal(data.mine.stages[id<2?2:3],id%2+1)
+  for(const [w,h] of [[320,568],[568,320]]){
+    for(const t of [0,112,225]){
+      ms=t
+      f.parts.length=base
+      panel.view(f,w,h)
+      checkCrew(f,w,h,id,t===225,f.parts.slice(base))
+    }
+  }
+  reducedMotion=true
+  f.parts.length=base
+  panel.view(f,320,568)
+  const held=f.parts.slice(base).map(p=>p.matrix)
+  ms=0
+  f.parts.length=base
+  panel.view(f,320,568)
+  assert.deepEqual(f.parts.slice(base).map(p=>p.matrix),held,'reduced motion holds the hammer still')
+  reducedMotion=false
   controller.dispose()
 }
 place={room:9,x:0,z:-4,variant:0}
