@@ -378,6 +378,7 @@ function loop(now) {
     if(recenter.hidden!==hidden) recenter.hidden=hidden
     const simulated=performance.now()
     if(!data.photo)sceneTime=now*.001
+    data.lightSeconds=world.light
     data.daySeconds=bench && Number.isFinite(metrics.sampleDay)?metrics.sampleDay:world.daySeconds
     if(pack.matches(':popover-open')) {
       updateRides(data)

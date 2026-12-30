@@ -14,7 +14,7 @@ const STAGES = new Set(['dry', 'grow', 'ready'])
 const WORDS = {empty: 'Empty pot', dry: 'Seed waiting', grow: 'Sprouting', ready: 'In bloom'}
 const ACTION = {empty: 'Plant seed', dry: 'Water', grow: 'Growing', ready: 'Harvest'}
 const ACTORS = ['Kevin', 'Helen', 'Filippe', 'Harry']
-const SEEDS = {
+export const SEEDS = {
   frostbell: {name:'Frostbell', color:0x66bcec},
   rose: {name:'Rose', color:0xec5573},
   turnip: {name:'Turnip', color:0xff942e},

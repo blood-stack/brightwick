@@ -3,7 +3,7 @@ import {anchor, frameActivity, modelAt} from './scene.js'
 // Cooking at the hearth stove. Pure state helpers keep the module importable
 // without a DOM; the UI only touches the document after open(ctx).
 
-const INGREDIENTS = [
+export const INGREDIENTS = [
   {id: 'snowberry', label: 'snowberry', blurb: 'always in the pantry'},
   {id: 'pine', label: 'pine nut', blurb: 'always in the pantry'},
   {id: 'honey', label: 'honey', blurb: 'always in the pantry'},
@@ -89,7 +89,7 @@ export function restore(raw) {
   return clean
 }
 
-function dishName(ids) {
+export function dishName(ids) {
   const used = [...new Set(ids.filter(id => IDS.includes(id)))].slice(0, 3)
   const special = SPECIALS[recipeKey(used)]
   if (special) return special

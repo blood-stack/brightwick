@@ -34,10 +34,11 @@ export function open({root,village,close}) {
     }
     counts.Wood=trip.gathered.filter(id=>id.startsWith('wood-')).length-Number(!!trip.lit)
   }
+  for(const [name,n] of Object.entries(village.debug??{})) counts[name]=(counts[name]??0)+n
   const slots=[]
   for(const [name,n] of Object.entries(counts)){
     if(!Number.isSafeInteger(n)||n<=0) continue
-    const layers=art[name].map(([fill,d])=>`<path fill="${fill}" d="${d}"/>`).join('')
+    const layers=(art[name]??[["#c88d42",ore],facet]).map(([fill,d])=>`<path fill="${fill}" d="${d}"/>`).join('')
     slots.push(`<li><svg aria-hidden="true" viewBox="0 0 16 16">${layers}</svg><small>${name}</small><b class="${n>999999?"long":""}">${n}</b></li>`)
   }
   while(slots.length<18 || slots.length%6) slots.push('<li class="empty" aria-hidden="true"></li>')

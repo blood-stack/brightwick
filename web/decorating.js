@@ -3,7 +3,7 @@ import {keepPiece} from './save-compat.js'
 const version = 1
 const cap = 24
 const kinds = ['chair', 'table', 'lamp', 'vase']
-const kindNames = {chair: 'Chair', table: 'Table', lamp: 'Lamp', vase: 'Vase'}
+export const kindNames = {chair: 'Chair', table: 'Table', lamp: 'Lamp', vase: 'Vase'}
 const names = ['Kevin', 'Helen', 'Filippe', 'Harry']
 const themes = {
   pine: {chair: 0x357766, table: 0x326556, lamp: 0xf0c069, vase: 0x7c9a7a, bouquet: 0x37947a},

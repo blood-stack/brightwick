@@ -715,7 +715,7 @@ export function renderer(gl, data, profile = false) {
     if(portraits.size) drawPortraits(data)
     gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight)
     const {sunset,night}=data.library ? daylight(data.library.evening?126:0) :
-      daylight(data.photo?.light?0:data.daySeconds??0)
+      daylight(data.photo?.light?0:data.lightSeconds??data.daySeconds??0)
     const outdoor = [0,4,6,8].includes(data.room)
     if (data.room===5 || data.room===9) gl.clearColor(.14,.096,.16,1)
     else if (!outdoor && !data.library) gl.clearColor(.12,.22,.25,1)

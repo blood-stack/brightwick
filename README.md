@@ -10,6 +10,10 @@ Tap your name to choose a family member. Walk with the stick or **WASD** and tap
 
 Open **Menu → Inventory** or press **I** to see what the family carries. Each number shows how many you have. Try catching a fish as Filippe, then switch to Harry and look for the same stack. Empty squares show spare room. There’s no slot limit.
 
+For solo testing, append `?dev` to the game URL and open **Menu → Dev**. Set the clock in 15-minute steps, pause it, override the lighting or jump to any area. A new forest trip packs tofu. Jumping straight to the tent pitches it in the Hollow if needed. Leaving the forest ends the trip after confirmation.
+
+**Spawn items** changes your current solo save. Search by name, enter a positive whole quantity and tap an item repeatedly. Named catches, crops and dishes add to Fish, Flower, Vegetable or Meal. Camp supplies can stock the next trip. Outfits, furniture and path materials get inventory counts only. Their regular editors still work as before. Counts must stay within JavaScript’s safe integer range. Reload without `?dev` to hide the tools and reset lighting and pause.
+
 Open **Menu → What’s New** for things to try. The badge counts updates since your previous opening on this browser. Without a recorded visit, you’ll see three recent highlights. **Earlier versions** holds the rest. Solo, Kevin and Helen each have their own visit history on this device.
 
 For a piggyback ride, walk close to either boy outdoors as Kevin or Helen. Open **Menu** and choose **Pick up Filippe** or **Pick up Harry**. Filippe peeks out of a blue fish bag and Harry rides in a black-and-gold paw bag. Switch parents to carry both at once. Use the same menu to put a boy down, or choose him to lead. Rides end when you enter a building, reset the walk or reload.

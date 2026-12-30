@@ -21,6 +21,7 @@ import * as library from './library.js'
 import * as cooking from './cooking.js'
 import * as fishing from './fishing.js'
 import * as decorating from './decorating.js'
+import * as debug from './debug.js'
 import * as inventory from './inventory.js'
 import * as market from './market.js'
 import * as paving from './paving.js'
@@ -31,6 +32,7 @@ import * as characters from './characters.js'
 export const modules = {...features,camping,campJournal,market,playground,story,greenhouse,cooking,fishing,decorating,paving,characters,boutique,achievements}
 const activityPanels = {story:party,photo,emotes,library,inventory}
 const titles = {
+  debug:'Developer tools',
   inventory:'Inventory',library:'Family library',swim:'Harry’s first swim',bedtime:'Family bedtime',lake:'Star Lake',mine:'Lantern Mine',
   camping:'Family campout',market:'Snow Market',playground:'Winter play',story:'The Snow Ball',photo:'Camera',emotes:'Dance',achievements:'Village stars',boutique:'Snowdrop Tailors',greenhouse:'Winter blooms',cooking:'Hearth kitchen',fishing:'Lily pond',
   decorating:'Furnish',paving:'Lay a path',characters:'Choose a family member'
@@ -50,7 +52,9 @@ export function village(names, pause, portrait, shutter, network) {
   const reduced=matchMedia('(prefers-reduced-motion: reduce)')
   let storage=network
   if(!network) try { storage=window.localStorage } catch { /* Play in memory. */ }
-  const data=progress(storage,modules)
+  const dev=!network && new URLSearchParams(window.location?.search).has('dev')
+  const tools={paused:false}
+  const data=progress(storage,network?modules:{...modules,debug})
   const directions=guide(data,pause)
   let game, session, room=0, action, scene, camera, prop, x=0, z=3, lastGrowthSave=0
   let swimming=false, fitting, dock, sx=1, sy=1, portraits=false
@@ -258,6 +262,7 @@ export function village(names, pause, portrait, shutter, network) {
         const tripId=data.camping.trip.id=Date.now()
         features.mine.apply(data.mine,{kind:'trip',tripId})
       }
+      debug.supplyCamp(data)
       trip.enter(game.model)
     }
     room=place
@@ -291,10 +296,10 @@ export function village(names, pause, portrait, shutter, network) {
 
   function open(id,finale=false) {
     if(network && id==='characters') return
-    if((onTrail(room)||area(room)) && !['characters','photo','inventory',area(room)].includes(id)
+    if((onTrail(room)||area(room)) && !['characters','photo','inventory','debug',area(room)].includes(id)
       && !(id==='camping' && [4,5].includes(room)))return
     if(room===5 && id==='photo') return
-    const feature=id==='camping'?{open:()=>trip.panel(finale)}:activityPanels[id]??modules[id]
+    const feature=id==='debug' && dev?debug:id==='camping'?{open:()=>trip.panel(finale)}:activityPanels[id]??modules[id]
     if (!game || session || adventures.waiting || !feature?.open) return
     if(id==='photo') heldDance=dancing
     pause()
@@ -316,7 +321,7 @@ export function village(names, pause, portrait, shutter, network) {
       heldScene={view,stage,finalePhoto,swim:id==='swim'}
     }
     session=feature.open({
-      ...adventure,root,state:data[id],bag:data.bag,actor,position:game.position(),save,close,
+      ...adventure,tools,travel,root,state:data[id],bag:data.bag,actor,position:game.position(),save,close,
       async capture(action){
         const first=heldScene?.finalePhoto && !session?.grouping && !data.story.photo && action==='save'
         const photo=await shutter.capture(action,first)
@@ -406,6 +411,25 @@ export function village(names, pause, portrait, shutter, network) {
   $('#story').onclick=()=>open('story')
   $('#camera').onclick=()=>open('photo')
   $('#emote').onclick=()=>open('emotes')
+  function travel(target){
+    if(onTrail(room) && !onTrail(target) && !window.confirm('End this camping trip and return home?')){
+      $('#dev-area').value=room
+      return
+    }
+    close()
+    while(room && room!==parent(target) && room!==target) moveTo(parent(room))
+    if(onTrail(target) && !onTrail(room)){
+      camping.start(data.camping,'tofu')
+      moveTo(4)
+    }
+    if(target===5 && !data.camping.trip.site) camping.act(data.camping,'pitch','hollow')
+    if(parent(target)===2 && room!==2) moveTo(2)
+    if(room!==target) moveTo(target)
+  }
+  if(dev){
+    $('#debug').hidden=false
+    $('#debug').onclick=()=>open('debug')
+  }
   $('#inventory').onclick=()=>open('inventory')
   stars.onclick=()=>open('achievements')
   switcher.onclick=()=>open('characters')
@@ -427,7 +451,9 @@ export function village(names, pause, portrait, shutter, network) {
       directions.stop()
     },
     get room(){return room},
+    get light(){return tools.light},
     get daySeconds(){
+      if(tools.clock)return data.daySeconds
       const t=data.camping.trip
       return !onTrail(room)?data.daySeconds:camping.night(t)?151:t.phase==='day'?290:t.site?90:47
     },
@@ -518,7 +544,7 @@ export function village(names, pause, portrait, shutter, network) {
       return true
     },
     tick(now,ms) {
-      data.daySeconds=advanceDay(data.daySeconds,ms,this.photo||adventures.holdsClock)
+      data.daySeconds=advanceDay(data.daySeconds,ms,tools.paused||this.photo||adventures.holdsClock)
       if(dancing) dancing.elapsed+=Math.min(ms,100)
       if(network)adventures.update(!!session||directions.active||!!dancing)
       session?.frame?.(now)

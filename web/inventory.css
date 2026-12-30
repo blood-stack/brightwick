@@ -35,3 +35,14 @@
   .bag-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:6px}
 }
 .bag-grid b.long{font-size:clamp(11px,15cqi,14px)}
+.dev-tools label,.dev-tools summary,.dev-tools output{display:flex;align-items:center;justify-content:space-between;min-height:44px;font-weight:700}
+.dev-tools input,.dev-tools select{font:inherit;padding:7px;border:1px solid #a78053;border-radius:9px;background:#fffdf6;color:inherit;width:56%}
+.dev-tools input[type=checkbox]{width:24px;height:24px;accent-color:#236451}
+.dev-tools summary{cursor:pointer;color:#236451;border-top:1px solid #dec196}
+.dev-tools summary::after{content:'+'}
+.dev-tools details[open] summary::after{content:'−'}
+.dev-tools input[type=search]{width:100%}
+.dev-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;max-height:35dvh;overflow:auto;padding:4px}
+#activity .dev-list button{border-radius:12px;white-space:normal;overflow-wrap:anywhere;padding:6px}
+.bag-grid small{text-align:center;overflow-wrap:anywhere;max-width:100%}
+#activity .dev-list button[hidden],#pack #debug[hidden]{display:none}

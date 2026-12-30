@@ -1,7 +1,7 @@
 import {frameActivity} from './scene.js'
 import {cast} from './characters.js'
 
-const looks=[
+export const looks=[
   ['Heart knit','Pine ranger','Lantern coat'],
   ['Snowflake knit','Berry cape','Aurora dress'],
   ['Dock scarf','Harbor watch','Starlight parade'],
