@@ -1,3 +1,4 @@
+import {basketball} from './basketball.js'
 import {dance} from './emotes.js'
 import {modelAt} from './scene.js'
 
@@ -128,5 +129,5 @@ export function drawIdle(frame,event,elapsed,reduced){
     const partner=turn%4<2?a:b
     ball=turn%2?flight(partner,player,phase,.72,reduced):flight(player,partner,phase,.72,reduced)
   }else ball=turn%2?flight(b,a,phase,.72,reduced):flight(a,b,phase,.72,reduced)
-  parts.push(modelAt(props.ball,...ball,1,0,reduced?0:time/210))
+  parts.push(basketball(props,ball,frame.camera))
 }

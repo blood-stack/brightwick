@@ -101,6 +101,18 @@ for(const leader of [0,1]){
   assert.ok(ball(draw(1700))[1]>.6)
   assert.equal(ball(draw(2000))[0],positions[12])
   assert.equal(ball(draw(4000))[0],positions[8])
+  for(const t of [0,600,1000,1440,2000,2600,3700]){
+    game.turn(t/700,.3)
+    const f=draw(t)
+    const {mesh,matrix}=f.parts.at(-1)
+    assert.equal(mesh.vertices[35],24,'use ball artwork')
+    for(const axis of [0,1]){
+      const row=[f.camera[axis],f.camera[axis+4],f.camera[axis+8]]
+      const dot=row.reduce((n,x,i)=>n+x*matrix[4*axis+i],0)
+      assert.ok(dot/Math.hypot(...row)>.999,'logo faces camera upright')
+    }
+  }
+  game.home()
   draw(8000)
   assert.equal(play.event,null)
 }

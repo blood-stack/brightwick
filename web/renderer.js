@@ -457,7 +457,7 @@ export function renderer(gl, data, profile = false) {
   // Tools use the world shader and their own tiny static buffers. Only a
   // transform changes during animation, and closing a session frees the buffers.
   const models=new Map()
-  let campTexture
+  const modelTextures=new Map()
   function drawModels(parts) {
     gl.vertexAttribI4ui(8,0,0,0,0)
     for(const {mesh,matrix} of parts) {
@@ -477,12 +477,14 @@ export function renderer(gl, data, profile = false) {
       }
       if(mesh.image){
         gl.activeTexture(gl.TEXTURE0)
-        if(!campTexture){
-          campTexture=gl.createTexture()
-          gl.bindTexture(tex,campTexture)
-          gl.texImage2D(tex,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,mesh.image)
+        let texture=modelTextures.get(mesh.image)
+        if(!texture){
+          texture=gl.createTexture()
+          modelTextures.set(mesh.image,texture)
+          gl.bindTexture(tex,texture)
+          gl.texImage2D(tex,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,typeof mesh.image==='function'?mesh.image():mesh.image)
           gl.generateMipmap(tex)
-        } else gl.bindTexture(tex,campTexture)
+        } else gl.bindTexture(tex,texture)
       }
       gl.drawElements(gl.TRIANGLES,mesh.indices.length,gl.UNSIGNED_INT,0)
       stats.calls++
@@ -501,8 +503,8 @@ export function renderer(gl, data, profile = false) {
       gl.deleteBuffer(v)
       gl.deleteBuffer(i)
     }
-    if(campTexture) gl.deleteTexture(campTexture)
-    campTexture=undefined
+    for(const texture of modelTextures.values()) gl.deleteTexture(texture)
+    modelTextures.clear()
     models.clear()
   }
 
