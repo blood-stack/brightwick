@@ -27,10 +27,13 @@ for(let i=1;i<=3000;i++) {
 }
 const game=await owner(readFileSync('web/brightwick.wasm'))
 const input=[0,0,0,0,1.6,1.27,0]
-const points=bulbs(game.frame(input,0,1))
+const village=game.frame(input,0,1)
+const points=bulbs(village)
+const flue=(village.scene[30]+1)*16
+assert.ok(Math.abs(village.instances[flue+13]-4.1)<.05,'smoke starts at the flat roof chimney cap')
 assert.ok(points.length%7===0 && points.length>=90*7 && points.every(Number.isFinite))
 const near=(x,y,z,r)=>Array.from({length:points.length/7},(_,i)=>points.slice(i*7,i*7+3))
   .filter(([a,b,c])=>Math.hypot(a-x,b-y,c-z)<r).length
 assert.ok(near(0,2.6,10,3)>=49,'tree lights and star')
-assert.ok(near(0,4,-5.72,3)>=18 && near(7,4,-4.72,3)>=18,'lights on both gables')
+assert.ok(near(0,4,-5.72,3)>=18 && near(7,4,-4.72,3)>=18,'lights on the glass house and shop')
 console.log('Five-minute sun, dusk, night, menu clock and actual light sources passed')

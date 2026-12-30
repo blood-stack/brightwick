@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
 import {readFileSync} from 'node:fs'
+import {activityAt} from '../web/village-state.js'
+import {readTogether} from '../web/library.js'
 import {owner,nearbySpeaker} from '../web/runtime.js'
 
 const engine=await owner(readFileSync('web/brightwick.wasm'))
@@ -276,3 +278,44 @@ for(let id=0;id<4;id++){
 assert.deepEqual(blocked,[])
 assert.equal(count,56)
 console.log('All 56 routes through the village, including crossings with friends, passed')
+
+// Reading borrows the cottage without moving its walker or changing the decor.
+assert.equal(activityAt(2,0,0),'library')
+assert.equal(activityAt(2,0,2.3),'exit')
+assert.equal(activityAt(2,-2,-2),'cooking')
+for(let leader=0;leader<4;leader++){
+  engine.reset()
+  engine.select(leader)
+  const chair=[{kind:'chair',x:2,z:1}], wear=[2,1,2,1]
+  engine.arrange(2,chair,wear,0,2)
+  assert.ok(engine.resume({room:2,x:0,z:0,yaw:1}))
+  const home=engine.position(), before=engine.frame(idle,0,1).scene[1]
+  engine.arrange(2,[],wear,0,3)
+  for(let view=0;view<4;view++){
+    const frame=engine.frame([...idle,10],0,1)
+    const {scene,instances,objects,actors}=frame
+    const [room,trim,roof,glass]=objects
+    assert.ok(room>0 && room<trim && trim<roof && roof<glass && glass===scene[1])
+    assert.ok(frame.indices.subarray(scene[0]+roof).every(i=>frame.vertices[i*36+35]===23))
+    readTogether(frame,390,844,view,1200,true)
+    assert.equal(frame.scene[1],[room,room,roof,trim][view])
+    assert.equal(frame.library.glass,view>=2)
+    assert.equal(frame.scene[23],0)
+    assert.equal(frame.scene[27],4)
+    assert.equal(scene[27],5)
+    assert.ok(frame.instances.every(Number.isFinite))
+    assert.notDeepEqual(frame.instances,instances)
+    assert.notDeepEqual(frame.actors,actors)
+    for(let i=0;i<16;i+=4){
+      const x=frame.actors[i],z=frame.actors[i+1],m=frame.camera
+      assert.ok(Math.abs(x*m[0]+z*m[8]+m[12])<1)
+      assert.ok(Math.abs(x*m[1]+z*m[9]+m[13])<1)
+    }
+    assert.deepEqual(engine.position(),home)
+  }
+  engine.arrange(2,chair,wear,0,2)
+  assert.equal(engine.frame(idle,0,1).scene[1],before)
+  assert.deepEqual(engine.position(),home)
+  assert.equal(engine.resume({...home,x:2,z:1}),false)
+}
+console.log('Family library cameras, glass, cast and furnished return passed')

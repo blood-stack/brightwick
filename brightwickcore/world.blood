@@ -52,7 +52,8 @@ pub fn placement(group: i32, i: i32) -> [f32;16] {
     if group == 0 { return scenery(0.0,0.0,0.0,0.0,1.0) }
     if group == 7 {
         let z: f32 = if i == 1 { -8.0 } else { -7.0 }
-        return scenery((n-1.0)*7.0+1.55,4.94,z-0.8,0.0,1.0)
+        let cap: f32 = if i == 1 { 4.1 } else { 4.94 }
+        return scenery((n-1.0)*7.0+1.55,cap,z-0.8,0.0,1.0)
     }
     if group == 6 {
         if i >= 5 {
@@ -324,6 +325,10 @@ priv fn cottage(mut m: Mesh, x: f32, z: f32, plaster: u32, paint: u32) {
     for side in [-1.0f32,1.0] {
         landmark(mut m,x+side*2.4,z,x,side)
     }
+    if x == 0.0 {
+        glass_house(mut m,z)
+        return
+    }
     if x == -7.0 {
         conservatory(mut m,x,z)
         for side in [-1.0f32,1.0] {
@@ -370,14 +375,6 @@ priv fn cottage(mut m: Mesh, x: f32, z: f32, plaster: u32, paint: u32) {
     }
     part(mut m,0,x,3.58,face,0.15,1.97,0.14,0.0,0.0,0.0,beam,21)
     landmark(mut m,x,face+0.27,x,0.0)
-    if x == 0.0 {
-        let y: f32 = 3.32
-        let diam: f32 = 0.76
-        part(mut m,2,x,y,face+0.2,diam+0.15,0.08,diam+0.15,1.571,0.0,0.0,beam,17)
-        part(mut m,2,x,y,face+0.25,diam,0.04,diam,1.571,0.0,0.0,0xffcb64,20)
-        part(mut m,0,x,y,face+0.28,diam,0.045,0.05,0.0,0.0,0.0,beam,17)
-        part(mut m,0,x,y,face+0.28,0.045,diam,0.05,0.0,0.0,0.0,beam,21)
-    }
     part(mut m,2,x,1.61,face,1.35,0.17,1.35,1.571,0.0,0.0,beam,17)
     part(mut m,0,x,0.81,face,1.35,1.64,0.18,0.0,0.0,0.0,beam,21)
     part(mut m,2,x,1.61,face+0.11,1.09,0.07,1.09,1.571,0.0,0.0,paint,0)

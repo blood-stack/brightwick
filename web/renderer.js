@@ -105,6 +105,7 @@ uniform sampler2DShadow depthMap;
 uniform float time;
 uniform int quality;
 uniform int room;
+uniform bool library;
 uniform float campFire;
 uniform vec3 eyeDir;
 out vec4 color;
@@ -188,7 +189,7 @@ void main() {
     float glint = smoothstep(.32,.48,stripe) + .45*(1.-smoothstep(.008,.023,abs(stripe-.29)));
     vec3 sky = mix(shade*.69,shade*1.08,smoothstep(.2,3.4,world.y));
     sky=mix(sky,sky*vec3(.57,.63,.85)+vec3(.65,.303,.052)*(1.-smoothstep(.5,3.6,world.y)),daylight.y);
-    color = vec4(mix(sky+vec3(.2,.16,.15)*glint+.05*frost,haze,mist),1.);
+    color = vec4(mix(sky+vec3(.2,.16,.15)*glint+.05*frost,haze,mist),library ? .08+.12*glint : 1.);
     return;
   }
   if(tile==20) {
@@ -251,7 +252,15 @@ void main() {
     rgb = albedo*(fill + vec3(.42,.355,.255)*lit*lighting.x);
     rgb += vec3(.115,.15,.19)*lighting.y + lit*lighting.z;
   }
-  if(room==0 || room==4 || room==6 || room==8) {
+  if(library) {
+    vec2 outsideWall=abs(world.xz)-vec2(4.5,4.);
+    float outside=max(outsideWall.x,outsideWall.y);
+    float hearth=pool((world.xz-vec2(-3.3,-.1))*.43);
+    vec3 warm=rgb*vec3(1.13,1.01,.92)+vec3(.48,.21,.055)*hearth;
+    vec3 snow=winter(rgb,world,lit*lighting.x);
+    snow+=daylight.y*vec3(.38,.18,.05)*pool((world.xz-vec2(0.,4.))*.45);
+    rgb=mix(warm,snow,max(smoothstep(0.,.55,outside),step(4.01,world.y)));
+  } else if(room==0 || room==4 || room==6 || room==8) {
     float sun=tile==5 || (tile>=11 && tile<=14) ? .48 : max(lighting.x,0.);
     rgb=winter(rgb,world,sun*lit);
     if(tile>=1 && tile<=4 || tile>=8 && tile<=10)
@@ -369,6 +378,7 @@ export function renderer(gl, data, profile = false) {
   const time = gl.getUniformLocation(main, 'time')
   const quality = gl.getUniformLocation(main, 'quality')
   const room = gl.getUniformLocation(main, 'room')
+  const library = gl.getUniformLocation(main, 'library')
   const campFire = gl.getUniformLocation(main, 'campFire')
 
   const vao = gl.createVertexArray()
@@ -518,6 +528,8 @@ export function renderer(gl, data, profile = false) {
     gl.bindBuffer(gl.ARRAY_BUFFER,jointBuffer)
     gl.bufferData(gl.ARRAY_BUFFER,jointIds,gl.STATIC_DRAW)
     scenery.scene.set(data.scene.subarray(0,2))
+    // The cutaway and the exterior share a roofless shadow map.
+    if(data.library) scenery.scene[1]=data.objects[0]
     revision = data.revision
     shadowSize = 0
   }
@@ -643,10 +655,11 @@ export function renderer(gl, data, profile = false) {
     gl.bufferSubData(gl.ARRAY_BUFFER, 0, data.instances, 0, jointOffset)
     if(portraits.size) drawPortraits(data)
     gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight)
-    const {sunset,night}=daylight(data.photo?.light?0:data.daySeconds??0)
+    const {sunset,night}=data.library ? daylight(data.library.evening?126:0) :
+      daylight(data.photo?.light?0:data.daySeconds??0)
     const outdoor = [0,4,6,8].includes(data.room)
     if (data.room===5 || data.room===9) gl.clearColor(.14,.096,.16,1)
-    else if (!outdoor) gl.clearColor(.12,.22,.25,1)
+    else if (!outdoor && !data.library) gl.clearColor(.12,.22,.25,1)
     else gl.clearColor(.69+sunset*.23-night*.622,.83-sunset*.18-night*.709,.95-sunset*.42-night*.686,1)
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
     gl.useProgram(main)
@@ -658,6 +671,7 @@ export function renderer(gl, data, profile = false) {
     gl.uniform1f(time, seconds)
     gl.uniform1i(quality, level)
     gl.uniform1i(room, data.room)
+    gl.uniform1i(library,Number(!!data.library))
     if(data.room===6){
       pool??=poolWater(gl,main)
       pool.draw(data,seconds)
@@ -725,8 +739,15 @@ export function renderer(gl, data, profile = false) {
       gl.useProgram(main)
     }
     batch(scene, 6)
-    if (outdoor) {
-      weather.draw(data,seconds,settings,night+sunset>.01?night+.28*sunset:0)
+    if(data.library?.glass){
+      const count=data.objects[3]-data.objects[2]
+      offset(scene[2])
+      gl.drawElements(gl.TRIANGLES,count,gl.UNSIGNED_INT,(scene[0]+data.objects[2])*4)
+      stats.calls++
+      stats.triangles+=count/3
+    }
+    if (outdoor || data.library) {
+      weather.draw(data,data.library?.still?0:seconds,settings,night+sunset>.01?night+.28*sunset:0)
       stats.calls++
     }
     gl.disable(gl.BLEND)

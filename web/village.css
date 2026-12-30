@@ -124,3 +124,12 @@ body:has(#activity[data-feature="photo"][open]) #unsaved{display:none}
 #adventure-leader form{position:absolute;right:10px;top:6px}
 :is(#adventure-leader,#adventure-invite) button{padding:8px 12px;min-height:44px;min-width:44px;margin:3px;border:2px solid #815138;border-radius:18px;background:#fff7e4;color:#613625;box-shadow:0 3px #613625;font-weight:bold}
 body:is([data-room="backyard"],[data-room="bedroom"],[data-room="lake"],[data-room="mine"]) :is(#story,#photo-group){display:none}
+
+.library-views{
+  position:absolute;bottom:max(14px,env(safe-area-inset-bottom));left:50%;translate:-50% 0;
+  display:flex;gap:6px;width:min(372px,calc(100% - 20px))
+}
+#activity .library-views button{flex:1;min-height:44px;padding:0 4px}
+#activity .library-views [aria-pressed=true]{
+  color:#fff9ea;background:#236451;border-color:#ffe59a;box-shadow:0 3px #133d35
+}
