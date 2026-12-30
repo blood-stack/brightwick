@@ -41,3 +41,11 @@ The role and paired checks also ran out of their 30-second page budgets during t
 Sequential Chrome showed both live login prompts and finished the public trail on a phone-sized screen. The paired production client replayed bedtime in both orders. A swim assertion read the disposable save immediately after the local caption changed, before the next 90 ms exchange. The log shows the second “Choose Done” at 18:51:16.647 UTC and immediate page close at 16.656. The test needs to observe the host’s completion response before checking the file.
 
 The search for “Brightwick swim completion caption before save test” found no applicable case. Both timed checks now wait for an exchange confirming completion before independently reading the disposable save. The public client passed the complete forest walk, guest replay of bedtime in both orders, and the swim from paddle to finish and replay. Both production login forms correctly requested the private code. The paired checks routed all game writes to temporary storage.
+
+During the 2.5.0 guide check, the public Chrome client walked the trail and saved the first bedtime. The second bedtime timed out after 90 seconds waiting for “Sweet dreams” following Kevin’s tap on **Join bedtime**.
+
+The lookup for “Brightwick bedtime Sweet dreams replay join clock timeout” found a weather clock report and an unrelated pinentry repair. Neither covers the temporary host clock or the second join. The playtest advances that clock immediately after clicking the invitation, before checking that the host accepted the invitation.
+
+Delaying Kevin’s next update after **Done** reproduced a stale invitation. Helen started a replay with a new scene ID while Kevin still saw **Join bedtime** for the previous round. The disposable host rejected the old ID. Once Kevin received the new invitation, a second tap succeeded. A separate run waited for the new ID on Kevin’s screen before tapping. The first tap then worked, both players replayed bedtime and the shared swim passed.
+
+The [2.5.0 guide](../user/brightwick-2.5.0-testing.md) records the second tap as a workaround. The released client can still show the old button. A future fix should retire completed invitations while preserving mid-scene joins. Test with one delayed update as well as a synchronized pair.
