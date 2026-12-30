@@ -1,0 +1,10 @@
+namespace brightwickcore
+
+pub fn backyard(mut m: Mesh, variant: i32) {
+    part(mut m,0,0.0,-0.1,0.0,21.0,0.2,21.0,0.0,0.0,0.0,0x92c9a3,0)
+    end_object(mut m)
+}
+
+pub fn backyard_clear(p: math.Vec2, variant: i32) -> bool {
+    p.x.abs() <= 10.0 && p.y.abs() <= 10.0
+}

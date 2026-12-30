@@ -20,16 +20,30 @@ fn forest_clear(p: math.Vec2) -> bool {
 }
 
 pub fn forest_spawn(mut g: Game, x: f32, z: f32, yaw: f32) -> bool {
-    if g.room != 4 || !(yaw.abs() <= 3.14159265) { return false }
+    if !trail_room(g.room) || !(yaw.abs() <= 3.14159265) { return false }
     let origin = math.Vec2.new(x,z)
-    for i in 0u64..28u64 {
-        if !room_clear(g,math.Vec2.new(x,z+i.to_f32()*0.1)) { return false }
+    // A valid leader checkpoint can face a wall or bank on any side.
+    let found = false
+    for step in [math.Vec2.new(0.0,0.1),math.Vec2.new(0.0,-0.1),
+                 math.Vec2.new(0.1,0.0),math.Vec2.new(-0.1,0.0)] {
+        let free = true
+        for i in 0u64..28u64 {
+            if !room_clear(g,origin.add(step.scale(i.to_f32()))) {
+                free = false
+                break
+            }
+        }
+        if free {
+            for i in 0u64..28u64 { g.steps[i] = origin.add(step.scale(i.to_f32())) }
+            found = true
+            break
+        }
     }
-    for i in 0u64..28u64 { g.steps[i] = math.Vec2.new(x,z+i.to_f32()*0.1) }
+    if !found { return false }
     for slot in 0u64..4u64 {
         let id = (g.player+slot.to_i32())%4
         g.hikers[slot] = id
-        g.now[id.to_u64()] = Pose { x,z:g.steps[slot*9].y,yaw }
+        g.now[id.to_u64()] = Pose { x:g.steps[slot*9].x,z:g.steps[slot*9].y,yaw }
     }
     g.prev = g.now
     g.focus = origin
@@ -121,11 +135,15 @@ priv fn snow_path(mut m: Mesh, x: f32, z: f32, dx: f32, dz: f32, n: i32) {
 
 pub fn forest(mut m: Mesh) {
     part(mut m,0,0.0,-0.26,0.0,80.0,0.5,80.0,0.0,0.0,0.0,0xe2eff7,0)
+    yard_mesh(mut m,9,2.0,-9.8,0,0xc17542)
+    yard_mesh(mut m,9,11.0,0.0,3,0x318a99)
+    snow_path(mut m,8.0,1.0,2.5,-1.0,4)
+    snow_path(mut m,2.0,-6.0,0.0,-3.0,5)
     for tree in GROVE { forest_fir(mut m,tree.x,tree.z,tree.y) }
     snow_path(mut m,0.0,8.0,0.0,-14.0,20)
     for side in [-1.0f32,1.0] {
         for shrub in [math.Vec2.new(2.4,-3.7),math.Vec2.new(3.1,3.75),
-                      math.Vec2.new(8.9,3.9),math.Vec2.new(6.3,7.55),math.Vec2.new(1.95,-8.05)] {
+                      math.Vec2.new(8.9,3.9),math.Vec2.new(6.3,7.55),math.Vec2.new(3.95,-8.05)] {
             let first = m.vertices.len()
             world(mut m,3)
             place_foliage(mut m,first,side*shrub.x,shrub.y,0.53+side*0.05)
@@ -144,6 +162,7 @@ pub fn forest(mut m: Mesh) {
             forest_fir(mut m,side*(0.78+k*1.56),-11.0+wave,0.96+wave*0.35)
             forest_fir(mut m,side*(0.5+k*1.65),-14.0-wave,1.36-wave*0.35)
             forest_fir(mut m,side*(1.1+k*1.51),14.6+wave,0.47+wave*0.12)
+            if side > 0.0 && k == 4.0 { continue }
             let x = side*(10.84+wave*0.21)
             let z = -8.0+k*2.06
             part(mut m,5,x,0.09,z,1.13,0.88,1.45,0.0,wave,0.0,0x557885,0)

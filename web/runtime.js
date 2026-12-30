@@ -33,7 +33,7 @@ export function cameraZoom() {
   }
 }
 
-const families = ['garden','kitchen','fish','tackle','guide','decor','festival','trinkets','rides','camp']
+const families = ['garden','kitchen','fish','tackle','guide','decor','festival','trinkets','rides','camp','daytime','lake']
 const kinds = ['','path','sprout','bloom','vegetable','chair','table','lamp','vase',...yardKinds]
 
 export async function owner(bytes) {
@@ -46,7 +46,7 @@ export async function owner(bytes) {
   const [version,input,actor,camera,vertex,nv,index,ni,scene,groups,instances,capacity] = header
   if (version !== 1 || groups !== 32 || !nv || !ni || ni%3) throw Error('Invalid courtyard layout')
   const bags=[]
-  let tracks, room=0, player=0, revision=0, wardrobe=0
+  let tracks, floor=0, room=0, player=0, revision=0, wardrobe=0
   // The original courtyard stays resident when an interior replaces group zero.
   const objects = scene+groups*16
   const original = new Uint32Array(e.memory.buffer,objects,40).slice()
@@ -56,8 +56,11 @@ export async function owner(bytes) {
       Boolean(e.placeable(place,x,z))
   }
   function arrange(place, items, wear, stars=0, variant=0) {
-    if (![0,1,2,3,4,5].includes(place)) throw Error('Unknown village room')
+    if (![0,1,2,3,4,5,6,7,8,9].includes(place)) throw Error('Unknown village room')
     if (place===5 && room!==4 && room!==5) throw Error('Enter the tent from camp')
+    if ([6,7].includes(place) && room!==2 && room!==place) throw Error('Enter from the cottage')
+    if ([8,9].includes(place) && room!==4 && room!==place) throw Error('Enter from the forest')
+    if (place===9 && ![0,1,2].includes(variant)) throw Error('Unknown mine floor')
     const rows = new Int32Array(e.memory.buffer,props,184*5)
     let n=0
     for (const {kind,x,z,turn=0,color=0xffffff} of items) {
@@ -71,6 +74,7 @@ export async function owner(bytes) {
     }
     e.arrange(base,place,n,wardrobe,stars & 0x1fffff,variant)
     if (room!==place) tracks=undefined
+    floor=place===9 ? variant : 0
     room=place
     revision++
   }
@@ -81,12 +85,13 @@ export async function owner(bytes) {
     const [path,count] = new Uint32Array(b,base+224,2)
     const counts = new Uint32Array(b,base+20,3)
     const ranges = new Uint32Array(b,scene,groups*4)
-    return {room,player,revision,wardrobe,riders:new Int32Array(b,path-8,2),thoughts:new Uint8Array(b,base+252,4),snowTrail:new Float32Array(b,path,count*3), actors:new Float32Array(b,actor,16), camera:new Float32Array(b,camera,16),
+    return {room,variant:floor,player,revision,wardrobe,riders:new Int32Array(b,path-8,2),thoughts:new Uint8Array(b,base+252,4),snowTrail:new Float32Array(b,path,count*3), actors:new Float32Array(b,actor,16), camera:new Float32Array(b,camera,16),
       vertices:new Uint8Array(b,vertex,counts[0]*36), indices:new Uint32Array(b,index,counts[2]),
       scene:ranges, objects:ranges[0]?new Uint32Array(b,objects,40):original, instances:new Float32Array(b,instances,used*16)}
   }
   return {
     arrange, allowed,
+    pauseIdle(mask) { e.pause_idle(base,mask) },
     carry(child) {
       if(![2,3].includes(child) || !e.carry(base,child)) return false
       bags[child]??=this.model('rides',child)
@@ -95,7 +100,7 @@ export async function owner(bytes) {
     position() {
       const start=e.position(base)
       const [x,z,yaw]=new Float32Array(e.memory.buffer,start,3)
-      return {room,x,z,yaw}
+      return room===9 ? {room,x,z,yaw,variant:floor} : {room,x,z,yaw}
     },
     occupants() {
       const start=e.position(base)
@@ -103,7 +108,7 @@ export async function owner(bytes) {
       return Array.from({length:5},(_,i)=>({x:values[i*3],z:values[i*3+1],radius:values[i*3+2]}))
     },
     resume(place) {
-      return place?.room===room && [place.x,place.z,place.yaw].every(Number.isFinite)
+      return place?.room===room && (room!==9 || place.variant===floor) && [place.x,place.z,place.yaw].every(Number.isFinite)
         && Boolean(e.resume_walk(base,place.x,place.z,place.yaw))
     },
     model(family,id,turn=0,color=0xffffff) {
@@ -159,7 +164,7 @@ export async function owner(bytes) {
         }
       }
       if (data.ensemble || values[7]===5 || values[7]===6) return data // Staging leaves tracks intact.
-      if ((room && room!==4) || (values[7] > 0 && values[7] <= 4)) tracks = undefined
+      if (![0,4,6,8].includes(room) || (values[7] > 0 && values[7] <= 4)) tracks = undefined
       else if (values[7] < 0) return data
       else data.footprints = (tracks ??= footprints())(data.actors,ticks,data.riders)
       return data

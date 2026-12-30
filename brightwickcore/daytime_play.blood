@@ -1,0 +1,6 @@
+namespace brightwickcore
+
+pub fn daytime_prop(mut m: Mesh, kind: i32) {
+    if kind == 0 { world(mut m,5) }
+    else { tackle(mut m,1) }
+}
