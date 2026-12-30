@@ -1,0 +1,10 @@
+namespace brightwickcore
+
+pub fn bedroom(mut m: Mesh, variant: i32) {
+    part(mut m,0,0.0,-0.1,0.0,10.0,0.2,8.0,0.0,0.0,0.0,0xc99563,0)
+    end_object(mut m)
+}
+
+pub fn bedroom_clear(p: math.Vec2, variant: i32) -> bool {
+    p.x.abs() <= 4.6 && p.y.abs() <= 3.6
+}

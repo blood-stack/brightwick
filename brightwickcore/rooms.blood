@@ -1,52 +1,74 @@
 namespace brightwickcore
 
+fn expedition(room: i32) -> bool {
+    room == 4 || room == 5 || room == 8 || room == 9
+}
+
+fn trail_room(room: i32) -> bool {
+    room == 4 || room == 6 || room == 8 || room == 9
+}
+
 pub fn set_room(mut g: Game, room: i32) {
-    assert room >= 0 && room <= 5
+    arrange_room(mut g,room,0)
+}
+
+pub fn arrange_room(mut g: Game, room: i32, variant: i32) {
+    assert room >= 0 && room <= 9
+    let floor = if room == 9 { variant } else { 0 }
+    assert floor >= 0 && floor <= 2
     g.campsite = 0
     g.plot_count = 0
     g.furniture = [false; 63]
-    if room == g.room { return }
+    if room == g.room && g.variant == floor { return }
+    let previous = g.room
+    g.variant = floor
+    g.idle_mask = 0
     let i = g.player.to_u64()
     if g.room == 0 {
         put_down(mut g,0)
         put_down(mut g,1)
-        g.doorway = g.now[i]
+        g.village = g.now
         g.outdoor_angle = g.angle
         g.outdoor_tilt = g.tilt
     }
+    g.restore_entry = previous == 0 && (room == 1 || room == 2 || room == 3)
+    g.room = room
+    g.angle = if room == 0 { g.outdoor_angle } else { 0.0 }
+    g.tilt = if room == 0 { g.outdoor_tilt } else { 0.0 }
+    if trail_room(room) {
+        let x: f32 = 0.0
+        let z: f32 = 2.85
+        if room == 4 {
+            if previous == 8 {
+                x = 10.0
+                z = 0.0
+            } else if previous == 9 {
+                x = 2.0
+                z = -9.0
+            } else { z = 8.0 }
+        }
+        let entered = forest_spawn(mut g,x,z,3.14159265)
+        assert entered
+        return
+    }
     if room == 5 {
-        assert g.room == 4
-        g.room = room
-        g.angle = 0.0
-        g.tilt = 0.0
+        assert previous == 4
         let beds = [-2.4f32,2.4,-0.8,0.8]
         for id in 0u64..4u64 {
             g.now[id] = Pose { x:beds[id],z:if id == i { 1.35 } else { 2.38 },yaw:3.14159265 }
         }
-        g.prev = g.now
-        g.focus = point(g.now[i])
-        g.old_focus = g.focus
-        g.old_angle = g.angle
-        g.speed = 0.0
-        return
-    }
-    if room == 4 {
-        if g.room != 5 { g.village = g.now }
-        g.room = room
-        g.angle = 0.0
-        g.tilt = 0.0
-        let entered = forest_spawn(mut g,0.0,8.0,3.14159265)
-        assert entered
-        return
-    }
-    if g.room >= 4 {
+    } else if room == 7 {
+        let line = [0.0f32,-1.0,1.0,2.0]
+        for j in 0u64..4u64 {
+            g.now[(i+j)%4] = Pose { x:line[j],z:2.85,yaw:3.14159265 }
+        }
+    } else if room == 0 {
         g.now = g.village
-        g.doorway = g.now[i]
+    } else if room == 2 && (previous == 6 || previous == 7) {
+        g.now[i] = Pose { x:if previous == 6 { -0.65 } else { 0.65 },z:-3.0 }
+    } else {
+        g.now[i] = Pose { x:0.0,z:2.85,yaw:3.14159265 }
     }
-    g.room = room
-    g.now[i] = if room == 0 { g.doorway } else { Pose { x:0.0,z:2.85,yaw:3.14159265 } }
-    g.angle = if room == 0 { g.outdoor_angle } else { 0.0 }
-    g.tilt = if room == 0 { g.outdoor_tilt } else { 0.0 }
     g.speed = 0.0
     g.prev = g.now
     g.old_angle = g.angle
@@ -75,6 +97,10 @@ pub fn furnish(mut g: Game, x: i32, z: i32) {
 }
 
 fn room_clear(g: Game, p: math.Vec2) -> bool {
+    if g.room == 6 { return backyard_clear(p,g.variant) }
+    if g.room == 7 { return bedroom_clear(p,g.variant) }
+    if g.room == 8 { return lake_clear(p,g.variant) }
+    if g.room == 9 { return mine_clear(p,g.variant) }
     if g.room == 5 {
         return p.x.abs() <= 3.28 && p.y >= 0.98 && p.y <= 2.6
     }

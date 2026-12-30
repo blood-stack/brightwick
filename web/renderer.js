@@ -152,7 +152,7 @@ vec3 cottage() {
     float powder = .66*noiseAt(p*3.) + .34*noiseAt(p*22.);
     return shade - vec3(.14,.095,.045)*(1.-powder);
   }
-  if(room>=2 && tile==17) {
+  if((room==2 || room==3 || room==7) && tile==17) {
     // Cut adjacent floorboards from different parts of the same grain.
     vec2 st = cloth.yx*vec2(.38,1.);
     float bevel = 0.;
@@ -248,7 +248,7 @@ void main() {
     rgb = albedo*(fill + vec3(.42,.355,.255)*lit*lighting.x);
     rgb += vec3(.115,.15,.19)*lighting.y + lit*lighting.z;
   }
-  if(room==0 || room==4) {
+  if(room==0 || room==4 || room==6 || room==8) {
     float sun=tile==5 || (tile>=11 && tile<=14) ? .48 : max(lighting.x,0.);
     rgb=winter(rgb,world,sun*lit);
     if(tile>=1 && tile<=4 || tile>=8 && tile<=10)
@@ -257,14 +257,14 @@ void main() {
       vec3 delta=world-vec3(campFire,.58,-6.);
       rgb+=(albedo+.24)*vec3(1.,.46,.14)*1.38/(1.+dot(delta,delta)*.56);
     }
-  } else if(room==5) {
+  } else if(room==5 || room==9) {
     float glow=1./(1.+.28*dot(world.xz,world.xz));
     rgb*=mix(vec3(1.09,1.,.94),vec3(.95,.81,.83),daylight.y)+glow*vec3(.25,.16,.08);
-  } else if(room>0) {
+  } else if(room==1 || room==2 || room==3 || room==7) {
     rgb*=mix(vec3(1.),vec3(1.025,.948,.902),daylight.y);
     vec2 fromLamp = world.xz-vec2(-3.,-3.1);
     float warmth = 1./(1.+dot(fromLamp,fromLamp)*.4);
-    rgb *= room==3 ? vec3(1.07,1.,.98) : room==2 ? vec3(1.08,1.,.93)+vec3(.35,.16,.04)*warmth : vec3(.99,1.045,.985);
+    rgb *= room==3 ? vec3(1.07,1.,.98) : (room==2 || room==7) ? vec3(1.08,1.,.93)+vec3(.35,.16,.04)*warmth : vec3(.99,1.045,.985);
   }
   // Compress bright snow without losing the warm window colors.
   rgb = min(rgb,vec3(.82)) + .18*(1.-exp(-max(vec3(0.),rgb-.82)*5.));
@@ -624,7 +624,7 @@ export function renderer(gl, data, profile = false) {
   const weather=winterParticles(gl,program,instances,preset(0))
   let lens
   function draw(data, seconds, level, probeGPU = false) {
-    if ((data.room===2 || data.room===3) && !plank) loadWood()
+    if ([2,3,7].includes(data.room) && !plank) loadWood()
     stats.gpuMs = null
     const timing = (profile || probeGPU) && startTimer()
     const settings = preset(level)
@@ -641,8 +641,9 @@ export function renderer(gl, data, profile = false) {
     if(portraits.size) drawPortraits(data)
     gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight)
     const {sunset,night}=daylight(data.photo?.light?0:data.daySeconds??0)
-    if (data.room===5) gl.clearColor(.14,.096,.16,1)
-    else if (data.room && data.room!==4) gl.clearColor(.12,.22,.25,1)
+    const outdoor = [0,4,6,8].includes(data.room)
+    if (data.room===5 || data.room===9) gl.clearColor(.14,.096,.16,1)
+    else if (!outdoor) gl.clearColor(.12,.22,.25,1)
     else gl.clearColor(.69+sunset*.23-night*.622,.83-sunset*.18-night*.709,.95-sunset*.42-night*.686,1)
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
     gl.useProgram(main)
@@ -681,7 +682,7 @@ export function renderer(gl, data, profile = false) {
       gl.useProgram(main)
     }
     gl.uniformMatrix4fv(joints, false, data.instances, jointOffset, 24*16)
-    const solo = data.room && data.room<4 && !data.ensemble
+    const solo = [1,2,3].includes(data.room) && !data.ensemble
     const first = solo ? cast[data.player].start : actorStart
     const count = solo ? cast[data.player].count : actorCount
     gl.drawElements(gl.TRIANGLES,count,gl.UNSIGNED_INT,first*4)
@@ -717,7 +718,7 @@ export function renderer(gl, data, profile = false) {
       gl.useProgram(main)
     }
     batch(scene, 6)
-    if (!data.room || data.room===4) {
+    if (outdoor) {
       weather.draw(data,seconds,settings,night+sunset>.01?night+.28*sunset:0)
       stats.calls++
     }

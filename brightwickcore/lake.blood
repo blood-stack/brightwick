@@ -1,0 +1,14 @@
+namespace brightwickcore
+
+pub fn lake(mut m: Mesh, variant: i32) {
+    part(mut m,0,0.0,-0.1,0.0,21.0,0.2,21.0,0.0,0.0,0.0,0xb2d9e7,0)
+    end_object(mut m)
+}
+
+pub fn lake_clear(p: math.Vec2, variant: i32) -> bool {
+    p.x.abs() <= 10.0 && p.y.abs() <= 10.0
+}
+
+pub fn lake_fish(mut m: Mesh, kind: i32) {
+    catch_model(mut m,kind)
+}

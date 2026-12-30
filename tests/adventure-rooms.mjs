@@ -1,0 +1,79 @@
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import {owner} from '../web/runtime.js'
+
+const game=await owner(readFileSync(new URL('../web/brightwick.wasm',import.meta.url)))
+const frame=(ticks=0,x=0,z=0)=>game.frame([x,z,0,0,1.6,1.27,0],ticks,1)
+const arrange=(room,variant=0)=>game.arrange(room,room===2?[{kind:'chair',x:1,z:-2}]:[],undefined,0,variant)
+function walk(x,z){
+  for(let i=0;i<80;i++){
+    const p=game.position(), dx=x-p.x, dz=z-p.z
+    if(Math.hypot(dx,dz)<.2) return
+    frame(6,dx,dz)
+  }
+  assert.fail('Blocked route to '+[x,z])
+}
+for(const room of [6,7,8,9]) assert.throws(()=>arrange(room))
+for(let id=0;id<4;id++){
+  game.select(id)
+  for(const [room,parent,x,z] of [[6,2,-.65,-3],[7,2,.65,-3],[8,4,10,0],[9,4,2,-9]]){
+    const home=frame().actors.slice()
+    arrange(parent,1)
+    if(parent===2) walk(0,-3)
+    else if(room===8){
+      walk(7,1)
+      walk(8,1)
+    } else walk(2,-5)
+    walk(x,z)
+    arrange(room)
+    const d=frame()
+    assert.equal(d.room,room)
+    assert.equal(d.scene.length,128)
+    assert.ok(d.scene[0] && d.scene[1])
+    assert.equal(d.scene[27],4)
+    for(let i=0;i<4;i++){
+      const shadow=(d.scene[26]+i)*16
+      assert.equal(d.instances[shadow+12],d.actors[i*4])
+      assert.equal(d.instances[shadow+14],d.actors[i*4+1])
+      for(let j=0;j<6;j++) assert.equal(d.scene[35+i*24+j*4],1)
+    }
+    const entry=game.position()
+    assert.equal(entry.x,0)
+    assert.ok(Math.abs(entry.z-2.85)<.001)
+    assert.equal(game.resume({...entry,x:17}),false)
+    assert.deepEqual(game.position(),entry)
+    frame(6,0,-1)
+    assert.ok(game.position().z<entry.z)
+    assert.ok(game.resume(entry))
+    if(room===9){
+      for(const floor of [1,2,0]){
+        arrange(9,floor)
+        assert.equal(frame().variant,floor)
+        assert.equal(game.position().variant,floor)
+        assert.equal(game.resume({...entry,variant:(floor+1)%3}),false)
+      }
+      assert.throws(()=>arrange(9,3))
+    }
+    arrange(parent,1)
+    assert.ok(Math.abs(game.position().x-x)<.001)
+    assert.equal(game.position().z,z)
+    if(parent===4) assert.ok(game.resume({room:4,x:0,z:11,yaw:0}),'edge checkpoint fits companions facing inward')
+    if(parent===2) assert.equal(game.resume({room:2,x:1,z:-2,yaw:0}),false)
+    arrange(0)
+    assert.deepEqual(frame().actors,home)
+  }
+}
+for(const [family,count] of [['daytime',2],['lake',6]]){
+  for(let id=0;id<count;id++) assert.ok(game.model(family,id).indices.length)
+  assert.throws(()=>game.model(family,count))
+}
+game.select(0)
+game.pauseIdle(15)
+const idle=frame().actors.slice()
+for(let i=0;i<30;i++) frame(6,-1,0)
+assert.notEqual(frame().actors[0],idle[0])
+assert.deepEqual(frame().actors.slice(4),idle.slice(4))
+game.pauseIdle(0)
+for(let i=0;i<30;i++) frame(6)
+assert.notDeepEqual(frame().actors.slice(4),idle.slice(4))
+console.log('🏡 Four adventure rooms, family returns, mine floors and idle controls passed')
