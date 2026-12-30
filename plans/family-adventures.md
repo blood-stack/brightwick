@@ -21,7 +21,7 @@ The beach would repeat fishing in this batch. Revisit it with shell collecting a
 - [x] Inspect the game at `ab17982`, review five independent Astra Medium assessments and confirm both play modes.
 - [x] Prepare five local worktrees and test simultaneous builds, serving and save isolation on the existing game.
 - [x] **Lead** — land and test the shared contracts below before starting writers. Fast-forward each clean feature branch to that same integration commit. Preserve any diverged work and reconcile it before launch.
-- [ ] **Five workers** — implement the five cards below. Record RED, GREEN and preview evidence per card.
+- [x] **Five workers** — implement the five cards below. Record RED, GREEN and preview evidence per card.
 - [ ] **Lead** — review and integrate one branch at a time, update this checklist with each integration, run the full gates and publish the verified build.
 
 Each ID is the value of `{{worker}}`. Each row depends only on the lead foundation. Five writers can work concurrently because their meshes, activity modules and tests are separate. Keep all five previews available through side-by-side review.
@@ -65,7 +65,7 @@ The lead owns shared files, including room registration, simulation, rendering, 
 
 ## Five worker cards
 
-Each card owns exactly the listed files. All other files are forbidden. Follow steps 1–5 in order after recording RED. The table's focused command must exit 0 and assert every listed outcome. These are future checks, unexecuted until the card exists. Run each launch line inside its assigned worktree after implementation is authorized.
+Each card owns exactly the listed files. All other files are forbidden. Follow steps 1–5 in order after recording RED. The table's focused command must exit 0 and assert every listed outcome. The launch lines below record the original assignments. See the integration record for results.
 
 ### swim-lesson · Harry’s first swim
 
@@ -181,7 +181,7 @@ Reviewed on 2026-12-30. Use Brightwick's mesh, casting and activity code through
 | Success Criteria | Each card's done-check and the shared integration gates below. |
 | External Context | The card's owned files and named references, [game contract](../docs/contract.md), [beginner guide](../README.md) and [lessons](../tasks/lessons.md). |
 | Optimized Prompt | [One compiled template](../prompts/family-adventures.md). Each launch line substitutes only the worker ID. |
-| Adapter Notes | Use the specified Astra model and medium effort. CLI flags checked locally. Future launches are unexecuted and require authorization. |
+| Adapter Notes | Use the specified Astra model and medium effort. CLI flags checked locally. Five isolated workers ran with this override. |
 | Eval Set | Four leaders, solo, paired, one player absent, different rooms, late join, simultaneous rewards, reload, stale client and reduced motion. |
 | Optimization Log | Narrowed eight ideas to five playable stories. Isolated worktrees and shared host checks replace duplicate integration work. No model comparison run. |
 | Residual Risks | Independent card passes cannot establish merged save compatibility, real phone performance or behavior under network delay. |
@@ -204,3 +204,7 @@ Reviewed on 2026-12-30. Use Brightwick's mesh, casting and activity code through
 - Activity hooks · 6f3ae3e. Missing-module and clock-hold checks failed first. Routing, save, fishing, clock, invitation and movement tests passed. Full gates and four Chrome sessions passed. Card-specific hooks are inactive.
 
 - Compatibility · 4231552. The legacy checkpoint reproduced HTTP 400 and now returns 200. Modern clients identify themselves at login. The merged foundation passed all 156 native tests, build and test scripts, 13 protocol checks, four Chrome contexts with zero page errors, the relay suites and Vercel dry run. Each card starts from this same tested revision.
+
+- [x] Bedroom · f319528. The missing bedroom failed first. The new suite and all integration gates passed, including four browser contexts, 156 native tests and the deploy dry run. Chrome verified entry and return as all four leaders, joining and leaving, a 10-second wake and one completion. A follow-up will cover the shoes visible through the quilt.
+
+- Five writers started from 6d86e03. The lead rebuilt every worktree and reran the room, activity and card tests. All exited 0. The preview runner proved separate saves and code rejection. All fifteen PC, Wi-Fi and Tailscale URLs returned matching HTML, Wasm and card JavaScript. The solo playtest links were posted to the configured channel.
