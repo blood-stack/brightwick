@@ -29,15 +29,15 @@ function integer(value, max) {
   return Number.isSafeInteger(value) && value > 0 ? Math.min(max, value) : 0
 }
 
-export function restore(raw) {
+export function restore(raw,catalog=FISH) {
   const total = integer(raw?.total, 9999)
   const best = integer(raw?.best, 9999)
-  const records = FISH.map((_,i) => integer(Array.isArray(raw?.records) && raw.records[i],9999))
+  const records = catalog.map((_,i) => integer(Array.isArray(raw?.records) && raw.records[i],9999))
   const catches = []
   for (const entry of Array.isArray(raw?.catches) ? raw.catches : []) {
     const kind = entry?.kind
     const grams = integer(entry?.grams, 9999)
-    if (!Number.isSafeInteger(kind) || kind < 0 || kind >= FISH.length || !grams) continue
+    if (!Number.isSafeInteger(kind) || kind < 0 || kind >= catalog.length || !grams) continue
     records[kind] = Math.max(records[kind],grams)
     catches.push({kind, grams})
   }
@@ -54,7 +54,7 @@ function delayFor(cast) {
   return 2400 + ((cast * 617) % 5) * 260
 }
 
-export function game(state, sink = () => {}, actor = 0) {
+export function game(state, sink = () => {}, actor = 0, catalog=FISH, onPhase=()=>{}) {
   const P = {
     phase:'idle', at:0, hookAt:0, biteAt:0, biteUntil:0,
     tension:0, progress:0, reeling:false, cast:0, fish:0, result:null,
@@ -79,6 +79,7 @@ export function game(state, sink = () => {}, actor = 0) {
     const tier = roll < (bait ? 35 : 60) ? 0 : roll < (bait ? 75 : 90) ? 1 : 2
     P.fish = tier * 2 + spot
     P.phase = 'cast'
+    onPhase(P.phase,spot)
     P.at = t
     P.tension = 0
     P.progress = 0
@@ -89,6 +90,7 @@ export function game(state, sink = () => {}, actor = 0) {
   }
   function beginWait(t) {
     P.phase = 'wait'
+    onPhase(P.phase,spot)
     P.at = t
     P.biteAt = t + delayFor(P.cast) + bait * 1100
     P.message = 'Watch the float. Wait for the tug.'
@@ -96,6 +98,7 @@ export function game(state, sink = () => {}, actor = 0) {
   }
   function beginBite(t) {
     P.phase = 'bite'
+    onPhase(P.phase,spot)
     P.at = t
     P.biteUntil = P.biteAt + BITE_WINDOW
     P.message = 'A bite! Hook it now.'
@@ -103,6 +106,7 @@ export function game(state, sink = () => {}, actor = 0) {
   }
   function beginReel(t) {
     P.phase = 'reel'
+    onPhase(P.phase,spot)
     P.at = t
     P.hookAt = t
     P.tension = 34
@@ -112,7 +116,7 @@ export function game(state, sink = () => {}, actor = 0) {
     P.note = 'Release before the line sings, then reel again.'
   }
   function land(t) {
-    const info = FISH[P.fish]
+    const info = catalog[P.fish]
     const grams = P.bonus + 260 + Math.floor(P.fish/2)*400 + ((P.cast * 173 + state.total * 97) % 780)
     P.phase = 'landed'
     P.at = t
@@ -131,6 +135,7 @@ export function game(state, sink = () => {}, actor = 0) {
   }
   function fail(phase, t, message, note) {
     P.phase = phase
+    onPhase('end',spot)
     P.at = t
     P.reeling = false
     if (phase !== 'snapped') P.tension = Math.min(P.tension, 99)
@@ -194,6 +199,7 @@ export function game(state, sink = () => {}, actor = 0) {
       return false
     },
     cancel(now) {
+      if(api.view().active)onPhase('end',spot)
       const t = local(now)
       P.phase = 'idle'
       P.at = t
@@ -260,8 +266,8 @@ export function game(state, sink = () => {}, actor = 0) {
   return api
 }
 
-function portrait(kind) {
-  const fish = FISH[kind]
+function portrait(kind,catalog) {
+  const fish = catalog[kind]
   const markings = [
     'M27 23Q46 19 66 23', 'M30 13l3 9m6-11 3 10m7-10 2 10',
     'M29 19h1m7-4h1m5 5h1m7-5h1m6 5h1', 'M27 22l6-5m4 5 6-6m4 6 6-5',
@@ -317,16 +323,19 @@ const ACTIONS = {
 
 export function open(ctx) {
   const root = ctx.root
-  const state = ctx.state
+  const catalog=ctx.catalog??FISH
+  // A remote journal changes only when the host accepts the landing.
+  const state = ctx.catchSink?restore(ctx.state,catalog):ctx.state
   const bag = ctx.bag
-  const actor = Number.isInteger(ctx.actor) ? Math.max(0, Math.min(3, ctx.actor)) : 0
+  const leader=ctx.leader??ctx.actor
+  const actor = Number.isInteger(leader) ? Math.max(0, Math.min(3, leader)) : 0
   const save = typeof ctx.save === 'function' ? ctx.save : () => false
   const sink = () => {
     const count = Number.isSafeInteger(bag?.fish) && bag.fish > 0 ? bag.fish : 0
     if (bag) bag.fish = Math.min(9999, count + 1)
     save()
   }
-  const g = game(state, sink, actor)
+  const g = game(state, ctx.catchSink??sink, actor, catalog, ctx.castPhase)
   root.innerHTML = PANEL
   const gear=ctx.model && pond(ctx)
   const $ = selector => root.querySelector(selector)
@@ -339,11 +348,12 @@ export function open(ctx) {
   const spot = $('.fw-spot'), bait = $('.fw-bait'), book = $('.fw-book')
   const setup = $('.fw-setup'), meters = $('.fw-meters'), water=$('.fw-scene')
   main.setAttribute('aria-describedby','fw-note')
-  spot.selectedIndex = ctx.position?.x > POND.x ? 1 : 0
+  spot.selectedIndex = ctx.bank ?? (ctx.position?.x > POND.x ? 1 : 0)
+  spot.disabled=ctx.bank!=null
   function journal() {
-    $('summary').textContent = `Fish · ${state.records.filter(Boolean).length}/${FISH.length}`
+    $('summary').textContent = `Fish · ${state.records.filter(Boolean).length}/${catalog.length}`
     $('summary').setAttribute('aria-label','Fish journal, '+$('summary').textContent)
-    $('.fw-pages').innerHTML = FISH.map((fish,i)=>`<div>${portrait(i)}<div>${fish.name}<small>${fish.rarity} · ${SPOTS[fish.spot]}</small></div>${state.records[i] ? `${state.records[i]} g` : '—'}</div>`).join('')
+    $('.fw-pages').innerHTML = catalog.map((fish,i)=>`<div>${portrait(i,catalog)}<div>${fish.name}<small>${fish.rarity} · ${SPOTS[fish.spot]}</small></div>${state.records[i] ? `${state.records[i]} g` : '—'}</div>`).join('')
   }
   function choose(event) {
     if (event?.target !== bait) gear?.bank(spot.selectedIndex)
@@ -401,7 +411,7 @@ export function open(ctx) {
         if (v.result) {
           const {kind} = v.result
           gear?.catch(kind)
-          const image = gear ? '' : ctx.catchPortrait ? '<canvas class="fw-portrait" width="208" height="136" aria-hidden="true"></canvas>' : portrait(kind)
+          const image = gear ? '' : ctx.catchPortrait ? '<canvas class="fw-portrait" width="208" height="136" aria-hidden="true"></canvas>' : portrait(kind,catalog)
           const landing=gear ? `${v.result.name} · ${v.result.grams} g` : v.message
           status.innerHTML = image + landing + `<small>${v.result.bonus ? 'Shoal +'+v.result.bonus+' g · ' : ''}Personal best · ${state.records[kind]} g</small>`
           ctx.catchPortrait?.(kind,$('.fw-portrait'))
@@ -426,7 +436,7 @@ export function open(ctx) {
   }
   function catchLog() {
     if (!state.total) return 'Space or Enter to cast. You can also tap the pond.'
-    const recent = state.catches.slice(-2).map(entry => `${FISH[entry.kind].name} ${entry.grams} g`).join(' · ')
+    const recent = state.catches.slice(-2).map(entry => `${catalog[entry.kind].name} ${entry.grams} g`).join(' · ')
     return `${state.total} fish${recent ? ` · ${recent}` : ''}`
   }
   function tensionText(v) {
@@ -498,7 +508,22 @@ export function open(ctx) {
   paint()
   const api = {
     pose:gear && (()=>gear.pose(g.phase==='landed')),
-    view(data,w,h){gear?.view(data,w,h,g.view(),clock)},
+    view(data,w,h){
+      if(gear&&ctx.leader!=null&&data.player!==actor){
+        // The lake frame is a clone. Swap staged transforms, never account ownership.
+        function swap(buffer,start,count){
+          const a=start+data.player*count,b=start+actor*count
+          const saved=buffer.slice(a,a+count)
+          buffer.copyWithin(a,b,b+count)
+          buffer.set(saved,b)
+        }
+        swap(data.actors,0,4)
+        swap(data.instances,data.scene[34]*16,96)
+        swap(data.instances,data.scene[26]*16,16)
+        data={...data,player:actor}
+      }
+      gear?.view(data,w,h,g.view(),clock)
+    },
     key(event) {
       if (!event || event.ctrlKey || event.metaKey || event.altKey) return false
       if (gear && event.type==='keydown' && !shoal.hidden && !event.target?.closest?.('select,summary')) {
@@ -523,7 +548,8 @@ export function open(ctx) {
     },
     point(x, z, commit) {
       if (!Number.isFinite(x) || !Number.isFinite(z)) return false
-      if (Math.hypot(x - POND.x, z - POND.z) > POND.r + .6) return false
+      const {x:cx,z:cz}=ctx.geometry??POND
+      if (Math.hypot(x - cx, z - cz) > POND.r + .6) return false
       if (commit) press()
       return true
     },

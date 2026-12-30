@@ -4,6 +4,18 @@ import {edge,nearby} from './landmarks.js'
 export const saveKey = 'brightwick.village'
 const version = 1
 
+function checkpoint(p,trail){
+  if(!(trail?[4,5,8,9]:[0,1,2,3,6,7]).includes(p?.room))return null
+  const {room,x,z,yaw,variant}=p
+  const bound=room===0?edge:room===7?4.6:[4,6,8,9].includes(room)?10:5
+  if([x,z,yaw].every(Number.isFinite)&&Math.abs(x)<=bound&&Math.abs(z)<=(room===7?3.6:bound)
+    &&Math.abs(yaw)<=Math.PI+.0001&&(room!==9||[0,1,2].includes(variant)))
+    return room===9?{room,x,z,yaw,variant}:{room,x,z,yaw}
+  if(room===6||room===7)return {room:2,x:room===6?-.65:.65,z:-3,yaw:0}
+  if(room===8||room===9)return {room:4,x:room===8?10:2,z:room===8?0:-9,yaw:0}
+  return null
+}
+
 export function progress(storage, modules) {
   const key=saveKey
   let raw, snapshot, writable = true, newer = false
@@ -31,7 +43,7 @@ export function progress(storage, modules) {
     if (Number.isSafeInteger(count) && count > 0) bag[item] = Math.min(9999,count)
   }
   const place=raw?.place
-  const bound=place?.room===0 ? edge : 5
+  const trail=raw?.trail
   let stale=false
   let savedLight=Number.isFinite(raw?.daySeconds) && raw.daySeconds>=0 && raw.daySeconds<300 ? raw.daySeconds : 0
   function write(value) {
@@ -54,9 +66,7 @@ export function progress(storage, modules) {
   const data = {
     version, layout:4, bag, actor: [0,1,2,3].includes(raw?.actor) ? raw.actor : 0,
     daySeconds:savedLight,
-    place: [0,1,2,3].includes(place?.room) && [place.x,place.z,place.yaw].every(Number.isFinite)
-      && Math.abs(place.x)<=bound && Math.abs(place.z)<=bound && Math.abs(place.yaw)<=Math.PI+.0001
-      ? {room:place.room,x:place.x,z:place.z,yaw:place.yaw} : null,
+    place:checkpoint(place,false),trail:checkpoint(trail,true),
     save() { return write(data) },
     newer() { return newer },
     stale() { return stale },

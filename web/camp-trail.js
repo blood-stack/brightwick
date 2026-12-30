@@ -179,10 +179,10 @@ export function expedition({data,save,moveTo,open,close,root,photo}){
   },enter(model){
     models=Array.from({length:22},(_,i)=>model('camp',i))
     if(!state.trip.site) note('Filippe · Both side trails have firewood. Follow the tracks between them!')
-  },leave(){
+  },leave(shared=false){
     clearTimeout(timer)
     message.hidden=true
     models=covers=undefined
-    act(state,'leave')
+    if(!shared)act(state,'leave')
   }}
 }
