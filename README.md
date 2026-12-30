@@ -51,9 +51,9 @@ Head to the middle cottage or start a camping trip. Walk up to a doorway, then t
 | Stairs beside the glass door | Go to the big bed. The family settles under one quilt for ten seconds. Wake up upstairs with the village and camp clocks unchanged. |
 | East side of the forest | At Star Lake, cast from the dock and the reeds. Each bank has three fish. The lake has its own records and catches go into your bag. Sit under the lights for a portrait. |
 | North of the tall forest fir | At Lantern Mine, strike a rock to reveal its seam and again to collect ore. Two copper unlock the silver floor. Two silver unlock crystal. Use the lift to change floors. |
-| Village paths from 6 AM to 6 PM | Watch Harry and Filippe water flowers, dance, pass a ball or shoot baskets. Step close when a pass comes your way. |
+| Village paths from 6 AM to 6 PM | Watch Harry and Filippe water flowers, dance, pass a ball or shoot baskets. Step close and tap the pass prompt or press **F** to join in. |
 
-Any family member can lead. In the shared village, pick a leader for the activity and keep your own walker afterward. The other player can join a swim, a bedtime or a lakeside seat from the same room, or keep exploring. Fish separately or help finish each other’s rocks. Collected ore and unlocked floors last across outings. Rocks return on a new trip after the last walker comes home.
+Any family member can lead. In the shared village, pick a leader for the activity and keep your own walker afterward. The other player can join a swim, a bedtime or a lakeside seat from the same room, or keep exploring. When a shared swim or bedtime finishes, one player can choose **Done** so the other can replay it. Fish separately or help finish each other’s rocks. Collected ore and unlocked floors last across outings. Rocks return on a new trip after the last walker comes home.
 
 ## Camp under the pines
 
