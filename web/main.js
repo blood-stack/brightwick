@@ -18,7 +18,6 @@ const keys = new Set()
 const input = [0,0,0,0,1,1,0]
 const panel=$('#graphics'), gear=$('#settings'), controls=$('#controls')
 const pack=$('#pack'), menu=$('#menu'), villageTime=$('#village-time')
-const graphics=graphicsSettings(canvas,panel,$('#fps'))
 const adapt=qualityControl()
 let game, gpu, step, gpuMs, previous, raf, generation=0, retries=0
 let canScale=true, lowPower=false
@@ -40,6 +39,8 @@ const talk = $('#talk'), greeting = $('#greeting')
 const names = ['Kevin', 'Helen', 'Filippe', 'Harry']
 const shot=shutter(canvas)
 const network=await connect()
+const graphics=graphicsSettings(canvas,panel,$('#fps'),!network && params.has('dev'))
+const view=graphics.view
 const news=$('#release-notes')
 let newsReady=false
 const world = village(names,clear,(id,target,angle)=>gpu.portrait(id,target,angle),shot,network)
@@ -309,8 +310,8 @@ function place({camera:m,actors:a,riders,peer}) {
     const w=m[3]*x+m[7]*y+m[11]*z+m[15]
     labels.children[i].hidden=(x===10000 || [1,2,3].includes(world.room) && i!==world.actor && i!==peer) || (i>=2 && riders.includes(i))
     const style=labels.children[i].style
-    style.left=(1+(m[0]*x+m[4]*y+m[8]*z+m[12])/w)*50+'%'
-    style.top=(1-(m[1]*x+m[5]*y+m[9]*z+m[13])/w)*50+'%'
+    style.left=(50+view.width/innerWidth*(m[0]*x+m[4]*y+m[8]*z+m[12])/w*50)+'%'
+    style.top=(50-view.height/innerHeight*(m[1]*x+m[5]*y+m[9]*z+m[13])/w*50)+'%'
   }
 }
 const held=(a,b)=>Number(keys.has(a)||keys.has(b))
@@ -327,12 +328,12 @@ function loop(now) {
     const over=world.photo ? 1.5 : forced || lowPower ? 1 : adapt.overscale
     // Matched benchmarks use native resolution at quality zero.
     const sceneRatio=forced && level===0 && !touch.matches ? Math.min(devicePixelRatio,2)
-      : renderRatio(innerWidth,innerHeight,devicePixelRatio,touch.matches,level,over)
+      : renderRatio(view.width,view.height,devicePixelRatio,touch.matches,level,over)*(forced || world.photo ? 1 : view.scale)
     // Portraits share a 384 px square of the framebuffer. Keep its dimensions
     // consistent while the wheel or mirror is open, even on Low.
-    const ratio=world.portraits ? Math.max(sceneRatio,Math.min(2,384/Math.min(innerWidth,innerHeight))) : sceneRatio
-    canScale=!lowPower && level===0 && ratio<renderRatio(innerWidth,innerHeight,devicePixelRatio,touch.matches,0,1.5)
-    const width=Math.max(1,Math.round(innerWidth*ratio)),height=Math.max(1,Math.round(innerHeight*ratio))
+    const ratio=world.portraits ? Math.max(sceneRatio,Math.min(2,384/Math.min(view.width,view.height))) : sceneRatio
+    canScale=!lowPower && level===0 && ratio<renderRatio(view.width,view.height,devicePixelRatio,touch.matches,0,1.5)
+    const width=Math.max(1,Math.round(view.width*ratio)),height=Math.max(1,Math.round(view.height*ratio))
     if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height}
     input[0]=dx+held('KeyD','ArrowRight')-held('KeyA','ArrowLeft')
     input[1]=dz+held('KeyS','ArrowDown')-held('KeyW','ArrowUp')
@@ -342,8 +343,8 @@ function loop(now) {
     // Each interior opens at overview scale, keeping the outdoor zoom for the return.
     if(world.room && !outsideCamera) { outsideCamera=camera; camera=cameraZoom() }
     if(!world.room && outsideCamera) { camera=outsideCamera; outsideCamera=undefined }
-    input[4]=innerWidth/innerHeight
-    const zoom=camera.frame(ms,reducedMotion.matches)
+    input[4]=view.width/view.height
+    const zoom=Math.max(.28,camera.frame(ms,reducedMotion.matches)/view.zoom)
     input[5]=touch.matches && (!world.room || world.room===4) ? Math.max(.42,zoom*(width < height ? .68 : .74)) : zoom
     input[8]=Number((!world.room || world.room===4) && touch.matches && width > height)
     world.layout(input,touch.matches)
@@ -402,7 +403,7 @@ function loop(now) {
       }
     }
     network?.draw(data)
-    const stats=gpu.draw(data,sceneTime,level,canScale && adapt.probeGPU)
+    const stats=gpu.draw(data,sceneTime,level,canScale && adapt.probeGPU,forced || world.photo ? undefined : view)
     if(!newsReady){
       showNews(network?.actor,review)
       newsReady=true

@@ -176,6 +176,10 @@ The game saves automatically in this browser on this web address. **Menu → Set
 | Return to the plaza | R | Menu → circular arrow |
 | Settings | Esc | Menu → Settings |
 
+**Settings → View width** centers the game and remembers the width on this browser. Try 75% on a widescreen monitor. The menus stay full size.
+
+Open solo with `?dev` to see FPS and render resolution automatically. In Settings, try Epic with 75% render scale. Switch on Square for a 1:1 view, zoom in to see less of the world, or reduce shadow resolution and snow and smoke separately. Square fits inside the selected width. Reset view restores full width and preset rendering. Only width carries over from these tuning controls after reload.
+
 **Auto** starts on High and targets 60 FPS. Open Settings in the top-right menu. Choose Low, Medium, High or Epic to lock quality. Show FPS displays the counter and internal render size. It starts off for new players. The browser remembers both choices when storage is available. Escape closes an open greeting first.
 
 ### What are they thinking?

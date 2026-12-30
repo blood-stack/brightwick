@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict'
 import {clock, cameraZoom, owner} from '../web/runtime.js'
-import {qualityControl} from '../web/graphics.js'
+import {qualityControl,viewSize} from '../web/graphics.js'
 import {readFileSync} from 'node:fs'
+assert.deepEqual(viewSize(1920,1080,75,false),[1440,1080])
+assert.deepEqual(viewSize(1920,1080,100,true),[1080,1080])
+assert.deepEqual(viewSize(390,844,100,true),[390,390])
 for(const factor of [.8,1.25,.9,1/.9,Math.exp(-.1),Math.exp(.1)]){
   const expected=1.27*factor**(factor<1 ? .5 : .1)
   const zoom=cameraZoom()

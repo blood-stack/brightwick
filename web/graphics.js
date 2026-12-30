@@ -78,7 +78,51 @@ export function qualityControl() {
   }
 }
 
-export function graphicsSettings(canvas, panel, label) {
+export function viewSize(width,height,percent,square) {
+  const w=Math.max(1,Math.round(width*percent/100))
+  const side=Math.min(w,height)
+  return square ? [side,side] : [w,height]
+}
+
+export function graphicsSettings(canvas, panel, label, dev=false) {
+  const find=id=>panel.querySelector('#'+id)
+  const width=find('view-width'), square=find('square')
+  const scale=find('render-scale'), zoom=find('view-zoom')
+  const shadow=find('shadow-size'), particles=find('particles')
+  find('dev-graphics').hidden=!dev
+  const view={scale:1,zoom:1,shadow:0,particles:1}
+  try {
+    const saved=Number(localStorage.getItem('brightwick.width'))
+    if(saved>=40 && saved<=100 && saved%5===0) width.value=saved
+  } catch {}
+  const ranges=panel.querySelectorAll('input[type=range]')
+  function resize(){
+    const [w,h]=viewSize(innerWidth,innerHeight,+width.value,dev && square.checked)
+    view.width=w
+    view.height=h
+    canvas.style.width=w+'px'
+    canvas.style.height=h+'px'
+  }
+  function tune(){
+    for(const slider of ranges) slider.previousElementSibling.textContent=slider.value+'%'
+    if(dev){
+      view.scale=scale.value/100
+      view.zoom=zoom.value/100
+      view.shadow=+shadow.value
+      view.particles=particles.value/100
+    }
+    resize()
+  }
+  window.addEventListener('resize',resize)
+  panel.querySelector('.tuning').oninput=tune
+  find('reset-view').onclick=()=>{
+    for(const slider of ranges) slider.value=slider.defaultValue
+    square.checked=false
+    shadow.value='0'
+    tune()
+    try { localStorage.removeItem('brightwick.width') } catch {}
+  }
+  tune()
   const radios=panel.querySelectorAll('[name=quality]')
   const toggle=panel.querySelector('#show-fps')
   const active=panel.querySelector('#active')
@@ -91,6 +135,7 @@ export function graphicsSettings(canvas, panel, label) {
     }
     toggle.checked=localStorage.getItem('brightwick.fps')==='1'
   } catch {}
+  if(dev) toggle.checked=true
   label.hidden=!toggle.checked
   active.hidden=mode!=='auto'
   panel.onchange=event=>{
@@ -98,14 +143,17 @@ export function graphicsSettings(canvas, panel, label) {
       label.hidden=!toggle.checked
       elapsed=frames=0
       label.textContent=''
-      try { localStorage.setItem('brightwick.fps',toggle.checked ? '1' : '0') } catch {}
-    } else {
+      if(!dev) try { localStorage.setItem('brightwick.fps',toggle.checked ? '1' : '0') } catch {}
+    } else if(event.target===width) {
+      try { localStorage.setItem('brightwick.width',width.value) } catch {}
+    } else if(event.target.name==='quality') {
       mode=event.target.value
       active.hidden=mode!=='auto'
       try { localStorage.setItem('brightwick.quality',mode) } catch {}
     }
   }
   return {
+    view,
     get mode() { return mode },
     sample(ms,level) {
       if(level!==lastLevel) {

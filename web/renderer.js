@@ -699,11 +699,15 @@ export function renderer(gl, data, profile = false) {
 
   const weather=winterParticles(gl,program,instances,preset(0))
   let lens,pool
-  function draw(data, seconds, level, probeGPU = false) {
+  function draw(data, seconds, level, probeGPU = false, view) {
     if ([2,3,7].includes(data.room) && !plank) loadWood()
     stats.gpuMs = null
     const timing = (profile || probeGPU) && startTimer()
-    const settings = preset(level)
+    const base = preset(level)
+    const settings = view && (view.shadow || view.particles!==1)
+      ? {...base, shadow:view.shadow || base.shadow, flakes:Math.round(base.flakes*view.particles),
+          smoke:Math.round(base.smoke*view.particles)}
+      : base
     stats.calls = stats.triangles = 0
     gl.bindVertexArray(vao)
     if (revision!==data.revision) refresh(data)
