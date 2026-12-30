@@ -1,4 +1,4 @@
-# Brightwick 2.6.1 · A tail-powered swim
+# Brightwick 2.7.0 · A tail-powered swim
 
 [Play solo](https://bloodstack.dev/brightwick/) · [Kevin](https://bloodstack.dev/brightwick/kevin) · [Helen](https://bloodstack.dev/brightwick/helen) · [Changelog](../../CHANGELOG.md#v261)
 
@@ -13,7 +13,7 @@ Solo, Kevin and Helen each have a separate history in this browser. A different 
 <details>
 <summary>See the menu on a phone</summary>
 
-![What’s New showing the swimming lesson, faster running and the forest compass.](brightwick-2.6.1-notes.png)
+![What’s New showing the swimming lesson, faster running and the forest compass.](brightwick-2.7.0-notes.png)
 
 </details>
 
@@ -27,6 +27,6 @@ Pick any family member to lead. Enter the middle cottage, take the glass door in
 
 | Filippe’s tail stroke | Harry’s swim shorts |
 | --- | --- |
-| ![Filippe gliding with his rear flippers together.](brightwick-2.6.1-filippe.png) | ![Harry kicking in blue shorts with white dots and striped hems.](brightwick-2.6.1-harry.png) |
+| ![Filippe gliding with his rear flippers together.](brightwick-2.7.0-filippe.png) | ![Harry kicking in blue shorts with white dots and striped hems.](brightwick-2.7.0-harry.png) |
 
 With reduced motion, the lesson uses still poses. [Check the 2.6 movement controls](brightwick-2.6.0.md).

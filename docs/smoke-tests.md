@@ -4,7 +4,7 @@ Build the module, open the preview in Chrome and check the game before collectin
 
 | Action | Expected |
 |---|---|
-| Open **Menu → What’s New** in a clean browser. Expand **Earlier versions**, close, reload and reopen. Repeat in a test profile last opened on 2.5.1. | A first visit shows three highlights. Reload shows the latest release with no new badge. A returning 2.5.1 player sees 2.6.1 and 2.6.0 in that order. The close button and Escape return to play. |
+| Open **Menu → What’s New** in a clean browser. Expand **Earlier versions**, close, reload and reopen. Repeat in a test profile last opened on 2.5.1. | A first visit shows three highlights. Reload shows the latest release with no new badge. A returning 2.5.1 player sees 2.7.0 and 2.6.0 in that order. The close button and Escape return to play. |
 | On a fresh save, approach the gold arrows just right of the middle cottage from either edge. Repeat after dark and with paving on the approach. | **Forest** opens the packing choices before you reach the firs. The arrows stay visible. The cottage and shop doors still open separately. |
 | Walk a straight stretch, hold Shift, then release it. Repeat at the stick rim, round the forest fork and roll the snowball off the plaza. | Walking reaches 5.2 m/s. Shift and the outer rim reach 10.4 m/s. Releasing Shift returns to walking. Companions follow the turn and the ball grows over fresh snow at both speeds. |
 | With each leader, enter the cottage and use the glass door or stairs. Repeat by touch at 320 × 568 and 568 × 320. | All four walkers reach both rooms with the kitchen and front door accessible. G returns to the cottage. |
