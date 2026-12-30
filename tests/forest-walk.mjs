@@ -23,6 +23,29 @@ for(let i=scene[18];i<scene[18]+scene[19];i++){
 }
 assert.ok(firs.every(n=>n>=2),'Firs flank both sides of the village trail')
 
+// Inspect the actual static mesh. At portrait spawn the visible ground spans
+// about three units either side of the plaza centre.
+function hasVertex(match){
+  const {scene,vertices,indices}=game.frame([0,0,0,0,390/760,1.27,0],0,1)
+  const data=new DataView(vertices.buffer,vertices.byteOffset,vertices.length)
+  for(let j=scene[0];j<scene[0]+scene[1];j++){
+    const i=indices[j]*36
+    const x=data.getFloat32(i,true),y=data.getFloat32(i+4,true),z=data.getFloat32(i+8,true)
+    if(match(x,y,z,vertices[i+35],vertices[i+32],vertices[i+33],vertices[i+34]))return true
+  }
+  return false
+}
+for(const high of [false,true]){
+  assert.ok(hasVertex((x,y,z,m,r,g,b)=>x>-2.8&&x<-1.5&&z>-3&&z<1&&
+    (high?y>1:y>0&&y<.04)&&r===242&&g===186&&b===91),high?'Sign visible at spawn':'Gold trail arrow visible at spawn')
+}
+for(const side of [-1,1])assert.ok(hasVertex((x,y,z,m)=>m===22&&Math.abs(x+3.5-side)<.25&&z<-3&&z>-5),
+  'Wide cobbled fork joins the avenue')
+game.arrange(4,[])
+assert.equal(hasVertex((x,y,z,m)=>m===15&&x>1&&x<3&&z<-7&&z>-8.9&&y>.1),false,
+  'Keep fir boughs out of the sightline to the mine')
+game.arrange(0,[])
+
 for(const [x,z] of [[-7,-4],[0,-5],[7,-4]]){
   assert.equal(route(0,x,z,0),null)
   assert.match(activityAt(0,x,z),/^enter-/)

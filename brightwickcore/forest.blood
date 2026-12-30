@@ -82,6 +82,14 @@ priv fn forest_fir(mut m: Mesh, x: f32, z: f32, scale: f32) {
         let h = tier.to_f32()
         pine_layer(mut m,8,0.65+h*0.85,1.56-h*0.29,x+h*0.97,tier == 3)
     }
+    // Preserve the tall landmark and its roots, trimming the mine-facing boughs.
+    if x == 0.0 {
+        for i in first..m.vertices.len() {
+            let v = m.vertices[i]
+            if v.x > 0.0 { v.x *= 0.38 }
+            m.vertices[i] = v
+        }
+    }
     place_foliage(mut m,first,x,z,scale)
 }
 
@@ -171,7 +179,8 @@ pub fn forest(mut m: Mesh) {
             let k = j.to_f32()
             let wave = std.f32.sin(k*2.71+side)
             forest_fir(mut m,side*(11.9+0.52*wave),-9.5+k*2.34,0.91+0.28*wave)
-            forest_fir(mut m,side*(0.78+k*1.56),-11.0+wave,0.96+wave*0.35)
+            let back = if side > 0.0 && j < 2 { -12.8f32 } else { -11.0f32 }
+            forest_fir(mut m,side*(0.78+k*1.56),back+wave,0.96+wave*0.35)
             forest_fir(mut m,side*(0.5+k*1.65),-14.0-wave,1.36-wave*0.35)
             forest_fir(mut m,side*(1.1+k*1.51),14.6+wave,0.47+wave*0.12)
             if side > 0.0 && k == 4.0 { continue }
