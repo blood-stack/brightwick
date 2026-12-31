@@ -4,6 +4,7 @@ import {tmpdir} from 'node:os'
 import {test} from 'node:test'
 import {host} from '../scripts/multiplayer.mjs'
 import {connect} from '../web/multiplayer.js'
+import * as beach from '../web/beach.js'
 
 const lesson=kind=>({
   enabled:true,
@@ -12,7 +13,7 @@ const lesson=kind=>({
   apply(s,a){return a.kind==='finish' && !s.done && (s.done=true)}
 })
 const features={
-  swim:lesson('swim'),bedtime:lesson('bedtime'),bath:lesson('bath'),
+  beach,swim:lesson('swim'),bedtime:lesson('bedtime'),bath:lesson('bath'),
   lake:{
     enabled:true,
     nearby:x=>x===2?'sit':'fish',target:x=>x,
@@ -142,6 +143,32 @@ test('two anglers land independently, one lost acknowledgment survives restart',
   assert.equal((await resumed.act('catch',fish(0))).ack.accepted,false)
   assert.equal((await resumed.act('cast',{...fish(0),phase:'cast'})).ack.accepted,false)
   assert.equal((await resumed.send({})).save.bag.fish,2)
+})
+
+test('two walkers share shells and ocean fish without mixing up the lake',async t=>{
+  const {k,h,advance,restart,login}=await village(t)
+  const shore=spot=>({room:16,x:beach.spots[spot].x,z:beach.spots[spot].z,yaw:0})
+  const pier={room:16,x:-5,z:5,yaw:0}
+  assert.equal((await k.act('shell',{spot:0},at(8))).ack.accepted,false)
+  assert.equal((await k.act('shell',{spot:1},shore(0))).ack.accepted,false)
+  assert.ok((await k.act('shell',{spot:0},shore(0))).ack.accepted)
+  assert.equal((await k.act('shell',{spot:0},shore(0))).ack.accepted,false,'one pickup per visit')
+  assert.ok((await h.act('shell',{spot:7},shore(7))).ack.accepted)
+  await k.send({place:{room:15,x:0,z:8,yaw:0}})
+  assert.deepEqual((await k.act('shell',{spot:0},shore(0))).save.beach.shells,[3,0,0,0,0])
+  const fish={castId:1,bank:0,species:2,grams:480}
+  await h.send({place:at(8)})
+  for(const phase of ['cast','wait','bite','reel']){
+    assert.ok((await k.act('cast',{...fish,phase},pier)).ack.accepted)
+    advance(2300)
+  }
+  assert.deepEqual((await h.send({})).casts,[null,null],'an ocean cast stays out of Star Lake')
+  const lake=(await h.send({})).save.lake.total
+  const {save}=await k.act('catch',fish)
+  assert.deepEqual([save.beach.total,save.beach.catches,save.bag.fish,save.lake.total],[1,[{kind:2,grams:480}],1,lake])
+  assert.equal((await k.act('catch',fish)).ack.accepted,false)
+  await restart()
+  assert.deepEqual((await login('kevin')).first.save.beach,save.beach)
 })
 
 test('one trip survives races, one exit and reload until the last explicit exit',async t=>{

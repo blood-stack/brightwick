@@ -97,9 +97,7 @@ function helper(frame,id,x,z,yaw,pitch){
 
 export function open(ctx){
   const {state,target,leader}=ctx
-  // The scaffold locks the character switcher in shared villages. Prefer an
-  // explicit channel flag when supplied by the activity host.
-  const shared=ctx.shared??ctx.root?.ownerDocument?.getElementById('switch')?.disabled
+  const {shared}=ctx
   if(ctx.action==='shell'){
     if(shared){
       const visit=revision

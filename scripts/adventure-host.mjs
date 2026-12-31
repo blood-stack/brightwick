@@ -26,7 +26,7 @@ export function initAdventures(state){
     || !state.homes.every(p=>p===null || (validPlace(p)&&!away(p)))
     || ![state.rewards,...state.castIds,...state.acks.map(a=>a?.seq)].every(n=>Number.isSafeInteger(n)&&n>=0)
     || (state.tripId!==null && typeof state.tripId!=='string')) throw Error('Invalid adventure progress')
-  return {scene:null,idle:null,casts:[null,null]}
+  return {scene:null,idle:null,casts:[null,null],shells:[new Set(),new Set()]}
 }
 
 function apply(state,modules,key,action){
@@ -53,7 +53,8 @@ export function travel(state,live,id,modules,now,login){
   const p=state.places[id]
   if(p && !away(p)) state.homes[id]=p
   if(login || !inside(live.scene,p)) leave(live,id)
-  if(login || p?.room!==8) live.casts[id]=null
+  if(login || p?.room!==live.casts[id]?.area) live.casts[id]=null
+  if(login || p?.room!==16) live.shells[id].clear()
   const {idle}=live
   if(idle){
     if(now-idle.start>=idle.duration || ((idle.owner===id || idle.pass===id) && p?.room!==0)) live.idle=null
@@ -139,19 +140,27 @@ export function act(state,live,id,modules,daytime,now,{kind,payload:a}){
     if(kind==='strike' && (!family(a.seam) || target('mine')!==a.seam || ![0,1].includes(a.stage))) return false
     return apply(state,modules,'mine',{...a,kind})
   }
-  if(room!==8 || scene?.participants.includes(id) || !['cast','catch'].includes(kind)) return false
+  if(kind==='shell'){
+    // Shells wash back in on the next visit.
+    if(room!==16 || near('beach')!=='shell' || target('beach')!==a.spot || live.shells[id].has(a.spot)
+      || !apply(state,modules,'beach',{kind,spot:a.spot})) return false
+    live.shells[id].add(a.spot)
+    return true
+  }
+  const water={8:'lake',16:'beach'}[room]
+  if(!water || scene?.participants.includes(id) || !['cast','catch'].includes(kind)) return false
   const {bank,castId,phase,species,grams}=a
   const old=casts[id]
   if(!Number.isSafeInteger(castId) || ![0,1].includes(bank)) return false
   if(kind==='cast' && phase==='cast'){
-    if(castId<=state.castIds[id] || near('lake')!=='fish' || target('lake')!==bank) return false
+    if(castId<=state.castIds[id] || near(water)!=='fish' || target(water)!==bank) return false
     state.castIds[id]=castId
-    casts[id]={bank,castId,phase,leader:a.leader??id,start:now,at:now}
+    casts[id]={area:room,bank,castId,phase,leader:a.leader??id,start:now,at:now}
     return true
   }
   if(old?.castId!==castId || old.bank!==bank) return false
   if(kind==='cast' && phase==='end'){casts[id]=null;return true}
-  if(near('lake')!=='fish' || target('lake')!==bank) return false
+  if(near(water)!=='fish' || target(water)!==bank) return false
   if(kind==='cast'){
     if(!phases.includes(phase) || phase==='landed' || phases.indexOf(phase)!==phases.indexOf(old.phase)+1) return false
     casts[id]={...old,phase,at:now}
@@ -160,7 +169,7 @@ export function act(state,live,id,modules,daytime,now,{kind,payload:a}){
   // The shortest game takes 620 ms to cast, 2400 to bite and 5556 to reel. Allow polling jitter.
   if(old.phase!=='reel' || now-old.start<8000 || !Number.isInteger(species) || species<0 || species>5
     || !Number.isInteger(grams) || grams<1 || grams>9999 || state.save.bag.fish>=Number.MAX_SAFE_INTEGER
-    || !apply(state,modules,'lake',{kind,bank,castId,species,grams})) return false
+    || !apply(state,modules,water,{kind,bank,castId,species,grams})) return false
   state.save.bag={...state.save.bag,fish:state.save.bag.fish+1}
   state.rewards++
   casts[id]={...old,phase:'landed',at:now,species,grams}

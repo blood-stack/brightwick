@@ -111,7 +111,8 @@ pub fn placement(group: i32, index: i32) -> [f32;16] {
     if i%4 == 0 { return scenery(offset,0.0,-edge,0.0,size) }
     if i%4 == 1 { return scenery(-offset,0.0,edge,3.141593,size) }
     if i%4 == 2 { return scenery(-edge,0.0,-offset,1.570796,size) }
-    scenery(edge,0.0,offset,-1.570796,size)
+    // Keep the pine south of the east gate off the road to town.
+    scenery(edge,0.0,if group == 1 && offset == 4.5 { 8.5 } else { offset },-1.570796,size)
 }
 
 priv fn block_world(mut m: Mesh,x: f32,y: f32,z: f32,w: f32,h: f32,d: f32,color: u32) {

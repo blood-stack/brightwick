@@ -16,11 +16,12 @@ export function activities({network,data,names,save,moveTo,open,close,position})
     const started=performance.now()
     const target=scene?.seat??feature.target?.(x,z,variant)
     let castId
-    const details={action,leader,variant,target,sceneId:scene?.id,tripId:channel.tripId,
+    const details={action,leader,variant,target,sceneId:scene?.id,tripId:channel.tripId,shared:!!network,
       elapsed:()=>scene?channel.elapsed(scene):performance.now()-started,
       casts:()=>channel.casts,participants:()=>channel.scene?.participants??[data.actor],
       async send(kind,payload={}){
         if(kind==='finish')return channel.send(kind,{sceneId:scene?.id})
+        if(kind==='shell')return channel.send(kind,payload)
         if(kind==='lift'||kind==='strike'){
           const ok=await channel.send(kind,{...payload,floor:variant,tripId:details.tripId,leader})
           if(ok&&kind==='lift'&&active===details)moveTo(9,payload.to)

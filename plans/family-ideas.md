@@ -192,7 +192,7 @@ The launch commands are unverified until step 4, because planning mode is read-o
 - [x] Blood Browser gate, run 15:04 at load 70: partial
 - [x] Scaffold
 - [x] town, merged
-- [ ] beach
+- [x] beach, merged
 - [x] ready-made-home, merged
 - [x] bathroom, merged
 - [ ] Merged playtest and handoff

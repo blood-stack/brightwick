@@ -115,7 +115,7 @@ export function host(dir,code,{features,daytime=village.daytime,now=Date.now}={}
         }
         send(200,{token:tokens[id],place,home:state.homes[id],save,peer,clock,
           ack:state.acks[id],castId:state.castIds[id],tripId:state.tripId,rewards:state.rewards,
-          scene:live.scene,idle:live.idle,casts:state.places[id]?.room===8?live.casts:[null,null]})
+          scene:live.scene,idle:live.idle,casts:live.casts.map(c=>c&&c.area===state.places[id]?.room?c:null)})
       }
       let digest
       if(action!==undefined){

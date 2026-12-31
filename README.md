@@ -78,6 +78,8 @@ Take any family member up to the telescope. For a story, stand by the open book 
 
 For Snowdrop Tailors, follow the path east past the pond and go through the gate into town. The shop faces the square. Three fenced plots wait for future shops.
 
+Take town’s south path to the beach. Walk up to a shell and press **F** to keep it. Eight wash in on every visit, and **Menu → Inventory** counts all five kinds. Fish from the pier for six ocean species that never bite in the pond or lake.
+
 From the family bedroom, the east door opens the ensuite. Stand on the mat by the tub for **Bath time**: bubbles, a bubble crown for Harry, warm towels and a very fluffy finish.
 
 ## Five family adventures
