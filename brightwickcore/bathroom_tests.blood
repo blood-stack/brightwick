@@ -1,0 +1,20 @@
+namespace brightwickcore
+
+test "bathroom keeps entry and bath mat clear of the suite fixtures" {
+    for i in 0i32..93i32 {
+        assert bathroom_clear(math.Vec2.new((i-46).to_f32()/10.0,1.0),0)
+    }
+    assert !bathroom_clear(math.Vec2.new(0.0,-0.65),0)
+    assert bathroom_clear(math.Vec2.new(-2.8,-1.6),0)
+    assert bathroom_clear(math.Vec2.new(-3.5,-2.7),0)
+    assert !bathroom_clear(math.Vec2.new(-3.5,-1.6),0)
+    for x in [-3.7f32,0.0,3.7] {
+        assert !bathroom_clear(math.Vec2.new(x,-3.2),0)
+    }
+    assert !bathroom_clear(math.Vec2.new(0.0,3.7),0)
+    for kind in 0i32..5i32 {
+        let m = mesh()
+        bath_prop(mut m,kind)
+        assert m.indices.len() > 0
+    }
+}

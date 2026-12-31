@@ -35,7 +35,7 @@ priv fn round_salon(mut m: Mesh,room: i32,paint: u32) {
     // Chords of an ellipse. Full-height rear arc, low dado on the near arc.
     for i in 0..24 {
         if (side > 0.0 && (i == 4 || i == 5)) || (side < 0.0 && (i == 18 || i == 19)) { continue }
-        if room == 7 && i >= 10 && i <= 13 { continue }
+        if room == 7 && (i == 4 || i == 5 || (i >= 10 && i <= 13)) { continue }
         let a = (i.to_f32()+0.5)*0.2617994
         let (s,c) = std.f32.sin_cos(a)
         let x = 4.98*s
