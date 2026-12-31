@@ -2,6 +2,11 @@
 
 [Play Brightwick](https://bloodstack.dev/brightwick/) · [Tour Wisteria House](README.md#wisteria-house)
 
+## v3.2.0
+
+- **Four new greenhouse crops.** Grow strawberries, pineapples, tomatoes and golden melons. Water a pot and look for gold sparkles after eight seconds of play.
+- **From pot to kitchen.** The family shares every harvest. The new crops count as vegetables and work in recipes that call for turnips.
+
 ## v3.1.0
 
 - **View width crops, never squeezes**: drag Settings → Graphics → View width below 100% and the room keeps its size while the sides crop away. Rooms, props and the family stay at the same scale, indoors and outdoors. Open the game in a fresh tab after updating so the new view code loads.

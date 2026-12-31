@@ -12,3 +12,12 @@ Keep writes separate. Check for duplicate plants when opening the shelf, clipped
 Both isolated checks and pnpm test passed after integration. The Vercel dry run verified the existing Wasm. Chrome planted, watered and harvested six pots. All fourteen controls passed hit testing at five viewport sizes. The activity uses projected illustrations, while walking retains the generic 3D produce. See the [browser check](../docs/postmortem/2026-12-31-greenhouse-check.md).
 
 Vercel marked 3dec474 ready. The four live greenhouse files matched the checked-out bytes. Local, Wi-Fi and Tailscale each served the same crop module.
+
+## Release 3.2.0
+
+- [x] Update the game and link titles, What’s New, changelog and README together. Keep the existing save and Wasm formats.
+- [x] Verify release metadata, the full suite, the Vercel build inputs and a six-pot harvest in Chrome.
+
+The release list check caught the missing 3.2.0 entry before the game update. It passed afterward, along with the greenhouse test, pnpm test and the Vercel dry run. Chrome reached all 14 controls at five sizes and harvested six crops. PC, Wi-Fi and Tailscale served the same title and What’s New files.
+
+Publish main and the annotated v3.2.0 tag together. Once Vercel is ready, run `node scripts/verify-live.mjs v3.2.0` against both public routes before sharing the links. If the files differ, keep the tag intact and investigate the deployment.
