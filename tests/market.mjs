@@ -4,7 +4,6 @@ import {owner} from '../web/runtime.js'
 import {readFileSync} from 'node:fs'
 import {progress} from '../web/village-state.js'
 import * as market from '../web/market.js'
-import {stall} from '../web/landmarks.js'
 const game=await owner(readFileSync('web/brightwick.wasm'))
 const well={kind:'well',turn:0,x:13,z:13,color:0xb33552}
 assert.equal(game.resume({room:0,x:13,z:13,yaw:0}),true)
@@ -19,7 +18,7 @@ assert.ok(crowd[4].radius>0)
 assert.ok(!canPlace(well,[],[{x:14.8,z:13,radius:.92}]),'allow for a growing snowball')
 game.reset()
 assert.equal(items.length,13)
-assert.equal(visit([],stall.x,stall.z+1.8).kind,'market')
+assert.equal(visit([],-10,13.8),undefined)
 assert.deepEqual(restore({pieces:[null,{},true,{kind:'unsafe',x:4,z:5}]}).pieces,[])
 const draft={kind:'arch',color:0x983743,turn:0,x:-4,z:6}
 for(const [x,z] of [[0,3],[-3,3],[3,3],[0,7],[0,9],[-14,10],[3,17],[11,-5],[0,-5],[5,3],[9,0],[-10,4],[-9,1],[-10,14],[-15,18],[0,-9]]){
@@ -144,4 +143,4 @@ for(let id=0;id<4;id++){
   for(const name of ['market','enter-greenhouse','enter-house','enter-boutique','fishing','snowplay','bench','wish','fir'])
     assert.ok(actions.has(name),'reachable '+name+' for walker '+id)
 }
-console.log('All four walkers can reach the doors, pond, landmarks, stall and 24 placed pieces')
+console.log('All four walkers can reach the doors, pond, landmarks and 24 placed pieces')

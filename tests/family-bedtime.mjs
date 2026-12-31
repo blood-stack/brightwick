@@ -10,7 +10,7 @@ assert.equal(route(7,0,1,0)?.action,'bedtime','Gather at the shared bed')
 assert.equal(route(2,1,-3,0)?.room,12)
 assert.equal(route(12,4.4,1,0)?.room,7)
 assert.equal(route(7,-4.3,1,0)?.room,12)
-assert.equal(route(7,4,1,0),null)
+assert.equal(route(7,4,1,0)?.room,17)
 
 const game=await owner(readFileSync(new URL('../web/brightwick.wasm',import.meta.url)))
 const render=()=>game.frame([0,0,0,0,1.6,1.27,0,8],0,1)

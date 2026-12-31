@@ -373,10 +373,10 @@ test('estate positions survive a host restart and reject nonexistent rooms and b
   for(const [room,x,z] of [[18,0,0],[15,10.1,0],[16,0,-10.1],[17,0,3.7],[10,0,-1],[11,0,-2],[13,0,-1],[14,0,-1],[0,7,-8],[0,6,22],[0,12,25]]){
     await k.send({place:{room,x,z,yaw:0}},400)
   }
-  await h.send({place:{room:0,x:2.59,z:25.63,yaw:0}})
+  await h.send({place:{room:15,x:0,z:8,yaw:0}})
   await restart()
   assert.equal((await login('kevin')).first.place.room,14)
-  assert.equal((await login('helen')).first.place.z,25.63)
+  assert.equal((await login('helen')).first.place.z,8)
   const raw=JSON.parse(readFileSync(file))
   raw.save.layout=4
   raw.places[0]=raw.homes[0]={room:0,x:4,z:-7,yaw:0}

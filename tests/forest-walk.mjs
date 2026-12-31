@@ -64,7 +64,7 @@ assert.equal(hasVertex((x,y,z,m)=>m===15&&x>1&&x<3&&z<-7&&z>-8.9&&y>.1),false,
   'Keep fir boughs out of the sightline to the mine')
 game.arrange(0,[])
 
-for(const [x,z] of [[-13.7,9.95],[0,-5],[6,25.4]]){
+for(const [x,z] of [[-13.7,9.95],[0,-5]]){
   assert.equal(route(0,x,z,0),null)
   assert.match(activityAt(0,x,z),/^enter-/)
 }

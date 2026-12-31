@@ -8,6 +8,7 @@ for(const id of [0,1,2,3]) {
   game.select(id)
   game.reset()
   for(const room of [0,1,2,3]) {
+    if(room===3) for(const step of [0,15]) game.arrange(step,[])
     game.arrange(room,[],[1,2,1,2])
     const spot=game.position()
     const before=game.frame(idle,0,1).actors.slice()

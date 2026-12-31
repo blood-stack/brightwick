@@ -3,7 +3,7 @@ import {frameActivity,joint,modelAt} from './scene.js'
 export const enabled=true
 const duration=22000
 const beats=[
-  [3000,'Kevin runs the tap. Helen adds foam. In climb Filippe and Harry!'],
+  [3000,'Kevin runs the tap. Helen adds foam. Filippe and Harry climb in!'],
   [8000,'A sea of bubbles'],
   [10000,'Filippe gives Harry a bubble crown'],
   [13000,'Harry Pawter laughs!'],

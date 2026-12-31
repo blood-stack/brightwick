@@ -12,9 +12,10 @@ const saved=progress(storage,{paving})
 assert.equal(saved.layout,5)
 assert.ok(saved.save())
 const {tiles}=JSON.parse(storage.raw).paving
+// The market stall is gone, so paths once moved from under it stay put.
 for(const tile of old.filter(t=>Math.abs(t.x+10)<=2 && Math.abs(t.z-12)<=1)){
-  assert.ok(tiles.some(t=>t.color===tile.color && t.turn===3 && t.inlay==='ice'),'move the paving detail')
-  assert.ok(!tiles.some(t=>t.x===tile.x && t.z===tile.z))
+  assert.ok(tiles.some(t=>t.color===tile.color && t.turn===3 && t.inlay==='ice'),'keep the paving detail')
+  assert.ok(tiles.some(t=>t.x===tile.x && t.z===tile.z))
 }
 assert.deepEqual(progress(storage,{paving}).paving,saved.paving)
 assert.equal(new Set(tiles.map(t=>t.z+','+t.x)).size,tiles.length)
@@ -22,7 +23,7 @@ const bytes=readFileSync('web/brightwick.wasm')
 const game=await owner(bytes)
 const frame=g=>g.frame([0,0,0,0,16/9,2.55,0],0,1)
 const colors=[0x7c8792,0xca8040]
-assert.equal(game.allowed(0,-10,12),false)
+assert.equal(game.allowed(0,-10,12),true)
 const names=['arch','pavilion','well','swing','mill','lantern','parcels','trough','mushroom','mailbox','birdhouse','sleigh','fir']
 let largest=0, kind
 for(const [id,name] of names.entries()){

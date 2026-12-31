@@ -36,7 +36,7 @@ for(const [x,z] of [[-8,25],[8,18.8],[3,29],[6,22.4],[0,-9],[7,-8]])assert.ok(!v
 assert.equal(activityAt(13,0,0),'library')
 assert.equal(activityAt(1,0,1),'greenhouse')
 assert.equal(activityAt(3,0,1),'boutique')
-assert.equal(market.visit([],-10,13).kind,'market')
+assert.equal(market.visit([],-10,13),undefined)
 let save=JSON.stringify({version:1,layout:4,bag:{meal:9},place:{room:0,x:4,z:-8,yaw:0},
   trail:{room:9,variant:2,x:0,z:2,yaw:0},
   market:{pieces:[{kind:'lantern',x:11,z:-7,turn:0,color:123,custom:1}]},
