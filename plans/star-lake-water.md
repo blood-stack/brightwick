@@ -6,10 +6,23 @@ and drawing approach already proven by the pool.
 
 ## Status
 
-- [ ] `star-lake-sim`: lake simulation wrapper and its Node test.
+- [x] `star-lake-sim`: lake simulation wrapper and its Node test.
 - [ ] `star-lake-shader`: world-shader lake normals, crest and splash rings.
 - [ ] `star-lake-events`: per-frame lake data and cast/bite impacts.
 - [ ] `star-lake-release`: manual wave review, docs, version and deploy.
+
+## Branch decisions
+
+- Work stays on `feat/star-lake-water` at the user’s request. Defer version,
+  release review, merge, tag, deployment and announcement. Both main and
+  v3.3.0 reached d6c64b6 before this branch started.
+- Airlock writes a fixed 224 × 104 field in 896 × 416 simulation coordinates.
+  Convert world positions to that domain and resample for the 320 × 136 upload.
+  Schedule absolute impact timestamps directly, since subtracting them from
+  scene time gives an age instead of a simulation tick.
+- `scripts/prepare.mjs` hashes all of package.json. Register the lake test
+  through the existing renderer test to keep the pinned release valid without
+  editing deploy/ or rebuilding Wasm.
 
 ## Reference
 
@@ -344,7 +357,10 @@ unverified until their cards run.
 
 ## Evidence
 
-Fill while working.
+- Simulation milestone. The new test failed on the missing adapter, then passed
+  with the pinned Wasm. Splash changes velocity, so apply it before flow
+  to move the field on the intended tick. The near-shore alpha check guards
+  against treating the fixed output as a wider buffer.
 
 - Baseline: `node tests/renderer.mjs`, `node tests/pool-water.mjs`,
   `node tests/star-lake.mjs` all exit 0 (2026-12-31).
