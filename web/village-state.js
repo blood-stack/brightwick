@@ -54,7 +54,8 @@ export function progress(storage, modules) {
     const count = raw?.bag?.[item]
     if (Number.isSafeInteger(count) && count > 0) bag[item] = count
   }
-  const place=raw?.place
+  // The south lane closed after layout 5 shipped, so its saves still need a new spot.
+  const place=raw?.place?.room===0 && !estateSpace(0,raw.place.x,raw.place.z) ? migratePlace(raw.place) : raw?.place
   const trail=raw?.trail
   let stale=false
   let savedLight=Number.isFinite(raw?.daySeconds) && raw.daySeconds>=0 && raw.daySeconds<300 ? raw.daySeconds : 0

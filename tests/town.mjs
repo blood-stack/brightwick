@@ -56,6 +56,10 @@ for(const [x,z] of [[3,18.1],[3,25],[8,27]]){
   assert.deepEqual(data.place,migratePlace(p))
   assert.equal(data.actor,3)
   assert.equal(data.bag.fish,4)
+  // 3.6.0 saves already use layout 5 and could stand in the removed lane.
+  const current=progress({getItem:()=>saved.replace('"layout":4','"layout":5')},{})
+  assert.deepEqual(current.place,migratePlace(p))
+  assert.equal(current.bag.fish,4)
 }
 for(const [x,z] of obstacles)
   assert.ok(!estateSpace(15,x,z),JSON.stringify({x,z}))

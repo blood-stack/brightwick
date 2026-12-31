@@ -1,10 +1,10 @@
 namespace brightwickcore
 
-test "cottage landmarks face the plaza and both side paths below the eaves" {
-    let m = mesh()
-    courtyard(mut m,false,0)
-    for x in [-13.7f32,6.0] {
-        let z: f32 = if x < 0.0 { 6.45 } else { 22.4 }
+test "cottage landmarks face the square and both sides below the eaves" {
+    for x in [-13.7f32,0.0] {
+        let m = mesh()
+        if x < 0.0 { courtyard(mut m,false,0) } else { town(mut m,0) }
+        let z: f32 = if x < 0.0 { 6.45 } else { -6.0 }
         let tint: u32 = if x < 0.0 { 0x648bff } else { 0x8555cb }
         let front = false
         let left = false

@@ -33,10 +33,9 @@ test "estate solids block walkers and the eastern forest approach stays open" {
     assert !clear(math.Vec2.new(7.0, -7.0), 0.35)
     assert !clear(math.Vec2.new(3.5,-7.0),0.35)
     assert !clear(math.Vec2.new(-13.7,6.45),0.35)
-    assert !clear(math.Vec2.new(6.0,22.4),0.35)
     assert clear(math.Vec2.new(10.84,-7.0),0.35)
-    assert clear(math.Vec2.new(2.59,18.5),0.35)
-    assert !clear(math.Vec2.new(6.0,18.5),0.35)
+    assert clear(math.Vec2.new(17.0,1.0),0.35)
+    assert !clear(math.Vec2.new(2.59,18.5),0.35)
 }
 
 test "scene spawns form a group" {
