@@ -53,7 +53,7 @@ priv fn pile(i: u64) -> math.Vec2 {
 }
 
 pub fn count(group: i32) -> i32 {
-    let counts: [i32;8] = [1, BORDER_PINES+6, 48, 30, 20, 1, 13, 4]
+    let counts: [i32;8] = [1, BORDER_PINES+6, 47, 28, 20, 1, 12, 3]
     counts[group.to_u64()]
 }
 
@@ -63,23 +63,23 @@ priv fn scenery(x: f32, y: f32, z: f32, yaw: f32, scale: f32) -> [f32;16] {
     [c,0.0,-s,0.0, 0.0,scale,0.0,0.0, s,0.0,c,0.0, x,y,z,1.0]
 }
 
-pub fn placement(group: i32, i: i32) -> [f32;16] {
+pub fn placement(group: i32, index: i32) -> [f32;16] {
+    // Skip the east fence section centred on z = 1.5.
+    let i = if group == 2 && index >= 27 { index+1 } else { index }
     let n = i.to_f32()
     if group == 0 { return scenery(0.0,0.0,0.0,0.0,1.0) }
     if group == 7 {
         if i == 0 { return scenery(-12.15,4.94,5.65,0.0,1.0) }
-        if i == 3 { return scenery(7.55,4.94,21.6,0.0,1.0) }
         return scenery(if i == 1 { -3.41 } else { 3.41 },8.75,-9.74,0.0,1.0)
     }
     if group == 6 {
-        if i >= 5 {
-            let spot = WINTER[(i-5).to_u64()]
+        if i >= 4 {
+            let spot = WINTER[(i-4).to_u64()]
             return scenery(spot.x,0.0,spot.z,0.0,spot.y*2.55)
         }
         if i == 0 { return scenery(0.0,0.0,TREE_Z,0.0,3.4) }
         if i == 1 { return scenery(BENCH_X,0.0,BENCH_Z,0.0,2.0) }
         if i == 2 { return scenery(-13.7,0.0,6.45,0.0,5.5) }
-        if i == 4 { return scenery(6.0,0.0,22.4,0.0,5.5) }
         return scenery(0.0,0.0,-8.9,0.0,8.3)
     }
     if group == 5 {
@@ -102,7 +102,6 @@ pub fn placement(group: i32, i: i32) -> [f32;16] {
         let door = (i-24)/2
         let side: f32 = if i%2 == 0 { -1.0 } else { 1.0 }
         if door == 0 { return scenery(-13.7+1.62*side,0.0,8.47,0.0,0.78) }
-        if door == 2 { return scenery(6.0+1.62*side,0.0,24.42,0.0,0.78) }
         return scenery(side*5.95,0.0,-4.94,0.0,0.69)
     }
     let step = if group == 3 { 6.0 } else if group == 2 { 3.0 } else { 8.0*EDGE/BORDER_PINES.to_f32() }
@@ -110,12 +109,6 @@ pub fn placement(group: i32, i: i32) -> [f32;16] {
     let edge: f32 = if group == 2 { EDGE } else if group == 3 { EDGE+0.55 } else { EDGE+2.8+(i%3).to_f32()*0.6 }
     let size: f32 = if group == 2 { 1.0 } else { 0.85+(i%7).to_f32()*0.11 }
     if i%4 == 0 { return scenery(offset,0.0,-edge,0.0,size) }
-    if i%4 == 1 && -offset > 0.0 && -offset < 10.0 {
-        if group == 2 && -offset < 5.0 {
-            return scenery(if -offset < 3.0 { 1.4 } else { 4.6 },0.0,19.5,1.570796,1.0)
-        }
-        if group != 2 { return scenery(-offset+10.3,0.0,edge+2.6,3.141593,size) }
-    }
     if i%4 == 1 { return scenery(-offset,0.0,edge,3.141593,size) }
     if i%4 == 2 { return scenery(-edge,0.0,-offset,1.570796,size) }
     scenery(edge,0.0,offset,-1.570796,size)
@@ -161,7 +154,7 @@ struct Lane {
     rows: u64
 }
 
-const LANES: [Lane;12] = [
+const LANES: [Lane;10] = [
     Lane { x:0.0,z:-5.32,dx:0.0,dz:6.57,rows:10 },
     Lane { x:2.03,z:1.55,dx:2.19,dz:-4.23,rows:7 },
     Lane { x:4.22,z:-2.68,dx:6.62,dz:0.0,rows:11 },
@@ -170,14 +163,12 @@ const LANES: [Lane;12] = [
     Lane { x:-6.1,z:6.3,dx:-3.0,dz:1.23,rows:5 },
     Lane { x:-9.1,z:7.53,dx:-1.87,dz:2.42,rows:6 },
     Lane { x:-10.97,z:9.95,dx:-2.73,dz:0.0,rows:3 },
-    Lane { x:1.44,z:4.97,dx:1.15,dz:2.61,rows:5 },
-    Lane { x:2.59,z:7.58,dx:0.0,dz:18.05,rows:26 },
-    Lane { x:2.59,z:25.63,dx:3.52,dz:0.0,rows:5 },
-    Lane { x:2.59,z:25.63,dx:0.0,dz:2.47,rows:4 }
+    Lane { x:10.84,z:-2.68,dx:2.66,dz:3.68,rows:7 },
+    Lane { x:13.5,z:1.0,dx:4.5,dz:0.0,rows:7 }
 ]
 
 priv fn garden_lanes(mut m: Mesh) {
-    for i in 0..12 {
+    for i in 0..LANES.len() {
         let lane = LANES[i]
         let length = std.f32.sqrt(lane.dx*lane.dx+lane.dz*lane.dz)
         let yaw = std.f32.atan2(lane.dx,lane.dz)
@@ -197,6 +188,7 @@ priv fn garden_lanes(mut m: Mesh) {
     let first = m.vertices.len()
     angled_mark(mut m,2.62,0.05,1.0,-0.39,BRASS)
     for x in [4.61f32,6.84,9.07] { angled_mark(mut m,x,-2.68,1.0,-1.570796,BRASS) }
+    for x in [14.5f32,16.5] { angled_mark(mut m,x,1.0,1.0,-1.570796,BRASS) }
     for z in [-3.62f32,-5.18,-6.74] { trail_mark(mut m,10.84,z,1.0) }
     for i in first..m.vertices.len() { m.vertices[i].y += 0.011 }
     trail_post(mut m,9.54,-4.08,1.0)
@@ -210,11 +202,6 @@ pub fn courtyard(mut m: Mesh, parked: bool, stars: i32) {
     end_object(mut m)
     estate_front(mut m)
     end_object(mut m)
-    let tailor = m.vertices.len()
-    cottage(mut m,7.0,-7.0,0xe6af8d,0x784957)
-    boutique_front(mut m,7.0,-7.0)
-    place_foliage(mut m,tailor,-1.0,29.4,1.0)
-    end_object(mut m)
     holiday_tree(mut m)
     if stars > 0 { award_stars(mut m,stars) }
     end_object(mut m)
@@ -226,8 +213,6 @@ pub fn courtyard(mut m: Mesh, parked: bool, stars: i32) {
     end_object(mut m)
     garden_lanes(mut m)
     plaza(mut m)
-    end_object(mut m)
-    yard_mesh(mut m,8,-10.0,12.0,0,0xb13557)
     end_object(mut m)
     for side in [-1.0f32,1.0] {
         rotunda(mut m,side)
@@ -530,19 +515,23 @@ priv fn plaza(mut m: Mesh) {
         }
     }
     end_object(mut m)
-    for x in [BENCH_X-1.22,BENCH_X+1.22] {
-        for z in [BENCH_Z-0.3,BENCH_Z+0.3] { board(mut m,x,0.24,z,0.16,0.48,0.17,0x704133) }
-        board(mut m,x,0.9,BENCH_Z-0.42,0.14,0.91,0.12,0x704133)
+    snow_bench(mut m,BENCH_X,BENCH_Z)
+}
+
+fn snow_bench(mut m: Mesh, cx: f32, cz: f32) {
+    for x in [cx-1.22,cx+1.22] {
+        for z in [cz-0.3,cz+0.3] { board(mut m,x,0.24,z,0.16,0.48,0.17,0x704133) }
+        board(mut m,x,0.9,cz-0.42,0.14,0.91,0.12,0x704133)
     }
     for i in 0..3 {
-        board(mut m,BENCH_X,0.5,BENCH_Z-0.27+i.to_f32()*0.28,3.12,0.12,0.25,0xb67143)
+        board(mut m,cx,0.5,cz-0.27+i.to_f32()*0.28,3.12,0.12,0.25,0xb67143)
     }
     for y in [0.86f32,1.2] {
-        board(mut m,BENCH_X,y,BENCH_Z-0.3,3.14,0.27,0.11,0xbd7948)
-        for x in [BENCH_X-1.22,BENCH_X+1.22] {
-            part(mut m,5,x,y,BENCH_Z-0.235,0.075,0.075,0.04,0.0,0.0,0.0,0x563c34,0)
+        board(mut m,cx,y,cz-0.3,3.14,0.27,0.11,0xbd7948)
+        for x in [cx-1.22,cx+1.22] {
+            part(mut m,5,x,y,cz-0.235,0.075,0.075,0.04,0.0,0.0,0.0,0x563c34,0)
         }
     }
-    drift(mut m,BENCH_X,0.56,BENCH_Z,3.18,0.21,0.87)
-    drift(mut m,BENCH_X,1.34,BENCH_Z-0.3,3.2,0.13,0.22)
+    drift(mut m,cx,0.56,cz,3.18,0.21,0.87)
+    drift(mut m,cx,1.34,cz-0.3,3.2,0.13,0.22)
 }

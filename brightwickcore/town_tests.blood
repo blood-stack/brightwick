@@ -1,0 +1,17 @@
+namespace brightwickcore
+
+test "town gate replaces the southern courtyard opening" {
+    let south: i32 = 0
+    for i in 0i32..count(2) {
+        let t = placement(2,i)
+        assert t[12] != EDGE || t[14] != 1.5
+        if t[14] == EDGE { south += 1 }
+    }
+    assert south == 12
+    assert !exposed_snow(math.Vec2.new(17.0,1.0))
+    assert exposed_snow(math.Vec2.new(2.59,15.0))
+    assert stop(1).distance(math.Vec2.new(17.0,1.0)) < 1.25
+    assert count(7) == 3
+    assert count(6) == 12
+    assert count(3) == 28
+}

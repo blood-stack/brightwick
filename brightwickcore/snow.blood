@@ -57,7 +57,7 @@ fn pushed_snow(g: Game, id: i32, p: math.Vec2) -> math.Vec2 {
 
 fn exposed_snow(p: math.Vec2) -> bool {
     if p.distance_sq(math.Vec2.new(0.45,3.0)) < 7.2 { return false }
-    for i in 0..12 {
+    for i in 0..LANES.len() {
         let lane = LANES[i]
         let dx = p.x-lane.x
         let dz = p.y-lane.z
