@@ -2,6 +2,10 @@
 
 [Play Brightwick](https://bloodstack.dev/brightwick/) · [Tour Wisteria House](README.md#wisteria-house)
 
+## v3.4.0
+
+- **Family feast.** Choose Share a feast at the dining table. Everyone takes a slice of vegan roast. Filippe spoons mashed potatoes onto Harry’s plate, and Harry returns the favor with vegetables.
+
 ## v3.3.0
 
 - **Family portraits.** Kevin has new frames and an open jacket, Helen has caramel curls, Harry Pawter has a wider cream muzzle and Filippe wears a floppy bucket hat. All four keep their outfits and animations.

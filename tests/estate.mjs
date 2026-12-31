@@ -86,4 +86,50 @@ assert.equal(stock.pieces.length,0)
 assert.equal(stock.boxed[0].color,123)
 assert.equal(root.querySelector('#stock-apply').textContent,'Unpack')
 editor.dispose()
-console.log('Estate gates, room graph, checkpoint validation, layout 4 migration and unpacking passed')
+
+// The feast uses the existing four plates, even when a different walker leads.
+assert.equal(activityAt(10,0,1.3),'feast')
+assert.equal(activityAt(10,-2.2,-.85),'feast')
+assert.equal(activityAt(10,4.3,1),null)
+assert.equal(activityAt(11,0,1.3),null)
+const {owner}=await import('../web/runtime.js')
+const {readFileSync}=await import('node:fs')
+const game=await owner(readFileSync(new URL('../web/brightwick.wasm',import.meta.url)))
+const {open}=await import('../web/feast.js')
+for(const actor of [0,1,2,3]){
+  game.select(actor)
+  game.arrange(2,[])
+  game.arrange(10,[])
+  const base=game.frame([0,0,0,0,1.6,1.27,0,8],0,1)
+  const before=base.instances.slice()
+  for(const reducedMotion of [false,true]){
+    const root={firstElementChild:{}}
+    let closed=false
+    const session=open({root,actor,reducedMotion,model:game.model,close(){closed=true}})
+    function sample(ms){
+      session.frame(100+ms)
+      const frame={...base,viewport:{width:293,height:293}}
+      session.view(frame,390,844)
+      const m=frame.camera
+      assert.ok(Math.abs(Math.hypot(m[0],m[8])-Math.hypot(m[1],m[5],m[9]))<1e-6,'Square canvas keeps equal scale')
+      assert.ok(frame.instances.every(Number.isFinite))
+      assert.ok(frame.parts.every(p=>p.mesh.indices.length && p.matrix.every(Number.isFinite)))
+      assert.deepEqual(base.instances,before)
+      return frame
+    }
+    assert.equal(sample(0).parts.length,0)
+    for(const [time,count] of [[3100,2],[4800,4],[6700,6],[8600,8]]){
+      const frame=sample(time)
+      assert.equal(frame.parts.filter(p=>p.matrix[13]<1.09).length,count)
+    }
+    const dinner=sample(9200)
+    assert.ok(dinner.smiling)
+    assert.equal(dinner.parts.length,16)
+    // Keep the tall rear wall behind the camera subject at the last bite.
+    assert.ok(sample(13900).camera[10]<=1e-6)
+    assert.equal(closed,false)
+    session.frame(14100)
+    assert.ok(closed)
+  }
+}
+console.log('Estate gates, rooms, migration, unpacking and family feast passed')

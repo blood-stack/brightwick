@@ -1,5 +1,5 @@
 import {sit} from './bench.js'
-import {frameActivity} from './scene.js'
+import {frameActivity,joint} from './scene.js'
 
 // Orthographic tilt, heading, focus and minimum span in metres. In Snow,
 // the ladder and atlas project between the open door jambs. Above keeps
@@ -27,18 +27,6 @@ const places=[
   [-1.624,1.116,1.274],
   [1.354,-.99,0]
 ]
-
-// Write a rigid joint about a model pivot, placing that pivot at a world
-// point. Matrix columns are Ry(heading) Rz(roll) Rx(pitch), as in sit().
-function joint(m,k,px,py,pz,x,y,z,pitch,roll,yaw){
-  const a=Math.cos(roll),b=Math.sin(roll),c=Math.cos(yaw),s=Math.sin(yaw)
-  const d=Math.cos(pitch),e=Math.sin(pitch)
-  m.set([c*a,b,-s*a,0, s*e-c*b*d,a*d,c*e+s*b*d,0,
-    s*d+c*b*e,-a*e,c*d-s*b*e,0, 0,0,0,1],k)
-  m[k+12]=x-m[k]*px-m[k+4]*py-m[k+8]*pz
-  m[k+13]=y-m[k+1]*px-m[k+5]*py-m[k+9]*pz
-  m[k+14]=z-m[k+2]*px-m[k+6]*py-m[k+10]*pz
-}
 
 function reader(frame,k,x,z,breath){
   // Keep the bench hips and feet stationary. Both hands stay under

@@ -17,6 +17,7 @@ import {framing} from './framing.js'
 import * as photo from './photo.js'
 import * as emotes from './emotes.js'
 import {respond} from './emote-friends.js'
+import * as feast from './feast.js'
 import * as library from './library.js'
 import * as cooking from './cooking.js'
 import * as fishing from './fishing.js'
@@ -30,9 +31,9 @@ import * as boutique from './boutique.js'
 import * as characters from './characters.js'
 
 export const modules = {...features,camping,campJournal,market,playground,story,greenhouse,cooking,fishing,decorating,paving,characters,boutique,achievements}
-const activityPanels = {story:party,photo,emotes,library,inventory}
+const activityPanels = {story:party,photo,emotes,library,feast,inventory}
 const titles = {
-  debug:'Developer tools',
+  debug:'Developer tools',feast:'Family feast',
   inventory:'Inventory',library:'Family library',swim:'Harry’s first swim',bedtime:'Family bedtime',lake:'Star Lake',mine:'Lantern Mine',
   camping:'Family campout',market:'Snow Market',playground:'Winter play',story:'The Snow Ball',photo:'Camera',emotes:'Dance',achievements:'Village stars',boutique:'Snowdrop Tailors',greenhouse:'Winter blooms',cooking:'Hearth kitchen',fishing:'Lily pond',
   decorating:'Furnish',paving:'Lay a path',characters:'Choose a family member'
@@ -40,7 +41,7 @@ const titles = {
 const verbs = {
   party:'Start Snow Ball','enter-boutique':'Enter clothing shop',boutique:'Try on outfits',
   'enter-greenhouse':'Enter greenhouse','enter-house':'Entrance hall',
-  library:'Read together',greenhouse:'Tend flowers', cooking:'Cook a meal', fishing:'Go fishing',exit:'Go outside'
+  feast:'Share a feast',library:'Read together',greenhouse:'Tend flowers', cooking:'Cook a meal', fishing:'Go fishing',exit:'Go outside'
 }
 
 export function village(names, pause, portrait, shutter, network) {
@@ -306,7 +307,7 @@ export function village(names, pause, portrait, shutter, network) {
     toast.hidden=true
     const adventure=features[id]?finale:null
     dialog.dataset.feature=adventure?.action==='fish'?'fishing':id
-    dialog.classList.toggle('in-world',!!adventure||['greenhouse','boutique','cooking','library','emotes','fishing','photo','story','playground','camping'].includes(id))
+    dialog.classList.toggle('in-world',!!adventure||['greenhouse','boutique','cooking','library','feast','emotes','fishing','photo','story','playground','camping'].includes(id))
     dialog.classList.toggle('editor',id==='paving'||id==='decorating'||id==='market')
     finishCue(false)
     heading.textContent=id==='paving' && !data.story.done.includes('kevin')?'Tap the snow':titles[id]

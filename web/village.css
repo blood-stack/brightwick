@@ -133,3 +133,4 @@ body:is([data-room="backyard"],[data-room="bedroom"],[data-room="lake"],[data-ro
 #activity .library-views [aria-pressed=true]{
   color:#fff9ea;background:#236451;border-color:#ffe59a;box-shadow:0 3px #133d35
 }
+body:has(#activity[open][data-feature="feast"]){background:#301920 radial-gradient(#80472f,#301920) fixed}

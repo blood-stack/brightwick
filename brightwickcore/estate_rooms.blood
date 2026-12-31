@@ -87,11 +87,11 @@ priv fn tea_room(mut m: Mesh) {
     for side in [-1.0f32,1.0] {
         part(mut m,5,0.18+side*0.19,1.282,0.095,0.22,0.215,0.155,0.0,0.0,-side*0.32,0xf4b359,0)
     }
-    part(mut m,4,0.0,1.26,-0.85,0.41,0.46,0.41,0.0,0.0,0.0,MOSS,0)
-    for i in 0..5 {
-        let a = i.to_f32()*1.25664
-        part(mut m,5,0.167*std.f32.sin(a),1.55,-0.85+0.167*std.f32.cos(a),0.33,0.31,0.33,0.0,a,0.0,if i%2 == 0 { 0xff829b } else { BUTTER },0)
+    // Cushions bring the boys up to the table on the two far chairs.
+    for side in [-1.0f32,1.0] {
+        part(mut m,0,side*1.096,0.717,-1.946,0.62,0.285,0.46,0.0,side*0.785398,0.0,BERRY,0)
     }
+    feast(mut m)
 }
 
 priv fn rose_parlour(mut m: Mesh) {

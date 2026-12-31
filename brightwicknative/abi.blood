@@ -35,6 +35,10 @@ priv fn ptr<T>(base: u32, offset: u32) -> std.ffi.MutPtr<T> needs { std.Unsafe }
         brightwickcore.kitchen_prop(mut m,kind)
     } else if family == 1 && kind >= 9 && kind < 15 {
         brightwickcore.supper(mut m,kind-9)
+    } else if family == 1 && kind >= 15 && kind < 18 {
+        brightwickcore.portion(mut m,kind-15)
+    } else if family == 1 && kind == 18 {
+        brightwickcore.serving_spoon(mut m)
     } else if family == 2 && kind >= 0 && kind < 6 {
         brightwickcore.catch_model(mut m,kind)
     } else if family == 3 && kind >= 0 && kind < 5 {

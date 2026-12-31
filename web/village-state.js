@@ -119,6 +119,7 @@ export function activityAt(room, x, z, toy=room?null:nearby(x,z)) {
     if (room === 1 && Math.abs(x) <= 3.5 && z < 1.7) return 'greenhouse'
     if (room === 3 && z < 1.9) return 'boutique'
     if (room === 2 && Math.hypot(x+3,z+3) <= 2) return 'cooking'
+    if (room === 10 && Math.hypot(x,z+.85) <= 2.75) return 'feast'
     if ((room === 2 || room === 13) && Math.hypot(x,z) <= 1.6) return 'library'
     return null
   }
