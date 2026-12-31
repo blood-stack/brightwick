@@ -2,6 +2,10 @@
 
 [Play Brightwick](https://bloodstack.dev/brightwick/) · [Tour Wisteria House](README.md#wisteria-house)
 
+## v3.0.1
+
+- **Pass back** gets a tip in What’s New. When Harry Pawter and Filippe play basketball during daylight, walk close and choose **Pass back** to join them. Turn the camera mid-throw to see the red swoosh and ELITE lettering on their black Nike basketball.
+
 ## v3.0.0
 
 - **Wisteria House** replaces the three cottages. Walk through the flower-covered gates and explore seven rooms across three floors. Visit the dining and drawing rooms, read in the west wing, tuck everyone in upstairs or climb to the observatory.
