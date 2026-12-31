@@ -2,6 +2,11 @@
 
 [Play Brightwick](https://bloodstack.dev/brightwick/) · [Tour Wisteria House](README.md#wisteria-house)
 
+## v3.1.0
+
+- **View width crops, never squeezes**: drag Settings → Graphics → View width below 100% and the room keeps its size while the sides crop away. Rooms, props and the family stay at the same scale, indoors and outdoors. Open the game in a fresh tab after updating so the new view code loads.
+- **Square still fits**: checking Square frames the whole room exactly as before.
+
 ## v3.0.4
 
 - **Cropped view width**: move Settings → Graphics → View width below 100% and the room keeps its size while the sides crop away. Rooms, props and the family stay at the same scale instead of squeezing together; Square still frames the whole room.
