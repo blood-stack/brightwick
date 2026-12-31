@@ -61,10 +61,12 @@ full-window crop behavior.
 
 ## Verification
 
-- New Node test `tests/activity-view.mjs`: bench-style and dance close-ups keep
-  equal pixel axes at 1280 × 720, 640 × 720, 720 × 720, 390 × 844, 390 × 390
-  and 568 × 320; a window-sized projection into a 640 px canvas is asserted to
-  squeeze, so the regression cannot pass silently.
+- New Node coverage inside `tests/runtime.mjs`: bench-style and dance close-ups
+  keep equal pixel axes at 1280 × 720, 640 × 720, 720 × 720, 390 × 844,
+  390 × 390 and 568 × 320; a window-sized projection into a 640 px canvas is
+  asserted to squeeze, so the regression cannot pass silently. The checks live
+  in an existing suite because `package.json` is part of the Wasm release
+  fingerprint and must not change between builds.
 - New Chrome test `scripts/activity-view-chrome.cjs` run against the preview:
   bench and dance both pass every 100/75/50% width × Square on/off × three
   viewport combination (24 checks each). Before the fix the same measurement

@@ -247,3 +247,27 @@ assert.equal(withPinch.frame(16),1.27/1.6)
 withPinch.pinch(1/1.6)
 assert.ok(Math.abs(withPinch.frame(16)-1.27)<1e-6)
 console.log('Full orbit, indoor and outdoor view reset and reversible pinch passed')
+
+// Activity close-ups receive the live canvas, not the window. A window-sized
+// projection squeezes a narrower or square canvas, which was the bench and
+// dance View width defect.
+const {frameActivity}=await import('../web/scene.js')
+const {focus}=await import('../web/emotes.js')
+const uniform=(m,w,h)=>{
+  const x=Math.hypot(m[0],m[4],m[8]),y=Math.hypot(m[1],m[5],m[9])
+  return Math.abs(w*x-h*y)<1e-4*Math.max(w*x,h*y)
+}
+for(const [w,h] of [[1280,720],[640,720],[720,720],[390,844],[390,390],[568,320]]){
+  const bench=new Float32Array(16)
+  frameActivity(bench,w,h,[0,1,0],[4.05,2.95],{tilt:.32,yaw:-.24,top:28,bottom:46})
+  assert.ok(uniform(bench,w,h),'bench close-up must keep proportions at '+[w,h])
+  const dance=new Float32Array(16)
+  focus({camera:dance,actors:new Float32Array([0,0,0,0,2,2,0,0,3,3,0,0,4,4,0,0]),player:0,room:0},w,h,3000)
+  assert.ok(uniform(dance,w,h),'dance close-up must keep proportions at '+[w,h])
+}
+{
+  const squeezed=new Float32Array(16)
+  frameActivity(squeezed,1280,720,[0,1,0],[4.05,2.95],{tilt:.32,yaw:-.24,top:28,bottom:46})
+  assert.equal(uniform(squeezed,640,720),false,'window framing squeezes a 640 px canvas')
+}
+console.log('Activity close-ups and dance framing keep pixel proportions on the canvas')
