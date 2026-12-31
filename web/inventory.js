@@ -1,3 +1,4 @@
+import {shells} from './beach.js'
 import {recipes} from './camping.js'
 
 // Each layer uses the same sixteen-pixel canvas.
@@ -21,10 +22,17 @@ const art={
   Wood:[['#9a542e','M2 9h2V7h2V5h2V3h5v2h2v5h-2v2h-2v2H2Z'],['#ffcb7d','M2 8h6v6H2Z'],['#b46533','M4 10h2v2H4Z']]
 }
 
+const colors=['#f66869','#9272da','#28b6ac','#f18b33','#e5589e']
+shells.forEach((name,i)=>{
+  art[name]=[[colors[i],'M2 9V5h2V3h2V2h4v1h2v2h2v4h-2v2h-2v3H6v-3H4V9Z'],
+    ['#fff4cf','M4 5h2v4H4ZM7 3h2v7H7ZM10 5h2v4h-2Z']]
+})
+
 export function open({root,village,close}) {
   const {bag,mine,camping:{trip}}=village
   const [Copper,Silver,Crystal]=mine.totals
   const counts={Flower:bag.flower,Vegetable:bag.vegetable,Fish:bag.fish,Meal:bag.meal,Copper,Silver,Crystal}
+  shells.forEach((name,i)=>{counts[name]=village.beach?.shells[i]??0})
   if(trip){
     const spent=recipes.find(r=>r.id===trip.dish)?.ingredients??[]
     if(trip.dish!=='skewers') counts[trip.protein==='tofu'?'Tofu':'Sausage']=1
