@@ -20,4 +20,6 @@ Risk: the reading desk swaps `TIMBER` for a darker board colour and offsets the 
 - [x] `blood check` ok, `blood test --release` 160/160, `npm test` exit 0, `whats-new` and `preview` tests pass, `prepare.mjs --vercel --dry-run` verified the module.
 - [x] The refreshed Wasm is byte-identical in `web/` and `deploy/` (`515b874d…`), and both were built from a tree that excluded the stashed camera work.
 - [x] Chrome smoke check on the local preview: `Brightwick 3.0.3 · Wisteria House` title, no build error, the village renders with the family, game ready with no console failure. Room-by-room framing at noon and dusk remains the open manual check below.
-- [ ] Pushed main and tag v3.0.3, then `node scripts/verify-live.mjs v3.0.3` against both public routes.
+- [x] Pushed main `9ea75ee` and tag v3.0.3. `node scripts/verify-live.mjs v3.0.3` matched 99 files at https://brightwick-hp.vercel.app/ and https://bloodstack.dev/brightwick/.
+- [x] Blink audit on the live card served the 1280 × 640 PNG at 550,155 bytes with title, site, description, canonical and card variant read from the page tags.
+- [x] A separate process kept rewriting the stashed camera-crop files during and after the release. They stayed unstaged and out of the tag; the stash is kept for the owner of that work.
