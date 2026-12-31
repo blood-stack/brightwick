@@ -154,7 +154,7 @@ export function village(names, pause, portrait, shutter, network) {
   function arrange() {
     const id=['paving','greenhouse','decorating'][room]
     const reading=(room===2||room===13) && dialog.open && dialog.dataset.feature==='library'
-    const next=id && !reading ? modules[id].scenery(data[id]) : []
+    const next=id && !reading ? modules[id].scenery(data[id],dialog.open && dialog.dataset.feature==='greenhouse') : []
     if(!room)next.unshift(...market.scenery(data.market,prop?.replace))
     const wear=fitting??data.boutique.wear
     const awards=room?0:achievements.mask(data)
@@ -232,7 +232,7 @@ export function village(names, pause, portrait, shutter, network) {
       if(action==='party') action=null
       document.body.append(unsaved)
       dialog.close()
-      if(['fishing','library'].includes(dialog.dataset.feature)) arrange()
+      if(['fishing','library','greenhouse'].includes(dialog.dataset.feature)) arrange()
     }
     portraits=false
     announce()
@@ -313,7 +313,7 @@ export function village(names, pause, portrait, shutter, network) {
     if(dialog.classList.contains('editor')) previewOf=placement(game.model)
     if(id!=='photo') dialog.append(unsaved)
     dialog.showModal()
-    if(id==='fishing'||id==='library') arrange()
+    if(['fishing','library','greenhouse'].includes(id)) arrange()
     const actor=data.actor
     function groupPhoto(view,stage=adventure?8:10,finalePhoto=false){
       close()

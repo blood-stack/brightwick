@@ -1,3 +1,4 @@
+import {cropArt} from './crop-art.js'
 import {frameActivity,anchor,modelAt} from './scene.js'
 
 const VERSION = 1
@@ -19,8 +20,14 @@ export const SEEDS = {
   rose: {name:'Rose', color:0xec5573},
   turnip: {name:'Turnip', color:0xff942e},
   aurora: {name:'Aurora', color:0xb979f4},
+  strawberry: {name:'Strawberry', color:0xed4760},
+  pineapple: {name:'Pineapple', color:0xffb322},
+  tomato: {name:'Tomato', color:0xf25334},
+  melon: {name:'Melon', color:0xffdc55},
 }
 const flowers = ['frostbell','rose','aurora']
+const isFlower = seed => flowers.includes(seed ?? 'frostbell')
+const hasCropArt = seed => seed !== 'turnip' && !isFlower(seed)
 const crossed = state => state.picked.includes('frostbell') && state.picked.includes('rose')
 
 function fresh() {
@@ -104,16 +111,16 @@ export function advance(state, elapsedMs) {
 function turnipBonus(state, index) {
   const pot = state.pots[index]
   if (index % 3 !== 1 || pot?.seed !== 'turnip' || pot.stage !== 'ready' || !state.picked.includes('aurora')) return false
-  return [index-1,index+1].every(i => state.pots[i]?.stage === 'ready' && state.pots[i].seed !== 'turnip')
+  return [index-1,index+1].every(i => state.pots[i]?.stage === 'ready' && isFlower(state.pots[i].seed))
 }
 
 // Pair from the current pots so harvesting either side retires the bonus immediately.
 function flowerPartner(state,index) {
   const pot = state.pots[index]
-  if (pot?.stage !== 'ready' || pot.seed === 'turnip') return -1
+  if (pot?.stage !== 'ready' || !isFlower(pot.seed)) return -1
   const [x,z] = CENTRES[index]
   return state.pots.findIndex((other,i) => {
-    if (other?.stage !== 'ready' || other.seed === 'turnip') return false
+    if (other?.stage !== 'ready' || !isFlower(other.seed)) return false
     if ((pot.seed === 'aurora') === (other.seed === 'aurora')) return false
     const [nx,nz] = CENTRES[i]
     return Math.abs(x-nx) + Math.abs(z-nz) === 2
@@ -125,7 +132,7 @@ export function harvest(state, index, bag) {
   if (!pot || pot.stage !== 'ready') return false
   const seed = pot.seed ?? 'frostbell'
   const yieldCount = turnipBonus(state,index) || flowerPartner(state,index) >= 0 ? 2 : 1
-  const item = seed === 'turnip' ? 'vegetable' : 'flower'
+  const item = isFlower(seed) ? 'flower' : 'vegetable'
   if (item === 'flower' && !state.picked.includes(seed)) state.picked.push(seed)
   state.pots[index] = null
   if (bag && typeof bag === 'object') {
@@ -135,20 +142,21 @@ export function harvest(state, index, bag) {
   return true
 }
 
-export function scenery(state) {
+export function scenery(state, shelfOpen = false) {
   const props = []
   for (let i = 0; i < POTS; i++) {
     const pot = state?.pots?.[i]
-    if (!pot) continue
+    if (!pot || (shelfOpen && pot.stage !== 'dry' && hasCropArt(pot.seed))) continue
     const base = potAt(i)
     props.push(pot.stage === 'ready'
-      ? {...base, kind: pot.seed === 'turnip' ? 'vegetable' : 'bloom', color: colour(pot.color, PALETTE[i % PALETTE.length])}
+      ? {...base, kind: isFlower(pot.seed) ? 'bloom' : 'vegetable', color: colour(pot.color, PALETTE[i % PALETTE.length])}
       : pot.stage === 'grow' ? {...base, color: pot.color} : base)
   }
   return props
 }
 
 function botanical(seed) {
+  if (hasCropArt(seed)) return cropArt(seed,'ready','tray-'+seed)
   const color = '#' + SEEDS[seed].color.toString(16)
   const petals = seed === 'aurora' ? 8 : seed === 'rose' ? 5 : 6
   const radius = seed === 'aurora' ? 3 : seed === 'rose' ? 6 : 5
@@ -176,7 +184,7 @@ function label(state, index) {
   const timer = stage === 'grow'
     ? `, ${amount(secondsLeft(state.pots[index]), 'second')} left` : ''
   const pot = state.pots[index]
-  const words = stage === 'ready' && pot.seed === 'turnip' ? 'ripe' : WORDS[stage].toLowerCase()
+  const words = stage === 'ready' && !isFlower(pot.seed) ? 'ripe' : WORDS[stage].toLowerCase()
   const action = flowerPartner(state,index) >= 0 ? 'Harvest 2 flowers with Aurora'
     : turnipBonus(state,index) ? 'Harvest 2 turnips' : ACTION[stage]
   return `${NAMES[index]} pot, ${pot ? crop(pot) + ', ' : ''}${words}${timer}. ${action}`
@@ -271,7 +279,7 @@ export function open(ctx) {
   }
 
   function updateBag() {
-    bagCount.textContent = `${amount(bag.flower ?? 0, 'flower')} · ${amount(bag.vegetable ?? 0, 'vegetable')}`
+    bagCount.textContent = `${amount(bag.flower ?? 0, 'flower')} · ${bag.vegetable ?? 0} produce`
     for (const button of tray.children) {
       const seed = button.dataset.seed
       button.disabled = seed === 'aurora' && !crossed(state)
@@ -297,7 +305,9 @@ export function open(ctx) {
     const drop='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#3b9ace" d="M12 1C10 5 4 11 4 15a8 8 0 0 0 16 0C20 11 14 5 12 1Z"/><path fill="none" stroke="#dbf8ff" stroke-width="2" stroke-linecap="round" d="M8 14q-1 3 2 4"/></svg>'
     const action = stage === 'grow' ? secondsLeft(pot)+'s' : stage === 'dry' ? drop
       : stage === 'empty' ? '+' : paired || turnipBonus(state,index) ? '×2' : '✓'
-    button.innerHTML = `<i aria-hidden="true">${action}</i>`
+    const plantArt = (stage === 'grow' || stage === 'ready') && hasCropArt(pot.seed)
+      ? cropArt(pot.seed,stage,'pot-'+index) : ''
+    button.innerHTML = plantArt + `<i aria-hidden="true">${action}</i>`
     if (index === hovered) button.dataset.hover = 'true'
   }
 
@@ -454,7 +464,7 @@ export function open(ctx) {
     }
     const compact=height<500 && width>height
     const px=frameActivity(camera,width,height,[0,.72,-1],[6.65,4.75],
-      compact ? {left:36,right:106,top:10,bottom:10} : {top:40,bottom:116})
+      compact ? {left:62,right:190,top:16,bottom:32} : {top:58,bottom:width<680?172:116})
     if(lastWidth===width && lastHeight===height) return
     lastWidth=width
     lastHeight=height

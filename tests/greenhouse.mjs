@@ -1,3 +1,5 @@
+import './crop-art.mjs'
+import {cropArt} from '../web/crop-art.js'
 import assert from 'node:assert/strict'
 import {
   GROW_MS, restore, open, scenery, plant, water, harvest, grow
@@ -297,7 +299,7 @@ assert.equal(plant(winter,0,'aurora'),false)
 assert.ok(harvest(winter,1,produce))
 assert.deepEqual(produce,{flower:2,vegetable:1})
 const unlocked = harness(restore(winter))
-assert.equal(unlocked.seeds.length,4)
+assert.equal(unlocked.seeds.length,8)
 unlocked.seeds[3].fire('click')
 unlocked.buttons[0].fire('click')
 assert.equal(unlocked.ctx.state.pots[0].seed,'aurora')
@@ -312,8 +314,44 @@ assert.equal(restore({pots:[{stage:'ready',seed:'invalid'}]}).pots[0],null)
 const one = harness(restore({pots:[{stage:'ready',seed:'turnip'},{stage:'ready',seed:'rose'},{stage:'grow',remaining:1000}]}))
 one.buttons[0].fire('click')
 one.buttons[1].fire('click')
-assert.match(one.root.textContent,/1 flower · 1 vegetable(?!s)/)
+assert.match(one.root.textContent,/1 flower · 1 produce/)
 assert.match(one.buttons[2].getAttribute('aria-label'),/1 second left/)
+
+for (const [actor,seed] of ['strawberry','pineapple','tomato','melon'].entries()) {
+  const h = harness(fresh(),actor)
+  const packet = h.seeds.find(button => button.dataset.seed === seed)
+  assert.equal(packet.disabled,false)
+  assert.match(packet.innerHTML,/<svg/)
+  packet.fire('click')
+  h.buttons[0].fire('click')
+  assert.equal(h.ctx.state.pots[0].seed,seed)
+  h.buttons[0].fire('click')
+  assert.ok(h.buttons[0].innerHTML.startsWith(cropArt(seed,'grow','pot-0')))
+  grow(h.ctx.state,GROW_MS-1)
+  const saved = restore(JSON.parse(JSON.stringify(h.ctx.state)))
+  assert.deepEqual(saved,h.ctx.state)
+  assert.deepEqual(scenery(saved,true),[])
+  assert.equal(scenery(saved)[0].kind,'sprout')
+  assert.deepEqual(grow(saved,1),[0])
+  assert.deepEqual(scenery(saved,true),[])
+  assert.equal(scenery(saved)[0].kind,'vegetable')
+  const ripe = harness(restore(saved),actor)
+  assert.match(ripe.buttons[0].title,/ripe/)
+  assert.ok(ripe.buttons[0].innerHTML.startsWith(cropArt(seed,'ready','pot-0')))
+  ripe.buttons[0].fire('click')
+  assert.deepEqual(ripe.bag,{flower:0,vegetable:1})
+  assert.deepEqual(ripe.ctx.state.picked,[])
+  assert.doesNotMatch(ripe.buttons[0].innerHTML,/<svg/)
+
+  const mixed = restore({picked:['frostbell','rose','aurora'],
+    pots:[seed,'turnip','rose','aurora'].map(seed => ({seed,stage:'ready'}))})
+  const stock = {}
+  for (const button of harness(mixed).buttons) assert.doesNotMatch(button.title,/Harvest 2/)
+  harvest(mixed,1,stock)
+  harvest(mixed,0,stock)
+  harvest(mixed,3,stock)
+  assert.deepEqual(stock,{vegetable:2,flower:1})
+}
 
 const bonus = restore(unlocked.ctx.state)
 for (const [i,seed] of ['rose','turnip','frostbell'].entries()) {
@@ -377,4 +415,4 @@ cue.buttons[1].fire('click')
 cue.ctl.view(frame,1280,800)
 assert.ok(frame.parts[0].matrix[12] < -2)
 assert.equal(cue.buttons[0].dataset.paired,'false')
-console.log('Greenhouse growth, replay, winter bouquet, turnips and Aurora pairs passed')
+console.log('Greenhouse growth, replay, winter bouquet, produce and Aurora pairs passed')
