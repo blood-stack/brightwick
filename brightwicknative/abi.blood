@@ -63,6 +63,12 @@ priv fn ptr<T>(base: u32, offset: u32) -> std.ffi.MutPtr<T> needs { std.Unsafe }
         brightwickcore.daytime_prop(mut m,kind)
     } else if family == 11 && kind >= 0 && kind < 6 {
         brightwickcore.lake_fish(mut m,kind)
+    } else if family == 12 && kind >= 0 && kind < 5 {
+        brightwickcore.shell(mut m,kind)
+    } else if family == 12 && kind >= 5 && kind < 11 {
+        brightwickcore.ocean_fish(mut m,kind-5)
+    } else if family == 13 && kind >= 0 && kind < 5 {
+        brightwickcore.bath_prop(mut m,kind)
     } else { return 0 }
     let nv = m.vertices.len().to_u32()
     let ni = m.indices.len().to_u32()
@@ -251,6 +257,9 @@ priv fn write_objects(base: u32, m: brightwickcore.Mesh) needs { std.Unsafe } {
         else if room == 8 { brightwickcore.lake(mut m,g.variant) }
         else if room == 9 { brightwickcore.mine(mut m,g.variant) }
         else if (room == 2 || room == 13) && variant == 3 { brightwickcore.living_room(mut m) }
+        else if room == 15 { brightwickcore.town(mut m,variant) }
+        else if room == 16 { brightwickcore.beach(mut m,variant) }
+        else if room == 17 { brightwickcore.bathroom(mut m,variant) }
         else if room >= 10 { brightwickcore.estate_room(mut m,room) }
         else if room != 0 { brightwickcore.finished_interior(mut m,room,variant) }
         else if variant == 1 || stars > 0 { brightwickcore.courtyard(mut m,variant != 1,stars) }

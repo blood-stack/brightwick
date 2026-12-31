@@ -42,6 +42,7 @@ test "every room rejects fixtures and exits at its own door after either restore
         for id in 0i32..4i32 {
             for valid in [true,false] {
                 let g = start_as(id)
+                if room == 3 { set_room(mut g,15) }
                 set_room(mut g,room)
                 furnish(mut g,2,1)
                 assert !resume_walk(mut g,5.0,1.0,0.0)
@@ -53,10 +54,14 @@ test "every room rejects fixtures and exits at its own door after either restore
                 if room == 3 { assert !resume_walk(mut g,4.0,0.0,0.0) }
                 assert pose(g,id,1.0).z == 2.85
                 if valid { assert resume_walk(mut g,0.0,1.0,3.14159265) }
+                if room == 3 {
+                    set_room(mut g,15)
+                    assert point(walk_checkpoint(g)) == math.Vec2.new(0.0,-2.4)
+                }
                 set_room(mut g,0)
                 let p = pose(g,id,0.0)
-                assert p.x == (if room == 1 { -13.7 } else if room == 2 { 0.0 } else { 6.0 })
-                assert p.z == (if room == 1 { 10.55 } else if room == 2 { -4.1 } else { 26.5 })
+                assert p.x == (if room == 1 { -13.7 } else if room == 2 { 0.0 } else { 16.0 })
+                assert p.z == (if room == 1 { 10.55 } else if room == 2 { -4.1 } else { 1.0 })
                 assert clear(point(p),radius(id))
             }
         }

@@ -1,0 +1,10 @@
+namespace brightwickcore
+
+pub fn town(mut m: Mesh, variant: i32) {
+    part(mut m,0,0.0,-0.1,0.0,20.8,0.2,20.8,0.0,0.0,0.0,0xe1eff7,0)
+    end_object(mut m)
+}
+
+pub fn town_clear(p: math.Vec2, variant: i32) -> bool {
+    p.x.abs() <= 10.0 && p.y.abs() <= 10.0
+}

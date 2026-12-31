@@ -6,9 +6,9 @@ export const saveKey = 'brightwick.village'
 const version = 1
 
 function checkpoint(p,trail){
-  if(!(trail?[4,5,8,9]:[0,1,2,3,6,7,10,11,12,13,14]).includes(p?.room))return null
+  if(!(trail?[4,5,8,9]:[0,1,2,3,6,7,10,11,12,13,14,15,16,17]).includes(p?.room))return null
   const {room,x,z,yaw,variant}=p
-  const bound=room===0?29:[4,6,8,9].includes(room)?10:5
+  const bound=room===0?29:[4,6,8,9,15,16].includes(room)?10:5
   if([x,z,yaw].every(Number.isFinite) && estateSpace(room,x,z) && (room===9||(variant??0)===0)
     &&Math.max(Math.abs(x),Math.abs(z))<=bound
     &&Math.abs(yaw)<=Math.PI+.0001&&(room!==9||[0,1,2].includes(variant)))
@@ -126,7 +126,6 @@ export function activityAt(room, x, z, toy=room?null:nearby(x,z)) {
   if(toy) return toy.kind
   if (Math.hypot(x+13.7,z-8.45) <= 1.8) return 'enter-greenhouse'
   if (Math.hypot(x,z+6.2) <= 1.8) return 'enter-house'
-  if (Math.hypot(x-6,z-24.4) <= 1.8) return 'enter-boutique'
   if (Math.hypot(x-6,z-3) <= 4) return 'fishing'
   return null
 }

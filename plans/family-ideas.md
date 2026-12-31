@@ -190,17 +190,26 @@ The launch commands are unverified until step 4, because planning mode is read-o
 
 - [x] Plan and prompts written
 - [x] Blood Browser gate, run 15:04 at load 70: partial
-- [ ] Scaffold
+- [x] Scaffold
 - [ ] town
 - [ ] beach
 - [ ] ready-made-home
 - [ ] bathroom
 - [ ] Merged playtest and handoff
 
+## Run log and review notes
+
+- 15:06 Toronto. Recorded the seven original untracked paths in the main checkout. All work uses isolated worktrees. The launch script reported success. No second launch message after the restart.
+- 15:08. Fast-forwarded the clean integration branch from `2f2da9f` to `50bb61f` before creating any worker checkout. Read-only Astra probes returned READY at persistent and medium effort.
+- 15:09. RED on the installed 3.6.0 Wasm. `node tests/adventure-rooms.mjs` exited 1 at the first room 15 visit with “Unknown village room”. The shared-host test also reproduced an accepted whole-record bath edit before the new action guard.
+- 15:12. Scaffold gate passed. `blood check`, `blood test --release` (163/163), `pnpm build`, `node tests/adventure-rooms.mjs`, `node tests/estate-walk.mjs` and `node tests/village-state.mjs` exited 0. The estate, adventure hooks, village and adventure network (19/19) tests passed too. `pnpm refresh-wasm` and `node scripts/prepare.mjs --vercel --dry-run` exited 0.
+- The new outdoor rooms use the native follower camera without activating an expedition. The host and solo client share the bath clock. The shop now has town as its parent. Tests exercise all four walkers, the new return positions and new prop IDs. These are placeholder floors until the cards land. Only the integration branch carries refreshed deploy files.
+- Next run town, bathroom and ready-made-home together. Launch beach on the first exit, before retries. Review each owned diff and rerun each card before merging.
+
 ## Verification
 
-- [ ] `git ls-files --error-unmatch plans/family-ideas.md prompts/family-ideas-worker.md prompts/family-ideas-orchestrator.md` exits 0.
-- [ ] The launch status arrives.
+- [x] `git ls-files --error-unmatch plans/family-ideas.md prompts/family-ideas-worker.md prompts/family-ideas-orchestrator.md` exits 0.
+- [x] The launch status was accepted once by the status service.
 - [ ] The Blood Browser gate result is recorded, and every Chrome fallback picture is named.
 - [ ] All four done-checks pass on the merged branch, rerun by the orchestrator.
 - [ ] `blood check`, `blood test --release`, `pnpm build`, `pnpm test` and `node scripts/prepare.mjs --vercel --dry-run` exit 0 on the merged branch. `pnpm test` includes the new tests.

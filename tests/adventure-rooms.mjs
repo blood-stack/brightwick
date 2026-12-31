@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
+import {route,parent,onTrail} from '../web/adventures.js'
+import {validPlace} from '../scripts/adventure-host.mjs'
+import {progress} from '../web/village-state.js'
 import {owner} from '../web/runtime.js'
 
 const game=await owner(readFileSync(new URL('../web/brightwick.wasm',import.meta.url)))
@@ -12,6 +15,55 @@ function walk(x,z){
     frame(6,dx,dz)
   }
   assert.fail('Blocked route to '+[x,z])
+}
+for(let id=0;id<4;id++){
+  game.select(id)
+  const visit=(room,x,z)=>{
+    arrange(room)
+    const d=frame(),p=game.position()
+    assert.equal(d.room,room)
+    assert.ok(Math.hypot(p.x-x,p.z-z)<.001,JSON.stringify(p))
+    assert.equal(validPlace(p),true)
+    assert.equal(onTrail(room),false)
+    if(room>=15){
+      assert.ok(d.scene[0] && d.scene[1])
+      assert.equal(d.scene[27],4)
+      for(let j=0;j<24;j++)assert.equal(d.scene[35+j*4],1)
+      assert.ok(game.resume(p))
+      assert.ok(!game.resume({...p,x:room===17?4.7:10.1}))
+      assert.equal(validPlace({...p,z:room===17?3.7:10.1}),false)
+      const load=progress({getItem:()=>JSON.stringify({version:1,layout:5,place:p,trail:p})},{})
+      assert.deepEqual(load.place,p)
+      assert.equal(load.trail,null)
+    }
+  }
+  visit(15,-8.5,0)
+  assert.equal(route(0,17,1)?.room,15)
+  assert.equal(route(15,0,-4)?.room,3)
+  visit(3,0,2.85)
+  assert.equal(parent(3),15)
+  visit(15,0,-2.4)
+  assert.equal(route(15,0,9.2)?.room,16)
+  visit(16,0,-8.5)
+  assert.equal(route(16,0,-9.2)?.room,15)
+  assert.equal(parent(16),15)
+  visit(15,0,8)
+  assert.equal(route(15,-9.2,0)?.room,0)
+  visit(0,16,1)
+  assert.throws(()=>arrange(16))
+  assert.throws(()=>arrange(17))
+  arrange(2)
+  arrange(12)
+  visit(7,-3,1)
+  assert.equal(route(7,4.3,1)?.room,17)
+  visit(17,-3,1)
+  assert.equal(parent(17),7)
+  assert.equal(route(17,-4.3,1)?.room,7)
+  visit(7,3,1)
+  arrange(12)
+  arrange(2)
+  arrange(0)
+  game.reset()
 }
 for(const room of [6,7,8,9]) assert.throws(()=>arrange(room))
 for(let id=0;id<4;id++){
@@ -65,7 +117,7 @@ for(let id=0;id<4;id++){
     assert.deepEqual(frame().actors,home)
   }
 }
-for(const [family,count] of [['daytime',2],['lake',6]]){
+for(const [family,count] of [['daytime',2],['lake',6],['beach',11],['bath',5]]){
   for(let id=0;id<count;id++) assert.ok(game.model(family,id).indices.length)
   assert.throws(()=>game.model(family,count))
 }
@@ -78,4 +130,4 @@ assert.deepEqual(frame().actors.slice(4),idle.slice(4))
 game.pauseIdle(0)
 for(let i=0;i<30;i++) frame(6)
 assert.notDeepEqual(frame().actors.slice(4),idle.slice(4))
-console.log('🏡 Four adventure rooms, family returns, mine floors and idle controls passed')
+console.log('🏡 Seven adventure rooms, family returns, mine floors and idle controls passed')

@@ -12,7 +12,7 @@ const lesson=kind=>({
   apply(s,a){return a.kind==='finish' && !s.done && (s.done=true)}
 })
 const features={
-  swim:lesson('swim'),bedtime:lesson('bedtime'),
+  swim:lesson('swim'),bedtime:lesson('bedtime'),bath:lesson('bath'),
   lake:{
     enabled:true,
     nearby:x=>x===2?'sit':'fish',target:x=>x,
@@ -47,7 +47,7 @@ async function village(t,handshake){
   async function login(role,body={adventures:1}){
     async function post(body,status=200){
       const response=await request(url+'/'+role,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
-      assert.equal(response.status,status,JSON.stringify(body))
+      assert.equal(response.status,status,JSON.stringify({...body,token:undefined}))
       return response.json()
     }
     const first=await post(body)
@@ -316,7 +316,7 @@ test('Camp joins only the observed expedition and reserves a place before the la
   assert.equal((await resumed.send({place:home})).tripId,null)
 })
 
-for(const [kind,room,duration] of [['bedtime',7,10000],['swim',6,15000]]){
+for(const [kind,room,duration] of [['bedtime',7,10000],['swim',6,15000],['bath',17,22000]]){
   test(kind+' replay belongs to the last participant, even at the room entrance',async t=>{
     const {k,h,advance}=await village(t)
     const entrance=at(room,room===7?-3:1)
@@ -347,6 +347,21 @@ for(const [kind,room,duration] of [['bedtime',7,10000],['swim',6,15000]]){
   })
 }
 
+test('the shared village owns new activity progress and keeps town trips out of camp',async t=>{
+  const {k,h}=await village(t)
+  for(const key of ['bath','beach']){
+    const initial=k.first.save[key]
+    await k.send({changes:{[key]:[initial,initial]}},400)
+  }
+  for(const room of [15,16,15,3,15,0,2,12,7,17]){
+    const place={room,x:0,z:1,yaw:0}
+    const reply=await k.send({place})
+    assert.deepEqual(reply.home,place)
+    assert.deepEqual((await h.send({})).peer.place,place)
+    assert.equal(reply.tripId,null)
+  }
+})
+
 test('estate positions survive a host restart and reject nonexistent rooms and blocked ground',async t=>{
   const {k,h,login,restart,file}=await village(t)
   for(const room of [2,10,2,11,2,12,13,12,7,12,14]){
@@ -355,7 +370,7 @@ test('estate positions survive a host restart and reject nonexistent rooms and b
     assert.deepEqual((await h.send({})).peer.place,place)
     await k.send({place:{...place,variant:3}},400)
   }
-  for(const [room,x,z] of [[15,0,0],[10,0,-1],[11,0,-2],[13,0,-1],[14,0,-1],[0,7,-8],[0,6,22],[0,12,25]]){
+  for(const [room,x,z] of [[18,0,0],[15,10.1,0],[16,0,-10.1],[17,0,3.7],[10,0,-1],[11,0,-2],[13,0,-1],[14,0,-1],[0,7,-8],[0,6,22],[0,12,25]]){
     await k.send({place:{room,x,z,yaw:0}},400)
   }
   await h.send({place:{room:0,x:2.59,z:25.63,yaw:0}})

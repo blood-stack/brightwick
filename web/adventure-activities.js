@@ -1,4 +1,4 @@
-import {area,features,invitation,localActions} from './adventures.js'
+import {area,duration,features,invitation,localActions} from './adventures.js'
 
 export function activities({network,data,names,save,moveTo,open,close,position}){
   const channel=network??localActions(data,save)
@@ -47,7 +47,7 @@ export function activities({network,data,names,save,moveTo,open,close,position})
     open(key,details)
   }
   async function start(action,leader,join,replayId){
-    if(!['swim','bedtime','sit'].includes(action))return enter(action,leader)
+    if(!Object.hasOwn(duration,action))return enter(action,leader)
     const token=++request
     const {room,variant=0,x,z}=position()
     const payload={kind:action,leader,area:room,floor:variant}
@@ -89,7 +89,7 @@ export function activities({network,data,names,save,moveTo,open,close,position})
     choose.append(button)
   }
   return {
-    get holdsClock(){return active?.action==='bedtime'},
+    get holdsClock(){return active?.action==='bedtime'||active?.action==='bath'},
     get waiting(){return pending||choose.open},
     begin(action){
       if(pending||choose.open)return
@@ -103,7 +103,7 @@ export function activities({network,data,names,save,moveTo,open,close,position})
       invite.hidden=busy||!canJoin(scene)
       if(invite.hidden)return
       const button=invite.querySelector('button')
-      const label='Join '+({swim:'swim',bedtime:'bedtime',sit:'lake seats'}[scene.kind])
+      const label='Join '+({swim:'swim',bedtime:'bedtime',bath:'bath time',sit:'lake seats'}[scene.kind])
       if(button.textContent!==label)button.textContent=label
     },
     dispose(){

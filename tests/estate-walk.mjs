@@ -2,7 +2,6 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {owner} from '../web/runtime.js'
 import {route} from '../web/adventures.js'
-import {activityAt} from '../web/village-state.js'
 import {validPlace} from '../scripts/adventure-host.mjs'
 
 const bytes=readFileSync(new URL('../web/brightwick.wasm',import.meta.url))
@@ -54,17 +53,24 @@ for(let id=0;id<4;id++){
   walk(0,3.35);gate(2)
   walk(0,3.4)
   enter(0)
-  assert.ok(game.resume({room:0,x:3,z:14,yaw:0}))
-  for(const [x,z] of [[3,18],[3,25.5],[6,25.5],[3,25.5],[3,14]]){
-    walk(x,z)
-    if(x===6){
-      const p=game.position()
-      assert.equal(activityAt(0,p.x,p.z),'enter-boutique')
-      enter(3);enter(0)
-    }
-  }
+  assert.ok(game.resume({room:0,x:14,z:1,yaw:0}))
+  walk(17,1)
+  assert.equal(route(0,game.position().x,game.position().z)?.room,15)
+  enter(15)
+  walk(0,0)
+  walk(0,-3.15)
+  assert.equal(route(15,game.position().x,game.position().z)?.room,3)
+  enter(3)
+  walk(0,3.35)
+  gate(15)
+  walk(0,0)
+  walk(-9.2,0)
+  assert.equal(route(15,game.position().x,game.position().z)?.room,0)
+  enter(0)
+  assert.equal(game.position().x,16)
+  assert.equal(game.position().z,1)
 }
-console.log('Walked the estate and southern path with every leader')
+console.log('Walked the estate and eastern town with every leader')
 
 // Village views share the same lens on desktop and touch screens.
 const square=await owner(bytes)

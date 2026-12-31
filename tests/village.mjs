@@ -43,14 +43,16 @@ for(let id=0;id<4;id++) {
     assert.deepEqual(engine.position(),spot)
   }
   for(const room of [1,2,3]) {
+    if(room===3)engine.arrange(15,[])
     engine.arrange(room,[{kind:'chair',x:2,z:1}])
     if(room===2)assert.equal(engine.resume({room,x:2,z:1,yaw:0}),false)
     const inside={room,x:0,z:1,yaw:.75}
     assert.equal(engine.resume(inside),true)
     assert.deepEqual(engine.position(),inside)
+    if(room===3)engine.arrange(15,[])
     engine.arrange(0,[])
     const {x,z}=engine.position()
-    assert.deepEqual([x,z],[null,[-13.7,10.55],[0,-4.1],[6,26.5]][room].map(Math.fround))
+    assert.deepEqual([x,z],[null,[-13.7,10.55],[0,-4.1],[16,1]][room].map(Math.fround))
   }
 }
 console.log('Wasm walk resumes for all four walkers without persisting staged poses')
@@ -61,6 +63,7 @@ assert.ok(!engine.allowed(0,-14,10) && !engine.allowed(0,0,-5))
 assert.ok(engine.allowed(0,0,-2) && !engine.allowed(0,0,10),'tree moves away from the front doors')
 assert.ok(engine.allowed(2,2,1) && !engine.allowed(2,0,1))
 for(const room of [1,2,3]) {
+  if(room===3)engine.arrange(15,[])
   engine.arrange(room,[])
   const visit=engine.frame(idle,1,1)
   const start=visit.actors.slice(0,2)
@@ -196,6 +199,7 @@ assert.equal(engine.frame(idle,0,1).scene[1],resting,'put the rod back when leav
 for (let id=0;id<4;id++) {
   engine.select(id)
   engine.reset()
+  engine.arrange(15,[])
   engine.arrange(3,[])
   const at=id*4, start=engine.frame(idle,0,1).actors.slice()
   const staged=engine.frame([-.75,-.2,0,.42,1.6,1.27,0,6],0,1)

@@ -3,41 +3,44 @@ import * as swim from './swim-lesson.js'
 import * as bedtime from './family-bedtime.js'
 import * as lake from './star-lake.js'
 import * as mine from './lantern-mine.js'
+import * as town from './town.js'
+import * as beach from './beach.js'
+import * as bath from './bath-time.js'
 import * as daytime from './daytime-play.js'
 export {daytime}
-export const features={swim,bedtime,lake,mine}
+export const features={swim,bedtime,lake,mine,town,beach,bath}
 const gates=[
   [6,'swim',-.75,-3,'Backyard'],
   [8,'lake',10,0,'Star Lake'],
-  [9,'mine',2,-9,'Lantern Mine']
+  [9,'mine',2,-9,'Lantern Mine'],
+  [15,'town',17,1,'Town'],[16,'beach',0,9.2,'Beach']
 ]
-export const area=room=>room===7?'bedtime':gates.find(g=>g[0]===room)?.[1]
+export const area=room=>room===7?'bedtime':room===17?'bath':gates.find(g=>g[0]===room)?.[1]
 const back={...parents,5:4,6:2,8:4,9:4}
 export const parent=room=>back[room]??0
 export const onTrail=room=>[4,5,8,9].includes(room)
-const labels={swim:'Swim together',bedtime:'Tuck in',strike:'Mine ore',lift:'Use lift',fish:'Fish here',sit:'Sit together'}
+const labels={bath:'Bath time',shell:'Pick up shell',swim:'Swim together',bedtime:'Tuck in',strike:'Mine ore',lift:'Use lift',fish:'Fish here',sit:'Sit together'}
 
 export function route(room,x,z,floor,registry=features){
-  const door=passage(room,x,z,registry.bedtime?.enabled)
+  const door=passage(room,x,z,registry.bedtime?.enabled,!!registry.bath?.enabled)
   if(door)return door
   if(room===0 && x>=9.9 && x<=12.1 && z<=-3.7 && z>=-8)return {action:'camp',verb:'Forest'}
   if(room===4 && Math.abs(x)<=1.8 && z>=9)return {room:0,verb:'Return home'}
-  const key=area(room)
-  if(key){
-    if(room!==7 && Math.hypot(x,z-2.85)<=1.25)return {room:parent(room),verb:room<8?'Entrance hall':'Back to forest'}
-    const action=registry[key]?.nearby(x,z,floor)
-    return action?{action,key,verb:labels[action]}:null
-  }
   let best=null,distance=room===2 ? .82 : 1.25
   for(const [child,id,gx,gz,verb] of gates){
     if(room!==parent(child)||!registry[id]?.enabled)continue
     const d=Math.hypot(x-gx,z-gz)
     if(d<=distance){distance=d;best={room:child,verb}}
   }
-  return best
+  if(best)return best
+  if([6,8,9].includes(room) && Math.hypot(x,z-2.85)<=1.25)
+    return {room:parent(room),verb:room===6?'Entrance hall':'Back to forest'}
+  const key=area(room)
+  const action=registry[key]?.nearby(x,z,floor)
+  return action?{action,key,verb:labels[action]}:null
 }
 
-const duration={swim:15000,bedtime:10000,sit:Infinity}
+export const duration={swim:15000,bedtime:10000,bath:22000,sit:Infinity}
 export function invitation(scene,actor,room,floor,declined,elapsed=0){
   return scene && scene.id!==declined && scene.area===room && scene.floor===floor &&
     !scene.participants.includes(actor) && elapsed<duration[scene.kind]
@@ -50,7 +53,7 @@ export function localActions(data,save,registry=features,now=()=>performance.now
   function send(kind,payload={}){
     const action={...payload,kind}
     if(kind==='start'){
-      if(scene||!['swim','bedtime','sit'].includes(payload.kind))return false
+      if(scene||!Object.hasOwn(duration,payload.kind))return false
       scene={...payload,id:++counter,start:now(),participants:[data.actor]}
       return true
     }

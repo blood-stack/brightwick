@@ -1,20 +1,23 @@
 // Walk-up thresholds and conservative body clearance, shared with the host.
 // Coordinates follow rooms.blood and the facade footprints in sim.blood.
-export const parents={10:2,11:2,12:2,13:12,7:12,14:12}
+export const parents={3:15,15:0,16:15,17:7,10:2,11:2,12:2,13:12,7:12,14:12}
 const doors=[
   [2,-4.4,2.8,10,'Dining room'],[2,4.4,2.8,11,'Drawing room'],
   [2,.88,-3,12,'Upper landing'],[12,0,3.35,2,'Entrance hall'],
   [12,-4.4,1,13,'Reading room'],[12,4.4,1,7,'Family bedroom'],
   [12,0,-3,14,'Observatory'],[14,0,3.35,12,'Upper landing'],
   [10,4.3,1,2,'Entrance hall'],[11,-4.3,1,2,'Entrance hall'],
-  [13,4.3,1,12,'Upper landing'],[7,-4.3,1,12,'Upper landing']
+  [13,4.3,1,12,'Upper landing'],[7,-4.3,1,12,'Upper landing'],
+  [7,4.3,1,17,'Bathroom'],[17,-4.3,1,7,'Family bedroom'],
+  [15,-9.2,0,0,'Neighbourhood',1.25],[16,0,-9.2,15,'Town',1.25],
+  [15,0,-4,3,'Snowdrop Tailors',1.25],[3,0,3.35,15,'Town']
 ]
 export function returnDoor(room){
   return doors.find(([from,,,to])=>from===room && to===parents[room])
 }
-export function passage(room,x,z,bedtime){
-  for(const [from,a,b,to,verb] of doors)
-    if(from===room && (to!==7||bedtime) && Math.hypot(x-a,z-b)<=.82)return {room:to,verb}
+export function passage(room,x,z,bedtime,bath=true){
+  for(const [from,a,b,to,verb,reach=.82] of doors)
+    if(from===room && (to!==7||bedtime) && (to!==17||bath) && Math.hypot(x-a,z-b)<=reach)return {room:to,verb}
   return null
 }
 
@@ -39,7 +42,8 @@ export function estateSpace(room,x,z){
       (x>=1.669&&x<=4.331&&z>=17&&z<=26) ||
       (x>=1.669&&x<=9.731&&z>=19.269&&z<=28.231)) && !estateObstacle(x,z,.269)
   }
-  if(room>=1 && room<=3)return a<=4.601 && b<=3.601
+  if(room===15 || room===16)return a<=10 && b<=10
+  if(room===17 || (room>=1 && room<=3))return a<=4.601 && b<=3.601
   if(room===7 || room>=10){
     if(a>4.601 || b>3.601)return false
     if(room===12)return !(a>2.25 && z< -1.801) && !(a<1.15 && z< -2.601)

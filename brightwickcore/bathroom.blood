@@ -1,0 +1,14 @@
+namespace brightwickcore
+
+pub fn bathroom(mut m: Mesh, variant: i32) {
+    part(mut m,0,0.0,-0.1,0.0,10.0,0.2,8.0,0.0,0.0,0.0,0x99ccda,0)
+    end_object(mut m)
+}
+
+pub fn bathroom_clear(p: math.Vec2, variant: i32) -> bool {
+    p.x.abs() <= 4.6 && p.y.abs() <= 3.6
+}
+
+pub fn bath_prop(mut m: Mesh, kind: i32) {
+    part(mut m,5,0.0,0.0,0.0,0.2,0.1,0.2,0.0,0.0,0.0,0x99ccda,0)
+}

@@ -33,13 +33,13 @@ import * as characters from './characters.js'
 export const modules = {...features,camping,campJournal,market,playground,story,greenhouse,cooking,fishing,decorating,paving,characters,boutique,achievements}
 const activityPanels = {story:party,photo,emotes,library,feast,inventory}
 const titles = {
-  debug:'Developer tools',feast:'Family feast',
+  town:'Town',beach:'Beach',bath:'Family bath',debug:'Developer tools',feast:'Family feast',
   inventory:'Inventory',library:'Family library',swim:'Harry’s first swim',bedtime:'Family bedtime',lake:'Star Lake',mine:'Lantern Mine',
   camping:'Family campout',market:'Snow Market',playground:'Winter play',story:'The Snow Ball',photo:'Camera',emotes:'Dance',achievements:'Village stars',boutique:'Snowdrop Tailors',greenhouse:'Winter blooms',cooking:'Hearth kitchen',fishing:'Lily pond',
   decorating:'Furnish',paving:'Lay a path',characters:'Choose a family member'
 }
 const verbs = {
-  party:'Start Snow Ball','enter-boutique':'Enter clothing shop',boutique:'Try on outfits',
+  party:'Start Snow Ball',boutique:'Try on outfits',
   'enter-greenhouse':'Enter greenhouse','enter-house':'Entrance hall',
   feast:'Share a feast',library:'Read together',greenhouse:'Tend flowers', cooking:'Cook a meal', fishing:'Go fishing',exit:'Go outside'
 }
@@ -273,7 +273,7 @@ export function village(names, pause, portrait, shutter, network) {
     $('#camp').hidden=room!==0 && room!==2
     $('#emote').hidden=onTrail(room)||!!area(room)
     $('#stars').hidden=onTrail(room)||!!area(room)
-    leave.querySelector('strong').textContent=room===4?'Home':room===5?'Camp':parent(room)===4?'Forest':parent(room)===2?'Hall':parent(room)===12?'Landing':'Exit'
+    leave.querySelector('strong').textContent=room===4?'Home':room===5?'Camp':parent(room)===15?'Town':parent(room)===7?'Bedroom':parent(room)===4?'Forest':parent(room)===2?'Hall':parent(room)===12?'Landing':'Exit'
     leave.title=room===4?'Return home (G)':room===5?'Return to camp (G)':parent(room)?'Go back (G)':'Go outside (G)'
     directions.refresh(room,true)
     action=null
@@ -283,7 +283,7 @@ export function village(names, pause, portrait, shutter, network) {
     edit.hidden=room!==0&&room!==2
     edit.querySelector('strong').textContent=room===2?'Decorate':'Paths'
     edit.title=room===2?'Decorate (P)':'Lay paths (P)'
-    document.body.dataset.room=['outside','greenhouse','house','boutique','forest','tent','backyard','bedroom','lake','mine','dining','drawing','landing','reading','observatory'][room]
+    document.body.dataset.room=['outside','greenhouse','house','boutique','forest','tent','backyard','bedroom','lake','mine','dining','drawing','landing','reading','observatory','town','beach','bathroom'][room]
     arrange()
     if(returning && place===2) game.resume(data.place)
     persist()
@@ -390,10 +390,9 @@ export function village(names, pause, portrait, shutter, network) {
     if (action==='party') open('story',true)
     else if (action==='market') open('market')
     else if (landmark) open('playground')
-    else if (action==='exit') moveTo(0)
+    else if (action==='exit') moveTo(parent(room))
     else if (action==='enter-greenhouse') moveTo(1)
     else if (action==='enter-house') moveTo(2)
-    else if (action==='enter-boutique') moveTo(3)
     else open(action)
   }
 
@@ -412,6 +411,14 @@ export function village(names, pause, portrait, shutter, network) {
   $('#story').onclick=()=>open('story')
   $('#camera').onclick=()=>open('photo')
   $('#emote').onclick=()=>open('emotes')
+  // Enter each ancestor in order so native positions and return doors agree on reload.
+  function enterParents(target){
+    const from=parent(target)
+    if(!from || room===from)return
+    enterParents(from)
+    moveTo(from)
+    if(from===2)game.resume({room:2,x:0,z:2.85,yaw:Math.PI})
+  }
   function travel(target){
     if(onTrail(room) && !onTrail(target) && !window.confirm('End this camping trip and return home?')){
       $('#dev-area').value=room
@@ -424,11 +431,10 @@ export function village(names, pause, portrait, shutter, network) {
       moveTo(4)
     }
     if(target===5 && !data.camping.trip.site) camping.act(data.camping,'pitch','hollow')
-    if(parent(target)===12 && room!==12){
-      if(room!==2)moveTo(2)
-      moveTo(12)
-    }else if(parent(target)===2 && room!==2) moveTo(2)
-    if(room!==target) moveTo(target)
+    if(room!==target){
+      enterParents(target)
+      moveTo(target)
+    }
   }
   if(dev){
     $('#debug').hidden=false
@@ -478,11 +484,7 @@ export function village(names, pause, portrait, shutter, network) {
       const home=data.place
       if(home) {
         const id=area(home.room)
-        if(parent(home.room)){
-          moveTo(2)
-          game.resume({room:2,x:0,z:2.85,yaw:Math.PI})
-          if(parent(home.room)===12)moveTo(12)
-        }
+        enterParents(home.room)
         if(!id||features[id].enabled){
           if(home.room)moveTo(home.room)
           if(!game.resume(home)&&id)moveTo(parent(home.room))

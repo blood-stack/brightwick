@@ -1,0 +1,18 @@
+namespace brightwickcore
+
+pub fn beach(mut m: Mesh, variant: i32) {
+    part(mut m,0,0.0,-0.1,0.0,20.8,0.2,20.8,0.0,0.0,0.0,0xf0d090,0)
+    end_object(mut m)
+}
+
+pub fn beach_clear(p: math.Vec2, variant: i32) -> bool {
+    p.x.abs() <= 10.0 && p.y.abs() <= 10.0
+}
+
+pub fn shell(mut m: Mesh, kind: i32) {
+    part(mut m,5,0.0,0.0,0.0,0.2,0.1,0.2,0.0,0.0,0.0,0xf0d090,0)
+}
+
+pub fn ocean_fish(mut m: Mesh, kind: i32) {
+    part(mut m,5,0.0,0.0,0.0,0.2,0.1,0.2,0.0,0.0,0.0,0xf0d090,0)
+}

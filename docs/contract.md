@@ -88,3 +88,9 @@ Layout 5 keeps the home checkpoint in `place` and solo expedition checkpoints in
 Only the last participant in a completed swim or bedtime can send `replay` with the current scene ID. The host checks the room and elapsed time, preserves the leader and starts a new clock with a new ID. A replay leaves walking coordinates and completion rewards alone. Starting a new scene still requires proximity.
 
 The host returns its clock, active scene, participants, casts, idle event and expedition ID. A role sends one action at a time. Its sequence, request digest and accepted result persist atomically with any reward. An identical retry returns the prior acknowledgment. Whole-feature edits cannot replace the adventure records. Timed scenes, casts and idle poses stay in memory. Stage poses on copies and keep the walking checkpoint separate.
+
+## Family ideas preview
+
+The courtyard's east gate at (17, 1) leads to town (15). Town leads to Snowdrop Tailors (3) at (0, −4) and the beach (16) at (0, 9.2). The east bedroom door at (4.3, 1) leads to the bathroom (17). Enter each ancestor before restoring a checkpoint. The new rooms save in `place` and never start an expedition. Town and beach use the outdoor follower camera. Bathroom uses the indoor camera.
+
+The `beach` model family (12) reserves 0–4 for shells and 5–10 for ocean fish. The `bath` family (13) uses 0–4 for bubbles, a handful of foam, a towel, a dryer and air. The 22-second bath scene follows the same host clock, replay and invitation rules as bedtime. The host owns both activity records.

@@ -1,3 +1,4 @@
+import {duration} from '../web/adventures.js'
 import {estateSpace} from '../web/estate.js'
 import {randomUUID} from 'node:crypto'
 
@@ -5,10 +6,10 @@ const family=n=>[0,1,2,3].includes(n)
 const away=p=>[4,5,8,9].includes(p?.room)
 const inside=(scene,p)=>scene && scene.area===p?.room && scene.floor===(p.variant??0)
 const phases=['cast','wait','bite','reel','landed']
-const rooms={swim:6,bedtime:7,sit:8}
+const rooms={swim:6,bedtime:7,sit:8,bath:17}
 
 export function validPlace(p){
-  if(!p || ![0,1,2,3,4,5,6,7,8,9,10,11,12,13,14].includes(p.room) || ![p.x,p.z,p.yaw].every(Number.isFinite)
+  if(!p || ![0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17].includes(p.room) || ![p.x,p.z,p.yaw].every(Number.isFinite)
     || Math.abs(p.yaw)>3.142 || Math.max(Math.abs(p.x),Math.abs(p.z))>32) return false
   if(p.room===9 ? ![0,1,2].includes(p.variant) : (p.variant??0)!==0) return false
   if(!estateSpace(p.room,p.x,p.z))return false
@@ -117,7 +118,7 @@ export function act(state,live,id,modules,daytime,now,{kind,payload:a}){
     if(!scene.participants.includes(id)) return false
     if(kind==='leave'){leave(live,id);return true}
     const elapsed=now-scene.start
-    if(scene.kind==='sit'||elapsed<(scene.kind==='swim'?15000:10000)) return false
+    if(elapsed<duration[scene.kind]) return false
     if(kind==='replay'){
       if(scene.participants.length!==1)return false
       // An invited walker can be anywhere in the room. Keep their walking spot.

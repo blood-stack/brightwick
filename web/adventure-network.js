@@ -1,4 +1,4 @@
-export const actionOwned=key=>['swim','bedtime','mine','lake'].includes(key)
+export const actionOwned=key=>['swim','bedtime','mine','lake','bath','beach'].includes(key)
 
 export function adventures(first,actor){
   const queue=[]

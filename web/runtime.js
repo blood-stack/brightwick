@@ -33,7 +33,7 @@ export function cameraZoom() {
   }
 }
 
-const families = ['garden','kitchen','fish','tackle','guide','decor','festival','trinkets','rides','camp','daytime','lake']
+const families = ['garden','kitchen','fish','tackle','guide','decor','festival','trinkets','rides','camp','daytime','lake','beach','bath']
 const kinds = ['','path','sprout','bloom','vegetable','chair','table','lamp','vase',...yardKinds]
 
 export async function owner(bytes) {
@@ -56,10 +56,13 @@ export async function owner(bytes) {
       Boolean(e.placeable(place,x,z))
   }
   function arrange(place, items, wear, stars=0, variant=0) {
-    if (![0,1,2,3,4,5,6,7,8,9,10,11,12,13,14].includes(place)) throw Error('Unknown village room')
+    if (![0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17].includes(place)) throw Error('Unknown village room')
+    if (place===15 && ![0,3,15,16].includes(room)) throw Error('Enter town from the courtyard')
+    if ([3,16].includes(place) && room!==15 && room!==place) throw Error('Enter from town')
+    if (place===17 && room!==7 && room!==17) throw Error('Enter from the bedroom')
     if (place===5 && room!==4 && room!==5) throw Error('Enter the tent from camp')
     if ([6,10,11].includes(place) && room!==2 && room!==place) throw Error('Enter from the hall')
-    if ([7,13,14].includes(place) && room!==12 && room!==place) throw Error('Enter from the landing')
+    if ([7,13,14].includes(place) && room!==12 && room!==place && !(place===7 && room===17)) throw Error('Enter from the landing')
     if (place===12 && ![2,7,12,13,14].includes(room)) throw Error('Take the stairs')
     if ([8,9].includes(place) && room!==4 && room!==place) throw Error('Enter from the forest')
     if (place===9 && ![0,1,2].includes(variant)) throw Error('Unknown mine floor')
@@ -170,7 +173,7 @@ export async function owner(bytes) {
         }
       }
       if (data.ensemble || values[7]===5 || values[7]===6) return data // Staging leaves tracks intact.
-      if (![0,4,6,8].includes(room) || (values[7] > 0 && values[7] <= 4)) tracks = undefined
+      if (![0,4,6,8,15].includes(room) || (values[7] > 0 && values[7] <= 4)) tracks = undefined
       else if (values[7] < 0) return data
       else data.footprints = (tracks ??= footprints())(data.actors,ticks,data.riders)
       return data

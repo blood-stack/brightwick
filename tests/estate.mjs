@@ -6,12 +6,14 @@ import * as market from '../web/market.js'
 import * as paving from '../web/paving.js'
 import * as decorating from '../web/decorating.js'
 
-for(const [x,z,action] of [[-13.7,9.95,'enter-greenhouse'],[0,-5,'enter-house'],[6,25.4,'enter-boutique']]){
+for(const [x,z,action] of [[-13.7,9.95,'enter-greenhouse'],[0,-5,'enter-house']]){
   assert.equal(activityAt(0,x,z),action)
   assert.ok(validPlace({room:0,x,z,yaw:0}))
 }
 for(const x of [-7,7])assert.equal(activityAt(0,x,-4),null)
 assert.equal(route(0,11,-5).action,'camp')
+assert.equal(route(0,17,1)?.room,15)
+assert.equal(route(15,0,-4)?.room,3)
 assert.equal(route(0,3,-4),null)
 for(const [from,to,x,z,rx,rz] of [
   [2,10,-4.4,2.8,4.3,1],[2,11,4.4,2.8,-4.3,1],[2,12,1,-3,0,3.35],
