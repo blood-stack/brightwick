@@ -375,6 +375,7 @@ function loop(now) {
         const m=data.camera
         tilt=Math.atan2(Math.hypot(m[1],m[9]),m[5])
       }
+      data.viewport=view
       world.update(data,now)
     }
     const hidden=!(camera.turned || camera.changed) || world.active || !greeting.hidden || world.dance>=0

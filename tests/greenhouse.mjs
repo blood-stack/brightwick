@@ -411,6 +411,11 @@ for (const [width,height] of [[320,568],[568,320],[1280,800]]) {
   assert.equal(x,-1)
   assert.ok(y < .04 && z === -2)
 }
+frame.viewport={width:640,height:800}
+cue.ctl.view(frame,1280,800)
+const m=frame.camera
+assert.ok(Math.abs(m[0]*640-Math.hypot(m[5],m[9])*800)<.01,'Tend flowers uses the cropped canvas aspect')
+delete frame.viewport
 cue.buttons[1].fire('click')
 cue.ctl.view(frame,1280,800)
 assert.ok(frame.parts[0].matrix[12] < -2)

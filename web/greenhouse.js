@@ -452,7 +452,7 @@ export function open(ctx) {
     if (ctx.root.contains(root)) ctx.root.replaceChildren()
   }
 
-  let lastWidth,lastHeight
+  let lastWidth,lastHeight,lastX,lastY
   function view(frame,width,height) {
     const {camera}=frame
     frame.parts=[]
@@ -462,12 +462,22 @@ export function open(ctx) {
       if(time>=1.16) pour=undefined
       else waterPot(frame.parts,tools,CENTRES[pour.index],time)
     }
+    // Controls use the window. Only their overlap with the canvas reduces planting space.
+    const w=frame.viewport?.width ?? width, h=frame.viewport?.height ?? height
+    const dx=(width-w)/2, dy=(height-h)/2
     const compact=height<500 && width>height
-    const px=frameActivity(camera,width,height,[0,.72,-1],[6.65,4.75],
-      compact ? {left:62,right:190,top:16,bottom:32} : {top:58,bottom:width<680?172:116})
-    if(lastWidth===width && lastHeight===height) return
-    lastWidth=width
-    lastHeight=height
+    const px=frameActivity(camera,w,h,[0,.72,-1],[6.65,4.75],{
+      left:compact ? Math.max(0,62-dx) : 0,
+      right:compact ? Math.max(0,190-dx) : 0,
+      top:Math.max(0,(compact?16:58)-dy),
+      bottom:Math.max(0,(compact?32:width<680?172:116)-dy)
+    })
+    if(lastWidth===w && lastHeight===h && lastX===dx && lastY===dy) return
+    lastWidth=w
+    lastHeight=h
+    lastX=dx
+    lastY=dy
+    shelf.style.inset=dy+'px '+dx+'px'
     shelf.style.setProperty('--pot',Math.max(48,px*1.28)+'px')
     CENTRES.forEach(([x,z],i)=>anchor(buttons[i],camera,x,.61,z))
   }

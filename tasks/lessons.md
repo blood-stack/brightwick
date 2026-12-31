@@ -38,3 +38,4 @@
 - Test new asset formats through the shared village host as well as the static preview. The multiplayer server filters file extensions, so a camp model can load in solo play and return 404 for both visitors.
 - Run the version command tests with the full tag list before publishing. Brightwick retained v2.6.1 as the internal tag for the update announced as v2.7.0.
 - Check both camera axes in CSS pixels after room layout. Canvas size alone cannot detect a square scene squeezed by a widescreen lens.
+- Test the active planting camera separately from walking. Project pot centers through the canvas rectangle before comparing them with window-relative hit targets.

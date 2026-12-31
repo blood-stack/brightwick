@@ -2,6 +2,10 @@
 
 [Play Brightwick](https://bloodstack.dev/brightwick/) · [Tour Wisteria House](README.md#wisteria-house)
 
+## v3.2.2
+
+- **Tend flowers.** The planting view keeps the pots in proportion and lines up each tap target at narrow widths and in Square.
+
 ## v3.2.1
 
 - **Square view.** Indoor scenes now keep their proportions when you select Square or reopen a saved square view. Drag View width to crop the sides at the same scale.
