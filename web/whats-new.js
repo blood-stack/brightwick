@@ -1,5 +1,6 @@
 // Newest first. Keep one playable suggestion per changelog entry.
 export const releases=[
+  ['3.2.1','Square view','In the entrance hall, drag View width to 50% to crop the sides. Select Square to see the whole room with everyone in proportion.'],
   ['3.2.0','Greenhouse harvest','Choose Tend flowers in the greenhouse. Plant a strawberry, pineapple, tomato or melon and tap the pot again to water it. Look for gold sparkles after eight seconds, then tap to harvest.'],
   ['3.1.0','Crop, don’t squeeze','Open Settings → Graphics and drag View width below 100%. The room and your family stay the same size while the screen shows less of the scene. Reopen the game in a fresh tab after updating.'],
   ['3.0.4','Crop, don’t squeeze','Open Settings → Graphics and drag View width below 100%. The room and your family stay the same size while the screen shows less of the scene.'],

@@ -588,24 +588,17 @@ export function village(names, pause, portrait, shutter, network) {
       input[3]=yaw
       input[7]=6
     },
-    layout(input,touch,viewportWidth,viewportHeight,square) {
+    layout(input,touch) {
       sx=sy=1
-      const vw=viewportWidth??innerWidth, vh=viewportHeight??innerHeight
       if(!room || room===4) return
       if(dock) {
         if(dock.left>innerWidth*.35) sx=(dock.left-8)/innerWidth
         else sy=(dock.top-8)/innerHeight
         input[5]=1.27
       } else if(!touch) sy=Math.max(.8,1-76/innerHeight)
-      // The square view keeps its original dock-aware lens. A wide view follows
-      // the visible width and frames at the untrimmed scale, so narrowing crops.
-      if(square) {
-        input[4]=innerWidth*sx/(innerHeight*sy)
-        input[10]=input[4]
-        return
-      }
-      input[4]=vw*sx/(vh*sy)
-      input[10]=innerWidth*sx/(innerHeight*sy)
+      // Apply the same dock correction to the canvas and its framing aspect.
+      input[4]*=sx/sy
+      input[10]*=sx/sy
     },
     update(frame,now) {
       camera=frame.camera

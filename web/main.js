@@ -349,7 +349,7 @@ function loop(now) {
     const zoom=Math.max(.28,camera.frame(ms,reducedMotion.matches)/view.zoom)
     input[5]=touch.matches && world.room===4 ? Math.max(.42,zoom*(width < height ? .68 : .74)) : zoom
     input[8]=Number(world.room===4 && touch.matches && width > height)
-    world.layout(input,touch.matches,view.width,view.height,view.square)
+    world.layout(input,touch.matches)
     input[6]=level
     input[7]=world.lineup?5:0
     if(bench && metrics.control) metrics.control(input,now)

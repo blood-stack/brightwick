@@ -2,6 +2,10 @@
 
 [Play Brightwick](https://bloodstack.dev/brightwick/) · [Tour Wisteria House](README.md#wisteria-house)
 
+## v3.2.1
+
+- **Square view.** Indoor scenes now keep their proportions when you select Square or reopen a saved square view. Drag View width to crop the sides at the same scale.
+
 ## v3.2.0
 
 - **Four new greenhouse crops.** Grow strawberries, pineapples, tomatoes and golden melons. Water a pot and look for gold sparkles after eight seconds of play.

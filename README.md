@@ -1,6 +1,6 @@
 # Brightwick
 
-[**Play Brightwick**](https://bloodstack.dev/brightwick/) · [Tour Wisteria House](#wisteria-house) · [What’s new in 3.2.0](CHANGELOG.md#v320)
+[**Play Brightwick**](https://bloodstack.dev/brightwick/) · [Tour Wisteria House](#wisteria-house) · [What’s new in 3.2.1](CHANGELOG.md#v321)
 
 [![Kevin, Helen, Filippe and Harry Pawter outside Wisteria House in Brightwick](assets/courtyard.jpg)](https://bloodstack.dev/brightwick/)
 
@@ -195,7 +195,7 @@ The game saves automatically in this browser on this web address. **Menu → Set
 
 **Auto framing** starts square within 75% of the window, with 120% zoom, full render scale, preset shadows and half the snow and smoke. After warmup and five smooth seconds on High, Auto tries Epic. Five more smooth seconds after Epic warms up let the view expand to 75% width. If performance drops, Auto returns to square before reducing quality.
 
-**Settings → View width** or **Square 1:1** locks your preferred framing in this browser. Drag the slider for a rectangular view up to full width. **Reset view** restores automatic framing. Open solo with `?dev` for automatic FPS and resolution readings and temporary render scale, zoom, shadow and weather controls.
+**Settings → View width** or **Square 1:1** locks your preferred framing in this browser. Drag the slider to crop the sides without changing the scale. Select Square to fit the whole room in a square frame. **Reset view** restores automatic framing. Open solo with `?dev` for automatic FPS and resolution readings and temporary render scale, zoom, shadow and weather controls.
 
 **Auto** starts on High and targets 60 FPS. Open Settings in the top-right menu. Choose Low, Medium, High or Epic to lock quality. Show FPS displays the counter and internal render size. It starts off for new players. The browser remembers both choices when storage is available. Escape closes an open greeting first.
 
@@ -249,7 +249,7 @@ For the family hike, run `node scripts/camping-chrome.cjs http://127.0.0.1:3002`
 
 To compare the forest, lake, bed and pool with the same camera and timing, run `node scripts/scene-chrome.cjs web current` after building. Use a different built web folder and capture name for an older version. Chrome writes desktop and portrait images under `captures/scenes/` without opening a save.
 
-For optional browser checks, make playwright-core available to Node and install Google Chrome. Run `node scripts/chrome.cjs http://127.0.0.1:3002` with your printed port. Append `--measure` to run three two-minute 1440p samples. Keep Chrome visible and in the foreground during measurements.
+For optional browser checks, make playwright-core available to Node and install Google Chrome. Run `node scripts/view-width-chrome.cjs http://127.0.0.1:3002` to check cropping, Square and saved settings. Run `node scripts/chrome.cjs http://127.0.0.1:3002` with your printed port. Append `--measure` to run three two-minute 1440p samples. Keep Chrome visible and in the foreground during measurements.
 
 Run `node scripts/village-chrome.cjs http://127.0.0.1:3002` for all five activities, the camera, fitting room and both wheels in desktop, portrait and landscape Chrome. Use `market market-walk market-all market-saves` for the stall, catalog, placement, interaction and save checks. Append `library` to walk to the star rug, try all four views and return to the village. Append `saves` to test returning to a room, cancelling a restart, a rejected write and two tabs sharing a save in a disposable profile. Append `orbit` for a full turn, combined gestures, camera reset, and solid scenery and manual framing around the tree, roof and indoor wall. Set `NO_MSAA=1` to test the single-sample graphics path. Append `guide` for the quiet HUD, menu, quest tips, skipping and persistence checks. Append `atlas portrait-quality boutique` to check repeated graphics loads and compare all four graphics levels, twelve looks and saved wheel images. Set `SMALL=1` to run at 320 × 568 and 568 × 320. Append `greenhouse` to check planting, watering, harvesting and growth while walking. Set `REDUCED=1` to skip the moving can and drops. Choose one size with `SCREEN=portrait` and one active walker with `WALKER=2` (Filippe). Watered plants grow during play. Hidden tabs pause growth. Screenshots and raw metrics go to the ignored captures/ directory. See the [manual checks](docs/smoke-tests.md), [ABI](docs/contract.md) and [village plan](plans/village-expansion.md).
 
@@ -267,7 +267,7 @@ Append `--mobile` to the Chrome check for the touch layouts. This exercises a de
 
 The Vercel project `brightwick-hp` publishes `web/` from `blood-stack/brightwick` on `main`. Run `pnpm refresh-wasm` after changing Blood sources, workspace files or package.json. Commit both files in `deploy/` with the change. The Vercel build verifies the source and module fingerprints before copying the module into the site.
 
-Run `node scripts/prepare.mjs --vercel --dry-run` to verify the release locally and `node tests/preview.mjs` to check for stale releases. After deployment, run `node scripts/verify-live.mjs v3.2.0` for this release. The [release handoff](docs/handoffs/brightwick-2.0.md) covers the acceptance and recovery steps. It compares the bytes served at both public addresses with the tagged files.
+Run `node scripts/prepare.mjs --vercel --dry-run` to verify the release locally and `node tests/preview.mjs` to check for stale releases. After deployment, run `node scripts/verify-live.mjs v3.2.1` for this release. The [release handoff](docs/handoffs/brightwick-2.0.md) covers the acceptance and recovery steps. It compares the bytes served at both public addresses with the tagged files.
 
 To refresh the public images, start the local game, then run `node scripts/social-preview.cjs http://127.0.0.1:3002/` with the printed port. It opens a clean Google Chrome profile, poses the family at the gates of Wisteria House and captures the README image and link preview. Review both images under `assets/`. The next build copies the card to the site. GitHub’s own social preview is a separate repository setting.
 
