@@ -97,11 +97,8 @@ fn outside(p: math.Vec2, r: f32, x: f32, z: f32, w: f32, d: f32) -> bool {
 }
 
 fn clear(p: math.Vec2, r: f32) -> bool {
-    // The south lane overlaps the square and the turning court by more than a ball diameter.
-    let lane = p.x >= 1.4+r && p.x <= 4.6-r && p.y >= 16.0 && p.y <= 26.0
-    let court = p.x >= 1.4+r && p.x <= 10.0-r && p.y >= 19.0+r && p.y <= 28.5-r
     let side = math.Vec2.new(p.x.abs(),p.y)
-    ((p.x.abs() <= EDGE-r && p.y.abs() <= EDGE-r) || lane || court) &&
+    p.x.abs() <= EDGE-r && p.y.abs() <= EDGE-r &&
     p.distance_sq(math.Vec2.new(0.0, TREE_Z)) >= (1.45+r)*(1.45+r) &&
     p.distance_sq(math.Vec2.new(6.0, 3.0)) >= (2.5+r)*(2.5+r) &&
     outside(p, r, BENCH_X, BENCH_Z, 1.6, 0.55) &&
@@ -109,14 +106,13 @@ fn clear(p: math.Vec2, r: f32) -> bool {
     side.distance_sq(math.Vec2.new(6.92,-8.15)) >= (2.42+r)*(2.42+r) &&
     outside(side,r,3.55,-4.86,2.28,0.58) && outside(side,r,2.04,-3.25,0.62,0.72) &&
     outside(p,r,9.54,-4.08,0.12,0.12) && trailhead_clear(p,r) &&
-    outside(p,r,-13.7,6.45,2.25,2.0) && outside(p,r,6.0,22.4,2.25,2.0) &&
-    outside(p, r, -10.0, 12.0, 1.78, 0.76) &&
+    outside(p,r,-13.7,6.45,2.25,2.0) &&
     winter_clear(p, r)
 }
 
 fn stop(i: i32) -> math.Vec2 {
-    let stops = [math.Vec2.new(2.6, 1.0), math.Vec2.new(2.7, -1.65),
-                 math.Vec2.new(-2.7, -1.65), math.Vec2.new(-2.6, 0.0),
+    let stops = [math.Vec2.new(2.6, -0.8), math.Vec2.new(16.4, 1.0),
+                 math.Vec2.new(1.25, -1.15), math.Vec2.new(-2.6, 0.0),
                  math.Vec2.new(-2.4, 5.0), math.Vec2.new(1.6, 5.0)]
     stops[i.to_u64()]
 }
@@ -221,7 +217,7 @@ priv fn ponder(mut g: Game, id: i32) -> bool {
     }
     let target = match g.thought[i] {
         1 => math.Vec2.new(6.0, 3.0),
-        2 => math.Vec2.new(6.0, 22.4),
+        2 => math.Vec2.new(17.0, 1.0),
         3 => math.Vec2.new(-13.7, 6.45),
         4 => math.Vec2.new(BENCH_X, BENCH_Z),
         5 => math.Vec2.new(0.0, TREE_Z),

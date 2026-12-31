@@ -28,7 +28,7 @@ export function estateObstacle(x,z,r){
   return rounded(x,z+8.9,5.1,2.7,r) || Math.hypot(a-6.92,z+8.15)<2.42+r ||
     rounded(a-3.55,z+4.86,2.28,.58,r) || rounded(a-2.04,z+3.25,.62,.72,r) ||
     rounded(x-9.54,z+4.08,.12,.12,r) || firs.some(([u,v,w])=>Math.hypot(x-u,z-v)<r+w) ||
-    rounded(x+13.7,z-6.45,2.25,2,r) || rounded(x-6,z-22.4,2.25,2,r)
+    rounded(x+13.7,z-6.45,2.25,2,r)
 }
 export function estatePlot(x,z){
   return estateObstacle(x,z,.46) || (Math.abs(x)<1.5&&z>=-7&&z<=-4) ||
@@ -38,11 +38,13 @@ export function estateSpace(room,x,z){
   const a=Math.abs(x), b=Math.abs(z)
   if(room===0){
     // Plush leaders have the smallest radius. Allow float32 rounding on edges.
-    return ((a<=17.731&&b<=17.731) ||
-      (x>=1.669&&x<=4.331&&z>=17&&z<=26) ||
-      (x>=1.669&&x<=9.731&&z>=19.269&&z<=28.231)) && !estateObstacle(x,z,.269)
+    return a<=17.731 && b<=17.731 && !estateObstacle(x,z,.269)
   }
-  if(room===15 || room===16)return a<=10 && b<=10
+  if(room===15)return a<=10 && b<=10 &&
+    !rounded(x,z+6,2.5,2,.349) && !rounded(a-7,z+6,2,2,.349) &&
+    !rounded(x-7,z-5,2,2,.349) && !rounded(a-3,z-3,1.6,.55,.349) &&
+    !rounded(a-3,z+3,.18,.18,.349)
+  if(room===16)return a<=10 && b<=10
   if(room===17 || (room>=1 && room<=3))return a<=4.601 && b<=3.601
   if(room===7 || room>=10){
     if(a>4.601 || b>3.601)return false
@@ -61,6 +63,9 @@ export function estateSpace(room,x,z){
 export function migratePlace(p){
   if(!p || ![p.x,p.z,p.yaw].every(Number.isFinite))return p
   const {room,x,z}=p
+  const lane=x>=1.669 && x<=4.331 && z>17.731 && z<=26
+  const court=x>=1.669 && x<=9.731 && z>=19.269 && z<=28.231
+  if(room===0 && (lane||court))return {...p,x:0,z:-4,yaw:0}
   if(room===0 && Math.max(Math.abs(x),Math.abs(z))<=18 &&
     (!estateSpace(room,x,z)||Math.hypot(x+14.7,z-1.7)<1.61))
     return {...p,x:0,z:-4,yaw:0}
