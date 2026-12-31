@@ -4,7 +4,7 @@ Read plans/family-ideas.md fully, then docs/contract.md and tasks/lessons.md. Th
 
 1. Record `git status --short`. Never touch the untracked assets already there.
 2. Send the launch status. Build and commit the scaffold. Pass its gate before any worker starts.
-3. Create the four worktrees from the scaffold commit. Launch all four workers with the plan's command, at the same time.
+3. Create the four worktrees from the scaffold commit. Run at most three Astra medium workers at once, using the plan's command. Start town, bathroom and ready-made-home together. Start beach as soon as one worker process exits, without waiting for its merge. A retry also uses one of the three slots, and beach goes before any retry.
 4. As each worker finishes, read its whole diff, reject edits outside its owned files and rerun its done-check yourself. Give a failed card one retry with the exact failure. After that, fix it yourself or leave it out.
 5. Merge one branch at a time into swarm/family-ideas. Resolve the reported outside changes, then run the affected tests. Run one full build or suite at a time.
 6. Play the merged build in Blood Browser at 1280x720 and 390x844, following the plan's gate and fallback rules: courtyard, town, shop, beach, a catch, a shell, home, bedroom, bathroom, the full bath scene, reload. Check shared play with two clients on a spare port and an empty temporary state folder. Look at every screenshot.

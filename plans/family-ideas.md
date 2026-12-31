@@ -1,4 +1,4 @@
-# Brightwick family ideas: 4 Astra low workers, 1 Astra persistent orchestrator, until 20:00
+# Brightwick family ideas: 3 Astra medium workers, 1 Astra persistent orchestrator, until 20:00
 
 ## Context
 
@@ -11,7 +11,7 @@ Helen posted four ideas in the Ideas thread on 2026-12-31. This plan gives each 
 | No decorating. The game arrives decorated | `ready-made-home` | Controls gone, three layouts for Helen to choose from |
 | Ensuite bathroom with the bath cutscene | `bathroom` | Playable |
 
-**Settled by Kevin:** 4 workers, one idea each. Mock up decor for Helen first. Preview only: no merge to `main`, tag, production deploy or version bump.
+**Settled by Kevin:** 3 Astra medium workers at a time, one idea each. This replaced 4 at low effort at 15:07, before any worker started. `town`, `bathroom` and `ready-made-home` start first. `beach` starts as soon as one worker process exits, without waiting for its merge. Mock up decor for Helen first. Preview only: no merge to `main`, tag, production deploy or version bump.
 
 **Settled by this plan:** Town and beach are new rooms, not a larger courtyard. Each idea then owns its own files and the courtyard triangle budget (99,796) stays safe. The greenhouse stays, because farming is central for the family. The Snow Market stall goes, because it only sells decorations.
 
@@ -19,7 +19,7 @@ Helen posted four ideas in the Ideas thread on 2026-12-31. This plan gives each 
 
 | Fact | Evidence | Consequence |
 |---|---|---|
-| `persistent` is a real effort level, on `gpt-6.3-astra` only | `~/.codex/models_cache.json` | Workers `gpt-6.3-astra` low, orchestrator `gpt-6.3-astra` persistent |
+| `persistent` is a real effort level, on `gpt-6.3-astra` only | `~/.codex/models_cache.json` | Workers `gpt-6.3-astra` medium, orchestrator `gpt-6.3-astra` persistent |
 | The repo is public | `gh repo view` | No Discord IDs, message text or links in any commit |
 | Rooms 0–14 are hard-coded in several files | `runtime.js`, `adventure-host.mjs`, `village-state.js`, `estate.js`, `rooms.blood`, `abi.blood` | The orchestrator commits a scaffold before any worker starts |
 | Story and stars require placing stones and furniture | `snow-ball.js`, `achievements.js`, `quests.js` | Removing decorating alone would block the story. The card must fix this |
@@ -57,7 +57,7 @@ Kevin chose [context-dot-dev/blood-browser](https://github.com/context-dot-dev/b
 2. **Private status script.** Keep it and its settings outside this repository. It filters private text and mentions only Kevin.
 3. **Install Blood Browser** and run its gate. Record the result in `plans/family-ideas.md`.
 4. **Launch the orchestrator** as a user service, so it survives this session.
-5. **Orchestrator:** integration worktree, scaffold, launch 4 workers, verify, merge, play, hand off.
+5. **Orchestrator:** integration worktree, scaffold, run the 4 cards with 3 workers at a time, verify, merge, play, hand off.
 
 ## Scaffold (orchestrator, before workers)
 
@@ -133,9 +133,9 @@ See `prompts/family-ideas-worker.md`. The only variable is `{{card}}`, which tak
 The prompt file is the source of truth.
 
 **Depth pass.** Expert gap: hidden dependencies between decorating and story progress. Raw material: the engine contract and existing scenes. Method: failing test first, then inspect renders at two sizes. Outside judge: deterministic checks rerun by the orchestrator, then Helen's choice of layout.
-**Adapter notes.** Plain sections suit Astra at low effort. No persona or reasoning instructions.
+**Adapter notes.** Plain sections suit Astra at medium effort. No persona or reasoning instructions.
 **Eval set (prepared, not run).** Each card's done-check, a forbidden-file diff check, and a check that the report matches rerun exit codes.
-**Residual risk.** Low effort may produce plain-looking rooms. The orchestrator's visual review and one retry cover this.
+**Residual risk.** Rooms may still look plain. The orchestrator's visual review and one retry cover this.
 
 ## Orchestrator prompt
 
@@ -157,7 +157,7 @@ systemd-run --user --unit=brightwick-ideas --working-directory="$PWD" \
   "Follow prompts/family-ideas-orchestrator.md"
 
 # The orchestrator launches each worker (card = town | beach | ready-made-home | bathroom).
-codex exec -m gpt-6.3-astra --effort low --no-subagents -C ".worktrees/ideas-$card" \
+codex exec -m gpt-6.3-astra --effort medium --no-subagents -C ".worktrees/ideas-$card" \
   -o "$HOME/.local/share/brightwick/ideas-$card.md" \
   "$(sed "s/{{card}}/$card/g" prompts/family-ideas-worker.md)"
 
