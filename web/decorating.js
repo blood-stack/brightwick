@@ -6,9 +6,9 @@ const kinds = ['chair', 'table', 'lamp', 'vase']
 export const kindNames = {chair: 'Chair', table: 'Table', lamp: 'Lamp', vase: 'Vase'}
 const names = ['Kevin', 'Helen', 'Filippe', 'Harry']
 const themes = {
-  pine: {chair: 0x357766, table: 0x326556, lamp: 0xf0c069, vase: 0x7c9a7a, bouquet: 0x37947a},
-  cranberry: {chair: 0xb33b55, table: 0x99334c, lamp: 0xff9080, vase: 0xaa5262, bouquet: 0xc65065},
-  moonlit: {chair: 0x6269ae, table: 0x565e98, lamp: 0xa6c5ff, vase: 0x7687b1, bouquet: 0x9183ce}
+  pine: {chair: 0x1fb58a, table: 0x0b6e55, lamp: 0xffd23f, vase: 0x9be564, bouquet: 0x37947a},
+  cranberry: {chair: 0xff6b8b, table: 0x9e1d45, lamp: 0xffc857, vase: 0xff9f5a, bouquet: 0xc65065},
+  moonlit: {chair: 0x4cc3ff, table: 0x2440a8, lamp: 0xf7a8ff, vase: 0x6fe3c1, bouquet: 0x9183ce}
 }
 const themeOf = value => typeof value === 'string' && Object.hasOwn(themes, value) ? value : 'pine'
 const tint = (state, piece) => themes[themeOf(state.theme)][piece.bouquet ? 'bouquet' : piece.kind]

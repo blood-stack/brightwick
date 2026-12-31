@@ -1,6 +1,6 @@
 # Brightwick
 
-[**Play Brightwick**](https://bloodstack.dev/brightwick/) · [Tour Wisteria House](#wisteria-house) · [What’s new in 3.6.0](CHANGELOG.md#v360)
+[**Play Brightwick**](https://bloodstack.dev/brightwick/) · [Tour Wisteria House](#wisteria-house) · [What’s new in 3.7.0](CHANGELOG.md#v370)
 
 [![Kevin, Helen, Filippe and Harry Pawter outside Wisteria House in Brightwick](assets/courtyard.jpg)](https://bloodstack.dev/brightwick/)
 
@@ -9,6 +9,8 @@ Brightwick is a cozy 3D winter village you can play on a phone or computer. Pick
 Three-year-old Harry Pawter has invited a snowball to the Snow Ball. His big brother Filippe, four, spots a problem. How do you dance without feet? Dad (Kevin) starts planning a path. Mom (Helen) picks out a flower. Filippe heads to the pond to ask an expert.
 
 Tap your name to choose a family member. Walk with the stick or **WASD** and tap the glowing action when you get close. Everyone shares the garden, kitchen and bag, so you can pick a flower as Helen and put it in a vase as Kevin. Take your time. The village stays open at night. Harry and Filippe play their outdoor games during daylight.
+
+**Walk to the beach in 3.7.0.** Head south from town to pick up shells and fish from the pier. Through the bedroom’s east door, the family bath scene is ready to share.
 
 **Try the family wardrobe in 3.6.0.** Head east into town for Snowdrop Tailors. Press **1** for the original look or **2–6** for five new outfits. Try Kevin’s gold owl hoodie, Helen’s Folklore cardigan, Harry’s Gingerbread sweater or Filippe’s Snow Day scarf. Drag the mirror to turn and choose **Wear**.
 
@@ -274,7 +276,7 @@ Append `--mobile` to the Chrome check for the touch layouts. This exercises a de
 
 The Vercel project `brightwick-hp` publishes `web/` from `blood-stack/brightwick` on `main`. Run `pnpm refresh-wasm` after changing Blood sources, workspace files or package.json. Commit both files in `deploy/` with the change. The Vercel build verifies the source and module fingerprints before copying the module into the site.
 
-Run `node scripts/prepare.mjs --vercel --dry-run` to verify the release locally and `node tests/preview.mjs` to check for stale releases. After deployment, run `node scripts/verify-live.mjs v3.6.0` for this release. The [release handoff](docs/handoffs/brightwick-2.0.md) covers the acceptance and recovery steps. It compares the bytes served at both public addresses with the tagged files.
+Run `node scripts/prepare.mjs --vercel --dry-run` to verify the release locally and `node tests/preview.mjs` to check for stale releases. After deployment, run `node scripts/verify-live.mjs v3.7.0` for this release. The [release handoff](docs/handoffs/brightwick-2.0.md) covers the acceptance and recovery steps. It compares the bytes served at both public addresses with the tagged files.
 
 To refresh the public images, start the local game, then run `node scripts/social-preview.cjs http://127.0.0.1:3002/` with the printed port. It opens a clean Google Chrome profile, poses the family at the gates of Wisteria House and captures the README image and link preview. Review both images under `assets/`. The next build copies the card to the site. GitHub’s own social preview is a separate repository setting.
 

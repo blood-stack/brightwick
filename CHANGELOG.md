@@ -2,6 +2,14 @@
 
 [Play Brightwick](https://bloodstack.dev/brightwick/) · [Tour Wisteria House](README.md#wisteria-house)
 
+## v3.7.0
+
+- **Beach.** Walk south from town. Eight shells wash in on every visit, in five kinds. Fish from the pier for six ocean species with their own records. Shells and catches go into the shared save.
+- **Family bath.** Through the bedroom’s east door, a 22-second bath scene plays beat by beat. Another player can join the invitation. Replay and Done appear once everyone is ready. The scene is still being polished.
+- **Town.** The east gate has a lit timber arch. The tailor quest and the compass work in town.
+- **Ready-made home.** The house and courtyard come furnished, and the decorating tools are gone. Add `?decor=1`, `?decor=2` or `?decor=3` for three bold looks: jade, cranberry red and violet.
+- **Snow Ball.** Kevin’s favor is kept in saves that were decorated by hand.
+
 ## v3.6.0
 
 - **Family wardrobe.** Snowdrop Tailors has five new looks per walker. Try Kevin’s Toronto streetwear, Helen’s cardigans, Harry’s festive outfits and Filippe’s colorful tops. Press 1–6 to preview and Q or E to turn.

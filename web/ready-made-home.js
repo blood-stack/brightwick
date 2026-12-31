@@ -51,15 +51,15 @@ function home(theme,paint,colors,furniture,garden) {
 }
 
 export const layouts=[
-  home('pine',0x217568,[1,2,2],[
+  home('pine',0x0f8f6b,[1,0,2],[
     ['lamp',-4,0],['chair',-3,0,1],['vase',-2,1],
     ['chair',2,-1,1],['table',3,-1],['chair',4,-1,3],['lamp',4,1]
   ],[['fir',-5,3],['lantern',-3,9],['trough',10,5],['birdhouse',10,9]]),
-  home('cranberry',0xb33552,[3,0],[
+  home('cranberry',0xe0245e,[3,0,3],[
     ['vase',-4,0],['table',-3,0],['chair',-2,0,3],
     ['lamp',2,-2],['chair',3,-1],['chair',4,-1],['vase',3,1]
   ],[['parcels',-5,3],['fir',-3,9],['lantern',10,4],['sleigh',10,9]]),
-  home('moonlit',0x5889c8,[4,2],[
+  home('moonlit',0x4b2fb0,[4,5,2],[
     ['lamp',-4,1],['chair',-3,0],['lamp',-2,1],
     ['vase',2,-2],['chair',3,-2],['table',3,-1],['lamp',4,-2]
   ],[['lantern',-5,3],['birdhouse',-3,9],['fir',10,4],['lantern',10,9]])

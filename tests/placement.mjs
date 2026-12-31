@@ -8,7 +8,7 @@ for(const theme of [0,1,2]) {
   game.arrange(2,[],undefined,0,theme)
   const {vertices,objects}=frame()
   const color=new Uint32Array(vertices.buffer,vertices.byteOffset,vertices.byteLength/4)
-  const tint=[0x647834,0x553ca5,0x955b51][theme]
+  const tint=[0x6b8f0f,0x5e24e0,0xb02f4b][theme]
   assert.ok(color.some((v,i)=>i%9===8 && (v&0xffffff)===tint),'empty room reflects selected wall theme '+theme)
   walls.push(objects[1])
 }
