@@ -332,6 +332,10 @@ water into the family-portrait release.
   so frame-rate judgement stays with the live deploy and its automatic quality.
   The close-up regression is covered by the Node runtime checks and
   `scripts/activity-view-chrome.cjs`.
+- Live milestone (2026-12-31). `node scripts/verify-live.mjs v3.5.0` matched
+  102 files on both `brightwick-hp.vercel.app` and `bloodstack.dev/brightwick/`.
+  The Chrome activity check also passed against the live `bloodstack.dev`
+  build, and the Blink audit showed the 3.5.0 title and 1280 × 640 card.
 
 ## Verification
 
