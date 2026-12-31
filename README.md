@@ -1,6 +1,6 @@
 # Brightwick
 
-[**Play Brightwick**](https://bloodstack.dev/brightwick/) · [Tour Wisteria House](#wisteria-house) · [What’s new in 3.4.0](CHANGELOG.md#v340)
+[**Play Brightwick**](https://bloodstack.dev/brightwick/) · [Tour Wisteria House](#wisteria-house) · [What’s new in 3.5.0](CHANGELOG.md#v350)
 
 [![Kevin, Helen, Filippe and Harry Pawter outside Wisteria House in Brightwick](assets/courtyard.jpg)](https://bloodstack.dev/brightwick/)
 
@@ -12,9 +12,9 @@ Tap your name to choose a family member. Walk with the stick or **WASD** and tap
 
 **Share a feast in 3.4.0.** Take the left door in the entrance hall. Walk up to the big table and tap **Share a feast** or press **F**. Watch Harry and Filippe help each other to vegetables and mashed potatoes. Dinner ends after 14 seconds. Tap **×** to leave early. Anyone can lead, and replaying costs no ingredients.
 
-**Watch Star Lake move in 3.4.0.** Follow the path east to Star Lake and fish from the pier or the reeds. Wind keeps the water moving, and every cast, a bite and a landing sends a ring outward. Low graphics and reduced motion keep the gentle ripple fallback.
+**Watch Star Lake move in 3.5.0.** Follow the path east to Star Lake and fish from the pier or the reeds. Wind keeps the water moving, and every cast, a bite and a landing sends a ring outward. Low graphics and reduced motion keep the gentle ripple fallback.
 
-**Close-ups fit your view.** Share the bench, start a dance or open **Camera → Group Photo**, then drag **View width** or select **Square**. The family keeps its proportions and everyone stays in frame.
+**Close-ups fit your view in 3.5.0.** Share the bench, start a dance or open **Camera → Group Photo**, then drag **View width** or select **Square**. The family keeps its proportions and everyone stays in frame.
 
 **Try the family models.** Tap your name or press **C** to switch walkers. At Snowdrop Tailors, try on an outfit and drag the mirror to turn. Look for Kevin’s dark frames, Helen’s caramel curls, Harry’s cream muzzle and Filippe’s floppy hat. Outside Wisteria House, open **Camera → Group Photo** to bring everyone into the picture.
 
@@ -277,7 +277,7 @@ Append `--mobile` to the Chrome check for the touch layouts. This exercises a de
 
 The Vercel project `brightwick-hp` publishes `web/` from `blood-stack/brightwick` on `main`. Run `pnpm refresh-wasm` after changing Blood sources, workspace files or package.json. Commit both files in `deploy/` with the change. The Vercel build verifies the source and module fingerprints before copying the module into the site.
 
-Run `node scripts/prepare.mjs --vercel --dry-run` to verify the release locally and `node tests/preview.mjs` to check for stale releases. After deployment, run `node scripts/verify-live.mjs v3.4.0` for this release. The [release handoff](docs/handoffs/brightwick-2.0.md) covers the acceptance and recovery steps. It compares the bytes served at both public addresses with the tagged files.
+Run `node scripts/prepare.mjs --vercel --dry-run` to verify the release locally and `node tests/preview.mjs` to check for stale releases. After deployment, run `node scripts/verify-live.mjs v3.5.0` for this release. The [release handoff](docs/handoffs/brightwick-2.0.md) covers the acceptance and recovery steps. It compares the bytes served at both public addresses with the tagged files.
 
 To refresh the public images, start the local game, then run `node scripts/social-preview.cjs http://127.0.0.1:3002/` with the printed port. It opens a clean Google Chrome profile, poses the family at the gates of Wisteria House and captures the README image and link preview. Review both images under `assets/`. The next build copies the card to the site. GitHub’s own social preview is a separate repository setting.
 

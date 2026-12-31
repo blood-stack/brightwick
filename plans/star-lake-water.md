@@ -16,7 +16,7 @@ and drawing approach already proven by the pool.
 - Work stays on `feat/star-lake-water` at the user’s request. Both main and
   v3.3.0 reached d6c64b6 before this branch started. The captain then asked for
   the semantic version release, which merges the lake, the family feast and the
-  canvas close-up fix as v3.4.0.
+  canvas close-up fix as v3.5.0.
 - Airlock writes a fixed 224 × 104 field in 896 × 416 simulation coordinates.
   Convert world positions to that domain and resample for the 320 × 136 upload.
   Schedule absolute impact timestamps directly, since subtracting them from
@@ -326,7 +326,7 @@ water into the family-portrait release.
 
 - Release milestone (2026-12-31). Merged `feat/star-lake-water` into `main`,
   bumped the pending 3.4.0 docs to name the lake and the close-up fix, and
-  tagged `v3.4.0`. `pnpm test` passed in a clean clone and the Vercel dry run
+  tagged `v3.5.0` after the feast already owned `v3.4.0`. `pnpm test` passed in a clean clone and the Vercel dry run
   verified the feast Wasm release. Chrome rendered Star Lake at 1280 × 720 with
   no page or GL errors through the Dev area jump; software Chrome reported 1 FPS,
   so frame-rate judgement stays with the live deploy and its automatic quality.

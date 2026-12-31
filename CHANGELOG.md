@@ -2,11 +2,14 @@
 
 [Play Brightwick](https://bloodstack.dev/brightwick/) · [Tour Wisteria House](README.md#wisteria-house)
 
+## v3.5.0
+
+- **Living Star Lake.** Fish from the pier or the reeds. Wind moves the water, and every cast, a bite and a landing sends a ring outward. Low graphics and reduced motion fall back to gentle ripples.
+- **True close-ups.** Shared-bench photos, dances and Group Photo keep their proportions when View width shrinks or Square is selected.
+
 ## v3.4.0
 
 - **Family feast.** Choose Share a feast at the dining table. Everyone takes a slice of vegan roast. Filippe spoons mashed potatoes onto Harry’s plate, and Harry returns the favor with vegetables.
-- **Living Star Lake.** Fish from the pier or the reeds. Wind moves the water, and every cast, a bite and a landing sends a ring outward. Low graphics and reduced motion fall back to gentle ripples.
-- **True close-ups.** Shared-bench photos, dances and Group Photo keep their proportions when View width shrinks or Square is selected.
 
 ## v3.3.0
 
