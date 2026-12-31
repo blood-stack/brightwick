@@ -16,5 +16,8 @@ Risk: the drop table is per-side symmetric by index, so the west and east canopi
 
 ## Release
 
-- [ ] Push main and tag v3.0.2.
-- [ ] Verify https://brightwick-hp.vercel.app/ and https://bloodstack.dev/brightwick/ against the tag.
+- [x] `blood check` passed, `blood test --release` ran 160 of 160, `npm test` exited 0 and `node tests/whats-new.mjs` passed. The refreshed Wasm is byte-identical in `web/` and `deploy/` (d76f726c…).
+- [x] `node scripts/prepare.mjs --vercel --dry-run` verified the module and `node tests/preview.mjs` exited 0.
+- [x] Pushed main 969fb5a and tag v3.0.2. The Vercel deployment reported success for the same SHA.
+- [x] `node scripts/verify-live.mjs v3.0.2` matched 99 files at https://brightwick-hp.vercel.app/ and https://bloodstack.dev/brightwick/.
+- [x] Blink audit shows Brightwick 3.0.2 · Wisteria House with the 1280 × 640 card at 547,874 bytes.
