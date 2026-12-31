@@ -120,6 +120,11 @@ Use the hardware matrix and thresholds in the plan. Keep benchmark quality at ze
 
 Enter the glasshouse, walk forward and choose Tend flowers. Tap each 3D planter at its rim. Plant with the plus, use the water drop and wait for the harvest check. The watering can should tip over that planter and leave on its own. Reduced motion skips the pour. The marker should stay on the same pot when the screen rotates. The first flower brings out a basket. Pick Frostbell and Rose, then Aurora. Grow a turnip in a row between two flowers and pick it first for two vegetables. Arrow keys and Enter provide the same actions.
 
+| Action | Expected |
+| --- | --- |
+| Plant a strawberry, pineapple, tomato and golden melon. Water each, leave the activity and return after eight seconds of play. | Each pot shows its own ripe fruit and harvest sparkles. All eight seed choices remain reachable on a phone. |
+| Harvest all four. Reload the game. | The pots stay empty. The vegetable count rises by four and the bouquet stays unchanged. |
+
 ### Village stars
 
 Lay one stone. Close the editor, verify one First stone celebration and reopen the game. Press J or choose the star in the menu. Check each of six tabs. The first path award stays filled after erasing the stone. Outdoors, the four walkers pose together before the tree. Close the view and check that they have not moved. Run the focused `achievements` Chrome check to exercise migration from a save that predates awards.

@@ -39,7 +39,7 @@ The estate and tailor shop use [Wood Table 001](https://polyhaven.com/a/wood_tab
 
 1. **Pick a family member.** Tap your name or press **C**. Drag the stick or use **WASD** to walk. Push the stick to its rim or hold **Shift** to run twice as fast. Ease the stick back or release **Shift** for a slower approach to a doorway.
 2. **Follow the compass.** The arrow turns with your camera. Tap it or press **N** for a quick look. Walk to skip. A heart means you’ve arrived. Try the glowing button. For Kevin’s first stone, choose **Menu → Paths**, tap the snow and choose **Done**.
-3. **Grow your first Frostbell.** Take the southwest path past the bench to the glass greenhouse. Walk to the pots. Choose a seed, tap an empty pot and tap again to water. Come back in eight seconds of play to pick the bloom.
+3. **Grow your first Frostbell.** Take the southwest path past the bench to the glass greenhouse. Walk to the pots. Choose a seed, tap an empty pot and tap again to water. After eight seconds of play, tap the check mark to harvest. Try strawberries, pineapples, tomatoes or golden melons. They share the vegetable count with turnips, so you can use them in any recipe that calls for a turnip.
 4. **Make tea.** Leave with **Exit** or **G**. In the estate, approach the stove. Deselect the snowberry and choose a petal and honey. Tap the pot, then stir as the marker crosses gold. A miss costs no ingredients.
 5. **Find your first star.** Open **Menu → ★** or press **J**. Grow flowers, cook, fish, decorate, pave or play catch. Each activity has three goals, with three more for the village. Collect all 21. Every star lights an ornament on the tree.
 
