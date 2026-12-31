@@ -137,8 +137,8 @@ console.log('Photo framing, pinch, lighting, hidden capture and cleanup passed')
   const {owner}=await import('../web/runtime.js')
   const {readFileSync}=await import('node:fs')
   const game=await owner(readFileSync(new URL('../web/brightwick.wasm',import.meta.url)))
-  for(const room of [0,1]){
-    game.arrange(room,[])
+  for(const room of [0,1]) for(let look=0;look<6;look++){
+    game.arrange(room,[],Array(4).fill(look))
     const photo=open({root,capture:async()=>{},reducedMotion:!!room})
     assert.match(root.innerHTML,/Group Photo/)
     const fresh=()=>game.frame([0,0,0,0,1,1,0,8],0,1)

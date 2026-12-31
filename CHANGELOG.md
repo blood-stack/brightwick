@@ -2,6 +2,11 @@
 
 [Play Brightwick](https://bloodstack.dev/brightwick/) · [Tour Wisteria House](README.md#wisteria-house)
 
+## v3.6.0
+
+- **Family wardrobe.** Snowdrop Tailors has five new looks per walker. Try Kevin’s Toronto streetwear, Helen’s cardigans, Harry’s festive outfits and Filippe’s colorful tops. Press 1–6 to preview and Q or E to turn.
+- **Saved outfits.** Each walker keeps their selected slot. The original outfit stays first, and the two older alternatives now show the first two new looks. Swimming still restores the family’s clothes afterward.
+
 ## v3.5.0
 
 - **Living Star Lake.** Fish from the pier or the reeds. Wind moves the water, and every cast, a bite and a landing sends a ring outward. Low graphics and reduced motion fall back to gentle ripples.

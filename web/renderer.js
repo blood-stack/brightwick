@@ -5,6 +5,7 @@ import {daylight} from './daylight.js'
 import {photoPass} from './photo-renderer.js'
 import {preset} from './graphics.js'
 import {printVertex, printFragment} from './footprints.js'
+import { print } from './prints.js'
 import { atlas } from './atlas.js'
 
 const attributes = `#version 300 es
@@ -518,9 +519,22 @@ export function renderer(gl, data, profile = false) {
   const fabric = gl.createTexture()
   gl.activeTexture(gl.TEXTURE0)
   gl.bindTexture(tex, fabric)
-  gl.texImage2D(tex, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, atlas())
+  const originals=atlas()
+  gl.texImage2D(tex, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, originals)
   gl.texParameteri(tex, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR)
-  gl.generateMipmap(tex)
+  function fit(previous,next) {
+    gl.activeTexture(gl.TEXTURE0)
+    gl.bindTexture(tex,fabric)
+    for(let id=0;id<4;id++){
+      const look=(next>>(id*3))&7
+      if(look===((previous>>(id*3))&7)) continue
+      const x=(id+1)%4*512, y=id===3?512:0
+      const patch=look ? print(id,look) : originals.getContext('2d').getImageData(x,y,512,512)
+      gl.texSubImage2D(tex,0,x,y,gl.RGBA,gl.UNSIGNED_BYTE,patch)
+    }
+    gl.generateMipmap(tex)
+  }
+  fit(0,wardrobe)
   // One linear fetch replaces four hashes for every stone, timber and snow sample.
   const grain = gl.createTexture()
   gl.activeTexture(gl.TEXTURE2)
@@ -587,6 +601,7 @@ export function renderer(gl, data, profile = false) {
   const scenery = { scene: data.scene.slice(0, 20), instances: data.instances.slice(0, data.scene[22]*16) }
   function refresh(data) {
     // An outfit can move all later ranges, including cached wheel portraits.
+    if(((wardrobe^data.wardrobe)&4095)!==0) fit(wardrobe,data.wardrobe)
     rig(data)
     gl.bindBuffer(gl.ARRAY_BUFFER,vertices)
     gl.bufferData(gl.ARRAY_BUFFER,data.vertices,gl.STATIC_DRAW)
@@ -613,6 +628,8 @@ export function renderer(gl, data, profile = false) {
   }
 
   function bake(size, indoor) {
+    gl.activeTexture(gl.TEXTURE1)
+    gl.bindTexture(tex,depth)
     gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer)
     gl.texImage2D(tex, 0, gl.DEPTH_COMPONENT24, size, size, 0, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, null)
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, tex, depth, 0)

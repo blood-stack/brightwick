@@ -71,11 +71,11 @@ export async function owner(bytes) {
       if (++n===184) break
     }
     if (wear) {
-      if (wear.length!==4 || !wear.every(id=>[0,1,2].includes(id))) throw Error('Unknown outfit')
-      wardrobe=wear.reduce((code,id,i)=>code | (id << (i*2)),0)
+      if (wear.length!==4 || !Array.from(wear).every(id=>Number.isInteger(id) && id>=0 && id<=5)) throw Error('Unknown outfit')
+      wardrobe=wear.reduce((code,id,i)=>code | (id << (i*3)),0)
     }
-    // The renderer caches joint ranges by wardrobe. Keep the low byte for fitted outfits.
-    wardrobe=(wardrobe & 255) | (place===6 && variant===1 ? 256 : 0)
+    // The renderer caches joint ranges by wardrobe. Keep the low 12 bits for fitted outfits.
+    wardrobe=(wardrobe & 4095) | (place===6 && variant===1 ? 4096 : 0)
     e.arrange(base,place,n,wardrobe,stars & 0x1fffff,variant)
     if (room!==place) tracks=undefined
     floor=place===9 ? variant : 0

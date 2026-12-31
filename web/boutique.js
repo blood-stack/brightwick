@@ -2,15 +2,15 @@ import {frameActivity} from './scene.js'
 import {cast} from './characters.js'
 
 export const looks=[
-  ['Heart knit','Pine ranger','Lantern coat'],
-  ['Snowflake knit','Berry cape','Aurora dress'],
-  ['Dock scarf','Harbor watch','Starlight parade'],
-  ['Cream hoodie','Honey scout','Cocoa baker']
+  ['Heart knit','OVO Canada','Tokyo Originals','Crooks & Castles','Hoodrich','Bred Jordans'],
+  ['Snowflake knit','Speak Now cardigan','Folklore cardigan','Red cardigan','Lover sweater','Rose Air'],
+  ['Dock scarf','Adidas Triple Stripe','Nike Baby Air','Mustard Club','Bubblegum','Snow Day'],
+  ['Cream hoodie','Gingerbread','Little Elf','Christmas Jordans','Hot Cocoa','Santa’s Helper']
 ]
 
 export function restore(raw) {
   const saved=Array.isArray(raw?.wear)?raw.wear:[]
-  return {wear:looks.map((_,i)=>[1,2].includes(saved[i])?saved[i]:0)}
+  return {wear:looks.map((names,i)=>Number.isInteger(saved[i]) && saved[i]>=0 && saved[i]<names.length?saved[i]:0)}
 }
 
 export function open(ctx) {
@@ -92,7 +92,7 @@ export function open(ctx) {
   function view(frame,width,height) {
     const side=width>height && width>=480
     frameActivity(frame.camera,width,height,[0,actor<2?.82:.5,0],actor<2?[2.18,2.40]:[1.82,1.77],
-      side ? {right:218,tilt:.48} : {top:34,bottom:184,tilt:.48})
+      side ? {right:218,tilt:.48} : {top:34,bottom:232,tilt:.48})
   }
   return {
     view,
@@ -102,9 +102,9 @@ export function open(ctx) {
         turn(code==='KeyQ'?-Math.PI/4:Math.PI/4)
         return true
       }
-      if (code==='ArrowRight'||code==='ArrowDown') preview((selected+1)%3)
-      else if (code==='ArrowLeft'||code==='ArrowUp') preview((selected+2)%3)
-      else if (/^Digit[123]$/.test(code)) preview(Number(code.at(-1))-1)
+      if (code==='ArrowRight'||code==='ArrowDown') preview((selected+1)%names.length)
+      else if (code==='ArrowLeft'||code==='ArrowUp') preview((selected+names.length-1)%names.length)
+      else if (/^Digit[1-6]$/.test(code)) preview(Number(code.at(-1))-1)
       else return false
       wear.focus()
       return true

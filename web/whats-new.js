@@ -1,5 +1,6 @@
 // Newest first. Keep one playable suggestion per changelog entry.
 export const releases=[
+  ['3.6.0','Family wardrobe','Visit Snowdrop Tailors south of the square. Press 2 for Kevin’s OVO Canada hoodie or try all six looks for each walker. Drag the mirror to turn, then choose Wear.'],
   ['3.5.0','Living Star Lake','Fish from the Star Lake pier and watch wind, casts and bites ripple the water. On the bench, open Camera and try View width or Square: the family keeps its proportions.'],
   ['3.4.0','Family feast','Take the left door in the entrance hall. Walk up to the dining table and choose Share a feast. Watch the boys help each other to seconds.'],
   ['3.3.0','Family portraits','Tap your name to see the new family models. Visit Snowdrop Tailors and drag the mirror to turn each walker, then take a group photo outside Wisteria House.'],

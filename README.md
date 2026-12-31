@@ -1,6 +1,6 @@
 # Brightwick
 
-[**Play Brightwick**](https://bloodstack.dev/brightwick/) · [Tour Wisteria House](#wisteria-house) · [What’s new in 3.5.0](CHANGELOG.md#v350)
+[**Play Brightwick**](https://bloodstack.dev/brightwick/) · [Tour Wisteria House](#wisteria-house) · [What’s new in 3.6.0](CHANGELOG.md#v360)
 
 [![Kevin, Helen, Filippe and Harry Pawter outside Wisteria House in Brightwick](assets/courtyard.jpg)](https://bloodstack.dev/brightwick/)
 
@@ -9,6 +9,8 @@ Brightwick is a cozy 3D winter village you can play on a phone or computer. Pick
 Three-year-old Harry Pawter has invited a snowball to the Snow Ball. His big brother Filippe, four, spots a problem. How do you dance without feet? Dad (Kevin) starts planning a path. Mom (Helen) picks out a flower. Filippe heads to the pond to ask an expert.
 
 Tap your name to choose a family member. Walk with the stick or **WASD** and tap the glowing action when you get close. Everyone shares the garden, kitchen and bag, so you can pick a flower as Helen and put it in a vase as Kevin. Take your time. The village stays open at night. Harry and Filippe play their outdoor games during daylight.
+
+**Try the family wardrobe in 3.6.0.** Head south to Snowdrop Tailors. Press **1** for the original look or **2–6** for five new outfits. Try Kevin’s gold owl hoodie, Helen’s Folklore cardigan, Harry’s Gingerbread sweater or Filippe’s Snow Day scarf. Drag the mirror to turn and choose **Wear**.
 
 **Share a feast in 3.4.0.** Take the left door in the entrance hall. Walk up to the big table and tap **Share a feast** or press **F**. Watch Harry and Filippe help each other to vegetables and mashed potatoes. Dinner ends after 14 seconds. Tap **×** to leave early. Anyone can lead, and replaying costs no ingredients.
 
@@ -191,7 +193,7 @@ The game saves automatically in this browser on this web address. **Menu → Set
 | Fish at the pond | Click the water or press Space. Hold to reel, release to ease | Tap the water to cast, tap at the splash and lift your finger before the line turns red |
 | Snow Market | O outdoors. Q / E browse, M opens the map, R turns, F places, Z undoes | Menu → Snow Market or visit the stall |
 | Paths or furniture | P. Arrows move the preview. R turns furniture. Z undoes a path stroke | Menu → Paths or Decorate |
-| Try on clothes | F inside the tailor shop, 1–3 to preview, Q / E to turn, Enter to wear | Tap Try on outfits, pick a swatch, drag the walker or mirror and tap Wear |
+| Try on clothes | F inside the tailor shop, 1–6 to preview, Q / E to turn, Enter to wear | Tap Try on outfits, pick a swatch, drag the walker or mirror and tap Wear |
 | Leave a room | G or F at the exit | Tap Exit or the prompt at the door |
 | Talk | Tap E within 2.5 m of a companion | Tap on or just outside the round chat button |
 | Orbit | Drag the scene, hold Q / E to turn or use Page Up / Down to tilt | Swipe to turn, twist with two fingers, or slide both fingers to tilt |
@@ -277,7 +279,7 @@ Append `--mobile` to the Chrome check for the touch layouts. This exercises a de
 
 The Vercel project `brightwick-hp` publishes `web/` from `blood-stack/brightwick` on `main`. Run `pnpm refresh-wasm` after changing Blood sources, workspace files or package.json. Commit both files in `deploy/` with the change. The Vercel build verifies the source and module fingerprints before copying the module into the site.
 
-Run `node scripts/prepare.mjs --vercel --dry-run` to verify the release locally and `node tests/preview.mjs` to check for stale releases. After deployment, run `node scripts/verify-live.mjs v3.5.0` for this release. The [release handoff](docs/handoffs/brightwick-2.0.md) covers the acceptance and recovery steps. It compares the bytes served at both public addresses with the tagged files.
+Run `node scripts/prepare.mjs --vercel --dry-run` to verify the release locally and `node tests/preview.mjs` to check for stale releases. After deployment, run `node scripts/verify-live.mjs v3.6.0` for this release. The [release handoff](docs/handoffs/brightwick-2.0.md) covers the acceptance and recovery steps. It compares the bytes served at both public addresses with the tagged files.
 
 To refresh the public images, start the local game, then run `node scripts/social-preview.cjs http://127.0.0.1:3002/` with the printed port. It opens a clean Google Chrome profile, poses the family at the gates of Wisteria House and captures the README image and link preview. Review both images under `assets/`. The next build copies the card to the site. GitHub’s own social preview is a separate repository setting.
 
@@ -303,6 +305,11 @@ Reload to test the latest changes. Each Wasm request checks the Blood sources, p
 
 Use `systemctl --user status brightwick.service` for diagnostics. To stop persistent serving, run `systemctl --user disable --now brightwick-healthcheck.timer brightwick.service`. Disable both so the timer cannot start the server again.
 
-## License
+## Honest limits
 
-This repository does not specify a license for the game or its modeling reference.
+- Browser checks run a desktop GPU under emulation, so phone and high-refresh performance remain
+  unmeasured; the [performance record](docs/performance.md) says what those runs can and cannot show.
+- Shared play needs a host you run yourself plus the private code, and a lost connection needs a reload.
+- The optional Linux service expects a systemd-service helper from the author's dotfiles that is not
+  bundled here, and it keeps port 3002 reserved.
+- This repository does not specify a license for the game or its modeling reference.
