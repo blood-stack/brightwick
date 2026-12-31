@@ -58,7 +58,7 @@ export function village(names, pause, portrait, shutter, network) {
   const data=progress(homeStorage(storage),network?modules:{...modules,debug})
   const directions=guide(data,pause)
   let game, session, room=0, action, scene, x=0, z=3, lastGrowthSave=0
-  let swimming=false, fitting, sy=1, portraits=false
+  let plushOnly=false, fitting, sy=1, portraits=false
   let landmark, rewardTimer, dancing, heldDance, heldScene, ready=false, moving=false, lastWalkSave=0
   const cancel=$('#cancel'), heading=$('#activity-title')
   const status=$('#save-status'), unsaved=$('#unsaved')
@@ -152,7 +152,7 @@ export function village(names, pause, portrait, shutter, network) {
       room===1 ? greenhouse.scenery(data.greenhouse,dialog.open && dialog.dataset.feature==='greenhouse') : []
     const wear=fitting??data.boutique.wear
     const awards=room?0:achievements.mask(data)
-    const style=room===6 ? Number(swimming) : room===9 ? variant :
+    const style=room===6 || room===17 ? Number(plushOnly) : room===9 ? variant :
       room===4 ? (data.camping.trip.site?campX(data.camping.trip)/7:0) :
       reading ? 3 : room===2 ? home.wall : Number(!room && dialog.open && dialog.dataset.feature==='fishing')
     const signature=room+JSON.stringify([next,wear,awards,style])
@@ -511,9 +511,11 @@ export function village(names, pause, portrait, shutter, network) {
       if(dancing) dancing.elapsed+=Math.min(ms,100)
       if(network)adventures.update(!!session||directions.active||!!dancing)
       session?.frame?.(now)
-      const inPool=room===6 && !session?.grouping && Boolean(heldScene?.swim || (session && dialog.dataset.feature==='swim'))
-      if(swimming!==inPool){
-        swimming=inPool
+      const inPool=room===6 && (heldScene?.swim || (session && dialog.dataset.feature==='swim'))
+      const bathing=room===17 && session && dialog.dataset.feature==='bath'
+      const active=!session?.grouping && Boolean(inPool || bathing)
+      if(plushOnly!==active){
+        plushOnly=active
         arrange()
       }
       if (session && dialog.dataset.feature==='greenhouse') return

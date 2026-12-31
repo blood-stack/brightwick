@@ -224,3 +224,9 @@ The launch commands are unverified until step 4, because planning mode is read-o
 - **Scaffold delay:** all workers wait for it. If it has not passed by 16:15, launch `ready-made-home` first and tell Kevin.
 - **Merge overlap:** `rooms.blood`, `abi.blood` and `village.js` have one owner each after the scaffold.
 - **Rollback:** delete the `swarm/*` branches. Nothing reaches `main` except the plan and prompts.
+
+## Bath wardrobe follow-up
+
+- [x] Keep the preview scope. Reuse the pool poses throughout bath time, with Harry's trunks confined to the pool. Preserve the towel scene, adult outfits and saved clothes.
+- [x] Verify separate renderer keys. The regression first failed with the everyday key 1876 during the bath. After rebuilding, the bath mesh matched Filippe's pool model and Harry's torso and legs contained only fur. Closing restored the fitted outfits.
+- [x] Run the full pnpm test suite and verify the Vercel Wasm inputs. Both passed. Revert this change together with its Wasm files if the wardrobe persists outside the scene.

@@ -70,3 +70,24 @@ console.log('🧸 Swim-only plush joints, adult outfits and wardrobe restoration
 for(const bad of [-1,6,7,1.5,'3',null,undefined]){
   assert.throws(()=>game.arrange(6,[],[0,0,0,bad]),/Unknown outfit/)
 }
+
+for(const room of [2,12,7,17])game.arrange(room,[])
+const outfits=[4,2,5,3]
+game.arrange(17,[],outfits)
+const normal=frame()
+const dressed=outfits.map((_,id)=>joints(normal,id))
+game.arrange(17,[],outfits,0,1)
+const bath=frame(8)
+assert.notEqual(bath.wardrobe,normal.wardrobe,'bath changes the renderer wardrobe key')
+assert.notEqual(bath.wardrobe,normal.wardrobe+4096,'bath cannot reuse pool shorts')
+for(const id of [0,1])assert.deepEqual(joints(bath,id),dressed[id])
+assert.deepEqual(joints(bath,2),plush[0])
+for(const [joint,mesh] of joints(bath,3).entries()){
+  if(joint>=4 || joint===0){
+    const bytes=new DataView(mesh.buffer,mesh.byteOffset,mesh.byteLength)
+    for(let i=32;i<mesh.length;i+=36)assert.equal(bytes.getUint32(i,true),0x609bd4,'only fur in the tub')
+  }else assert.deepEqual(mesh,plush[1][joint])
+}
+game.arrange(17,[])
+const after=frame()
+assert.deepEqual(outfits.map((_,id)=>joints(after,id)),dressed)

@@ -170,7 +170,7 @@ priv fn wardrobe(base: u32, looks: i32) needs { std.Unsafe } {
     for id in 0i32..4i32 {
         for joint in 0i32..6i32 {
             let first = m.indices.len()
-            if id >= 2 && (looks & 4096) != 0 { brightwickcore.swim_plush(mut m,id,joint) }
+            if id >= 2 && looks >= 4096 { brightwickcore.swim_plush(mut m,id,joint,(looks & 4096) != 0) }
             else { brightwickcore.dressed(mut m,id,joint,packed%8) }
             let row = (8+id*6+joint).to_u64()*4
             scene.write_at(row, ni+first.to_u32())

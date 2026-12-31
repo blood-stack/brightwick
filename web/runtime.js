@@ -78,7 +78,8 @@ export async function owner(bytes) {
       wardrobe=wear.reduce((code,id,i)=>code | (id << (i*3)),0)
     }
     // The renderer caches joint ranges by wardrobe. Keep the low 12 bits for fitted outfits.
-    wardrobe=(wardrobe & 4095) | (place===6 && variant===1 ? 4096 : 0)
+    const plush=place===6 ? 4096 : place===17 ? 8192 : 0
+    wardrobe=(wardrobe & 4095) | (variant===1 ? plush : 0)
     e.arrange(base,place,n,wardrobe,stars & 0x1fffff,variant)
     if (room!==place) tracks=undefined
     floor=place===9 ? variant : 0
