@@ -345,10 +345,11 @@ function loop(now) {
     if(world.room && !outsideCamera) { outsideCamera=camera; camera=cameraZoom() }
     if(!world.room && outsideCamera) { camera=outsideCamera; outsideCamera=undefined }
     input[4]=view.width/view.height
+    input[10]=view.fit
     const zoom=Math.max(.28,camera.frame(ms,reducedMotion.matches)/view.zoom)
     input[5]=touch.matches && world.room===4 ? Math.max(.42,zoom*(width < height ? .68 : .74)) : zoom
     input[8]=Number(world.room===4 && touch.matches && width > height)
-    world.layout(input,touch.matches)
+    world.layout(input,touch.matches,view.width,view.height,view.square)
     input[6]=level
     input[7]=world.lineup?5:0
     if(bench && metrics.control) metrics.control(input,now)

@@ -111,6 +111,19 @@ test "indoor overview contains all walls, props and steps during a full turn" {
     }
 }
 
+test "a narrowed view crop keeps the scene at the same scale" {
+    for room in [0i32,2] {
+        let g = start()
+        set_room(mut g,room)
+        let wide = camera_view(g,1.0,1.78,1.27,1.78)
+        let narrow = camera_view(g,1.0,0.89,1.27,1.78)
+        // Framing at the full aspect but drawing into a 50% viewport keeps the
+        // lens identical; only the visible horizontal slice gets smaller.
+        assert (wide[5]-narrow[5]).abs() < 0.00001
+        assert narrow[0] > wide[0]
+    }
+}
+
 test "the tailor racks are solid with a clear turning circle and a protected exit" {
     let g = start()
     set_room(mut g,3)

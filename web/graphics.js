@@ -108,6 +108,10 @@ export function graphicsSettings(canvas, panel, label, dev=false, bench=false) {
     const [w,h]=viewSize(innerWidth,innerHeight,+width.value,square.checked)
     view.width=w
     view.height=h
+    // Keep the scene at the untrimmed viewport's scale so narrowing the width
+    // crops what is visible instead of squeezing the room.
+    view.square=square.checked
+    view.fit=square.checked ? w/h : innerWidth/innerHeight
     canvas.style.width=w+'px'
     canvas.style.height=h+'px'
   }

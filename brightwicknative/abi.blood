@@ -2,7 +2,9 @@ namespace brightwicknative
 
 // The host owns one aligned allocation for the lifetime of this instance.
 priv const MATERIAL_COUNT: u32 = 35
-priv const MATERIAL: u32 = 256
+// The host writes the framing aspect into the word just below the material table.
+priv const VIEW_FIT: u32 = 256
+priv const MATERIAL: u32 = 260
 priv const SCENE: u32 = 400
 priv const OBJECTS: u32 = SCENE + 32 * 16
 priv const STATE: u32 = OBJECTS + 40 * 4
@@ -374,10 +376,15 @@ priv fn visible(v: [f32; 16], t: [f32; 16]) -> bool {
             let mark = g.trail[i]
             trail.write_at(i,[mark.x,mark.y,mark.z])
         }
+        // Frame the whole scene at the fit aspect and crop to the view aspect.
+        let fit = ptr<f32>(base, VIEW_FIT).read()
+        if fit <= 0.0 {
+            fit = input.read_at(4)
+        }
         let camera = if chat {
-            brightwickcore.conversation(mut g, (-portrait)%4, input.read_at(4), input.read_at(5), alpha)
+            brightwickcore.conversation_view(mut g, (-portrait)%4, input.read_at(4), input.read_at(5), alpha, fit)
         } else {
-            brightwickcore.camera(g, alpha, input.read_at(4), input.read_at(5))
+            brightwickcore.camera_view(g, alpha, input.read_at(4), input.read_at(5), fit)
         }
         let lift = if ptr<i32>(base, 60).read() == 1 { 0.26f32 } else { 0.0f32 }
         camera[13] += if chat { lift + (0.22-lift)*alpha } else { lift }

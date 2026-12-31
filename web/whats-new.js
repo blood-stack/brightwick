@@ -1,5 +1,6 @@
 // Newest first. Keep one playable suggestion per changelog entry.
 export const releases=[
+  ['3.0.4','Crop, don’t squeeze','Open Settings → Graphics and drag View width below 100%. The room and your family stay the same size while the screen shows less of the scene.'],
   ['3.0.3','A lived-in house','Walk through all seven rooms. Find Harry’s cocoa on the dining table, Filippe’s cushion on the drawing-room sofa and the Big Dipper above the telescope. Upstairs, switch on bedtime to see the turned sheet.'],
   ['3.0.2','Wisteria canopy','Walk north to the gates and look up past the fanlight. The longest lilac bunches now fall over both stone piers, with shorter tips tucked behind the rounded flowers.'],
   ['3.0.1','Pass back','When Harry and Filippe play basketball in daylight, walk up and choose Pass back. Turn the camera during a throw to see the red swoosh stay in view.'],

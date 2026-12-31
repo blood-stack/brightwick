@@ -143,6 +143,8 @@ export async function owner(bytes) {
     },
     frame(values,ticks,alpha) {
       new Float32Array(e.memory.buffer,input,6).set(values.slice(0,6))
+      // The ABI frames the whole scene at this aspect, then crops to `input[4]`.
+      new Float32Array(e.memory.buffer,base+256,1)[0] = values[10] ?? 0
       new Int32Array(e.memory.buffer,input+24,1)[0] = values[6]
       new Int32Array(e.memory.buffer,input+28,1)[0] = values[7] ?? 0
       new Int32Array(e.memory.buffer,base+60,1)[0] = values[8] ?? 0

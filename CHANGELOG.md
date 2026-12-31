@@ -2,6 +2,10 @@
 
 [Play Brightwick](https://bloodstack.dev/brightwick/) · [Tour Wisteria House](README.md#wisteria-house)
 
+## v3.0.4
+
+- **Cropped view width**: move Settings → Graphics → View width below 100% and the room keeps its size while the sides crop away. Rooms, props and the family stay at the same scale instead of squeezing together; Square still frames the whole room.
+
 ## v3.0.3
 
 - **Lived-in rooms**: the family leaves things behind. Find Harry Pawter’s cocoa cup steaming on the dining table, Filippe’s cushion with two ivory flippers on the drawing-room sofa and a turned sheet under the middle pillows upstairs.
