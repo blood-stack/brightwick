@@ -2,6 +2,7 @@ namespace brightwickcore
 
 pub fn bedroom(mut m: Mesh, variant: i32) {
     round_salon(mut m,7,0x558884)
+    side_portal(mut m,1.0,1.0)
     board(mut m,0.0,1.54,-3.96,4.35,3.08,0.1,0x558884)
     for y in [0.2f32,2.97] {
         board(mut m,0.0,y,-3.85,4.42,0.16,0.16,TIMBER)
