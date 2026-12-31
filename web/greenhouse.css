@@ -49,8 +49,7 @@
   .gh-pot[data-paired="true"] i{background:#fee3fd;border-color:#803c73;color:#782261;font-size:clamp(14px,calc(var(--pot)*.18),20px)}
   .gh-pot[data-stage="dry"] i{background:#e0f6ff}
   @media (prefers-reduced-motion:no-preference) {
-    .gh-pot:nth-child(-n+3){z-index:1}
-  .gh-pot i{transition:scale .14s}
+    .gh-pot i{transition:scale .14s}
     .gh-pot[data-stage="ready"] i{animation:gh-ready 1.4s ease-in-out infinite alternate}
   }
   @media (max-width:679px) {
