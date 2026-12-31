@@ -1,3 +1,4 @@
+import {lakeShader,lakeWater} from './lake-water.js'
 import {poolShader,poolWater} from './pool-water.js'
 import {winterLight,winterParticles} from './winter-light.js'
 import {daylight} from './daylight.js'
@@ -112,6 +113,7 @@ uniform vec3 eyeDir;
 out vec4 color;
 
 ${poolShader}
+${lakeShader}
 float noiseAt(vec2 p) {
   return textureLod(grainMap,(p+.5)/256.,0.).r;
 }
@@ -263,6 +265,7 @@ void main() {
   if(tile==5 || (tile>=11 && tile<=14)) {
     vec3 n = lighting;
     if(tile==5 && room==6) n=poolNormal(world.xz,albedo);
+    else if(tile==5 && room==8) n=lakeNormal(world.xz,albedo);
     else if(tile==5) {
       vec2 ripple = sin(world.xz*vec2(5.,9.) + world.zx*3. + time*vec2(.85,1.2));
       if(quality<4) ripple += .48*cos(world.zx*vec2(14.,21.)-world.xz*5.-time*1.6);
@@ -701,7 +704,7 @@ export function renderer(gl, data, profile = false) {
   }
 
   const weather=winterParticles(gl,program,instances,preset(0))
-  let lens,pool
+  let lens,pool,lake
   function draw(data, seconds, level, probeGPU = false, view) {
     if (([2,3,7].includes(data.room) || data.room>=10) && !plank) loadWood()
     stats.gpuMs = null
@@ -743,6 +746,10 @@ export function renderer(gl, data, profile = false) {
     if(data.room===6){
       pool??=poolWater(gl,main)
       pool.draw(data,seconds)
+    }
+    if(data.room===8){
+      lake??=lakeWater(gl,main)
+      lake.draw(data,seconds,level)
     }
     gl.uniform1f(campFire,data.campFire??0)
     gl.uniform2f(day,sunset,night)
@@ -836,6 +843,7 @@ export function renderer(gl, data, profile = false) {
 
   function dispose() {
     pool?.dispose()
+    lake?.dispose()
     lens?.dispose()
     weather.dispose()
     releaseModels()

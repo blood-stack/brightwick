@@ -7,7 +7,7 @@ and drawing approach already proven by the pool.
 ## Status
 
 - [x] `star-lake-sim`: lake simulation wrapper and its Node test.
-- [ ] `star-lake-shader`: world-shader lake normals, crest and splash rings.
+- [x] `star-lake-shader`: world-shader lake normals, crest and splash rings.
 - [ ] `star-lake-events`: per-frame lake data and cast/bite impacts.
 - [ ] `star-lake-release`: manual wave review, docs, version and deploy.
 
@@ -366,3 +366,10 @@ unverified until their cards run.
   `node tests/star-lake.mjs` all exit 0 (2026-12-31).
 - Pending 3.3.0 edits in `CHANGELOG.md`, `README.md`, `web/index.html`,
   `web/whats-new.js`, `plans/bloodlathe-family.md` present before this plan.
+- Renderer milestone. The room-8 shader assertion failed before wiring and
+  passed afterward. Chrome rendered 880 × 600 and 390 × 760 without GL errors.
+  The stock scene script has no lake frame data. For the after captures an
+  in-memory variant supplied four ticks and a cast, and asserted a 320 × 136
+  upload. The before/after pairs under captures/scenes/star-lake-{before,after}
+  differed by 179,554 and 36,085 pixels. Motion and performance review remain
+  part of the deferred release.
