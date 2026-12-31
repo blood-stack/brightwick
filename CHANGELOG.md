@@ -2,6 +2,11 @@
 
 [Play Brightwick](https://bloodstack.dev/brightwick/) · [Tour Wisteria House](README.md#wisteria-house)
 
+## v3.3.0
+
+- **Family portraits.** Kevin has new frames and an open jacket, Helen has caramel curls, Harry Pawter has a wider cream muzzle and Filippe wears a floppy bucket hat. All four keep their outfits and animations.
+- **Snowdrop Tailors.** The mirror now stays clear of the outfit buttons. Try all three looks for each walker and drag the mirror to see them from the side.
+
 ## v3.2.2
 
 - **Tend flowers.** The planting view keeps the pots in proportion and lines up each tap target at narrow widths and in Square.

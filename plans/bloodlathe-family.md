@@ -21,4 +21,18 @@ Milestone — feat: remodel the Brightwick family with Bloodlathe
 
 - Blood check and all 163 native release tests passed. The complete pnpm suite passed, including 30,000 native and Wasm ticks, the full market and the pool wardrobe. The Vercel fingerprint matched.
 - Desktop, portrait and landscape Chrome switched and moved each leader, compared four quality settings, tried all 12 outfits, cancelled, wore and verified matching pixels after reload. The three preview addresses returned the tested HTML, Wasm, atlas and fitting-room CSS.
-- Shared original and updated front and three-quarter portraits. The branch is a prototype. Keep production and version tags unchanged. Verify the upstream commit and automatic preview after pushing.
+- Shared original and updated front and three-quarter portraits. The prototype shipped on the feature branch at cf2742d. Its automatic Vercel preview matched the tested Wasm, atlas and mirror CSS.
+
+## Stable release · v3.3.0
+
+Promote the approved family to the next minor release. Keep the tested geometry and wardrobe unchanged. Use the previous v3.2.2 tag for rollback if needed.
+
+- [x] Fast-forward main from 21e7adb to the approved cf2742d. The version check initially saw 3.2.2 instead of 3.3.0.
+- [x] Refresh the beginner guide, changelog, browser titles, family portrait and in-game highlight.
+- [x] Verify version history, game tests, model geometry, Chrome and the local network links.
+
+Milestone — release: Brightwick 3.3.0 family portraits
+
+The release module matches cf2742d byte for byte. Blood check, 163 native tests, the web suite and four version tests passed. The full market stayed at 98,624 triangles. Portrait Chrome showed one new highlight from 3.2.2 and four distinct portraits, then switched and moved each walker. The [release check report](../docs/postmortem/2026-12-31-family-release-check.md) records the corrected test sequence. Local, Wi-Fi and Tailscale probes matched the build.
+
+Publish main and v3.3.0 together. Before announcing the stable release, run `node scripts/verify-live.mjs v3.3.0` against both production routes, confirm the share image and repeat the mobile upgrade check.
