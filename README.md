@@ -207,6 +207,11 @@ file intact and returns HTTP 503 so the page cannot silently run stale code; rea
 `journalctl --user -u brightwick.service`, and stop persistent serving with
 `systemctl --user disable --now brightwick-healthcheck.timer brightwick.service`.
 
-## License
+## Honest limits
 
-This repository does not specify a license for the game or its modeling reference.
+- Browser checks run a desktop GPU under emulation, so phone and high-refresh performance remain
+  unmeasured; the [performance record](docs/performance.md) says what those runs can and cannot show.
+- Shared play needs a host you run yourself plus the private code, and a lost connection needs a reload.
+- The optional Linux service expects a systemd-service helper from the author's dotfiles that is not
+  bundled here, and it keeps port 3002 reserved.
+- This repository does not specify a license for the game or its modeling reference.
