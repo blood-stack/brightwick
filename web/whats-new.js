@@ -1,6 +1,6 @@
 // Newest first. Keep one playable suggestion per changelog entry.
 export const releases=[
-  ['3.4.0','Family feast','Take the left door in the entrance hall. Walk up to the dining table and choose Share a feast. Watch the boys help each other to seconds.'],
+  ['3.4.0','Living Star Lake','Fish from the Star Lake pier and watch wind, casts and bites ripple the water. On the bench, open Camera and try View width or Square: the family keeps its proportions. Share a feast at the dining table too.'],
   ['3.3.0','Family portraits','Tap your name to see the new family models. Visit Snowdrop Tailors and drag the mirror to turn each walker, then take a group photo outside Wisteria House.'],
   ['3.2.2','Greenhouse view','Set View width to 50%, then choose Tend flowers. Tap any of the six pots to plant and tap again to water.'],
   ['3.2.1','Square view','In the entrance hall, drag View width to 50% to crop the sides. Select Square to see the whole room with everyone in proportion.'],

@@ -120,8 +120,26 @@ function peerGear(frame,ctx,cast,x,z,id){
   if(cast.phase!=='cast')parts.push(modelAt(mesh(ctx,'tackle',1),bx,-.05,z,(bite?1.1:.68)+.1*Math.sin(t)))
 }
 
+export function water(frame,ctx,impacts=[]){
+  const time=ctx.now/1000
+  frame.lakeWater={time,reduced:!!ctx.reducedMotion,impacts:impacts.filter(hit=>time-hit.at<1.5)}
+}
+
+function splash(hits,bank,now,power){
+  if(hits.length===10)hits.shift()
+  hits.push({x:banks[bank]+2.5,z:-4.4,at:now/1000,power})
+}
+
+let peerPhase,peerBank
+const peerHits=[]
 export function draw(frame,ctx){
   const peer=ctx.casts[1-ctx.actor]
+  if(!peer)peerHits.length=0
+  else if((peer.phase==='bite'||peer.phase==='landed')&&(peer.phase!==peerPhase||peer.bank!==peerBank))
+    splash(peerHits,peer.bank,ctx.now,.9)
+  peerPhase=peer?.phase
+  peerBank=peer?.bank
+  water(frame,ctx,peerHits)
   if(frame.staged||!peer)return
   const x=banks[peer.bank]
   if(peer.leader>=2){
@@ -147,9 +165,14 @@ export function open(ctx){
   if(ctx.action==='sit')return portrait(ctx)
   const x=banks[ctx.bank],z=-4.4
   const geometry={x:x+1.97,z:z+.04,water:-.06,deck:0}
-  let turn=0
+  const casting=[]
+  const clock=()=>ctx.now??performance.now()
+  let turn=0,wasLanded=false
   const rod=fishing.open({...ctx,catalog,geometry,castPhase(phase,bank){
-    if(phase==='cast')turn++
+    if(phase==='cast'){
+      turn++
+      splash(casting,bank,clock(),1)
+    }else if(phase==='bite')splash(casting,bank,clock(),.7)
     return ctx.castPhase(phase,bank)
   }})
   return {...rod,view(frame,w,h){
@@ -157,6 +180,11 @@ export function open(ctx){
     const now=ctx.elapsed(),t=ctx.reducedMotion?0:now*.006
     const peer=ctx.casts()[1-ctx.actor]
     const landedCast=ctx.root.getAttribute('data-phase')==='landed'
+    // A confirmed landing updates the panel without a castPhase callback.
+    const ms=clock()
+    if(landedCast&&!wasLanded)splash(casting,ctx.bank,ms,1.2)
+    wasLanded=landedCast
+    water(frame,{now:ms,reducedMotion:ctx.reducedMotion},casting.concat(frame.lakeWater?.impacts??[]))
     const landed=landedCast||peer?.phase==='landed'
     const helpers=[0,1,2,3].filter(id=>id!==ctx.leader)
     if(peer){

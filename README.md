@@ -12,6 +12,10 @@ Tap your name to choose a family member. Walk with the stick or **WASD** and tap
 
 **Share a feast in 3.4.0.** Take the left door in the entrance hall. Walk up to the big table and tap **Share a feast** or press **F**. Watch Harry and Filippe help each other to vegetables and mashed potatoes. Dinner ends after 14 seconds. Tap **×** to leave early. Anyone can lead, and replaying costs no ingredients.
 
+**Watch Star Lake move in 3.4.0.** Follow the path east to Star Lake and fish from the pier or the reeds. Wind keeps the water moving, and every cast, a bite and a landing sends a ring outward. Low graphics and reduced motion keep the gentle ripple fallback.
+
+**Close-ups fit your view.** Share the bench, start a dance or open **Camera → Group Photo**, then drag **View width** or select **Square**. The family keeps its proportions and everyone stays in frame.
+
 **Try the family models.** Tap your name or press **C** to switch walkers. At Snowdrop Tailors, try on an outfit and drag the mirror to turn. Look for Kevin’s dark frames, Helen’s caramel curls, Harry’s cream muzzle and Filippe’s floppy hat. Outside Wisteria House, open **Camera → Group Photo** to bring everyone into the picture.
 
 Open **Menu → Inventory** or press **I** to see what the family carries. Each number shows how many you have. Try catching a fish as Filippe, then switch to Harry and look for the same stack. Empty squares show spare room. There’s no slot limit.

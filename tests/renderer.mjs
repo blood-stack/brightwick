@@ -179,6 +179,12 @@ engine.arrange(2,[])
 engine.arrange(6,[])
 checkSurfaces(engine.frame(input,0,1),[29,30])
 
+engine.arrange(4,[])
+engine.arrange(8,[])
+checkSurfaces(engine.frame(input,0,1),[5,19,27])
+assert.match(readFileSync('web/renderer.js','utf8'),/room==8\) n=lakeNormal/)
+await import('./lake-water.mjs')
+
 // Shared tree and shop builders must keep the library's original painted backdrop.
 engine.arrange(2,[],0,0,3)
 const reading=engine.frame(input,0,1)

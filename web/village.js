@@ -603,6 +603,11 @@ export function village(names, pause, portrait, shutter, network) {
     },
     update(frame,now) {
       camera=frame.camera
+      // Activity close-ups and the dance camera must frame the canvas that
+      // actually renders them. The window may be wider (View width) or taller
+      // (Square), so using innerWidth/innerHeight squeezes the scene.
+      const viewWidth=frame.viewport?.width ?? innerWidth
+      const viewHeight=frame.viewport?.height ?? innerHeight
       if (room && room!==4) {
         // Draw into the unobstructed rectangle. Picking uses this same projection.
         for(let i=0;i<16;i+=4) { camera[i]*=sx; camera[i+1]*=sy }
@@ -615,10 +620,10 @@ export function village(names, pause, portrait, shutter, network) {
       if(dancing || (heldDance && !session?.grouping)) {
         const {index,elapsed,reduced}=dancing??heldDance
         emotes.dance(frame,index,elapsed,reduced)
-        if(!respond(frame,index,elapsed,reduced,innerWidth,innerHeight)){
-          emotes.focus(frame,innerWidth,innerHeight,elapsed,reduced)
+        if(!respond(frame,index,elapsed,reduced,viewWidth,viewHeight)){
+          emotes.focus(frame,viewWidth,viewHeight,elapsed,reduced)
         }
-        danceCamera.view(frame,innerWidth,innerHeight)
+        danceCamera.view(frame,viewWidth,viewHeight)
       }
       if(!room&&!session&&!dancing&&!directions.active)idle.update(frame,now,data.daySeconds,reduced.matches)
       else idle.stop()
@@ -631,8 +636,8 @@ export function village(names, pause, portrait, shutter, network) {
         card.draw?.(frame,{state:data[area(room)],model:game.model,casts:network?.casts??[],
           actor:data.actor,now,reducedMotion:reduced.matches,variant,tripId:network?.tripId??data.camping.trip?.id})
       }
-      if(!session?.grouping) heldScene?.view(frame,innerWidth,innerHeight)
-      session?.view?.(frame,innerWidth,innerHeight)
+      if(!session?.grouping) heldScene?.view(frame,viewWidth,viewHeight)
+      session?.view?.(frame,viewWidth,viewHeight)
       if(room===5){
         if(!session?.view) trip.inside(frame,bags.children)
         const id=nearestBag(frame.actors[data.actor*4])
