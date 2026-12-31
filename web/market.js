@@ -25,8 +25,6 @@ export function marketSpot(piece,x,z,gap=0) {
 }
 
 export function visit(pieces,x,z) {
-  if(Math.abs(x-stall.x)<stall.rx+1.17 && Math.abs(z-stall.z)<stall.rz+1.17)
-    return {kind:'market',verb:'Free decorations',x:stall.x,z:stall.z}
   let nearest,dist=Infinity
   for(const piece of pieces) {
     const d=Math.hypot(piece.x-x,piece.z-z)

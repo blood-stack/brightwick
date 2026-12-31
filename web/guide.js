@@ -6,9 +6,9 @@ import {recommend} from './quests.js'
 import {frameActivity,modelAt} from './scene.js'
 import {groundPoint} from './village-state.js'
 
-const doors={greenhouse:'enter-greenhouse',boutique:'enter-boutique',cooking:'enter-house',decorating:'enter-house'}
-const controls={paving:'edit',decorating:'edit',characters:'switch',party:'story',exit:'leave'}
-const entrance={greenhouse:'Follow the southwest path to the glasshouse',boutique:'Take the south lane past the tree and turn right at the end',cooking:'Walk north through the estate gates',decorating:'Walk north through the estate gates'}
+const doors={greenhouse:'enter-greenhouse',boutique:'enter-boutique',cooking:'enter-house'}
+const controls={characters:'switch',party:'story',exit:'leave'}
+const entrance={greenhouse:'Follow the southwest path to the glasshouse',boutique:'Take the south lane past the tree and turn right at the end',cooking:'Walk north through the estate gates'}
 const clamp=n=>Math.max(0,Math.min(1,n))
 
 // Interpolate the focus, heading and scale separately. Blending two matrices
@@ -73,7 +73,7 @@ export function guide(data,pause) {
     get active(){return start!=null},
     stop,
     follow(feature,room) {
-      preferred=['paving','greenhouse','fishing','cooking'].indexOf(feature)
+      preferred=['kevin','greenhouse','fishing','cooking'].indexOf(feature)
       this.refresh(room,true)
       show()
     },

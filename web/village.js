@@ -6,7 +6,7 @@ import * as camping from './camping.js'
 import * as campJournal from './camp-journal.js'
 import {campX,expedition,nearbyCamp} from './camp-trail.js'
 import {advanceDay} from './daylight.js'
-import {placement,bindPlacement} from './placement.js'
+import {layouts,layoutFor,homeStorage,homeZoom,archives} from './ready-made-home.js'
 import {progress,saveKey,activityAt} from './village-state.js'
 import * as story from './snow-ball.js'
 import * as party from './party.js'
@@ -21,33 +21,31 @@ import * as feast from './feast.js'
 import * as library from './library.js'
 import * as cooking from './cooking.js'
 import * as fishing from './fishing.js'
-import * as decorating from './decorating.js'
 import * as debug from './debug.js'
 import * as inventory from './inventory.js'
 import * as market from './market.js'
-import * as paving from './paving.js'
 import * as achievements from './achievements.js'
 import * as boutique from './boutique.js'
 import * as characters from './characters.js'
 
-export const modules = {...features,camping,campJournal,market,playground,story,greenhouse,cooking,fishing,decorating,paving,characters,boutique,achievements}
+export const modules = {...archives,...features,camping,campJournal,playground,story,greenhouse,cooking,fishing,characters,boutique,achievements}
 const activityPanels = {story:party,photo,emotes,library,feast,inventory}
 const titles = {
   town:'Town',beach:'Beach',bath:'Family bath',debug:'Developer tools',feast:'Family feast',
   inventory:'Inventory',library:'Family library',swim:'Harry’s first swim',bedtime:'Family bedtime',lake:'Star Lake',mine:'Lantern Mine',
-  camping:'Family campout',market:'Snow Market',playground:'Winter play',story:'The Snow Ball',photo:'Camera',emotes:'Dance',achievements:'Village stars',boutique:'Snowdrop Tailors',greenhouse:'Winter blooms',cooking:'Hearth kitchen',fishing:'Lily pond',
-  decorating:'Furnish',paving:'Lay a path',characters:'Choose a family member'
+  camping:'Family campout',playground:'Winter play',story:'The Snow Ball',photo:'Camera',emotes:'Dance',achievements:'Village stars',boutique:'Snowdrop Tailors',greenhouse:'Winter blooms',cooking:'Hearth kitchen',fishing:'Lily pond',
+  characters:'Choose a family member'
 }
 const verbs = {
-  party:'Start Snow Ball',boutique:'Try on outfits',
+  kevin:'Talk to Kevin',party:'Start Snow Ball',boutique:'Try on outfits',
   'enter-greenhouse':'Enter greenhouse','enter-house':'Entrance hall',
   feast:'Share a feast',library:'Read together',greenhouse:'Tend flowers', cooking:'Cook a meal', fishing:'Go fishing',exit:'Go outside'
 }
 
 export function village(names, pause, portrait, shutter, network) {
   const $ = selector=>document.querySelector(selector)
-  const dialog=$('#activity'), root=$('#activity-body'), act=$('#action'), edit=$('#edit')
-  const switcher=$('#switch'), leave=$('#leave'), preview=$('#preview')
+  const dialog=$('#activity'), root=$('#activity-body'), act=$('#action')
+  const switcher=$('#switch'), leave=$('#leave')
   const stars=$('#stars'), toast=$('#star-toast')
   let networkStarted=false,variant=0,idle,destination
   const reduced=matchMedia('(prefers-reduced-motion: reduce)')
@@ -55,10 +53,12 @@ export function village(names, pause, portrait, shutter, network) {
   if(!network) try { storage=window.localStorage } catch { /* Play in memory. */ }
   const dev=!network && new URLSearchParams(window.location?.search).has('dev')
   const tools={paused:false}
-  const data=progress(storage,network?modules:{...modules,debug})
+  const home=layouts[layoutFor(window.location?.search)]
+  const courtyard=[...home.yard,...home.paths]
+  const data=progress(homeStorage(storage),network?modules:{...modules,debug})
   const directions=guide(data,pause)
-  let game, session, room=0, action, scene, camera, prop, x=0, z=3, lastGrowthSave=0
-  let swimming=false, fitting, dock, sx=1, sy=1, portraits=false
+  let game, session, room=0, action, scene, x=0, z=3, lastGrowthSave=0
+  let swimming=false, fitting, sy=1, portraits=false
   let landmark, rewardTimer, dancing, heldDance, heldScene, ready=false, moving=false, lastWalkSave=0
   const cancel=$('#cancel'), heading=$('#activity-title')
   const status=$('#save-status'), unsaved=$('#unsaved')
@@ -140,12 +140,6 @@ export function village(names, pause, portrait, shutter, network) {
   // player later picks the flowers or changes the layout.
   achievements.update(data)
   countStars()
-  function measure() {
-    dock=dialog.open && dialog.classList.contains('editor') ? dialog.getBoundingClientRect() : null
-  }
-  new ResizeObserver(measure).observe(dialog)
-  addEventListener('resize',measure)
-
   function identify() {
     switcher.querySelector('strong').textContent=names[data.actor]
     switcher.setAttribute('aria-label','Choose a family member, currently '+names[data.actor])
@@ -153,15 +147,14 @@ export function village(names, pause, portrait, shutter, network) {
   }
 
   function arrange() {
-    const id=['paving','greenhouse','decorating'][room]
     const reading=(room===2||room===13) && dialog.open && dialog.dataset.feature==='library'
-    const next=id && !reading ? modules[id].scenery(data[id],dialog.open && dialog.dataset.feature==='greenhouse') : []
-    if(!room)next.unshift(...market.scenery(data.market,prop?.replace))
+    const next=room===0 ? courtyard : room===2 && !reading ? home.living :
+      room===1 ? greenhouse.scenery(data.greenhouse,dialog.open && dialog.dataset.feature==='greenhouse') : []
     const wear=fitting??data.boutique.wear
     const awards=room?0:achievements.mask(data)
     const style=room===6 ? Number(swimming) : room===9 ? variant :
       room===4 ? (data.camping.trip.site?campX(data.camping.trip)/7:0) :
-      reading ? 3 : room===2 ? decorating.finish(data.decorating) : Number(!room && dialog.open && dialog.dataset.feature==='fishing')
+      reading ? 3 : room===2 ? home.wall : Number(!room && dialog.open && dialog.dataset.feature==='fishing')
     const signature=room+JSON.stringify([next,wear,awards,style])
     if (scene===signature) return
     game.arrange(room,next,wear,awards,style)
@@ -192,32 +185,8 @@ export function village(names, pause, portrait, shutter, network) {
     arrange()
   }
 
-  let previewOf, ghost, unbind
-  function showCursor(next) {
-    if(prop!==next) ghost=previewOf?.(next)
-    const changed=prop?.replace!==next?.replace
-    prop=next
-    if(changed) arrange()
-    preview.toggleAttribute('hidden',!next)
-    preview.classList.toggle('ghost',Boolean(ghost))
-    if (!prop || !camera) return
-    const m=camera
-    const points=[]
-    for(const [dx,dz] of [[-1,-1],[1,-1],[1,1],[-1,1]]) {
-      const [w,d]=prop.footprint??[.48,.48]
-      const px=prop.x+w*dx, pz=prop.z+d*dz
-      points.push((1+m[0]*px+m[8]*pz+m[12])*50+','+(1-m[1]*px-m[5]*.06-m[9]*pz-m[13])*50)
-    }
-    const shape=preview.querySelector('polygon')
-    shape.setAttribute('points',points.join(' '))
-    shape.style.fill=prop.invalid?'#ce413d':'#'+(prop.color??0xffc352).toString(16).padStart(6,'0')
-    preview.classList.toggle('invalid',Boolean(prop.invalid))
-  }
-
   function close() {
     adventures.dispose()
-    unbind?.()
-    unbind=previewOf=ghost=undefined
     const prior=session
     session=undefined
     prior?.dispose?.()
@@ -227,8 +196,6 @@ export function village(names, pause, portrait, shutter, network) {
       fitting=undefined
       arrange()
     }
-    showCursor(null)
-    dock=null
     if (dialog.open) {
       if(action==='party') action=null
       document.body.append(unsaved)
@@ -279,10 +246,6 @@ export function village(names, pause, portrait, shutter, network) {
     action=null
     act.hidden=true
     leave.hidden=room===0
-    $('#market').hidden=room!==0
-    edit.hidden=room!==0&&room!==2
-    edit.querySelector('strong').textContent=room===2?'Decorate':'Paths'
-    edit.title=room===2?'Decorate (P)':'Lay paths (P)'
     document.body.dataset.room=['outside','greenhouse','house','boutique','forest','tent','backyard','bedroom','lake','mine','dining','drawing','landing','reading','observatory','town','beach','bathroom'][room]
     arrange()
     if(returning && place===2) game.resume(data.place)
@@ -308,10 +271,8 @@ export function village(names, pause, portrait, shutter, network) {
     const adventure=features[id]?finale:null
     dialog.dataset.feature=adventure?.action==='fish'?'fishing':id
     dialog.classList.toggle('in-world',!!adventure||['greenhouse','boutique','cooking','library','feast','emotes','fishing','photo','story','playground','camping'].includes(id))
-    dialog.classList.toggle('editor',id==='paving'||id==='decorating'||id==='market')
     finishCue(false)
-    heading.textContent=id==='paving' && !data.story.done.includes('kevin')?'Tap the snow':titles[id]
-    if(dialog.classList.contains('editor')) previewOf=placement(game.model)
+    heading.textContent=titles[id]
     if(id!=='photo') dialog.append(unsaved)
     dialog.showModal()
     if(['fishing','library','greenhouse'].includes(id)) arrange()
@@ -332,12 +293,10 @@ export function village(names, pause, portrait, shutter, network) {
         }
       },
       canCopy:shutter.canCopy,
-      village:data,finale,landmark,dock:()=>dock,
-      occupants:id==='market'?game.occupants():undefined,
-      moveDecoration(){close();open('market')},
+      village:data,finale,landmark,
       follow(target) {
         close()
-        if(target===action || (target==='paving' && !room) || (target==='decorating' && room===2)) open(target)
+        if(target===action) open(target)
         else directions.follow(target,room)
       },
       photo:groupPhoto,groupPhoto,
@@ -361,15 +320,9 @@ export function village(names, pause, portrait, shutter, network) {
         identify()
         save()
         close()
-      },
-      preview:showCursor,
-      allowed(px,pz) {
-        return game.allowed(room,px,pz) && (!room || Math.abs(px-x)>.8 || Math.abs(pz-z)>.8)
       }
     })
-    if(session?.point) unbind=bindPlacement(dialog,session,()=>camera)
     root.focus({preventScroll:true})
-    measure()
   }
 
   function interact() {
@@ -388,7 +341,11 @@ export function village(names, pause, portrait, shutter, network) {
       return
     }
     if (action==='party') open('story',true)
-    else if (action==='market') open('market')
+    else if (action==='kevin') {
+      if(!story.talkToKevin(data,room,x,z)) return
+      save()
+      open('story')
+    }
     else if (landmark) open('playground')
     else if (action==='exit') moveTo(parent(room))
     else if (action==='enter-greenhouse') moveTo(1)
@@ -443,8 +400,6 @@ export function village(names, pause, portrait, shutter, network) {
   $('#inventory').onclick=()=>open('inventory')
   stars.onclick=()=>open('achievements')
   switcher.onclick=()=>open('characters')
-  $('#market').onclick=()=>open('market')
-  edit.onclick=()=>open(room===2?'decorating':'paving')
   leave.onclick=()=>moveTo(parent(room))
   act.onclick=interact
   cancel.onclick=close
@@ -546,8 +501,6 @@ export function village(names, pause, portrait, shutter, network) {
       else if (e.code==='KeyI') open('inventory')
       else if (e.code==='KeyJ') stars.click()
       else if (e.code==='KeyC') switcher.click()
-      else if (e.code==='KeyO' && !room) open('market')
-      else if (e.code==='KeyP' && !edit.hidden) edit.click()
       else if (e.code==='KeyF') interact()
       else if (e.code==='KeyG' && room) leave.click()
       else return false
@@ -580,8 +533,7 @@ export function village(names, pause, portrait, shutter, network) {
       input[9]=Boolean(session?.grouping)
       if(session?.grouping) input[7]=8
       else if(session?.tableau || heldScene) input[7]=session?.tableau??heldScene.stage
-      // Both cameras can look far beyond the native walking frustum.
-      else if(this.photo || (session && dialog.dataset.feature==='market')) input[7]=heldDance?9:8
+      else if(this.photo) input[7]=heldDance?9:8
       else if(dancing || (session && dialog.dataset.feature==='emotes')) input[7]=7
       if(!session?.pose) return
       const [px,pz,yaw,swing=0]=session.pose()
@@ -592,19 +544,16 @@ export function village(names, pause, portrait, shutter, network) {
       input[7]=6
     },
     layout(input,touch) {
-      sx=sy=1
+      sy=1
       if(!room || room===4) return
-      if(dock) {
-        if(dock.left>innerWidth*.35) sx=(dock.left-8)/innerWidth
-        else sy=(dock.top-8)/innerHeight
-        input[5]=1.27
-      } else if(!touch) sy=Math.max(.8,1-76/innerHeight)
-      // Apply the same dock correction to the canvas and its framing aspect.
-      input[4]*=sx/sy
-      input[10]*=sx/sy
+      if(room===2) input[5]=homeZoom(input[5])
+      if(!touch) sy=Math.max(.8,1-76/innerHeight)
+      // Apply the same correction to the canvas and its framing aspect.
+      input[4]/=sy
+      input[10]/=sy
     },
     update(frame,now) {
-      camera=frame.camera
+      const camera=frame.camera
       // Activity close-ups and the dance camera must frame the canvas that
       // actually renders them. The window may be wider (View width) or taller
       // (Square), so using innerWidth/innerHeight squeezes the scene.
@@ -612,12 +561,8 @@ export function village(names, pause, portrait, shutter, network) {
       const viewHeight=frame.viewport?.height ?? innerHeight
       if (room && room!==4) {
         // Draw into the unobstructed rectangle. Picking uses this same projection.
-        for(let i=0;i<16;i+=4) { camera[i]*=sx; camera[i+1]*=sy }
-        camera[12]+=sx-1
+        for(let i=1;i<16;i+=4) camera[i]*=sy
         camera[13]+=1-sy
-      } else if (dock) {
-        if (innerWidth<=720 && innerHeight>=innerWidth) camera[13]+=.76
-        else { camera[12]-=.22; camera[13]+=.15 }
       }
       if(dancing || (heldDance && !session?.grouping)) {
         const {index,elapsed,reduced}=dancing??heldDance
@@ -675,11 +620,12 @@ export function village(names, pause, portrait, shutter, network) {
       }
       moving=walking
       const partyHere=!room && story.ready(data) && Math.hypot(x,z-7.4)<1.2
+      const visit=story.atTree(room,x,z) && !data.story.done.includes('kevin')
       const prior=landmark
-      landmark=room || partyHere ? null : playground.nearby(x,z)??market.visit(data.market.pieces,x,z)
+      landmark=room || partyHere || visit ? null : playground.nearby(x,z)??market.visit(home.yard,x,z)
       destination=route(room,x,z,variant)
       if(!room&&!destination&&idle.event&&daytime.canPass?.(frame,idle.event,data.actor))destination={action:'pass',verb:'Pass back'}
-      const next=destination?destination.action??'travel':card?null:partyHere?'party':activityAt(room,x,z,landmark??null)
+      const next=destination?destination.action??'travel':card?null:visit?'kevin':partyHere?'party':activityAt(room,x,z,landmark??null)
       if (action!==next || prior?.verb!==landmark?.verb || destination&&act.querySelector('strong').textContent!==destination.verb) {
         action=next
         act.hidden=!next
@@ -687,8 +633,6 @@ export function village(names, pause, portrait, shutter, network) {
         act.querySelector('strong').textContent=next==='party' && data.story.seen.includes('party')?'Dance again':destination?.verb??landmark?.verb??verbs[next]??''
       }
       if(!session && !dancing) directions.view(frame,action,x,z)
-      if (prop) showCursor(prop)
-      if(ghost) (frame.parts??=[]).push(ghost)
     }
   }
 }

@@ -32,8 +32,7 @@ body:not([data-dancing]):not(:has(#activity[open],#greeting:not([hidden]),#contr
   &:not(:has(#pack:popover-open)):has(#guide[data-cue="action"]) #action,
   &:not(:has(#pack:popover-open)):has(#guide[data-cue="leave"]) #leave,
   &:not(:has(#pack:popover-open)):has(#guide[data-cue="switch"]) #switch,
-  &:not(:has(#pack:popover-open)):has(#guide:is([data-cue="edit"],[data-cue="story"])) #menu,
-  #guide[data-cue="edit"] ~ #pack:popover-open #edit,
+  &:not(:has(#pack:popover-open)):has(#guide[data-cue="story"]) #menu,
   #guide[data-feature="party"] ~ #pack:popover-open #story {
     box-shadow:0 0 0 6px #216653,0 3px 12px #24413855;
     &:not(:focus-visible){
