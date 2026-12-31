@@ -10,7 +10,7 @@ Three-year-old Harry Pawter has invited a snowball to the Snow Ball. His big bro
 
 Tap your name to choose a family member. Walk with the stick or **WASD** and tap the glowing action when you get close. Everyone shares the garden, kitchen and bag, so you can pick a flower as Helen and put it in a vase as Kevin. Take your time. The village stays open at night. Harry and Filippe play their outdoor games during daylight.
 
-**Try the family wardrobe in 3.6.0.** Head south to Snowdrop Tailors. Press **1** for the original look or **2–6** for five new outfits. Try Kevin’s gold owl hoodie, Helen’s Folklore cardigan, Harry’s Gingerbread sweater or Filippe’s Snow Day scarf. Drag the mirror to turn and choose **Wear**.
+**Try the family wardrobe in 3.6.0.** Head east into town for Snowdrop Tailors. Press **1** for the original look or **2–6** for five new outfits. Try Kevin’s gold owl hoodie, Helen’s Folklore cardigan, Harry’s Gingerbread sweater or Filippe’s Snow Day scarf. Drag the mirror to turn and choose **Wear**.
 
 **Share a feast in 3.4.0.** Take the left door in the entrance hall. Walk up to the big table and tap **Share a feast** or press **F**. Watch Harry and Filippe help each other to vegetables and mashed potatoes. Dinner ends after 14 seconds. Tap **×** to leave early. Anyone can lead, and replaying costs no ingredients.
 
@@ -30,7 +30,7 @@ Open **Menu → What’s New** for things to try. The badge counts updates since
 
 For a piggyback ride, walk close to either boy outdoors as Kevin or Helen. Open **Menu** and choose **Pick up Filippe** or **Pick up Harry**. Filippe peeks out of a blue fish bag and Harry rides in a black-and-gold paw bag. Switch parents to carry both at once. Use the same menu to put a boy down, or choose him to lead. Rides end when you enter a building, reset the walk or reload.
 
-[First steps](#your-first-five-minutes) · [Family adventures](#five-family-adventures) · [Camping](#camp-under-the-pines) · [Snow Market](#decorate-the-village) · [Controls](#controls) · [Saving](#saving-your-village) · [Run locally](#local-setup) · [Verify](#verification-commands) · [Version history](#version-history)
+[First steps](#your-first-five-minutes) · [Family adventures](#five-family-adventures) · [Camping](#camp-under-the-pines) · [Your home](#a-home-thats-ready) · [Controls](#controls) · [Saving](#saving-your-village) · [Run locally](#local-setup) · [Verify](#verification-commands) · [Version history](#version-history)
 
 <details>
 <summary>How the 3D village runs in your browser</summary>
@@ -48,16 +48,16 @@ The estate and tailor shop use [Wood Table 001](https://polyhaven.com/a/wood_tab
 ## Your first five minutes
 
 1. **Pick a family member.** Tap your name or press **C**. Drag the stick or use **WASD** to walk. Push the stick to its rim or hold **Shift** to run twice as fast. Ease the stick back or release **Shift** for a slower approach to a doorway.
-2. **Follow the compass.** The arrow turns with your camera. Tap it or press **N** for a quick look. Walk to skip. A heart means you’ve arrived. Try the glowing button. For Kevin’s first stone, choose **Menu → Paths**, tap the snow and choose **Done**.
+2. **Follow the compass.** The arrow turns with your camera. Tap it or press **N** for a quick look. Walk to skip. A heart means you’ve arrived. Try the glowing button. For Kevin’s favor, visit him under the tree lights.
 3. **Grow your first Frostbell.** Take the southwest path past the bench to the glass greenhouse. Walk to the pots. Choose a seed, tap an empty pot and tap again to water. After eight seconds of play, tap the check mark to harvest. Try strawberries, pineapples, tomatoes or golden melons. They share the vegetable count with turnips, so you can use them in any recipe that calls for a turnip.
 4. **Make tea.** Leave with **Exit** or **G**. In the estate, approach the stove. Deselect the snowberry and choose a petal and honey. Tap the pot, then stir as the marker crosses gold. A miss costs no ingredients.
-5. **Find your first star.** Open **Menu → ★** or press **J**. Grow flowers, cook, fish, decorate, pave or play catch. Each activity has three goals, with three more for the village. Collect all 21. Every star lights an ornament on the tree.
+5. **Find your first star.** Open **Menu → ★** or press **J**. Grow flowers, cook, fish or play catch. Each activity has three goals, with three more for the village. The six home and path stars are already lit. Collect all 21. Every star lights an ornament on the tree.
 
 **Read together.** Walk north between the open gates and enter the estate. Stand on the star rug and tap **Read together** or press **F**. Helen reaches for an atlas while Kevin reads, Harry holds his cocoa and Filippe rests by the fire. Try **Room**, **Fire**, **Snow** and **Above** or cycle with the arrow keys. Tap **×** or press **Esc** to return to your furnished room.
 
 ## Chapter 1 · Join the Snow Ball
 
-Open **Menu → Snow Ball** or press **Y** for the invitation. Help the family in any order, as any walker. Kevin needs a path stone, a piece of furniture or a decoration from Snow Market. Helen wants a flower. Filippe needs a fish to teach a dance, and Harry needs a meal. Pick a name for a hint, or walk away to skip a scene.
+Open **Menu → Snow Ball** or press **Y** for the invitation. Help the family in any order, as any walker. Kevin wants you to meet him at the holiday tree. Helen wants a flower. Filippe needs a fish to teach a dance, and Harry needs a meal. Pick a name for a hint, or walk away to skip a scene.
 
 Each favor lights a dot on the compass. With four lights, follow the arrow to the big tree and tap **Snow Ball**. Tap **Next** or press **Enter** to hear what Harry whispers. Choose **Invite** to replay the opening. Walk away to skip, or come back to dance again.
 
@@ -76,7 +76,9 @@ From the plaza, follow the pale gravel north. Pass between the open iron gates a
 
 Take any family member up to the telescope. For a story, stand by the open book in the reading room or on the star rug downstairs and choose **Read together**. Closing the scene puts you back where you stood.
 
-For Snowdrop Tailors, head south on the path just to the right of the holiday tree. Go through the fence opening, walk past the shop and turn right under the striped awning. Snow Market is still at the stall southwest of the tree. When loading an older village, paths and decorations in the way move to a nearby free spot. If a large decoration has no space, open Snow Market and choose **Unpack** after making room.
+For Snowdrop Tailors, follow the path east past the pond and go through the gate into town. The shop faces the square. Three fenced plots wait for future shops.
+
+From the family bedroom, the east door opens the ensuite. Stand on the mat by the tub for **Bath time**: bubbles, a bubble crown for Harry, warm towels and a very fluffy finish.
 
 ## Five family adventures
 
@@ -111,15 +113,9 @@ At the fork, blue arrows on the right lead to **Star Lake**. Gold arrows take yo
 
 **Menu → Journal** keeps seven illustrated memories and hints for unfinished pages. Nothing depends on a random drop. Switch leaders with **C**. **R** returns the family to the trailhead or pitched tent. Reloading restores a saved trail stop when possible. **Home** on the trail or **G** brings you home. In shared play the trip and supplies last until both walkers leave. Your village bag, recipes, Snow Ball and stars stay separate.
 
-## Decorate the village
+## A home that’s ready
 
-Walk to the striped stall below the bench or use **Menu → Snow Market** outdoors. Everything is free.
-
-1. Browse with the arrows. Tap the item’s name to switch between five structures and eight small decorations. Try a garland arch in Pine or a swing in Berry.
-2. Tap **Map**, then tap open snow to zoom in. Change the paint, tap **Turn** and choose **Place · Free**. **Find space** suggests an open spot. You still choose whether to place it.
-3. Walk up to your new decoration for a surprise. Light the arch, check the mailbox or sit on a toadstool for a photo. Choose **Move** to edit it. **Return** puts it back in the shop. **Undo** brings it back.
-
-You can have 24 outdoor decorations and 160 path tiles. Draw a trail with **Menu → Paths**. Drag across the snow and lift your finger. One **Undo** removes the whole stroke. Inside the estate, **Menu → Decorate** lets you arrange furniture and choose a wall finish. Room exits and the main paths stay open.
+The house and courtyard come furnished, so there is nothing to place. Three looks are ready to compare. Add `?decor=1` to the address for evergreen and cream, `?decor=2` for cranberry hearth or `?decor=3` for moonlit blue. Anything you placed in an older village stays safely in your save.
 
 ## A day in Brightwick
 
@@ -133,12 +129,11 @@ A day lasts five minutes. Open **Menu** to see the village clock. Try the pond i
 | --- | --- |
 | Pond on the right | Tap the water, wait for a splash and hook the fish. Hold to reel and release before the line turns red. Aim for the moving shoal to add 200 g. Try both the landing and the reeds. |
 | Greenhouse | Pick a Rose and a Frostbell to unlock Aurora. Grow Aurora beside another flower. Pick the one marked **×2** first for double the harvest. |
-| Entrance hall | Tap the guest portrait to pick a recipe. Open **Menu → Decorate** away from the stove to place a chair, turn a table or fill a vase. |
-| Snowdrop Tailors south of the square | Try a swatch, turn your walker in the mirror and choose **Wear**. Each family member keeps their own outfit. |
+| Entrance hall | Tap the guest portrait to pick a recipe. Then read together on the star rug. |
+| Snowdrop Tailors in town | Try a swatch, turn your walker in the mirror and choose **Wear**. Each family member keeps their own outfit. |
 | Snowmen | Walk up to either snowman. Choose **Play catch** and tap when the button turns gold. Can you return three throws in a row? |
 | Bench on the left | Choose **Sit together**. All four lean in together. Tap **Shuffle** to switch seats. Use the camera for a portrait. |
 | Snowy firs | Shake the branches for a shower of snow. Visit the big tree to make a wish. |
-| Snow Market | Pick a pavilion, find a patch of open snow, then walk up to it for pancakes. |
 
 Press **B** and hover, drag or use the arrow keys to try a dance on your walker. Choose a move, then press **V** to freeze the pose for a photo. On a phone, both actions live in **Menu**. Hide the controls and save a postcard.
 
@@ -191,8 +186,6 @@ The game saves automatically in this browser on this web address. **Menu → Set
 | Tend a planter | Click the pot or select it with arrows and Enter | Pick a seed, tap the 3D pot and water it |
 | Cook at the stove | Click plates, then the pot. Stir with Space on gold | Tap up to three plates, start at the pot and tap again on gold |
 | Fish at the pond | Click the water or press Space. Hold to reel, release to ease | Tap the water to cast, tap at the splash and lift your finger before the line turns red |
-| Snow Market | O outdoors. Q / E browse, M opens the map, R turns, F places, Z undoes | Menu → Snow Market or visit the stall |
-| Paths or furniture | P. Arrows move the preview. R turns furniture. Z undoes a path stroke | Menu → Paths or Decorate |
 | Try on clothes | F inside the tailor shop, 1–6 to preview, Q / E to turn, Enter to wear | Tap Try on outfits, pick a swatch, drag the walker or mirror and tap Wear |
 | Leave a room | G or F at the exit | Tap Exit or the prompt at the door |
 | Talk | Tap E within 2.5 m of a companion | Tap on or just outside the round chat button |

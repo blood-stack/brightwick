@@ -2,7 +2,7 @@ import {cast,address} from './characters.js'
 
 const friends=cast.map(c=>c.slug)
 const requests={
-  kevin:['Visit Kevin at the tree','Under the Lights','meet me by the tree to welcome Snowball.'],
+  kevin:['Meet Kevin at the tree','Under the Lights','meet me by the tree to welcome Snowball.'],
   greenhouse:['Pick a flower','A Flower in Winter','pick a flower for Snowball. Harry says he likes white.'],
   fishing:['Catch a fish','The No-Feet Dance','catch a fish! I need a dance teacher with no feet.'],
   cooking:['Cook a meal','One More for Supper','can we make supper? Snowball’s tummy is rumbling.']
@@ -24,7 +24,8 @@ export function restore(raw) {
 export function update(data) {
   const {bag,greenhouse,fishing,cooking,achievements:{earned}}=data
   const evidence=[
-    false, // Kevin gets credit only through the conversation at the tree.
+    // Villages decorated by hand keep this favour. Everyone else talks to Kevin at the tree.
+    data.paving?.tiles?.length || data.decorating?.pieces?.length || data.market?.pieces?.length,
     greenhouse.picked.length || bag.flower || earned.includes('petal'),
     fishing.total || fishing.records.some(Boolean) || bag.fish || earned.includes('bite'),
     cooking.meals || Object.keys(cooking.best??{}).length || bag.meal || earned.includes('supper')

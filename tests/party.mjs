@@ -36,6 +36,7 @@ const {stage}=await import('../web/party.js')
 game.select(0)
 game.reset()
 for(const room of [0,1,2,3]){
+  if(room===3) for(const step of [0,15]) game.arrange(step,[])
   game.arrange(room,[])
   const present=(time,reduced=false)=>{
     const f=game.frame([...idle,10],0,1)

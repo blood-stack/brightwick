@@ -6,9 +6,9 @@ import {recommend} from './quests.js'
 import {frameActivity,modelAt} from './scene.js'
 import {groundPoint} from './village-state.js'
 
-const doors={greenhouse:'enter-greenhouse',boutique:'enter-boutique',cooking:'enter-house'}
+const doors={greenhouse:'enter-greenhouse',boutique:'travel',cooking:'enter-house'}
 const controls={characters:'switch',party:'story',exit:'leave'}
-const entrance={greenhouse:'Follow the southwest path to the glasshouse',boutique:'Take the south lane past the tree and turn right at the end',cooking:'Walk north through the estate gates'}
+const entrance={greenhouse:'Follow the southwest path to the glasshouse',boutique:'Follow the path east past the pond to the town gate',cooking:'Walk north through the estate gates'}
 const clamp=n=>Math.max(0,Math.min(1,n))
 
 // Interpolate the focus, heading and scale separately. Blending two matrices
@@ -111,7 +111,7 @@ export function guide(data,pause) {
         box.classList.toggle('arrived',near)
         if(near && start==null) {
           showStar=false
-          tip.textContent=!q.room && doors[q.feature]?'Go through the door':q.tip
+          tip.textContent=!q.room && doors[q.feature]?q.feature==='boutique'?'Go through the town gate':'Go through the door':q.tip
           tip.hidden=false
           until=now+3000
         } else if(start==null) tip.hidden=true
@@ -122,11 +122,12 @@ export function guide(data,pause) {
         if(!reduced.matches && f>0) showPlace(m,innerWidth,innerHeight,q,f*f*(3-2*f))
         if(elapsed>=2500) stop()
       } else if(now>=until && !tip.hidden) tip.hidden=true
-      // Aim around the tree and the shop before pointing at its door.
+      // Aim around the pond and the estate before pointing at the door.
       let marker=q
       if(!q.room && !near && q.feature==='boutique'){
-        if(z<7)marker={...q,x:2.59,z:7.58}
-        else if(z<24.85 && x<4.6)marker={...q,x:2.59,z:25.63}
+        if(x<3.9)marker={...q,x:4.22,z:-2.68}
+        else if(x<10.5)marker={...q,x:10.84,z:-2.68}
+        else if(x<13.2)marker={...q,x:13.5,z:1}
       }else if(!q.room && !near && q.feature==='greenhouse'){
         if(z<8.7 && x> -8.6)marker={...q,x:-9.1,z:7.53}
         else if(z<9.4 && x> -11.5)marker={...q,x:-10.97,z:9.95}

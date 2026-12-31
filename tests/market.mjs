@@ -21,7 +21,7 @@ assert.equal(items.length,13)
 assert.equal(visit([],-10,13.8),undefined)
 assert.deepEqual(restore({pieces:[null,{},true,{kind:'unsafe',x:4,z:5}]}).pieces,[])
 const draft={kind:'arch',color:0x983743,turn:0,x:-4,z:6}
-for(const [x,z] of [[0,3],[-3,3],[3,3],[0,7],[0,9],[-14,10],[3,17],[11,-5],[0,-5],[5,3],[9,0],[-10,4],[-9,1],[-10,14],[-15,18],[0,-9]]){
+for(const [x,z] of [[0,3],[-3,3],[3,3],[0,7],[0,9],[-14,10],[3,17],[11,-5],[0,-5],[5,3],[9,0],[-10,4],[-9,1],[-15,18],[0,-9]]){
   for(const item of items)assert.ok(!canPlace({...draft,kind:item.kind,x,z},[]),'protected '+item.kind+' at '+x+' '+z)
 }
 const all=[]
@@ -140,7 +140,7 @@ for(let id=0;id<4;id++){
     queue.push([x-.5,z],[x+.5,z],[x,z-.5],[x,z+.5])
   }
   assert.equal(visited.size,24,'every decoration has a reachable action for walker '+id)
-  for(const name of ['market','enter-greenhouse','enter-house','enter-boutique','fishing','snowplay','bench','wish','fir'])
+  for(const name of ['enter-greenhouse','enter-house','fishing','snowplay','bench','wish','fir'])
     assert.ok(actions.has(name),'reachable '+name+' for walker '+id)
 }
 console.log('All four walkers can reach the doors, pond, landmarks and 24 placed pieces')

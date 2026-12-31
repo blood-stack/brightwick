@@ -12,9 +12,9 @@ function load(raw) {
 }
 
 const ids=['kevin','helen','filippe','harry']
-const features=['paving','greenhouse','fishing','cooking']
+const features=['kevin','greenhouse','fishing','cooking']
 const help=[
-  d=>d.paving.tiles.push({x:1,z:1,turn:0}),
+  d=>story.talkToKevin(d,0,0,8),
   d=>d.greenhouse.picked.push('rose'),
   d=>d.fishing.total++,
   d=>d.cooking.meals++
@@ -24,7 +24,7 @@ for(let actor=0;actor<4;actor++) {
   assert.equal(story.next(d).speaker,-1)
   assert.equal(story.mark(d,'intro'),true)
   assert.equal(story.next(d),null)
-  assert.equal(story.favor(d,0,'decorating').feature,'decorating')
+  assert.equal(story.favor(d,0).feature,'kevin')
   const order=[]
   for(let i=0;i<4;i++) {
     const speaker=(actor+i)%4, id=ids[speaker], feature=features[speaker]
@@ -52,7 +52,8 @@ for(let actor=0;actor<4;actor++) {
   }
   assert.equal(story.ready(d),true)
   assert.equal(story.scene(d,'party').speaker,-1)
-  for(const id of [...order,'party']) {
+  // Kevin's reply opens at the tree, ahead of any other unread note.
+  for(const id of ['kevin',...order.filter(id=>id!=='kevin'),'party']) {
     assert.equal(story.next(d).id,id)
     assert.equal(story.mark(d,id),true)
     assert.equal(story.mark(d,id),false)
@@ -62,9 +63,10 @@ for(let actor=0;actor<4;actor++) {
   assert.equal(story.next(d),null)
 }
 
-const legacy=load({achievements:{earned:['nest','petal','bite','supper']}})
+const legacy=load({decorating:{pieces:[{x:1,z:1,kind:'chair'}]},achievements:{earned:['nest','petal','bite','supper']}})
 assert.ok(story.ready(legacy))
-assert.equal(story.scene(legacy,'kevin').feature,'decorating')
+assert.equal(story.scene(legacy,'kevin').feature,'kevin')
+assert.deepEqual(load({achievements:{earned:['nest','stone']}}).story.done,[],'free stars never skip the visit')
 const pantry=load({bag:{fish:2,meal:1,flower:1}})
 assert.deepEqual(pantry.story.done,ids.slice(1))
 pantry.decorating.pieces.push({kind:'chair'})
@@ -132,20 +134,10 @@ for(let actor=0;actor<4;actor++) {
   stove.key({code:'Space'})
   assert.equal(d.bag.meal,1)
   assert.deepEqual(d.story.done,['helen','filippe','harry'])
-  const path=open(d,'paving')
-  path.point(1,3,false)
+  assert.ok(!story.talkToKevin(d,2,0,8),'only the courtyard tree counts')
   assert.equal(story.ready(d),false)
-  path.point(1,3,true)
-  assert.equal(d.paving.tiles.length,1)
-  path.key({code:'KeyZ'})
-  assert.equal(d.paving.tiles.length,0)
+  assert.ok(story.talkToKevin(d,0,0,8))
   assert.deepEqual(load(d).story.done,['helen','filippe','harry','kevin'])
-  const home=load({actor})
-  const editor=open(home,'decorating')
-  editor.point(-2,0,false)
-  assert.deepEqual(story.update(home).done,[])
-  editor.point(-2,0,true)
-  assert.deepEqual(home.story.done,['kevin'])
 }
 
 const bad=load({greenhouse:{picked:['turnip','aurora',null],pots:[]},bag:{vegetable:2},
@@ -167,7 +159,7 @@ console.log('Snow Ball actions, recommendations, old saves, skip and replay pass
 
 const yard=load({market:{version:1,pieces:[{kind:'lantern',x:-13,z:-13}]}})
 assert.deepEqual(yard.story.done,['kevin'])
-assert.equal(story.scene(yard,'kevin').feature,'market')
+assert.equal(story.scene(yard,'kevin').feature,'kevin')
 yard.market.pieces=[]
 assert.deepEqual(load(yard).story.done,['kevin'])
 

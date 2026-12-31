@@ -141,24 +141,23 @@ function observe(room,items=[],stars=0) {
 }
 for(const stars of [0,0x1fffff]) {
   const outside=observe(0,[],stars)
-  assert.deepEqual(outside(0,6,0),[3],'the tree blocks the view, including attached awards')
+  assert.deepEqual(outside(0,6,0),[2],'the tree blocks the view, including attached awards')
   assert.deepEqual(outside(0,6,Math.PI,1.1),[],'clear view after turning')
   assert.deepEqual(outside(0,6,0,1.4),[],'looking down over the tree')
   assert.deepEqual(outside(0,6,0,.22,true),[],'cinematic poses keep the stage intact')
   assert.deepEqual(outside(0,1,Math.PI),[1],'only the entrance hall crosses the sight line')
-  assert.deepEqual(outside(-7,1,Math.PI),[10])
-  assert.deepEqual(outside(7,0,Math.PI),[12])
+  assert.deepEqual(outside(-7,1,Math.PI),[8])
+  assert.deepEqual(outside(7,0,Math.PI),[10])
   assert.deepEqual(outside(-13.7,10.55,Math.PI),[0])
-  assert.deepEqual(outside(6,26.5,Math.PI),[2])
-  assert.ok(!outside(0,-4,0).some(i=>i===11||i===13),'open gates frame the walk')
-  assert.ok(!outside(3,6,0).includes(3),'the tree clears on a sidestep')
+  assert.ok(!outside(0,-4,0).some(i=>i===9||i===11),'open gates frame the walk')
+  assert.ok(!outside(3,6,0).includes(2),'the tree clears on a sidestep')
 }
 const inside=observe(2,[{kind:'lamp',x:2,z:1}])
 assert.equal(inside(0,1,0).length,0,'floor and rug stay solid')
 assert.ok(inside(0,1,Math.PI).length>0,'rear wall blocks the view when looking from behind it')
 assert.equal(inside(2,0,0).length,1,'furniture blocks the view independently')
 assert.equal(inside(2,2,0).length,0,'an object behind the walker stays solid')
-assert.deepEqual(observe(0)(0,6,0),[3],'after returning to the static village')
+assert.deepEqual(observe(0)(0,6,0),[2],'after returning to the static village')
 console.log('Foreground buildings, tree, indoor fixtures and furniture can obstruct the camera independently')
 
 

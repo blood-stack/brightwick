@@ -5,10 +5,10 @@ import {cast} from './characters.js'
 import {FISH} from './fishing.js'
 
 const outside={
-  greenhouse:[-13.7,9.95], cooking:[0,-5], boutique:[6,25.4],
+  greenhouse:[-13.7,9.95], cooking:[0,-5], boutique:[17,1],
   fishing:[3,3], characters:[0,3]
 }
-const inside=[{}, {greenhouse:[0,1]}, {cooking:[-3,-2]}, {boutique:[0,1]}]
+const inside=[{}, {greenhouse:[0,1]}, {cooking:[-3,-2]}]
 
 export function recommend(data,room=0) {
   const door=returnDoor(room)
@@ -16,6 +16,8 @@ export function recommend(data,room=0) {
     const [,x,z,,label]=door
     const back={id:'back',feature:'travel',room,x,z,label,tip:'Return to the '+label.toLowerCase()}
     if(room===13)return [{id:'read',feature:'library',room,x:0,z:0,label:'Read together',tip:'Meet on the star rug'},back]
+    if((room===3 || room===15) && !data.achievements.earned.includes('tailor') && !data.boutique.wear[data.actor])
+      return [{id:'tailor',feature:room===3?'boutique':'travel',room,x:0,z:room===3?1:-3.4,label:'Try a new coat',tip:'Wear a new look at Snowdrop Tailors'},back]
     return [back]
   }
   const {bag,greenhouse:{pots,picked},cooking:{best={}}}=data

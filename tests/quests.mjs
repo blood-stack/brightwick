@@ -3,6 +3,7 @@ import {readFileSync} from 'node:fs'
 import {owner} from '../web/runtime.js'
 import {activityAt,progress} from '../web/village-state.js'
 import {recommend} from '../web/quests.js'
+import {route} from '../web/adventures.js'
 
 const modules={}
 for(const id of ['greenhouse','cooking','fishing','decorating','paving','characters','boutique','achievements'])
@@ -20,10 +21,10 @@ function check(room=0) {
   for(const q of list) {
     assert.ok(q.id && q.label.length<=23 && q.tip.length<=48)
     assert.equal(q.room,room)
-    const door={greenhouse:'enter-greenhouse',cooking:'enter-house',decorating:'enter-house',boutique:'enter-boutique'}
+    const door={greenhouse:'enter-greenhouse',cooking:'enter-house',boutique:'travel'}
     const action=room ? q.feature : door[q.feature]??q.feature
-    if(!['paving','decorating','characters'].includes(action))
-      assert.equal(activityAt(room,q.x,q.z),action)
+    if(action==='travel') assert.ok(route(room,q.x,q.z))
+    else if(action!=='characters') assert.equal(activityAt(room,q.x,q.z),action)
     targets.set([room,q.x,q.z].join(),q)
   }
   return list
@@ -31,8 +32,10 @@ function check(room=0) {
 assert.deepEqual(recommend(data),check())
 assert.ok(check().length>=3)
 assert.match(check()[0].label,/Frostbell/)
-assert.ok(check(2).some(q=>q.feature==='decorating'))
+assert.ok(!check(2).some(q=>q.feature==='decorating'))
 assert.equal(check(3)[0].feature,'boutique')
+assert.equal(route(15,check(15)[0].x,check(15)[0].z).room,3,'town points at the tailor')
+assert.equal(route(0,17,1).room,15)
 const garden=modules.greenhouse
 garden.plant(data.greenhouse,0)
 assert.match(check(1)[0].label,/Water/)
@@ -42,8 +45,6 @@ garden.advance(data.greenhouse,garden.GROW_MS)
 assert.match(check()[0].label,/Pick/)
 garden.harvest(data.greenhouse,0,data.bag)
 assert.match(check(1)[0].label,/Rose/)
-assert.match(check(2)[0].tip,/vase/i)
-data.decorating.pieces.push({kind:'vase',bouquet:true})
 assert.match(check(2)[0].tip,/petal/i)
 data.bag.fish=1
 assert.match(check()[0].tip,/fish/i)
@@ -68,6 +69,7 @@ assert.equal(check()[0].feature,'boutique')
 
 data.boutique.wear[0]=1
 assert.equal(check()[0].feature,'characters')
+for(const room of [3,15])assert.deepEqual(check(room).map(q=>q.id),['back'],'dressed walkers can head home')
 data.achievements.earned=['bite','petal','nest','supper','stone','tailor','bouquet','nursery','menu','chef','flowers']
 data.fishing.records[0]=12
 const reeds=check().find(q=>q.feature==='fishing')
@@ -75,16 +77,6 @@ assert.match(reeds.tip,/reed bed/)
 assert.equal(reeds.x,9)
 data.fishing.records.fill(12,0,5)
 assert.match(check().find(q=>q.feature==='fishing').tip,/Gold/)
-const vases=fresh()
-vases.bag.flower=1
-vases.decorating.pieces=Array.from({length:24},()=>({kind:'vase'}))
-assert.equal(recommend(vases,2)[0].id,'flowers','a filled house can use an existing vase')
-const path=fresh()
-path.achievements.earned=modules.achievements.book(path).flatMap(p=>p.goals.map(g=>g.id)).filter(id=>id!=='mosaic')
-path.paving.tiles=Array.from({length:160},(_,i)=>({x:i%16-11,z:Math.floor(i/16)-11,turn:0}))
-assert.match(recommend(path).find(q=>q.feature==='paving').tip,/Repaint/)
-data.decorating.pieces=Array.from({length:24},()=>({kind:'chair'}))
-assert.match(check(2)[0].tip,/Remove/)
 data.achievements.earned=data.achievements.earned.filter(id=>id!=='nursery')
 data.greenhouse.picked.push('aurora')
 garden.plant(data.greenhouse,0)
@@ -114,13 +106,14 @@ function walk(x,z) {
 }
 for(const {room,x,z,feature} of targets.values()) {
   game.reset()
+  if(room===3) game.arrange(15,[])
   game.arrange(room,room===2?[{kind:'chair',x:-1,z:-1,color:123,turn:0}]:[])
   if(!room && z<0)walk(0,1.2)
   if(!room && feature==='greenhouse'){
     walk(-6.1,6.3);walk(-9.1,7.53);walk(-10.97,9.95)
   }
   if(!room && feature==='boutique'){
-    walk(1,5.5);walk(2.59,7.58);walk(2.59,25.63)
+    walk(4.22,-2.68);walk(10.84,-2.68);walk(13.5,1)
   }
   if(feature==='snowplay') walk(0,0)
   if(feature==='fishing') {
