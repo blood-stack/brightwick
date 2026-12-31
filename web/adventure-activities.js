@@ -94,7 +94,7 @@ export function activities({network,data,names,save,moveTo,open,close,position})
     get waiting(){return pending||choose.open},
     begin(action){
       if(pending||choose.open)return
-      if(!network||action==='lift')return start(action,data.actor)
+      if(!network||action==='lift'||action==='shell')return start(action,data.actor)
       choose.dataset.action=action
       choose.showModal()
     },

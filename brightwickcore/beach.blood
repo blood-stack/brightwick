@@ -1,11 +1,11 @@
 namespace brightwickcore
 
 pub fn beach(mut m: Mesh, variant: i32) {
-    part(mut m,0,0.0,-0.14,-7.0,42.0,0.28,20.0,0.0,0.0,0.0,0xffda98,0)
-    part(mut m,0,0.0,-0.16,12.0,42.0,0.2,18.0,0.0,0.0,0.0,0x238ca8,5)
+    part(mut m,0,0.0,-0.14,-27.0,90.0,0.28,60.0,0.0,0.0,0.0,0xffda98,0)
+    part(mut m,0,0.0,-0.16,32.0,90.0,0.2,58.0,0.0,0.0,0.0,0x238ca8,5)
     // Stagger the shallows and break the foam around the landing.
-    for i in 0..46 {
-        let x = i.to_f32()*0.82-18.45
+    for i in 0..108 {
+        let x = i.to_f32()*0.82-43.87
         let wave = std.f32.sin(x*1.6)
         part(mut m,1,x,-0.066,3.15,3.1,0.03,2.6+wave,0.0,0.0,0.0,0x55d6c7,0)
         if (x+5.0).abs() < 1.5 { continue }

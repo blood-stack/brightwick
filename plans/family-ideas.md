@@ -195,7 +195,7 @@ The launch commands are unverified until step 4, because planning mode is read-o
 - [x] beach, merged
 - [x] ready-made-home, merged
 - [x] bathroom, merged
-- [ ] Merged playtest and handoff
+- [x] Merged playtest and handoff
 
 ## Run log and review notes
 
