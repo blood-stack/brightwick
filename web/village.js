@@ -630,7 +630,7 @@ export function village(names, pause, portrait, shutter, network) {
         action=next
         act.hidden=!next
         leave.hidden=!room || next==='exit' || (room===8 && destination?.room===4)
-        act.querySelector('strong').textContent=next==='party' && data.story.seen.includes('party')?'Dance again':destination?.verb??landmark?.verb??verbs[next]??''
+        act.querySelector('strong').textContent=next==='party' && data.story.seen.includes('party')?'Dance again':destination?.verb??landmark?.verb??(next==='kevin'&&!data.actor?'Welcome Snowball':verbs[next])??''
       }
       if(!session && !dancing) directions.view(frame,action,x,z)
     }

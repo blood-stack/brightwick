@@ -80,7 +80,7 @@ export function guide(data,pause) {
     refresh(room,reset=false) {
       if(room===4) list=campQuests(data.camping.trip)
       else if(room===8) list=lakeQuests
-      else if(parents[room]) list=recommend(data,room)
+      else if(room in parents) list=recommend(data,room)
       else list=room>=5?[]:storyQuests(data,room,recommend(data,room),preferred)
       const carry=chosen && room && current?.room===0 && doors[current.feature]
       if(carry) chosen=list.find(q=>q.feature===current.feature)?.id
@@ -101,7 +101,7 @@ export function guide(data,pause) {
       const now=performance.now(), q=current, m=frame.camera
       const target=q.room?q.feature:doors[q.feature]??q.feature
       const control=controls[target]
-      const match=action===target && (target!=='travel' || !parents[q.room] || Math.hypot(q.x-x,q.z-z)<=.82) &&
+      const match=action===target && (target!=='travel' || !(q.room in parents) || Math.hypot(q.x-x,q.z-z)<=.82) &&
         (q.bank==null || lakeTarget(x,z)===q.bank)
       const near=match || Boolean(control && target!=='exit' && Math.hypot(q.x-x,q.z-z)<1.2)
       const cue=start!=null?'':match?'action':control??''

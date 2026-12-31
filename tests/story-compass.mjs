@@ -159,6 +159,8 @@ assert.equal(box.dataset.cue,'action')
 
 const {recommend}=await import('../web/quests.js')
 const {parent,route}=await import('../web/adventures.js')
+selected.refresh(15,true)
+assert.equal(label.textContent,'Try a new coat','the compass works in town')
 for(const room of [7,10,11,12,13,14]){
   const options=recommend(visitor,room)
   const back=options.find(q=>q.feature==='travel')

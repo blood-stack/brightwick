@@ -164,7 +164,7 @@ const LANES: [Lane;10] = [
     Lane { x:-9.1,z:7.53,dx:-1.87,dz:2.42,rows:6 },
     Lane { x:-10.97,z:9.95,dx:-2.73,dz:0.0,rows:3 },
     Lane { x:10.84,z:-2.68,dx:2.66,dz:3.68,rows:7 },
-    Lane { x:13.5,z:1.0,dx:4.5,dz:0.0,rows:7 }
+    Lane { x:13.5,z:1.0,dx:8.0,dz:0.0,rows:12 }
 ]
 
 priv fn garden_lanes(mut m: Mesh) {
@@ -192,6 +192,13 @@ priv fn garden_lanes(mut m: Mesh) {
     for z in [-3.62f32,-5.18,-6.74] { trail_mark(mut m,10.84,z,1.0) }
     for i in first..m.vertices.len() { m.vertices[i].y += 0.011 }
     trail_post(mut m,9.54,-4.08,1.0)
+    // Lit timber arch over the way to town.
+    for z in [0.0f32,3.0] {
+        board(mut m,EDGE,1.3,z,0.24,2.6,0.24,TIMBER)
+        lamp(mut m,EDGE-0.3,1.9,z)
+    }
+    board(mut m,EDGE,2.66,1.5,0.26,0.26,3.7,CEDAR)
+    drift(mut m,EDGE,2.85,1.5,0.4,0.18,3.8)
 }
 
 pub fn courtyard(mut m: Mesh, parked: bool, stars: i32) {
