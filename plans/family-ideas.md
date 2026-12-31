@@ -43,6 +43,12 @@ Kevin chose [context-dot-dev/blood-browser](https://github.com/context-dot-dev/b
 - **Pass:** all play checks and screenshots use Blood Browser.
 - **Fail, or a later draw is cut:** use Blood Browser for DOM, input and state checks. Take only the affected pictures in a fresh installed Chrome that the script closes. Name each such picture in the handoff.
 
+**Gate result, 15:04 on 3.6.0 at machine load 70:** both sizes started with WebGL 2 and Wasm, and holding A moved Kevin. Both also reported GL error 1285 and a draw cut at the 1.2 s limit. The house lost geometry and characters were missing from the pictures.
+
+- Use Blood Browser for controls, text, state, saves and the bath timeline.
+- Accept a Blood Browser picture only when `getError()` is 0 and the console has no cut-draw warning.
+- Take every other picture in installed Chrome, one browser at a time, and close it.
+
 **Other browsers stay running.** The orchestrator stops only browsers that this run started.
 
 ## Order of work
@@ -183,7 +189,7 @@ The launch commands are unverified until step 4, because planning mode is read-o
 ## Progress
 
 - [x] Plan and prompts written
-- [ ] Blood Browser gate
+- [x] Blood Browser gate, run 15:04 at load 70: partial
 - [ ] Scaffold
 - [ ] town
 - [ ] beach
