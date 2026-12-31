@@ -2,6 +2,14 @@
 
 [Play Brightwick](https://bloodstack.dev/brightwick/) · [Tour Wisteria House](README.md#wisteria-house)
 
+## v3.0.3
+
+- **Lived-in rooms**: the family leaves things behind. Find Harry Pawter’s cocoa cup steaming on the dining table, Filippe’s cushion with two ivory flippers on the drawing-room sofa and a turned sheet under the middle pillows upstairs.
+- **Helen’s kitchen**: one whole turnip and a freshly cut half sit beside the knife in a small bowl.
+- **Reading shelves**: two books now lie flat with room for tonight’s story beside them. Look for the red ribbon in the west wing and the moon print on the east pages.
+- **Observatory**: the ceiling stars now trace the Big Dipper, with a dark gap left above the telescope.
+- **Gallery**: Helen’s moon picture leans against the wall on the right console, below its new lamp.
+
 ## v3.0.2
 
 - **Wisteria canopy**: the lilac bunches above the gate now hang at uneven lengths. Walk north to the plaza, look up past the fanlight and find the longest drops falling over both stone piers while shorter tips tuck behind the rounded flowers.
