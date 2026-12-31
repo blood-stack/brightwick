@@ -19,7 +19,6 @@
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="village.css">
-<link rel="stylesheet" href="market.css">
 <link rel="stylesheet" href="inventory.css">
 <link rel="stylesheet" href="party.css">
 <link rel="stylesheet" href="achievements.css">
@@ -30,8 +29,6 @@
 <link rel="stylesheet" href="greenhouse.css">
 <link rel="stylesheet" href="fishing.css">
 <link rel="stylesheet" href="cooking.css">
-<link rel="stylesheet" href="paving.css">
-<link rel="stylesheet" href="decorating.css">
 <link rel="stylesheet" href="guide.css">
 <link rel="stylesheet" href="camp-kitchen.css">
 <link rel="stylesheet" href="camp-journal.css">
@@ -89,13 +86,6 @@
       <button id="camera" title="Camera (V)" aria-label="Take a photo" aria-haspopup="dialog" aria-keyshortcuts="V">
     <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M3 8h5l2-4h8l2 4h5v15H3z"/><circle cx="14" cy="15" r="5" fill="#ffcd65"/><path d="M22 11h.5"/></svg>
   Photo</button>
-      <button id="edit" title="Lay paths (P)" aria-haspopup="dialog" aria-keyshortcuts="P">
-    <svg viewBox="0 0 32 32" aria-hidden="true"><path d="m4 20 8-5 9 5-8 6zM13 26v3l8-5v-4M4 20v4l9 5M12 7l7-4 8 4-7 5zM12 7v4l8 5 7-5V7M20 12v4"/></svg>
-    <strong>Paths</strong>
-  </button>
-      <button id="market" title="Free outdoor decorations (O)" aria-keyshortcuts="O" aria-haspopup="dialog">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12v9h16v-9M2 9l3-6h14l3 6a2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0ZM10 21v-6h4v6"/></svg>
-        Snow Market</button>
       <button id="camp" title="Family campout" aria-haspopup="dialog">
         <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 26 18 4M28 26 14 4M4 26h24L16 8Z" fill="#ffb759"/><path d="M11 26 16 16 21 26" fill="#356753"/></svg>Camp</button>
       <button id="camp-book" title="Trail journal" aria-haspopup="dialog">
@@ -150,7 +140,7 @@
   <button id="keep-village" autofocus>Cancel — keep my village</button>
   <button id="start-fresh">Erase and start fresh</button>
 </dialog>
-<section id="controls" hidden><div class="touch"><b>Quest</b> Tap the arrow<br><b>Menu</b> Tap ☰<br><b>Walkers</b> Tap your name<br><b>Activity</b> Tap the prompt<br><b>Walk</b> Drag the pad<br><b>Jog</b> Push to the rim<br><b>Talk</b> Tap the chat button<br><b>Turn</b> Swipe or twist<br><b>Tilt</b> Slide two fingers<br><b>Zoom</b> Pinch</div><div class="keyboard"><b>Quest</b> N<br><b>Story</b> Y<br><b>Menu</b> M<br><b>Photo</b> V<br><b>Dance</b> B<br><b>Stars</b> J<br><b>Walkers</b> C<br><b>Activity</b> F<br><b>Edit</b> P<br><b>Exit</b> G<br><b>Walk</b> WASD or arrows<br><b>Jog</b> Shift<br><b>Talk</b> Tap E<br><b>Orbit</b> Q / E or drag<br><b>Tilt</b> Page Up / Down<br><b>Center</b> Home<br><b>Zoom</b> Wheel ↓ in, ↑ out or + / −<br><b>Names</b> L<br><b>Reset</b> R<br><b>Settings</b> Esc</div></section>
+<section id="controls" hidden><div class="touch"><b>Quest</b> Tap the arrow<br><b>Menu</b> Tap ☰<br><b>Walkers</b> Tap your name<br><b>Activity</b> Tap the prompt<br><b>Walk</b> Drag the pad<br><b>Jog</b> Push to the rim<br><b>Talk</b> Tap the chat button<br><b>Turn</b> Swipe or twist<br><b>Tilt</b> Slide two fingers<br><b>Zoom</b> Pinch</div><div class="keyboard"><b>Quest</b> N<br><b>Story</b> Y<br><b>Menu</b> M<br><b>Photo</b> V<br><b>Dance</b> B<br><b>Stars</b> J<br><b>Walkers</b> C<br><b>Activity</b> F<br><b>Exit</b> G<br><b>Walk</b> WASD or arrows<br><b>Jog</b> Shift<br><b>Talk</b> Tap E<br><b>Orbit</b> Q / E or drag<br><b>Tilt</b> Page Up / Down<br><b>Center</b> Home<br><b>Zoom</b> Wheel ↓ in, ↑ out or + / −<br><b>Names</b> L<br><b>Reset</b> R<br><b>Settings</b> Esc</div></section>
 <div id="tools">
   <button id="switch" title="Choose a family member (C)" aria-haspopup="dialog" aria-keyshortcuts="C">
     <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="10" r="5"/><path d="M7 27v-3a9 8 0 0 1 18 0v3ZM5 8a4 4 0 0 0 0 8m22-8a4 4 0 0 1 0 8M2 24q0-5 5-5m23 5q0-5-5-5"/></svg>
@@ -164,7 +154,6 @@
 <div id="sleeping-bags" role="group" aria-label="Choose a sleeping bag for a family nap" hidden></div>
 <div id="trail-note" role="status" hidden></div>
 <button id="action" aria-keyshortcuts="F" hidden><kbd>F</kbd><strong></strong></button>
-<svg id="preview" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" hidden><polygon vector-effect="non-scaling-stroke"/></svg>
 <div id="star-toast" role="status" aria-live="polite" hidden></div>
 <div id="adventure-invite" hidden><button>Join</button><button class="decline">Later</button></div>
 <dialog id="adventure-leader" aria-labelledby="leader-title">

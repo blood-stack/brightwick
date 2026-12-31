@@ -2,7 +2,7 @@
 #tools button,#action{display:flex;width:auto;min-width:44px;gap:8px;padding:0 12px;font:700 15px system-ui}
 #tools svg{color:#246654;width:24px;height:24px;stroke-width:2.4}
 #tools kbd,#action kbd{border-radius:6px;background:#edd8b9;color:#634129;font:750 13px system-ui;padding:2px 6px}
-#tools button[hidden],#action[hidden],#preview[hidden]{display:none}
+#tools button[hidden],#action[hidden]{display:none}
 #action{
   position:fixed;bottom:clamp(22px,5vh,68px);left:50%;translate:-50% 0;
   border:2px solid #fff3cd;height:48px;background:#236451;color:#fff9ea;
@@ -14,10 +14,6 @@
 body:has(#action:not([hidden])) #talk:not([hidden]){bottom:clamp(94px,calc(5vh + 74px),142px)}
 body:has(#greeting:not([hidden])) :is(#tools,#action),
 body:has(#activity[open]) :is(header,#tools,#stick,#talk,#action,#labels,#controls){display:none}
-#preview{width:100vw;height:100dvh;position:fixed;inset:0;pointer-events:none;overflow:visible}
-#preview polygon{stroke:white;stroke-width:2.5;stroke-linejoin:round;fill-opacity:.13;filter:drop-shadow(0 2px 2px #1029298c)}
-#preview.ghost polygon{stroke:#ffe585;stroke-dasharray:7 3}
-#preview.invalid polygon{fill-opacity:.53;stroke:#ffe2c4;stroke-dasharray:6 3}
 #activity{
   background:#fffaeb;border:3px solid #855130;box-shadow:0 5px #543022,0 14px 32px #3120304a,inset 0 -5px #efd7af;
   border-radius:28px;color:inherit;width:min(380px,calc(100vw - 24px));max-width:none;
@@ -25,8 +21,6 @@ body:has(#activity[open]) :is(header,#tools,#stick,#talk,#action,#labels,#contro
   overflow:auto;overscroll-behavior:contain;scrollbar-width:thin
 }
 #activity::backdrop{background:#1724384d}
-#activity.editor::backdrop{background:transparent;touch-action:none}
-#activity.editor{margin:auto max(16px,env(safe-area-inset-right)) auto auto;width:min(324px,40vw)}
 #activity :is(span,section,output){position:static;transform:none;background:none;padding:0;box-shadow:none;border:0;pointer-events:auto}
 #activity,#activity *{touch-action:pan-y}
 #activity button{font:inherit;min-height:42px;width:auto;height:auto;min-width:0}
@@ -46,9 +40,6 @@ body:has(#activity[open]) :is(header,#tools,#stick,#talk,#action,#labels,#contro
   #tools kbd,#action kbd{display:none}
   #action{left:auto;right:calc(env(safe-area-inset-right) + 16px);translate:none;bottom:calc(env(safe-area-inset-bottom) + 91px);font-size:14px;padding:0 14px}
   body:has(#action:not([hidden])) #talk:not([hidden]){bottom:calc(env(safe-area-inset-bottom) + 176px)}
-}
-@media(max-width:720px) and (orientation:portrait){
-  #activity.editor{width:calc(100vw - 24px);margin:auto auto max(12px,env(safe-area-inset-bottom));max-height:43dvh}
 }
 @media(max-height:465px){
   #activity{max-height:calc(100dvh - 20px);border-radius:20px;padding-inline:13px}
@@ -104,11 +95,6 @@ body:has(#activity[open]) :is(header,#tools,#stick,#talk,#action,#labels,#contro
   background:#7a3322;color:#fff7df;text-align:center;font:650 12px/1.3 system-ui;z-index:10
 }
 body:has(#activity[data-feature="photo"][open]) #unsaved{display:none}
-@media(max-width:720px),(max-height:465px){
-  #activity.editor{padding:0 8px 10px}
-  #activity.editor .activity-head{padding:4px 0}
-  #activity.editor h2{font-size:20px}
-}
 
 #village-login{width:min(350px,92vw);padding:26px;border:2px solid #815138;border-radius:24px;background:#fff7e4;color:#41291d;box-shadow:0 5px #613625}
 #village-login::backdrop{background:#c2daec url(social-preview.png) center/cover;filter:brightness(.65)}
@@ -134,3 +120,6 @@ body:is([data-room="backyard"],[data-room="bedroom"],[data-room="lake"],[data-ro
   color:#fff9ea;background:#236451;border-color:#ffe59a;box-shadow:0 3px #133d35
 }
 body:has(#activity[open][data-feature="feast"]){background:#301920 radial-gradient(#80472f,#301920) fixed}
+
+/* Authored courtyard pieces can be visited but never moved. */
+#play-edit{display:none}

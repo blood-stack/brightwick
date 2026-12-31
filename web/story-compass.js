@@ -1,8 +1,7 @@
 import {recommendFavor,favor} from './snow-ball.js'
 
 const stops={
-  paving:[0,4,'Open Menu, then Paths'],
-  decorating:[0,1,'Open Menu, then Decorate'],
+  kevin:[0,7.8,'Talk to Kevin under the tree lights'],
   greenhouse:[-13.7,9.95,'Grow and pick a Frostbell'],
   fishing:[3,3,'Cast at the pond'],
   cooking:[0,-5,'Cook the free snowberry'],
@@ -23,13 +22,12 @@ export function storyQuests(data,room,list,preferred) {
     if(replay && list.length) return list
     request={feature:'party',label:replay?'Dance again':'Snow Ball'}
   }
-  if(room===2 && request.actorId===0) request=favor(data,0,'decorating')
   const {feature,label}=request
   let [x,z,tip]=stops[feature]
   if(room) {
     if(room===1 && feature==='greenhouse') [x,z]=[0,1]
     else if(room===2 && feature==='cooking') [x,z]=[-3,-2]
-    else if(feature!=='decorating') {
+    else {
       const exit=list.find(q=>q.feature==='exit')
       return exit?[exit,...list.filter(q=>q!==exit)]:list
     }

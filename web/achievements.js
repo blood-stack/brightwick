@@ -1,5 +1,4 @@
 import {frameActivity} from './scene.js'
-import {edge} from './landmarks.js'
 
 // IDs persist across wording changes. Each set of three lights one tree tier.
 const pages=[
@@ -13,10 +12,10 @@ const pages=[
     ['bite','Land a fish',1,'First catch'],['shoal','Catch five fish',5,'Five on the line'],['angler','Find all six species',6,'Pond explorer']
   ]],
   ['decorating','Home',[
-    ['nest','Place furniture',1,'Moving in'],['collection','Use all four pieces',4,'Room to spare'],['flowers','Fill a vase with flowers',1,'Fresh flowers']
+    ['nest','Furnished home',1,'Moving in'],['collection','All four furnishings',4,'Room to spare'],['flowers','Flowers in the vase',1,'Fresh flowers']
   ]],
   ['paving','Paths',[
-    ['stone','Lay a stone',1,'First stone'],['trail','Join eight stones',8,'Trail maker'],['mosaic','Use all four patterns',4,'Mosaic artist']
+    ['stone','First stepping stone',1,'First stone'],['trail','Eight connected stones',8,'Trail maker'],['mosaic','Four stone patterns',4,'Mosaic artist']
   ]],
   ['village','Village',[
     ['friends','Choose every walker',4,'Family outing'],['tailor','Dress the whole family',4,'Winter parade'],['winter','Star all five activities',5,'Around Brightwick']
@@ -38,24 +37,8 @@ export function mask({achievements}) {
   return achievements.earned.reduce((bits,id)=>bits | 1<<ids.indexOf(id),0)
 }
 
-function longestPath(tiles) {
-  const stride=2*edge
-  const key=(x,z)=>x*stride+z
-  const remaining=new Set(tiles.map(({x,z})=>key(x,z)))
-  let best=0
-  for (const start of remaining) {
-    const group=[start]
-    remaining.delete(start)
-    for(const tile of group) for(const step of [1,-1,stride,-stride]) {
-      if(remaining.delete(tile+step)) group.push(tile+step)
-    }
-    best=Math.max(best,group.length)
-  }
-  return best
-}
-
 export function book(data) {
-  const {greenhouse,cooking,fishing,decorating:{pieces},paving:{tiles},characters,boutique}=data
+  const {greenhouse,cooking,fishing,characters,boutique}=data
   const earned=new Set(data.achievements.earned)
   const scores=Object.values(cooking.best??{})
   const tosses=data.playground?.scores??[0,0]
@@ -63,8 +46,8 @@ export function book(data) {
     [greenhouse.picked.length,greenhouse.picked.length,greenhouse.pots.filter(p=>p?.stage==='ready').length],
     [cooking.meals,scores.length,Math.max(0,...scores)],
     [fishing.total,fishing.total,fishing.records.filter(Boolean).length],
-    [pieces.length,new Set(pieces.map(p=>p.kind)).size,Number(pieces.some(p=>p.bouquet))],
-    [tiles.length,longestPath(tiles),new Set(tiles.map(t=>t.turn??0)).size],
+    // The furnished home and courtyard keep their original six star bits.
+    ...pages.slice(3,5).map(([, ,goals])=>goals.map(([, ,target])=>target)),
     [characters.walks.filter(Boolean).length,boutique.wear.filter(Boolean).length,0],
     [Math.max(...tosses),Math.max(...tosses),tosses.filter(Boolean).length]
   ]
