@@ -122,16 +122,16 @@
     <label><input type="radio" name="quality" value="Epic">Epic</label>
   </fieldset>
   <div class="tuning">
-    <label>View width <b>100%</b><input id="view-width" type="range" min="40" max="100" step="5" value="100"></label>
+    <label>View width <b>75%</b><input id="view-width" type="range" min="40" max="100" step="5" value="75"></label>
+    <label>Square 1:1<input id="square" type="checkbox" checked></label>
     <div id="dev-graphics" hidden>
       <strong>Dev graphics</strong>
-      <label>Square 1:1<input id="square" type="checkbox"></label>
       <label>Render scale <b>100%</b><input id="render-scale" type="range" min="35" max="100" step="5" value="100"></label>
-      <label>Zoom <b>100%</b><input id="view-zoom" type="range" min="100" max="300" step="10" value="100"></label>
+      <label>Zoom <b>120%</b><input id="view-zoom" type="range" min="100" max="300" step="10" value="120"></label>
       <label>Shadow map<select id="shadow-size"><option value="0">Preset</option><option>1024</option><option>512</option><option>256</option></select></label>
-      <label>Snow &amp; smoke <b>100%</b><input id="particles" type="range" min="0" max="100" step="10" value="100"></label>
-      <button type="button" id="reset-view">Reset view</button>
+      <label>Snow &amp; smoke <b>50%</b><input id="particles" type="range" min="0" max="100" step="10" value="50"></label>
     </div>
+    <button type="button" id="reset-view">Reset view</button>
   </div>
   <label>Show FPS<input id="show-fps" type="checkbox"></label>
   <div class="save-row"><small id="save-status" role="status"></small>

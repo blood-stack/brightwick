@@ -19,7 +19,7 @@ export function renderRatio(width,height,dpr,touch,level,over=1) {
 
 // Judge delivered frames, independent of the fixed simulation clock.
 export function qualityControl() {
-  let index=1, over=1, mode='auto', wait=1000, probing=false
+  let index=1, wide=false, mode='auto', wait=1000, probing=false
   let warmup, elapsed, good, gpu
   const samples=[]
   function reset() {
@@ -29,8 +29,8 @@ export function qualityControl() {
   reset()
   return {
     reset,
-    get overscale() { return mode==='auto' ? over : 1 },
-    get probeGPU() { return mode==='auto' && index===0 && warmup<=0 && over<1.5 },
+    get wide() { return mode==='auto' && wide },
+    get probeGPU() { return mode==='auto' && index===0 && warmup<=0 && !wide },
     step(ms,selected='auto',gpuMs=null,canScale=true) {
       if(selected!==mode) {
         mode=selected
@@ -59,16 +59,16 @@ export function qualityControl() {
         good=0
         if(index<presets.length-1) {
           const halfRate=fps<.55*(1000/refresh)
-          if(over>1) over=Math.round(over*10-1)/10
+          if(wide) wide=false
           else index=Math.min(presets.length-1,index+(halfRate ? 2 : 1))
           reset()
         }
-      } else if(loss<=.06 && (index>0 || (canScale && over<1.5 && gpu<14))) {
+      } else if(fps>=58 && loss<=.06 && (index>0 || (canScale && !wide && gpu<14))) {
         good+=elapsed
-        if(good>=wait) {
+        if(good>=(index<=1 ? Math.max(wait,5000) : wait)) {
           probing=true
           if(index>0) index--
-          else over=Math.round(over*10+1)/10
+          else wide=true
           reset()
         }
       } else good=0
@@ -84,20 +84,28 @@ export function viewSize(width,height,percent,square) {
   return square ? [side,side] : [w,height]
 }
 
-export function graphicsSettings(canvas, panel, label, dev=false) {
+export function graphicsSettings(canvas, panel, label, dev=false, bench=false) {
   const find=id=>panel.querySelector('#'+id)
   const width=find('view-width'), square=find('square')
   const scale=find('render-scale'), zoom=find('view-zoom')
   const shadow=find('shadow-size'), particles=find('particles')
   find('dev-graphics').hidden=!dev
-  const view={scale:1,zoom:1,shadow:0,particles:1}
-  try {
+  const view={scale:1,zoom:1,shadow:0,particles:1,autoWidth:!bench}
+  if(bench){
+    width.value=100
+    square.checked=false
+  } else try {
     const saved=Number(localStorage.getItem('brightwick.width'))
-    if(saved>=40 && saved<=100 && saved%5===0) width.value=saved
+    const shape=localStorage.getItem('brightwick.square')
+    if(saved>=40 && saved<=100 && saved%5===0 && (saved!==75 || shape!==null)){
+      width.value=saved
+      square.checked=shape==='1'
+      view.autoWidth=false
+    }
   } catch {}
   const ranges=panel.querySelectorAll('input[type=range]')
   function resize(){
-    const [w,h]=viewSize(innerWidth,innerHeight,+width.value,dev && square.checked)
+    const [w,h]=viewSize(innerWidth,innerHeight,+width.value,square.checked)
     view.width=w
     view.height=h
     canvas.style.width=w+'px'
@@ -105,7 +113,7 @@ export function graphicsSettings(canvas, panel, label, dev=false) {
   }
   function tune(){
     for(const slider of ranges) slider.previousElementSibling.textContent=slider.value+'%'
-    if(dev){
+    if(!bench){
       view.scale=scale.value/100
       view.zoom=zoom.value/100
       view.shadow=+shadow.value
@@ -114,13 +122,23 @@ export function graphicsSettings(canvas, panel, label, dev=false) {
     resize()
   }
   window.addEventListener('resize',resize)
-  panel.querySelector('.tuning').oninput=tune
+  panel.querySelector('.tuning').oninput=event=>{
+    if(event.target===width || event.target===square){
+      view.autoWidth=false
+      if(event.target===width) square.checked=false
+    }
+    tune()
+  }
   find('reset-view').onclick=()=>{
     for(const slider of ranges) slider.value=slider.defaultValue
-    square.checked=false
+    view.autoWidth=true
+    square.checked=true
     shadow.value='0'
     tune()
-    try { localStorage.removeItem('brightwick.width') } catch {}
+    try {
+      localStorage.removeItem('brightwick.width')
+      localStorage.removeItem('brightwick.square')
+    } catch {}
   }
   tune()
   const radios=panel.querySelectorAll('[name=quality]')
@@ -144,8 +162,11 @@ export function graphicsSettings(canvas, panel, label, dev=false) {
       elapsed=frames=0
       label.textContent=''
       if(!dev) try { localStorage.setItem('brightwick.fps',toggle.checked ? '1' : '0') } catch {}
-    } else if(event.target===width) {
-      try { localStorage.setItem('brightwick.width',width.value) } catch {}
+    } else if(event.target===width || event.target===square) {
+      try {
+        localStorage.setItem('brightwick.width',width.value)
+        localStorage.setItem('brightwick.square',square.checked ? '1' : '0')
+      } catch {}
     } else if(event.target.name==='quality') {
       mode=event.target.value
       active.hidden=mode!=='auto'
@@ -154,6 +175,12 @@ export function graphicsSettings(canvas, panel, label, dev=false) {
   }
   return {
     view,
+    setWide(wide){
+      if(view.autoWidth && square.checked===wide){
+        square.checked=!wide
+        resize()
+      }
+    },
     get mode() { return mode },
     sample(ms,level) {
       if(level!==lastLevel) {

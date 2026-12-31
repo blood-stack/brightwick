@@ -39,7 +39,7 @@ const talk = $('#talk'), greeting = $('#greeting')
 const names = ['Kevin', 'Helen', 'Filippe', 'Harry']
 const shot=shutter(canvas)
 const network=await connect()
-const graphics=graphicsSettings(canvas,panel,$('#fps'),!network && params.has('dev'))
+const graphics=graphicsSettings(canvas,panel,$('#fps'),!network && params.has('dev'),bench)
 const view=graphics.view
 const news=$('#release-notes')
 let newsReady=false
@@ -325,14 +325,15 @@ function loop(now) {
     previous=now
     const forced=bench && metrics.quality!=null
     const level=world.photo ? 0 : forced ? metrics.quality : adapt.step(ms,graphics.mode,gpuMs,canScale)
-    const over=world.photo ? 1.5 : forced || lowPower ? 1 : adapt.overscale
+    graphics.setWide(adapt.wide)
+    const over=world.photo ? 1.5 : 1
     // Matched benchmarks use native resolution at quality zero.
     const sceneRatio=forced && level===0 && !touch.matches ? Math.min(devicePixelRatio,2)
       : renderRatio(view.width,view.height,devicePixelRatio,touch.matches,level,over)*(forced || world.photo ? 1 : view.scale)
     // Portraits share a 384 px square of the framebuffer. Keep its dimensions
     // consistent while the wheel or mirror is open, even on Low.
     const ratio=world.portraits ? Math.max(sceneRatio,Math.min(2,384/Math.min(view.width,view.height))) : sceneRatio
-    canScale=!lowPower && level===0 && ratio<renderRatio(view.width,view.height,devicePixelRatio,touch.matches,0,1.5)
+    canScale=!lowPower && view.autoWidth
     const width=Math.max(1,Math.round(view.width*ratio)),height=Math.max(1,Math.round(view.height*ratio))
     if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height}
     input[0]=dx+held('KeyD','ArrowRight')-held('KeyA','ArrowLeft')
