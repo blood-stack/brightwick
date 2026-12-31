@@ -5,8 +5,8 @@
 on the third floor of Wisteria House.**
 
 [Play Brightwick](https://bloodstack.dev/brightwick/) · [What's new in 3.3.0](CHANGELOG.md#v330) ·
-[Play together](#play-together) · [Run locally](#local-setup) · [Verify](#verification-commands) ·
-[Manual checks](docs/smoke-tests.md)
+[Tour Wisteria House](#tour-wisteria-house) · [Play together](#play-together) ·
+[Run locally](#local-setup) · [Verify](#verification-commands) · [Manual checks](docs/smoke-tests.md)
 
 [![Kevin, Helen, Filippe and Harry Pawter outside Wisteria House in Brightwick](assets/courtyard.jpg)](https://bloodstack.dev/brightwick/)
 
@@ -60,6 +60,26 @@ For a piggyback ride, walk close to either boy outdoors as Kevin or Helen and ch
 [![Kevin, Filippe, Harry and Helen sharing supper beside their campfire](assets/family-camping.png)](https://bloodstack.dev/brightwick/)
 
 *The camp supper scene in the running game, with all four at the fire.*
+
+## Tour Wisteria House
+
+From the plaza, follow the pale gravel north, pass between the open iron gates and choose **Entrance
+hall** at the green door. **F** goes through a doorway and **G** takes you back one room.
+
+| Room | Reach it from |
+|---|---|
+| Entrance hall | The green door off the plaza |
+| Round dining room | A doorway off the hall |
+| Backyard | The glass door at the back of the hall |
+| Upper landing | Stairs up from the hall |
+| Round reading room | A doorway off the upper landing |
+| Round family bedroom | A doorway off the upper landing |
+| Observatory and telescope | Stairs up from the landing |
+
+Stand on the star rug in the hall or by the open book in the reading room and choose **Read together**
+to page through **Room**, **Fire**, **Snow** and **Above**; closing the scene puts you back where you
+stood, and any family member can climb to the telescope. Snowdrop Tailors is south on the path right of
+the holiday tree, past the shop under the striped awning.
 
 ## Controls
 
