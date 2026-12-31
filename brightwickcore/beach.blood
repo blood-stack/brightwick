@@ -1,18 +1,91 @@
 namespace brightwickcore
 
 pub fn beach(mut m: Mesh, variant: i32) {
-    part(mut m,0,0.0,-0.1,0.0,20.8,0.2,20.8,0.0,0.0,0.0,0xf0d090,0)
+    part(mut m,0,0.0,-0.14,-7.0,42.0,0.28,20.0,0.0,0.0,0.0,0xffda98,0)
+    part(mut m,0,0.0,-0.16,12.0,42.0,0.2,18.0,0.0,0.0,0.0,0x238ca8,5)
+    // Stagger the shallows and break the foam around the landing.
+    for i in 0..46 {
+        let x = i.to_f32()*0.82-18.45
+        let wave = std.f32.sin(x*1.6)
+        part(mut m,1,x,-0.066,3.15,3.1,0.03,2.6+wave,0.0,0.0,0.0,0x55d6c7,0)
+        if (x+5.0).abs() < 1.5 { continue }
+        part(mut m,1,x,-0.016,3.03+wave*0.09,1.22,0.06,0.35,0.0,0.0,0.0,0xfff5d3,0)
+        part(mut m,5,x,-0.045,3.5+wave*0.27,0.61,0.02,0.08,0.0,0.0,0.0,0xcaf7e9,6)
+    }
     end_object(mut m)
+    // Small pairs of wind-scoured marks break up the sand between shells.
+    for i in 0..72 {
+        let x = (i*43%103).to_f32()*0.2-10.2
+        let z = (i*31%83).to_f32()*0.15-9.8
+        part(mut m,5,x,0.002,z,0.24,0.01,0.09,0.0,0.1,0.0,0xe4ad6a,0)
+        part(mut m,5,x+0.15,0.002,z-0.11,0.11,0.01,0.07,0.0,0.0,0.0,0xe4ad6a,0)
+    }
+    end_object(mut m)
+    for i in 0..12 {
+        let color = if i%2 == 0 { 0xa96342u32 } else { 0xcc8553u32 }
+        let z = 3.16667+i.to_f32()/3.0
+        part(mut m,0,-5.0,-0.09,z,2.6,0.18,0.325,0.0,0.0,0.0,color,17)
+        for x in [-6.12f32,-3.88] {
+            part(mut m,2,x,0.0,z,0.055,0.012,0.055,0.0,0.0,0.0,0x764137,0)
+        }
+    }
+    for x in [-6.19f32,-3.81] {
+        part(mut m,2,x,0.02,6.94,0.24,0.54,0.24,0.0,0.0,0.0,0x834532,17)
+        part(mut m,2,x,0.19,6.94,0.27,0.1,0.27,0.0,0.0,0.0,0xf6c885,0)
+    }
+    for x in [-6.55f32,-3.45] {
+        let first = m.vertices.len()
+        garden_lantern(mut m,0x197b88)
+        place_foliage(mut m,first,x,2.98,0.68)
+    }
+    end_object(mut m)
+    // Sea oats and rounded dunes frame the path back to town.
+    for side in [-1.0f32,1.0] {
+        for i in 0..7 {
+            let x = side*(2.4+i.to_f32()*1.36)
+            let z = -10.42+0.14*std.f32.sin(x)
+            part(mut m,5,x,-0.1,z,2.6,1.0,1.45,0.0,0.0,0.0,0xe2ae75,0)
+            for j in 0..5 {
+                let tilt = (j.to_f32()-2.0)*0.27
+                part(mut m,6,x-tilt*0.42,0.55,z+0.27,0.19,1.05-tilt*tilt,0.17,0.0,0.0,tilt,0x689c64,0)
+            }
+        }
+        end_object(mut m)
+    }
 }
 
 pub fn beach_clear(p: math.Vec2, variant: i32) -> bool {
-    p.x.abs() <= 10.0 && p.y.abs() <= 10.0
+    if p.x.abs() > 10.0 || p.y < -10.0 { return false }
+    p.y <= 2.76 || ((p.x+5.0).abs() <= 1.0 && p.y <= 6.76)
 }
 
 pub fn shell(mut m: Mesh, kind: i32) {
-    part(mut m,5,0.0,0.0,0.0,0.2,0.1,0.2,0.0,0.0,0.0,0xf0d090,0)
+    if kind < 0 || kind >= 5 { return }
+    let colors = [0xf66869u32,0x9272da,0x28b6ac,0xf18b33,0xe5589e]
+    let color = colors[kind.to_u64()]
+    part(mut m,5,0.0,0.004,0.0,0.7,0.012,0.57,0.0,0.0,0.0,0xd59b67,0)
+    for i in 0..7 {
+        let a = (i.to_f32()-3.0)*0.34
+        let tint = if i%2 == 0 { color } else { 0xfff4cfu32 }
+        part(mut m,5,std.f32.sin(a)*0.18,0.085,0.18-std.f32.cos(a)*0.18,
+            0.15,0.18-a*a*0.08,0.46,0.0,-a,0.0,tint,0)
+    }
+    part(mut m,5,0.0,0.12,0.17,0.23,0.14,0.15,0.0,0.0,0.0,color,0)
+    end_object(mut m)
 }
 
 pub fn ocean_fish(mut m: Mesh, kind: i32) {
-    part(mut m,5,0.0,0.0,0.0,0.2,0.1,0.2,0.0,0.0,0.0,0xf0d090,0)
+    if kind < 0 || kind >= 6 { return }
+    let colors = [0x26bfb5u32,0xff794e,0x547add,0xcb68be,0xffbc34,0x8350d5]
+    let h = 0.27+kind.to_f32()*0.036
+    part(mut m,1,0.0,0.0,0.0,0.96,h,0.26,0.0,0.0,0.0,colors[kind.to_u64()],0)
+    for side in [-1.0f32,1.0] {
+        part(mut m,5,0.48,side*h*0.26,0.0,0.36,h*0.5,0.085,0.0,0.0,side*0.72,0x22516d,0)
+        part(mut m,5,-0.3,0.025,side*0.093,0.085,0.085,0.046,0.0,0.0,0.0,0x172743,0)
+        for i in 0..3 {
+            let x = i.to_f32()*0.15-0.13
+            part(mut m,5,x,0.0,side*0.106,0.065,h*0.83,0.054,0.0,0.0,-0.22,0xfff2ba,0)
+        }
+    }
+    end_object(mut m)
 }

@@ -1,0 +1,11 @@
+namespace brightwickcore
+
+test "beach walkers can reach both casts but cannot walk on water" {
+    for i in 0..31 {
+        assert beach_clear(math.Vec2.new(-5.0,-8.5+i.to_f32()*0.5),0)
+    }
+    assert !beach_clear(math.Vec2.new(-5.0,7.1),0)
+    assert !beach_clear(math.Vec2.new(-3.5,5.0),0)
+    assert !beach_clear(math.Vec2.new(0.0,3.3),0)
+    assert beach_clear(math.Vec2.new(9.9,2.6),0)
+}
