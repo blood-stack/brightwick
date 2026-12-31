@@ -49,14 +49,14 @@ for(let id=0;id<4;id++) {
     assert.deepEqual(engine.position(),inside)
     engine.arrange(0,[])
     const {x,z}=engine.position()
-    assert.deepEqual([x,z],[(room-2)*7,room===2?-5:-4])
+    assert.deepEqual([x,z],[null,[-13.7,10.55],[0,-4.1],[6,26.5]][room].map(Math.fround))
   }
 }
 console.log('Wasm walk resumes for all four walkers without persisting staged poses')
 engine.select(0)
 engine.reset()
 const outdoors=engine.frame(idle,0,1).scene[1]
-assert.ok(!engine.allowed(0,-7,-4) && !engine.allowed(0,0,-5))
+assert.ok(!engine.allowed(0,-14,10) && !engine.allowed(0,0,-5))
 assert.ok(engine.allowed(0,0,-2) && !engine.allowed(0,0,10),'tree moves away from the front doors')
 assert.ok(engine.allowed(2,2,1) && !engine.allowed(2,0,1))
 for(const room of [1,2,3]) {
@@ -265,14 +265,17 @@ function run(player,name,points,start){
  count++
 }
 for(let id=0;id<4;id++){
- const ring=[[-16,-16],[-16,16],[16,16],[16,-16],[-16,-16]]
+ const ring=[[-17,-16],[-17,16],[16,16],[16,-16],[-17,-16]]
  for(let i=1;i<5;i++)run(id,'ring'+i,[ring[i]],ring[i-1])
- for(const x of [-7,0,7]){
-  const first=x?-4.37:-5.37
-  const path=Array.from({length:9},(_,i)=>{let t=1-i/8;return [x*(1-.78*t*t*(3-2*t)),first+(1.23-first)*t]})
-  run(id,'path'+x,path)
-  run(id,'return'+x,[...path].reverse(),path.at(-1))
-  run(id,'direct'+x,[path.at(-1)])
+ for(const path of [
+   [[-2,4.4],[-6.1,6.3],[-9.1,7.53],[-10.97,9.95],[-13.7,9.95]],
+   [[0,1.25],[0,-1.5],[0,-5]],
+   [[1.3,5],[2.59,7.58],[2.59,18],[2.59,25.63],[6,25.4]]
+ ]){
+   const door=path.at(-1)[0]
+   run(id,'path'+door,path)
+   run(id,'return'+door,[...path].reverse(),path.at(-1))
+   run(id,'shortcut'+door,door<0?[[-9,7],[-12,10],path.at(-1)]:door>0?[[2.7,8],[2.7,25.6],path.at(-1)]:[path.at(-1)])
  }
  run(id,'friends',[[-4,3],[3,3],[-4,3],[3,3]])
 }
@@ -282,7 +285,7 @@ console.log('All 56 routes through the village, including crossings with friends
 
 // Reading borrows the cottage without moving its walker or changing the decor.
 assert.equal(activityAt(2,0,0),'library')
-assert.equal(activityAt(2,0,2.3),'exit')
+assert.equal(activityAt(2,0,3.4),'exit')
 assert.equal(activityAt(2,-2,-2),'cooking')
 for(let leader=0;leader<4;leader++){
   engine.reset()

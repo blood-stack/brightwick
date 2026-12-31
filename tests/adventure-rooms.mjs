@@ -16,14 +16,15 @@ function walk(x,z){
 for(const room of [6,7,8,9]) assert.throws(()=>arrange(room))
 for(let id=0;id<4;id++){
   game.select(id)
-  for(const [room,parent,x,z] of [[6,2,-.65,-3],[7,2,.65,-3],[8,4,10,0],[9,4,2,-9]]){
+  for(const [room,parent,x,z] of [[6,2,-.75,-3],[7,12,4.4,1],[8,4,10,0],[9,4,2,-9]]){
     const home=frame().actors.slice()
+    if(parent===12)arrange(2)
     arrange(parent,1)
     if(parent===2) walk(0,-3)
     else if(room===8){
       walk(7,1)
       walk(8,1)
-    } else walk(2,-5)
+    } else if(parent===4)walk(2,-5)
     walk(x,z)
     arrange(room)
     const d=frame()
@@ -38,8 +39,8 @@ for(let id=0;id<4;id++){
       for(let j=0;j<6;j++) assert.equal(d.scene[35+i*24+j*4],1)
     }
     const entry=game.position()
-    assert.equal(entry.x,0)
-    assert.ok(Math.abs(entry.z-2.85)<.001)
+    assert.equal(entry.x,room===7?-3:0)
+    assert.ok(Math.abs(entry.z-(room===7?1:2.85))<.001)
     assert.equal(game.resume({...entry,x:17}),false)
     assert.deepEqual(game.position(),entry)
     frame(6,0,-1)
@@ -55,8 +56,9 @@ for(let id=0;id<4;id++){
       assert.throws(()=>arrange(9,3))
     }
     arrange(parent,1)
-    assert.ok(Math.abs(game.position().x-x)<.001)
-    assert.equal(game.position().z,z)
+    const [rx,rz]=room===6?[-.54,-1.96]:room===7?[3,1]:[x,z]
+    assert.ok(Math.abs(game.position().x-rx)<.001)
+    assert.ok(Math.abs(game.position().z-rz)<.001)
     if(parent===4) assert.ok(game.resume({room:4,x:0,z:11,yaw:0}),'edge checkpoint fits companions facing inward')
     if(parent===2) assert.equal(game.resume({room:2,x:1,z:-2,yaw:0}),false)
     arrange(0)

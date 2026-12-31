@@ -2,6 +2,7 @@ namespace brightwickcore
 
 priv fn village_pond(mut m: Mesh, parked: bool) {
     part(mut m,2,6.0,0.004,3.0,5.0,0.04,5.0,0.0,0.0,0.0,0x367f93,5)
+    // The shore, reeds, lilies and dock share one courtyard range.
     // Leave the west bank open for the landing.
     for j in 0..21 {
         let a = -1.23+j.to_f32()*0.28
@@ -13,7 +14,6 @@ priv fn village_pond(mut m: Mesh, parked: bool) {
         part(mut m,5,x,0.04,z,1.04,h,0.72,0.0,a,0.0,color,27)
         drift(mut m,x,h*0.4,z,0.83,0.2,0.56)
     }
-    end_object(mut m)
     for a in [0.67f32,2.46,3.74] {
         let x = 6.0+2.04*std.f32.sin(a)
         let z = 3.0+2.04*std.f32.cos(a)
@@ -24,7 +24,6 @@ priv fn village_pond(mut m: Mesh, parked: bool) {
             part(mut m,5,x+dx*(1.0+h*0.5),h,z,0.12,0.32,0.12,0.0,0.0,-dx,0x884523,0)
             part(mut m,6,x+dx,0.26,z,0.13,0.61,0.12,0.42,a,-i*0.63,0x627d50,0)
         }
-        end_object(mut m)
     }
     for a in [-0.76f32,-0.23,1.32,1.96,3.13] {
         let x = 6.0+1.53*std.f32.sin(a)
@@ -36,7 +35,6 @@ priv fn village_pond(mut m: Mesh, parked: bool) {
         }
         part(mut m,5,x,0.16,z,0.14,0.13,0.14,0.0,0.0,0.0,0xffc34b,0)
     }
-    end_object(mut m)
     for z in [2.52f32,3.48] {
         board(mut m,4.21,0.11,z,1.54,0.18,0.13,0x663f32)
         part(mut m,2,4.81,0.31,z,0.21,0.66,0.21,0.0,0.0,0.0,0x925c39,21)

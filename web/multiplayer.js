@@ -170,14 +170,14 @@ export async function connect(){
       if(!peer.place) return
       if(peer.place.room!==room || (room===9 && peer.place.variant!==frame.variant) || !peer.pose){
         instances.fill(0,joints(other),joints(other)+96)
-        if([0,4,6,7,8,9].includes(room)) instances.fill(0,shadow(other),shadow(other)+16)
+        if(room>=10||[0,4,6,7,8,9].includes(room)) instances.fill(0,shadow(other),shadow(other)+16)
         actors[other*4]=10000
         return
       }
       const remote=displayed(performance.now())
       actors.set(remote.slice(0,4),other*4)
       instances.set(remote.slice(4,100),joints(other))
-      if([0,4,6,7,8,9].includes(room)) instances.set(remote.slice(100),shadow(other))
+      if(room>=10||[0,4,6,7,8,9].includes(room)) instances.set(remote.slice(100),shadow(other))
       frame.peer=other
     }
   })

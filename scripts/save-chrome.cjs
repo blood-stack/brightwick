@@ -40,7 +40,7 @@ module.exports=async function saves({page,name,use,key,frame,snap,walk,door,choo
   assert.equal(await page.evaluate(()=>brightwick.dance),-1)
   await use('#leave')
   await frame()
-  assert.equal((await pose()).z,-5,'go outside through the correct door')
+  assert.equal((await pose()).z,Math.fround(-4.1),'go outside through the correct door')
   await key('r')
   await frame()
   assert.equal((await save()).actor,3,'movement reset keeps my walker')

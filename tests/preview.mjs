@@ -17,6 +17,8 @@ for(const tag of ['og:title','og:description','og:image','og:url','og:image:alt'
 }
 assert.ok(page.includes('property="og:url" content="'+homepage+'"'))
 assert.ok(page.includes('property="og:image" content="'+homepage+'social-preview.png"'))
+assert.match(page, /og:title.*Wisteria House/)
+assert.match(page, /og:image:alt.*Wisteria House/)
 const image=readFileSync('assets/social-preview.png')
 assert.ok(image.length<1_000_000)
 assert.deepEqual([image.readUInt32BE(16),image.readUInt32BE(20)],[1280,640])

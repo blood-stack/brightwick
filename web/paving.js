@@ -1,3 +1,4 @@
+import {estatePlot} from './estate.js'
 import {edge,bench,snowmen,pines,stall} from './landmarks.js'
 
 // Brightwick courtyard paving editor.
@@ -27,12 +28,6 @@ const WALKERS = ['Kevin', 'Helen', 'Filippe', 'Harry']
 
 // Match placeable(0, x, z) and clear() before the engine is available.
 const CLEARANCE = 0.46
-const FIXTURES = [
-  {x: -7, z: -7, rx: 2.25, rz: 2},
-  {x: 0, z: -8, rx: 2.25, rz: 2},
-  {x: 7, z: -7, rx: 2.25, rz: 2}
-]
-
 const WINTER = [
   ...snowmen, ...pines,
   ...snowmen.map(([x,z]) => [x+Math.sign(x)*.74,z+.18,.325])
@@ -55,10 +50,7 @@ function winter(x,z) {
 export function freePlot(x,z) { return inside(x,z) && !blocked(x,z) }
 
 function blocked(x, z) {
-  for (const door of [-7, 0, 7]) {
-    if (Math.abs(x - door) < 1.5 && z >= -8 && z <= (door === 0 ? -4 : -3)) return true
-  }
-  return touches(x,z,stall) || FIXTURES.some(f => touches(x,z,f)) || winter(x,z) ||
+  return touches(x,z,stall) || estatePlot(x,z) || winter(x,z) ||
     x*x+(z-10)**2 < (1.45+CLEARANCE)**2 || (x-6)**2+(z-3)**2 < (2.5+CLEARANCE)**2
 }
 
@@ -104,7 +96,7 @@ export function movePaths(raw, layout=2) {
   for (const t of saved) {
     if (!t || !inside(t.x,t.z) || !safeColor(t.color)) continue
     const old=layout<3 && Math.abs(t.x)<=11 && Math.abs(t.z)<=11 && winter(t.x,t.z)
-    if(!old && !touches(t.x,t.z,stall)) continue
+    if(!old && !touches(t.x,t.z,stall) && !estatePlot(t.x,t.z) && Math.hypot(t.x+14.7,t.z-1.7)>=1.71) continue
     const nearest=nearestPlot(t,(x,z)=>!taken.has(x+','+z),edge*2)
     if(nearest) {
       Object.assign(t,nearest)

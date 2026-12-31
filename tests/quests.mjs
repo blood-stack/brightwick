@@ -115,10 +115,12 @@ function walk(x,z) {
 for(const {room,x,z,feature} of targets.values()) {
   game.reset()
   game.arrange(room,room===2?[{kind:'chair',x:-1,z:-1,color:123,turn:0}]:[])
-  if(!room && z<0) {
-    walk(-2.2,3)
-    walk(-2.2,-4.45)
-    walk(x,-4.45)
+  if(!room && z<0)walk(0,1.2)
+  if(!room && feature==='greenhouse'){
+    walk(-6.1,6.3);walk(-9.1,7.53);walk(-10.97,9.95)
+  }
+  if(!room && feature==='boutique'){
+    walk(1,5.5);walk(2.59,7.58);walk(2.59,25.63)
   }
   if(feature==='snowplay') walk(0,0)
   if(feature==='fishing') {

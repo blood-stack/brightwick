@@ -91,8 +91,9 @@ async function play(page, name) {
   async function door(room) {
     await use('#reset')
     await frame()
-    const lane=room===3?2.45:-2.45
-    await walk(page,[0,5.2],[lane,5.2],[lane,-4.38],room===1?[-7,-4.4]:room===3?[7,-4.4]:[0,-5.15])
+    if(room===1) await walk(page,[-2,4.4],[-6.1,6.3],[-9.1,7.53],[-10.97,9.95],[-13.7,9.95])
+    else if(room===3) await walk(page,[1,5.4],[2.59,7.58],[2.59,18],[2.59,25.63],[6,25.4])
+    else await walk(page,[0,1.25],[0,-5.15])
     await snap('door'+room)
     await use('#action')
     await page.waitForFunction(place=>brightwick.room===place,room)
@@ -140,10 +141,16 @@ async function play(page, name) {
   if(features.has('doors')) {
     for(const room of [1,2,3]){
       await door(room)
+      await walk(page,[0,3.47])
+      await frame()
+      assert.equal(await page.locator('#action strong').textContent(),'Go outside')
       await use('#action')
       await page.waitForFunction(()=>brightwick.room===0)
       await frame()
-      assert.equal(await page.locator('#action strong').textContent(),['','Enter greenhouse','Enter house','Enter clothing shop'][room])
+      assert.ok(!await page.locator('#action').isVisible(),'return clears the door prompt')
+      await walk(page,[null,[-13.7,9.95],[0,-5],[6,25.4]][room])
+      await frame()
+      assert.equal(await page.locator('#action strong').textContent(),['','Enter greenhouse','Entrance hall','Enter clothing shop'][room])
     }
     console.log(name,'walked to all three fronts, entered, left and found each door again')
   }

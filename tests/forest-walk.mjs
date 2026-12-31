@@ -16,11 +16,12 @@ function walk(x,z){
 }
 
 // The trailhead keeps both rows of firs even with distant foliage thinned.
+assert.ok(game.resume({room:0,x:11,z:-4,yaw:0}))
 const {scene,instances}=game.frame([0,0,0,0,1.6,1.27,5],0,1)
 const firs=[0,0]
 for(let i=scene[18];i<scene[18]+scene[19];i++){
   const x=instances[i*16+12],z=instances[i*16+14]
-  if(z<=-3 && z>=-9 && Math.abs(x-3.5)<2)firs[Number(x>3.5)]++
+  if(z<=-3 && z>=-9 && Math.abs(x-11)<2)firs[Number(x>11)]++
 }
 assert.ok(firs.every(n=>n>=2),'Firs flank both sides of the village trail')
 
@@ -37,16 +38,16 @@ function hasVertex(match){
   return false
 }
 for(const high of [false,true]){
-  assert.ok(hasVertex((x,y,z,m,r,g,b)=>x<2.8&&x>1.5&&z>-3&&z<1&&
-    (high?y>1:y>0&&y<.04)&&r===242&&g===186&&b===91),high?'Sign visible at spawn':'Gold trail arrow visible at spawn')
+  assert.ok(hasVertex((x,y,z,m,r,g,b)=>(high?x>9&&x<10.5&&z< -3.7&&z> -4.4:x<3&&x>1.5&&z>-3&&z<1)&&
+    (high?y>1:y>0&&y<.04)&&r===242&&g===186&&b===91),high?'Sign at east fork':'Gold trail arrow visible at spawn')
 }
-for(const side of [-1,1])assert.ok(hasVertex((x,y,z,m)=>m===22&&Math.abs(x-3.5-side)<.25&&z<-3&&z>-5),
+for(const side of [-1,1])assert.ok(hasVertex((x,y,z,m)=>m===22&&Math.abs(x-10.84-side)<.25&&z<-3&&z>-5),
   'Wide cobbled fork joins the avenue')
 for(const side of [-1,1])assert.ok(hasVertex((x,y,z,m)=>
-  m===22&&Math.abs(x-3.5-side*1.65)<.05&&z>-3.8&&z< -3.1),
+  m===22&&Math.abs(x-10.84-side*.96)<.06&&z>-4.6&&z< -3.1),
   'The front of the fork opens to the full width of the Forest action')
-game.arrange(0,[{kind:'path',x:3,z:-2},{kind:'path',x:4,z:-2}])
-assert.ok(hasVertex((x,y,z,m,r,g,b)=>x>3&&x<4&&z> -2.5&&z< -2&&y>.026&&y<.04&&
+game.arrange(0,[{kind:'path',x:5,z:-3},{kind:'path',x:4,z:-2}])
+assert.ok(hasVertex((x,y,z,m,r,g,b)=>x>4&&x<5.2&&z> -3.3&&z< -2.1&&y>.026&&y<.04&&
   r===242&&g===186&&b===91),'The trail arrow clears player paving')
 for(const {kind} of items)for(const x of [2,3,4,5])
   assert.equal(canPlace({kind,x,z:-2,turn:0},[]),false)
@@ -63,20 +64,22 @@ assert.equal(hasVertex((x,y,z,m)=>m===15&&x>1&&x<3&&z<-7&&z>-8.9&&y>.1),false,
   'Keep fir boughs out of the sightline to the mine')
 game.arrange(0,[])
 
-for(const [x,z] of [[-7,-4],[0,-5],[7,-4]]){
+for(const [x,z] of [[-13.7,9.95],[0,-5],[6,25.4]]){
   assert.equal(route(0,x,z,0),null)
   assert.match(activityAt(0,x,z),/^enter-/)
 }
 assert.equal(route(0,-3.5,-3.8,0),null)
-for(const x of [4.4,3.5,2.6])assert.equal(route(0,x,-3.8,0)?.action,'camp')
+for(const x of [11.9,11,10.1])assert.equal(route(0,x,-3.8,0)?.action,'camp')
 for(let id=0;id<4;id++){
   game.select(id)
   game.reset()
-  for(const x of [2.05,4.95]){
-    assert.equal(walk(x,-1.35)?.action,'camp')
+  for(const x of [10.22,11.78]){
+    walk(3.7,-2.12);walk(6,-2.68);walk(11,-2.68)
+    assert.equal(walk(x,-4.1)?.action,'camp')
     game.reset()
   }
-  const trail=walk(3.5,-3.8)
+  walk(3.7,-2.12);walk(6,-2.68);walk(11,-2.68)
+  const trail=walk(11,-4.4)
   assert.equal(trail?.verb,'Forest')
   const departure=game.position()
   game.arrange(4,[])

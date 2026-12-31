@@ -1,6 +1,6 @@
 namespace brightwickcore
 
-pub const BORDER_PINES: i32 = 28
+pub const BORDER_PINES: i32 = 16
 pub const EDGE: f32 = 18.0
 pub const TREE_Z: f32 = 10.0
 const BENCH_X: f32 = -9.5
@@ -12,11 +12,27 @@ const WINTER: [math.Vec3;8] = [
     math.Vec3 { x: 9.5, y: 0.48, z: -1.0 },
     math.Vec3 { x: -13.0, y: 0.85, z: -5.0 },
     math.Vec3 { x: 13.0, y: 1.0, z: -5.0 },
-    math.Vec3 { x: -13.4, y: 1.25, z: 6.8 },
+    math.Vec3 { x: -14.7, y: 1.25, z: 1.7 },
     math.Vec3 { x: 13.9, y: 1.12, z: 6.2 },
     math.Vec3 { x: -6.3, y: 0.96, z: 8.9 },
     math.Vec3 { x: 6.8, y: 1.2, z: 9.2 }
 ]
+
+// The four entrance firs stay in even slots on low graphics.
+const TRAILHEAD: [math.Vec3;4] = [
+    math.Vec3 { x:12.22,y:0.42,z:-6.4 },
+    math.Vec3 { x:9.46,y:0.42,z:-5.48 },
+    math.Vec3 { x:12.24,y:0.55,z:-8.26 },
+    math.Vec3 { x:9.46,y:0.46,z:-7.5 }
+]
+
+fn trailhead_clear(p: math.Vec2,r: f32) -> bool {
+    for fir in TRAILHEAD {
+        let d = 0.5*fir.y+r
+        if p.distance_sq(math.Vec2.new(fir.x,fir.z)) < d*d { return false }
+    }
+    true
+}
 
 fn winter_clear(p: math.Vec2, r: f32) -> bool {
     for spot in WINTER {
@@ -37,7 +53,7 @@ priv fn pile(i: u64) -> math.Vec2 {
 }
 
 pub fn count(group: i32) -> i32 {
-    let counts: [i32;8] = [1, BORDER_PINES+6, 48, 30, 64, 1, 13, 3]
+    let counts: [i32;8] = [1, BORDER_PINES+6, 48, 30, 20, 1, 13, 4]
     counts[group.to_u64()]
 }
 
@@ -51,9 +67,9 @@ pub fn placement(group: i32, i: i32) -> [f32;16] {
     let n = i.to_f32()
     if group == 0 { return scenery(0.0,0.0,0.0,0.0,1.0) }
     if group == 7 {
-        let z: f32 = if i == 1 { -8.0 } else { -7.0 }
-        let cap: f32 = if i == 1 { 4.1 } else { 4.94 }
-        return scenery((n-1.0)*7.0+1.55,cap,z-0.8,0.0,1.0)
+        if i == 0 { return scenery(-12.15,4.94,5.65,0.0,1.0) }
+        if i == 3 { return scenery(7.55,4.94,21.6,0.0,1.0) }
+        return scenery(if i == 1 { -3.41 } else { 3.41 },8.75,-9.74,0.0,1.0)
     }
     if group == 6 {
         if i >= 5 {
@@ -62,8 +78,9 @@ pub fn placement(group: i32, i: i32) -> [f32;16] {
         }
         if i == 0 { return scenery(0.0,0.0,TREE_Z,0.0,3.4) }
         if i == 1 { return scenery(BENCH_X,0.0,BENCH_Z,0.0,2.0) }
-        let z: f32 = if i == 3 { -8.0 } else { -7.0 }
-        return scenery((n-3.0)*7.0,0.0,z,0.0,5.5)
+        if i == 2 { return scenery(-13.7,0.0,6.45,0.0,5.5) }
+        if i == 4 { return scenery(6.0,0.0,22.4,0.0,5.5) }
+        return scenery(0.0,0.0,-8.9,0.0,8.3)
     }
     if group == 5 {
         return scenery(BALL_START.x,BALL_RADIUS,BALL_START.y,0.0,1.0)
@@ -73,26 +90,32 @@ pub fn placement(group: i32, i: i32) -> [f32;16] {
         return scenery(spot.x,0.0,spot.z,n,spot.y/1.8)
     }
     if group == 4 {
-        // Even slots survive the distant-tree reduction on phones.
-        if i == 0 { return scenery(5.35,0.0,-4.6,0.1,0.47) }
-        if i == 2 { return scenery(1.65,0.0,-4.7,0.8,0.45) }
-        if i == 4 { return scenery(4.72,0.0,-5.82,1.7,0.67) }
-        if i == 6 { return scenery(2.25,0.0,-6.19,2.1,0.63) }
+        if i < 8 && i%2 == 0 {
+            let fir = TRAILHEAD[(i/2).to_u64()]
+            return scenery(fir.x,0.0,fir.z,n*0.35,fir.y)
+        }
         let a = n*2.4
-        let r = 26.8 + (i%9).to_f32()*1.1
+        let r = 32.8 + (i%9).to_f32()*1.1
         return scenery(r*std.f32.sin(a),0.0,r*std.f32.cos(a),a,0.85+(i%5).to_f32()*0.22)
     }
     if group == 3 && i >= 24 {
         let door = (i-24)/2
         let side: f32 = if i%2 == 0 { -1.0 } else { 1.0 }
-        let front: f32 = if door == 1 { -5.98 } else { -4.98 }
-        return scenery((door.to_f32()-1.0)*7.0+1.62*side,0.0,front,0.0,0.78)
+        if door == 0 { return scenery(-13.7+1.62*side,0.0,8.47,0.0,0.78) }
+        if door == 2 { return scenery(6.0+1.62*side,0.0,24.42,0.0,0.78) }
+        return scenery(side*5.95,0.0,-4.94,0.0,0.69)
     }
     let step = if group == 3 { 6.0 } else if group == 2 { 3.0 } else { 8.0*EDGE/BORDER_PINES.to_f32() }
     let offset = ((i/4).to_f32()+0.5)*step-EDGE
     let edge: f32 = if group == 2 { EDGE } else if group == 3 { EDGE+0.55 } else { EDGE+2.8+(i%3).to_f32()*0.6 }
     let size: f32 = if group == 2 { 1.0 } else { 0.85+(i%7).to_f32()*0.11 }
     if i%4 == 0 { return scenery(offset,0.0,-edge,0.0,size) }
+    if i%4 == 1 && -offset > 0.0 && -offset < 10.0 {
+        if group == 2 && -offset < 5.0 {
+            return scenery(if -offset < 3.0 { 1.4 } else { 4.6 },0.0,19.5,1.570796,1.0)
+        }
+        if group != 2 { return scenery(-offset+10.3,0.0,edge+2.6,3.141593,size) }
+    }
     if i%4 == 1 { return scenery(-offset,0.0,edge,3.141593,size) }
     if i%4 == 2 { return scenery(-edge,0.0,-offset,1.570796,size) }
     scenery(edge,0.0,offset,-1.570796,size)
@@ -128,31 +151,69 @@ fn trail_post(mut m: Mesh, x: f32, z: f32, dir: f32) {
     part(mut m,0,x,1.23,z+0.11,0.1,0.53,0.04,0.0,0.0,0.0,BRASS,6)
 }
 
-priv fn forest_approach(mut m: Mesh) {
-    // Flare the approach before the houses narrow the passage.
-    for k in 0..4 {
-        for j in 0..(8+k) {
-            let z = -7.21+j.to_f32()*0.62
-            let width = if j < 5 { 0.62f32 } else { 0.825f32 }
-            let x = 3.5+(1.5-k.to_f32())*width
-            part(mut m,9,x,-0.008,z,width-0.01,0.027,0.61,0.0,0.0,0.0,paver_color(j,k),22)
+// A single set of lane segments drives the stonework and the dry snow mask.
+@derive(Copy)
+struct Lane {
+    x: f32
+    z: f32
+    dx: f32
+    dz: f32
+    rows: u64
+}
+
+const LANES: [Lane;12] = [
+    Lane { x:0.0,z:-5.32,dx:0.0,dz:6.57,rows:10 },
+    Lane { x:2.03,z:1.55,dx:2.19,dz:-4.23,rows:7 },
+    Lane { x:4.22,z:-2.68,dx:6.62,dz:0.0,rows:11 },
+    Lane { x:10.84,z:-2.68,dx:0.0,dz:-5.45,rows:9 },
+    Lane { x:-1.25,z:4.19,dx:-4.85,dz:2.11,rows:8 },
+    Lane { x:-6.1,z:6.3,dx:-3.0,dz:1.23,rows:5 },
+    Lane { x:-9.1,z:7.53,dx:-1.87,dz:2.42,rows:6 },
+    Lane { x:-10.97,z:9.95,dx:-2.73,dz:0.0,rows:3 },
+    Lane { x:1.44,z:4.97,dx:1.15,dz:2.61,rows:5 },
+    Lane { x:2.59,z:7.58,dx:0.0,dz:18.05,rows:26 },
+    Lane { x:2.59,z:25.63,dx:3.52,dz:0.0,rows:5 },
+    Lane { x:2.59,z:25.63,dx:0.0,dz:2.47,rows:4 }
+]
+
+priv fn garden_lanes(mut m: Mesh) {
+    for i in 0..12 {
+        let lane = LANES[i]
+        let length = std.f32.sqrt(lane.dx*lane.dx+lane.dz*lane.dz)
+        let yaw = std.f32.atan2(lane.dx,lane.dz)
+        let width: f32 = if i == 0 { 0.78 } else { 0.64 }
+        for j in 0..lane.rows {
+            let t = (j.to_f32()+0.5)/lane.rows.to_f32()
+            for k in 0..3 {
+                let d = (k.to_f32()-1.0)*width/length
+                let x = lane.x+lane.dx*t+lane.dz*d
+                let z = lane.z+lane.dz*t-lane.dx*d
+                let color = if i == 0 { if k == 1 { 0xe3c9a2u32 } else { 0xc8ac91u32 } } else { paver_color(j,k) }
+                part(mut m,9,x,-0.009+0.001*(i%3).to_f32(),z,width-0.008,0.026,length/lane.rows.to_f32()-0.006,
+                    0.0,if yaw > 3.0 { yaw-3.141593 } else { yaw },0.0,color,22)
+            }
         }
     }
-    // Keep the brass above player-laid paving without removing saved tiles.
     let first = m.vertices.len()
-    angled_mark(mut m,2.24,0.58,1.0,-0.87,BRASS)
-    for z in [-1.15f32,-2.36,-4.03] { trail_mark(mut m,3.5,z,1.0) }
+    angled_mark(mut m,2.62,0.05,1.0,-0.39,BRASS)
+    for x in [4.61f32,6.84,9.07] { angled_mark(mut m,x,-2.68,1.0,-1.570796,BRASS) }
+    for z in [-3.62f32,-5.18,-6.74] { trail_mark(mut m,10.84,z,1.0) }
     for i in first..m.vertices.len() { m.vertices[i].y += 0.011 }
-    trail_post(mut m,1.48,-1.85,1.0)
+    trail_post(mut m,9.54,-4.08,1.0)
 }
 
 pub fn courtyard(mut m: Mesh, parked: bool, stars: i32) {
+    // Cottage sign designs use the original local anchors, including in the library.
+    let glass = m.vertices.len()
     cottage(mut m,-7.0,-7.0,0xf7dba6,0xaa5941)
+    place_foliage(mut m,glass,-6.7,13.45,1.0)
     end_object(mut m)
-    cottage(mut m,0.0,-8.0,0xffe6c2,0x486f72)
+    estate_front(mut m)
     end_object(mut m)
+    let tailor = m.vertices.len()
     cottage(mut m,7.0,-7.0,0xe6af8d,0x784957)
     boutique_front(mut m,7.0,-7.0)
+    place_foliage(mut m,tailor,-1.0,29.4,1.0)
     end_object(mut m)
     holiday_tree(mut m)
     if stars > 0 { award_stars(mut m,stars) }
@@ -163,11 +224,17 @@ pub fn courtyard(mut m: Mesh, parked: bool, stars: i32) {
     end_object(mut m)
     village_pond(mut m,parked)
     end_object(mut m)
-    forest_approach(mut m)
+    garden_lanes(mut m)
     plaza(mut m)
     end_object(mut m)
     yard_mesh(mut m,8,-10.0,12.0,0,0xb13557)
     end_object(mut m)
+    for side in [-1.0f32,1.0] {
+        rotunda(mut m,side)
+        end_object(mut m)
+        parterre(mut m,side)
+        end_object(mut m)
+    }
     part(mut m,0,0.0,-0.26,0.0,80.0,0.5,80.0,0.0,0.0,0.0,0xdceaf7,19)
     end_object(mut m)
 }
@@ -184,18 +251,17 @@ pub fn world(mut m: Mesh, group: i32) {
         }
     } else if group == 2 {
         for y in [0.28f32,0.74] {
-            board(mut m,0.0,y,0.0,3.0,0.14,0.1,0x955936)
+            board(mut m,0.0,y,0.0,3.0,0.14,0.1,if y > 0.6 { SLEET } else { 0x955936 })
         }
-        for j in 0..4 {
-            let x = j.to_f32()*0.75-1.125
-            part(mut m,0,x,0.47,0.09,0.21,0.96,0.12,0.0,0.0,0.0,0xba7a49,21)
-            part(mut m,6,x,1.01,0.09,0.3,0.16,0.19,0.0,0.785,0.0,0xf1f9ff,19)
+        for j in 0..2 {
+            let x = j.to_f32()*1.5-0.75
+            part(mut m,0,x,0.47,0.09,0.25,0.96,0.12,0.0,0.0,0.0,0xba7a49,21)
+            part(mut m,6,x,1.01,0.09,0.36,0.16,0.19,0.0,0.785,0.0,0xf1f9ff,19)
         }
-        block_world(mut m,0.0,0.83,0.0,3.0,0.05,0.12,0xf6fbff)
     } else if group == 3 {
-        for j in 0..3 {
+        for j in 0..2 {
             let k = j.to_f32()
-            let x = (k-1.0)*0.63
+            let x = (k-0.5)*0.86
             let z = if j == 1 { 0.22f32 } else { -0.12f32 }
             let y = 0.5-0.28*x.abs()
             part(mut m,5,x,y,z,1.1,0.96,1.0,0.0,k,0.0,0x39694d,0)
@@ -248,10 +314,10 @@ priv fn snowman(mut m: Mesh, i: u64) {
         drift(mut m,x+0.045,1.83,z,0.183,0.17,0.183)
     }
     let p = pile(i)
-    drift(mut m,p.x-0.15,0.121,p.y+0.077,0.31,0.3,0.31)
-    drift(mut m,p.x+0.141,0.12,p.y+0.095,0.29,0.29,0.29)
-    drift(mut m,p.x,0.131,p.y-0.169,0.33,0.31,0.33)
-    drift(mut m,p.x,0.361,p.y,0.3,0.3,0.3)
+    part(mut m,5,p.x-0.15,0.121,p.y+0.077,0.31,0.3,0.31,0.0,0.0,0.0,SLEET,19)
+    part(mut m,5,p.x+0.141,0.12,p.y+0.095,0.29,0.29,0.29,0.0,0.0,0.0,SLEET,19)
+    part(mut m,5,p.x,0.131,p.y-0.169,0.33,0.31,0.33,0.0,0.0,0.0,SLEET,19)
+    part(mut m,5,p.x,0.361,p.y,0.3,0.3,0.3,0.0,0.0,0.0,SLEET,19)
 }
 
 fn path_x(x: f32, t: f32) -> f32 {
@@ -321,7 +387,7 @@ priv fn landmark(mut m: Mesh,x: f32,z: f32,house: f32,side: f32) {
 
 priv fn cottage(mut m: Mesh, x: f32, z: f32, plaster: u32, paint: u32) {
     let face = z+1.87
-    avenue(mut m,x)
+    if m.painted { avenue(mut m,x) }
     for side in [-1.0f32,1.0] {
         landmark(mut m,x+side*2.4,z,x,side)
     }

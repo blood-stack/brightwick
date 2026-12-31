@@ -1,13 +1,14 @@
 import {lakeQuests,target as lakeTarget} from './star-lake.js'
 import {campQuests} from './camp-trail.js'
 import {storyCompass,storyQuests} from './story-compass.js'
+import {parents} from './estate.js'
 import {recommend} from './quests.js'
 import {frameActivity,modelAt} from './scene.js'
 import {groundPoint} from './village-state.js'
 
 const doors={greenhouse:'enter-greenhouse',boutique:'enter-boutique',cooking:'enter-house',decorating:'enter-house'}
 const controls={paving:'edit',decorating:'edit',characters:'switch',party:'story',exit:'leave'}
-const entrance={greenhouse:'Walk to the glasshouse',boutique:'Head to the tailor’s',cooking:'Enter the middle cottage',decorating:'Enter the middle cottage'}
+const entrance={greenhouse:'Follow the southwest path to the glasshouse',boutique:'Take the south lane past the tree and turn right at the end',cooking:'Walk north through the estate gates',decorating:'Walk north through the estate gates'}
 const clamp=n=>Math.max(0,Math.min(1,n))
 
 // Interpolate the focus, heading and scale separately. Blending two matrices
@@ -79,6 +80,7 @@ export function guide(data,pause) {
     refresh(room,reset=false) {
       if(room===4) list=campQuests(data.camping.trip)
       else if(room===8) list=lakeQuests
+      else if(parents[room]) list=recommend(data,room)
       else list=room>=5?[]:storyQuests(data,room,recommend(data,room),preferred)
       const carry=chosen && room && current?.room===0 && doors[current.feature]
       if(carry) chosen=list.find(q=>q.feature===current.feature)?.id
@@ -99,7 +101,8 @@ export function guide(data,pause) {
       const now=performance.now(), q=current, m=frame.camera
       const target=q.room?q.feature:doors[q.feature]??q.feature
       const control=controls[target]
-      const match=action===target && (q.bank==null || lakeTarget(x,z)===q.bank)
+      const match=action===target && (target!=='travel' || !parents[q.room] || Math.hypot(q.x-x,q.z-z)<=.82) &&
+        (q.bank==null || lakeTarget(x,z)===q.bank)
       const near=match || Boolean(control && target!=='exit' && Math.hypot(q.x-x,q.z-z)<1.2)
       const cue=start!=null?'':match?'action':control??''
       if(box.dataset.cue!==cue) box.dataset.cue=cue
@@ -119,7 +122,16 @@ export function guide(data,pause) {
         if(!reduced.matches && f>0) showPlace(m,innerWidth,innerHeight,q,f*f*(3-2*f))
         if(elapsed>=2500) stop()
       } else if(now>=until && !tip.hidden) tip.hidden=true
-      compass(q,m,x,z,near)
+      // Aim around the tree and the shop before pointing at its door.
+      let marker=q
+      if(!q.room && !near && q.feature==='boutique'){
+        if(z<7)marker={...q,x:2.59,z:7.58}
+        else if(z<24.85 && x<4.6)marker={...q,x:2.59,z:25.63}
+      }else if(!q.room && !near && q.feature==='greenhouse'){
+        if(z<8.7 && x> -8.6)marker={...q,x:-9.1,z:7.53}
+        else if(z<9.4 && x> -11.5)marker={...q,x:-10.97,z:9.95}
+      }
+      compass(marker,m,x,z,near)
       if(near && start==null) showStar=false
       if(!showStar || !star) return
       const bob=reduced.matches?0:Math.sin(now*.0035)*.085

@@ -14,7 +14,7 @@ layout(location=3) in vec4 tint;
 layout(location=4) in mat4 model;
 uniform mat4 camera;
 vec3 lightSpace(vec3 p) {
-  return vec3((p.xz + vec2(.56,-.38)*p.y)/21., .8-.18*p.y);
+  return vec3((p.xz + vec2(.56,-.38)*p.y)/30., .8-.18*p.y);
 }
 `
 
@@ -116,9 +116,9 @@ float noiseAt(vec2 p) {
   return textureLod(grainMap,(p+.5)/256.,0.).r;
 }
 
-// Preserve the reading scene and the flat-roofed house at the center of the village.
+// The painted library backdrop uses the original relief.
 bool glassHouse() {
-  return library || (room==0 && abs(world.x)<2.8 && abs(world.z+8.)<2.4 && tile>=16 && tile<=21);
+  return library;
 }
 
 // Layer order matches scripts/world-textures.py. Preserve the village palette.
@@ -155,7 +155,8 @@ vec3 cottage() {
                   + .055*(noiseAt(vec2(floor(row),0))-.5)));
   }
   if(tile==18) {
-    if(!glassHouse()) return shade*relief(5.,wall*.68,1.15)*vec3(1.2,.9,.8);
+    bool rose = room==0 && abs(world.x)<9.5 && world.z< -5.5;
+    if(!glassHouse() && !rose) return shade*relief(5.,wall*.68,1.15)*vec3(1.2,.9,.8);
     vec2 p = wall/vec2(.32,.21);
     p.x += .5*mod(floor(p.y),2.);
     vec2 edge = abs(fract(p)-.5);
@@ -169,7 +170,7 @@ vec3 cottage() {
     if(glassHouse()) return shade - vec3(.14,.095,.045)*(1.-powder);
     return shade*relief(0.,p*.13,.24) - vec3(.1,.07,.035)*(1.-powder);
   }
-  if((room==2 || room==3 || room==7) && tile==17) {
+  if((room==2 || room==3 || room==7 || room>=10) && tile==17) {
     // Cut adjacent floorboards from different parts of the same grain.
     vec2 st = cloth.yx*vec2(.38,1.);
     float bevel = 0.;
@@ -203,7 +204,9 @@ void main() {
     color = vec4(.055,.09,.21,.52*(1.-smoothstep(.025,.25,dot(localXZ,localXZ))));
     return;
   }
-  float mist = smoothstep(18.,30.,max(abs(world.x),abs(world.z)))*.8;
+  float distanceZ = abs(world.z);
+  if(room==0 && world.z>14.) distanceZ -= 11.*(1.-smoothstep(7.,14.,abs(world.x-5.)));
+  float mist = smoothstep(18.,30.,max(abs(world.x),distanceZ))*.8;
   vec3 haze = mix(vec3(.79,.875,.95),vec3(1.,.716,.59),daylight.x);
   haze=mix(haze,vec3(.145,.209,.396),daylight.y);
   if(tile==23) {
@@ -298,11 +301,11 @@ void main() {
   } else if(room==5 || room==9) {
     float glow=1./(1.+.28*dot(world.xz,world.xz));
     rgb*=mix(vec3(1.09,1.,.94),vec3(.95,.81,.83),daylight.y)+glow*vec3(.25,.16,.08);
-  } else if(room==1 || room==2 || room==3 || room==7) {
+  } else if(room==1 || room==2 || room==3 || room==7 || room>=10) {
     rgb*=mix(vec3(1.),vec3(1.025,.948,.902),daylight.y);
     vec2 fromLamp = world.xz-vec2(-3.,-3.1);
     float warmth = 1./(1.+dot(fromLamp,fromLamp)*.4);
-    rgb *= room==3 ? vec3(1.07,1.,.98) : (room==2 || room==7) ? vec3(1.08,1.,.93)+vec3(.35,.16,.04)*warmth : vec3(.99,1.045,.985);
+    rgb *= room==3 ? vec3(1.07,1.,.98) : (room==2 || room==7 || room>=10) ? vec3(1.08,1.,.93)+vec3(.35,.16,.04)*warmth : vec3(.99,1.045,.985);
   }
   // Compress bright snow without losing the warm window colors.
   rgb = min(rgb,vec3(.82)) + .18*(1.-exp(-max(vec3(0.),rgb-.82)*5.));
@@ -345,7 +348,7 @@ void main() {
   vec3 p = center+n*radius;
   gl_FragDepth = .5+.5*(camera*vec4(p,1.)).z;
   vec3 sun = normalize(vec3(-.56,1.,.38));
-  float lit = texture(depthMap,vec3(.5+(p.xz+vec2(.56,-.38)*p.y)/36.,.898-.09*p.y));
+  float lit = texture(depthMap,vec3(.5+(p.xz+vec2(.56,-.38)*p.y)/60.,.898-.09*p.y));
   float light = max(0.,dot(n,sun))*lit;
   vec3 snow = mix(vec3(.63,.67,.76),vec3(.86,.91,.96),smoothstep(-1.,.58,n.y));
   snow += vec3(.12,.085,.047)*light;
@@ -700,7 +703,7 @@ export function renderer(gl, data, profile = false) {
   const weather=winterParticles(gl,program,instances,preset(0))
   let lens,pool
   function draw(data, seconds, level, probeGPU = false, view) {
-    if ([2,3,7].includes(data.room) && !plank) loadWood()
+    if (([2,3,7].includes(data.room) || data.room>=10) && !plank) loadWood()
     stats.gpuMs = null
     const timing = (profile || probeGPU) && startTimer()
     const base = preset(level)

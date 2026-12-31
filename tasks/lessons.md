@@ -35,3 +35,4 @@
 - Compare a swim mesh with the walking mesh in the actual horizontal pose. A seated shape can become a bump on the back, even when the standing silhouette looks right. Check tail motion separately from a human kick.
 - When a fresh Brightwick worktree rejects the math pin, select the installed Blood toolchain matching package.lock before rebuilding. A stale preview can return the compiler error as the Wasm response.
 - When adding texture layers, check WebGL row alignment for the single-pixel fallback and expand the Wasm palette and adjacent buffer offsets together. Test both the mesh IDs and a real draw.
+- Test new asset formats through the shared village host as well as the static preview. The multiplayer server filters file extensions, so a camp model can load in solo play and return 404 for both visitors.

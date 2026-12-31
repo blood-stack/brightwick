@@ -22,7 +22,7 @@ assert.equal(progress(storage,modules).bag.fish,0)
 const tiles=[{x:0,z:10,color:0xd9a45f,turn:3},{x:-1,z:9,color:0x3f6b57},{x:3,z:10,color:0xd9a45f}]
 storage[key]=JSON.stringify({version:1,actor:2,paving:{tiles}})
 const moved=progress(storage,{paving})
-assert.deepEqual(moved.paving.tiles,[{...tiles[0],z:-2},{...tiles[1],z:-3},tiles[2]])
+assert.deepEqual(moved.paving.tiles,[{...tiles[0],z:-2},{...tiles[1],z:-2},tiles[2]])
 assert.ok(moved.save())
 assert.equal(moved.actor,2)
 assert.deepEqual(progress(storage,{paving}).paving.tiles,moved.paving.tiles)
@@ -46,16 +46,16 @@ assert.equal(blocked.bag.flower,1)
 const camera=[.2,.02,0,0,0,1,0,0,.1,-.3,1,0,.1,.1,0,1]
 assert.deepEqual(groundCell(camera,.7,-.46),[2,2])
 assert.equal(groundCell(Array(16).fill(0),0,0),null)
-assert.equal(activityAt(0,-7,-4),'enter-greenhouse')
+assert.equal(activityAt(0,-13.7,9.95),'enter-greenhouse')
 assert.equal(activityAt(0,0,-5),'enter-house')
 assert.equal(activityAt(0,3.1,3),'fishing')
 assert.equal(activityAt(0,0,3),null)
 assert.equal(activityAt(1,-2,1),'greenhouse')
 assert.equal(activityAt(2,-3,-2),'cooking')
-assert.equal(activityAt(0,7,-4.4),'enter-boutique')
+assert.equal(activityAt(0,6,25.4),'enter-boutique')
 assert.equal(activityAt(3,0,.3),'boutique')
 assert.equal(activityAt(3,3.05,-1),'boutique')
-for(const room of [1,2,3]) assert.equal(activityAt(room,0,3),'exit')
+for(const room of [1,2,3]) assert.equal(activityAt(room,0,3.4),'exit')
 console.log('Village saves, projection and activities passed')
 
 for(const [width,height] of [[320,568],[568,320],[390,844],[844,390],[1366,768]]) {
@@ -132,10 +132,10 @@ for(const place of [{room:1,x:3,z:null,yaw:1},{room:9,x:0,z:0,yaw:0},{room:1,x:1
 local[key]='{"version":3,"actor":1}'
 assert.equal(progress(local,modules).restart(),false)
 assert.equal(local[key],'{"version":3,"actor":1}')
-local[key]='{"version":1,"layout":5,"actor":1}'
+local[key]='{"version":1,"layout":6,"actor":1}'
 assert.equal(progress(local,modules).save(),false,'preserve a later layout')
 assert.equal(progress(local,modules).restart(),false)
-assert.equal(local[key],'{"version":1,"layout":5,"actor":1}')
+assert.equal(local[key],'{"version":1,"layout":6,"actor":1}')
 assert.equal(blocked.restart(),false)
 console.log('Autosave checkpoint, stale tab protection, restart isolation and blocked storage passed')
 
@@ -147,7 +147,7 @@ const displaced=[
 ]
 storage[key]=JSON.stringify({version:1,layout:2,paving:{tiles:displaced}})
 const village=progress(storage,{paving})
-assert.equal(village.layout,4)
+assert.equal(village.layout,5)
 assert.equal(village.paving.tiles.length,displaced.length)
 assert.ok(village.paving.tiles.some(t=>t.color===0xd9a45f && t.turn===3 && (t.x!==-10 || t.z!==4)))
 assert.deepEqual(village.paving.tiles.find(t=>t.color===0x8a5570),displaced.at(-1))
@@ -239,7 +239,7 @@ const next=progress(local,{...features,sledding:{restore:r=>({score:r?.score,ver
 assert.equal(next.sledding.score,84)
 assert.ok(next.save())
 assert.ok(next.restart())
-assert.deepEqual(JSON.parse(local[key]),{version:1,layout:4})
+assert.deepEqual(JSON.parse(local[key]),{version:1,layout:5})
 for(const future of [{version:5},{version:1,layout:12},{version:1,greenhouse:{version:2,pots:[]}},
   {version:1,story:{version:8,done:['kevin']}}]) {
   const original=local[key]=JSON.stringify(future)

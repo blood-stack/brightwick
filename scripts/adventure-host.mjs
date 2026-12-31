@@ -1,3 +1,4 @@
+import {estateSpace} from '../web/estate.js'
 import {randomUUID} from 'node:crypto'
 
 const family=n=>[0,1,2,3].includes(n)
@@ -7,10 +8,10 @@ const phases=['cast','wait','bite','reel','landed']
 const rooms={swim:6,bedtime:7,sit:8}
 
 export function validPlace(p){
-  if(!p || ![0,1,2,3,4,5,6,7,8,9].includes(p.room) || ![p.x,p.z,p.yaw].every(Number.isFinite)
+  if(!p || ![0,1,2,3,4,5,6,7,8,9,10,11,12,13,14].includes(p.room) || ![p.x,p.z,p.yaw].every(Number.isFinite)
     || Math.abs(p.yaw)>3.142 || Math.max(Math.abs(p.x),Math.abs(p.z))>32) return false
   if(p.room===9 ? ![0,1,2].includes(p.variant) : (p.variant??0)!==0) return false
-  if(p.room===7) return Math.abs(p.x)<=4.6 && Math.abs(p.z)<=3.6
+  if(!estateSpace(p.room,p.x,p.z))return false
   return ![6,8,9].includes(p.room) || Math.max(Math.abs(p.x),Math.abs(p.z))<=10
 }
 

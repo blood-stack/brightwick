@@ -9,7 +9,7 @@ const old=[]
 for(let x=-15;x<=-5;x++) for(let z=7;z<=17;z++) old.push({x,z,color:0xc01000+old.length,turn:3,inlay:'ice'})
 const storage={raw:JSON.stringify({version:1,layout:3,paving:{tiles:old}}),getItem(){return this.raw},setItem(_,v){this.raw=v}}
 const saved=progress(storage,{paving})
-assert.equal(saved.layout,4)
+assert.equal(saved.layout,5)
 assert.ok(saved.save())
 const {tiles}=JSON.parse(storage.raw).paving
 for(const tile of old.filter(t=>Math.abs(t.x+10)<=2 && Math.abs(t.z-12)<=1)){

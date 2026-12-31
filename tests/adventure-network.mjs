@@ -31,7 +31,7 @@ const features={
     }
   }
 }
-const at=(room,x=0)=>({room,x,z:0,yaw:0,...room===9?{variant:0}:{}})
+const at=(room,x=0)=>({room,x,z:room===7?1:0,yaw:0,...room===9?{variant:0}:{}})
 async function village(t,handshake){
   const dir=mkdtempSync(tmpdir()+'/adventure-')
   let server,url,time=50000
@@ -319,7 +319,7 @@ test('Camp joins only the observed expedition and reserves a place before the la
 for(const [kind,room,duration] of [['bedtime',7,10000],['swim',6,15000]]){
   test(kind+' replay belongs to the last participant, even at the room entrance',async t=>{
     const {k,h,advance}=await village(t)
-    const entrance=at(room,1)
+    const entrance=at(room,room===7?-3:1)
     const {scene}=await k.act('start',{kind,leader:2},at(room))
     const ref={sceneId:scene.id}
     assert.ok((await h.act('join',ref,entrance)).ack.accepted)
@@ -346,3 +346,28 @@ for(const [kind,room,duration] of [['bedtime',7,10000],['swim',6,15000]]){
     assert.equal((await h.act('start',{kind,leader:2})).ack.accepted,false)
   })
 }
+
+test('estate positions survive a host restart and reject nonexistent rooms and blocked ground',async t=>{
+  const {k,h,login,restart,file}=await village(t)
+  for(const room of [2,10,2,11,2,12,13,12,7,12,14]){
+    const place={room,x:0,z:2,yaw:0}
+    assert.deepEqual((await k.send({place})).place,place)
+    assert.deepEqual((await h.send({})).peer.place,place)
+    await k.send({place:{...place,variant:3}},400)
+  }
+  for(const [room,x,z] of [[15,0,0],[10,0,-1],[11,0,-2],[13,0,-1],[14,0,-1],[0,7,-8],[0,6,22],[0,12,25]]){
+    await k.send({place:{room,x,z,yaw:0}},400)
+  }
+  await h.send({place:{room:0,x:2.59,z:25.63,yaw:0}})
+  await restart()
+  assert.equal((await login('kevin')).first.place.room,14)
+  assert.equal((await login('helen')).first.place.z,25.63)
+  const raw=JSON.parse(readFileSync(file))
+  raw.save.layout=4
+  raw.places[0]=raw.homes[0]={room:0,x:4,z:-7,yaw:0}
+  raw.places[1]=raw.homes[1]={room:7,x:4.5,z:3.4,yaw:0}
+  writeFileSync(file,JSON.stringify(raw))
+  await restart()
+  assert.equal((await login('kevin')).first.home.z,-4)
+  assert.equal((await login('helen')).first.place.x,-3)
+})

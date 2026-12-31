@@ -7,8 +7,9 @@ import {progress} from '../web/village-state.js'
 
 const bed=features.bedtime
 assert.equal(route(7,0,1,0)?.action,'bedtime','Gather at the shared bed')
-assert.equal(route(2,1,-3,0)?.room,7)
-assert.equal(route(7,0,2.85,0)?.room,2)
+assert.equal(route(2,1,-3,0)?.room,12)
+assert.equal(route(12,4.4,1,0)?.room,7)
+assert.equal(route(7,-4.3,1,0)?.room,12)
 assert.equal(route(7,4,1,0),null)
 
 const game=await owner(readFileSync(new URL('../web/brightwick.wasm',import.meta.url)))
@@ -52,10 +53,11 @@ function checkCover({scene,instances,vertices,indices,parts}){
 for(let leader=0;leader<4;leader++){
   game.select(leader)
   game.arrange(2,[])
+  game.arrange(12,[])
   game.arrange(7,[])
   const entry=game.position()
-  assert.equal(route(7,entry.x,entry.z,0).room,2)
-  for(let i=0;i<40 && game.position().z>1;i++)game.frame([0,-1,0,0,1.6,1.27,0],6,1)
+  assert.equal(route(7,entry.x,entry.z,0),null)
+  for(let i=0;i<40 && game.position().x< -1;i++)game.frame([1,0,0,0,1.6,1.27,0],6,1)
   assert.equal(route(7,game.position().x,game.position().z,0)?.action,'bedtime')
   assert.equal(game.resume({...entry,x:0,z:-1}),false)
   assert.equal(game.resume({...entry,x:3,z:-1.77}),false)
@@ -203,8 +205,9 @@ for(let leader=0;leader<4;leader++){
   assert.ok(send(0,11000,'start',start))
   assert.equal(send(0,21000,'finish'),false)
   assert.equal(state.save.bedtime.done,true)
+  game.arrange(12,[])
+  assert.equal(route(12,game.position().x,game.position().z,0),null)
   game.arrange(2,[])
-  assert.equal(route(2,game.position().x,game.position().z,0).room,7)
   game.arrange(0,[])
 }
 console.log('🛏️ Family bedtime passed for all four leaders in solo and shared scenes')

@@ -97,20 +97,26 @@ fn outside(p: math.Vec2, r: f32, x: f32, z: f32, w: f32, d: f32) -> bool {
 }
 
 fn clear(p: math.Vec2, r: f32) -> bool {
-    p.x.abs() <= EDGE-r && p.y.abs() <= EDGE-r &&
+    // The south lane overlaps the square and the turning court by more than a ball diameter.
+    let lane = p.x >= 1.4+r && p.x <= 4.6-r && p.y >= 16.0 && p.y <= 26.0
+    let court = p.x >= 1.4+r && p.x <= 10.0-r && p.y >= 19.0+r && p.y <= 28.5-r
+    let side = math.Vec2.new(p.x.abs(),p.y)
+    ((p.x.abs() <= EDGE-r && p.y.abs() <= EDGE-r) || lane || court) &&
     p.distance_sq(math.Vec2.new(0.0, TREE_Z)) >= (1.45+r)*(1.45+r) &&
     p.distance_sq(math.Vec2.new(6.0, 3.0)) >= (2.5+r)*(2.5+r) &&
     outside(p, r, BENCH_X, BENCH_Z, 1.6, 0.55) &&
-    outside(p, r, -7.0, -7.0, 2.25, 2.0) &&
-    outside(p, r, 0.0, -8.0, 2.25, 2.0) &&
-    outside(p, r, 7.0, -7.0, 2.25, 2.0) &&
+    outside(p,r,0.0,-8.9,5.1,2.7) &&
+    side.distance_sq(math.Vec2.new(6.92,-8.15)) >= (2.42+r)*(2.42+r) &&
+    outside(side,r,3.55,-4.86,2.28,0.58) && outside(side,r,2.04,-3.25,0.62,0.72) &&
+    outside(p,r,9.54,-4.08,0.12,0.12) && trailhead_clear(p,r) &&
+    outside(p,r,-13.7,6.45,2.25,2.0) && outside(p,r,6.0,22.4,2.25,2.0) &&
     outside(p, r, -10.0, 12.0, 1.78, 0.76) &&
     winter_clear(p, r)
 }
 
 fn stop(i: i32) -> math.Vec2 {
-    let stops = [math.Vec2.new(2.6, 1.0), math.Vec2.new(2.7, -3.9),
-                 math.Vec2.new(-2.7, -4.0), math.Vec2.new(-2.6, 0.0),
+    let stops = [math.Vec2.new(2.6, 1.0), math.Vec2.new(2.7, -1.65),
+                 math.Vec2.new(-2.7, -1.65), math.Vec2.new(-2.6, 0.0),
                  math.Vec2.new(-2.4, 5.0), math.Vec2.new(1.6, 5.0)]
     stops[i.to_u64()]
 }
@@ -215,12 +221,12 @@ priv fn ponder(mut g: Game, id: i32) -> bool {
     }
     let target = match g.thought[i] {
         1 => math.Vec2.new(6.0, 3.0),
-        2 => math.Vec2.new(7.0, -7.0),
-        3 => math.Vec2.new(-7.0, -7.0),
+        2 => math.Vec2.new(6.0, 22.4),
+        3 => math.Vec2.new(-13.7, 6.45),
         4 => math.Vec2.new(BENCH_X, BENCH_Z),
         5 => math.Vec2.new(0.0, TREE_Z),
         6 => g.snow.center,
-        _ => math.Vec2.new(0.0, -8.0)
+        _ => math.Vec2.new(0.0, -6.2)
     }
     let d = target.sub(p)
     g.now[i].yaw = wrap(g.now[i].yaw + wrap(std.f32.atan2(d.x,d.y)-g.now[i].yaw)*0.18)
@@ -425,8 +431,9 @@ priv fn view_matrix(g: Game, alpha: f32, aspect: f32, zoom: f32, blend: f32) -> 
         let eye = center.add(camera_arm(s,c,12.0,10.6,g.tilt))
         let view = math.Mat4.look_at_rh(eye,center,math.Vec3.Y)
         let walls = 5.43*c.abs()+4.32*s.abs()
-        let stairs = 1.30*c.abs()+5.20*s.abs()
-        let depth = 5.22*s.abs()+4.16*c.abs()
+        let stairwell = g.room == 12 || g.room == 14
+        let stairs = 1.30*c.abs()+(if stairwell { 5.49f32 } else { 5.20f32 })*s.abs()
+        let depth = 5.22*s.abs()+(if stairwell { 5.34f32 } else { 4.16f32 })*c.abs()
         let rise = 1.91+depth*0.67
         let w = std.f32.max(std.f32.max(walls,stairs),rise*aspect)*scale
         let h = w/aspect
@@ -436,11 +443,18 @@ priv fn view_matrix(g: Game, alpha: f32, aspect: f32, zoom: f32, blend: f32) -> 
                 m.z_axis.x,m.z_axis.y,m.z_axis.z,m.z_axis.w,
                 m.w_axis.x,m.w_axis.y,m.w_axis.z,m.w_axis.w]
     }
-    let center = math.Vec3.new(p.x, 0.92 + wide*3.5*(1.0-blend) + 0.14*blend, p.y)
+    // Keep the lens stable through a full orbit. Ease back to the walking
+    // view at close zoom or near the steps.
+    let approach = std.f32.max(0.0,1.0-0.085*p.x.abs()-0.121*(p.y-3.0).abs())
+    let framing = approach*std.f32.min(1.0,wide*2.0)*(1.0-blend)
+    let overview = if g.room == 0 { framing } else { 0.0 }
+    let center = math.Vec3.new(p.x,0.92+wide*3.5*(1.0-blend)+0.14*blend+(6.42-wide*3.5)*overview,p.y)
     let tilt = if g.tilt > 0.0 { g.tilt+(0.215-g.tilt)*blend } else { 0.0f32 }
     let eye = center.add(camera_arm(s,c,16.0,3.5+std.f32.min(11.0,wide*28.0)*(1.0-blend),tilt))
     let view = math.Mat4.look_at_rh(eye, center, math.Vec3.Y)
-    let normal = std.f32.max(3.65, 4.72*aspect)*zoom
+    // Reserve space for the roof and both wings independently of walking zoom.
+    let span = std.f32.max(3.65,4.72*aspect)
+    let normal = span*zoom+overview*std.f32.max(span*1.15,10.0-span)
     let w = normal + (std.f32.max(1.12, 0.94*aspect)-normal)*blend
     let h = w/aspect
     // Tall screens see more foreground snow below the speakers.

@@ -9,9 +9,9 @@ pub fn resume_walk(mut g: Game, x: f32, z: f32, yaw: f32) -> bool {
     if trail_room(g.room) { return forest_spawn(mut g,x,z,yaw) }
     // A child return already has an outdoor checkpoint. Only direct loads need a doorway.
     if g.restore_entry {
-        g.village[g.player.to_u64()] = Pose { x:(g.room-2).to_f32()*7.0, z:if g.room == 2 { -5.0 } else { -4.0 } }
+        g.village[g.player.to_u64()] = front_step(g.room)
     }
-    if !(x.abs() <= EDGE && z.abs() <= EDGE && yaw.abs() <= 3.14159265) { return false }
+    if !(x.abs() <= EDGE && z >= -EDGE && z <= 28.5 && yaw.abs() <= 3.14159265) { return false }
     let p = math.Vec2.new(x,z)
     if g.room != 0 {
         if !room_clear(g,p) { return false }

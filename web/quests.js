@@ -1,15 +1,23 @@
+import {returnDoor} from './estate.js'
 import {book} from './achievements.js'
 import {recipeKey} from './cooking.js'
 import {cast} from './characters.js'
 import {FISH} from './fishing.js'
 
 const outside={
-  greenhouse:[-7,-4], cooking:[0,-5], decorating:[0,-5], boutique:[7,-4],
+  greenhouse:[-13.7,9.95], cooking:[0,-5], decorating:[0,-5], boutique:[6,25.4],
   fishing:[3,3], paving:[0,4], characters:[0,3]
 }
 const inside=[{}, {greenhouse:[0,1]}, {cooking:[-3,-2],decorating:[0,1]}, {boutique:[0,1]}]
 
 export function recommend(data,room=0) {
+  const door=returnDoor(room)
+  if(door){
+    const [,x,z,,label]=door
+    const back={id:'back',feature:'travel',room,x,z,label,tip:'Return to the '+label.toLowerCase()}
+    if(room===13)return [{id:'read',feature:'library',room,x:0,z:0,label:'Read together',tip:'Meet on the star rug'},back]
+    return [back]
+  }
   const {bag,greenhouse:{pots,picked},decorating:{pieces},cooking:{best={}}}=data
   const open=new Set(book(data).flatMap(page=>page.goals.filter(g=>g.count<g.target).map(g=>g.id)))
   const list=[]
@@ -87,6 +95,6 @@ export function recommend(data,room=0) {
     add('snowplay','catch-snow',!left && !right?'Play catch':!left || !right?'Meet the other snowman':'Catch three in a row',
       'Tap when the button turns gold',[x,0])
   }
-  if(room) list.push({id:'exit',label:'Go outside',tip:'Leave through the front door',feature:'exit',room,x:0,z:2.85})
+  if(room) list.push({id:'exit',label:'Go outside',tip:'Leave through the front door',feature:'exit',room,x:0,z:3.4})
   return list.slice(0,5)
 }

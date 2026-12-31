@@ -8,10 +8,11 @@ import * as village from '../web/village.js'
 import {act,travel,validPlace,initAdventures} from './adventure-host.mjs'
 import {actionOwned} from '../web/adventure-network.js'
 import {withExtensions} from '../web/save-compat.js'
-import {progress} from '../web/village-state.js'
+import {migratePlace} from '../web/estate.js'
+import {migrateLayout,progress} from '../web/village-state.js'
 
 const roles=['/kevin','/helen']
-const types={txt:'text/plain',html:'text/html',js:'text/javascript',css:'text/css',svg:'image/svg+xml',jpg:'image/jpeg',png:'image/png',wasm:'application/wasm'}
+const types={bin:'application/octet-stream',txt:'text/plain',html:'text/html',js:'text/javascript',css:'text/css',svg:'image/svg+xml',jpg:'image/jpeg',png:'image/png',wasm:'application/wasm'}
 function restore(raw,modules){
   const data=progress({getItem:()=>JSON.stringify(raw)},modules)
   if(data.newer()) throw Error('Unsupported village format')
@@ -34,6 +35,11 @@ export function host(dir,code,{features,daytime=village.daytime,now=Date.now}={}
   }
   const file=dir+'/village.json'
   let state=existsSync(file)?JSON.parse(readFileSync(file,'utf8')):{save:restore(null,modules),places:[null,null]}
+  if((state.save?.layout??1)<5){
+    for(const key of ['places','homes'])if(Array.isArray(state[key]))state[key]=state[key].map(migratePlace)
+    // Keep extension data indexed by the migrated cells on the first write.
+    migrateLayout(state.save,modules)
+  }
   if(state.save?.version!==1 || state.places?.length!==2 || !state.places.every(p=>p===null||validPlace(p))) throw Error('Invalid village file')
   let original=state.save
   state.save=restore(state.save,modules)
@@ -104,7 +110,7 @@ export function host(dir,code,{features,daytime=village.daytime,now=Date.now}={}
         let place=state.places[id]
         if(legacy[id]){
           for(const key of Object.keys(save)) if(actionOwned(key)) delete save[key]
-          if([6,7].includes(place?.room)) place={room:2,x:0,z:2,yaw:0}
+          if([6,7].includes(place?.room)||place?.room>=10) place={room:2,x:0,z:2,yaw:0}
           if([8,9].includes(place?.room)) place={room:4,x:0,z:8,yaw:0}
         }
         send(200,{token:tokens[id],place,home:state.homes[id],save,peer,clock,

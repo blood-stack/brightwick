@@ -1,3 +1,4 @@
+import {parents,passage} from './estate.js'
 import * as swim from './swim-lesson.js'
 import * as bedtime from './family-bedtime.js'
 import * as lake from './star-lake.js'
@@ -7,25 +8,27 @@ export {daytime}
 export const features={swim,bedtime,lake,mine}
 const gates=[
   [6,'swim',-.75,-3,'Backyard'],
-  [7,'bedtime',1,-3,'Upstairs'],
   [8,'lake',10,0,'Star Lake'],
   [9,'mine',2,-9,'Lantern Mine']
 ]
-export const area=room=>gates.find(g=>g[0]===room)?.[1]
-export const parent=room=>({5:4,6:2,7:2,8:4,9:4})[room]??0
+export const area=room=>room===7?'bedtime':gates.find(g=>g[0]===room)?.[1]
+const back={...parents,5:4,6:2,8:4,9:4}
+export const parent=room=>back[room]??0
 export const onTrail=room=>[4,5,8,9].includes(room)
 const labels={swim:'Swim together',bedtime:'Tuck in',strike:'Mine ore',lift:'Use lift',fish:'Fish here',sit:'Sit together'}
 
 export function route(room,x,z,floor,registry=features){
-  if(room===0 && x>=1.85 && x<=5.15 && z<=-1 && z>=-6.5)return {action:'camp',verb:'Forest'}
+  const door=passage(room,x,z,registry.bedtime?.enabled)
+  if(door)return door
+  if(room===0 && x>=9.9 && x<=12.1 && z<=-3.7 && z>=-8)return {action:'camp',verb:'Forest'}
   if(room===4 && Math.abs(x)<=1.8 && z>=9)return {room:0,verb:'Return home'}
   const key=area(room)
   if(key){
-    if(Math.hypot(x,z-2.85)<=1.25)return {room:parent(room),verb:room<8?'Back to cottage':'Back to forest'}
+    if(room!==7 && Math.hypot(x,z-2.85)<=1.25)return {room:parent(room),verb:room<8?'Entrance hall':'Back to forest'}
     const action=registry[key]?.nearby(x,z,floor)
     return action?{action,key,verb:labels[action]}:null
   }
-  let best=null,distance=1.25
+  let best=null,distance=room===2 ? .82 : 1.25
   for(const [child,id,gx,gz,verb] of gates){
     if(room!==parent(child)||!registry[id]?.enabled)continue
     const d=Math.hypot(x-gx,z-gz)

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import {mkdtempSync,rmSync} from 'node:fs'
+import {mkdtempSync,readFileSync,rmSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {host} from '../scripts/multiplayer.mjs'
 
@@ -18,6 +18,10 @@ async function post(role,body={},status=200){
   return response.json()
 }
 try {
+  const detail=await fetch('http://127.0.0.1:'+server.address().port+'/camp-detail.bin')
+  assert.equal(detail.status,200)
+  assert.equal(detail.headers.get('content-type'),'application/octet-stream')
+  assert.deepEqual(Buffer.from(await detail.arrayBuffer()),readFileSync(new URL('../web/camp-detail.bin',import.meta.url)))
   const k=await post('kevin'), h=await post('helen')
   const place={room:0,x:2,z:3,yaw:0}
   const bag={...k.save.bag,flower:1}

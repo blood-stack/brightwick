@@ -95,7 +95,9 @@ assert.equal(engine.frame(walk,0,1).snowTrail.length,0)
 
 // Every pickup keeps the ball's full radius at that point, even after it grows.
 let previous=origin[13]
+// Turn south after crossing the paving to stay on fresh snow.
 for(let i=0;i<28;i++) {
+  if(i===10) walk[0]=0
   const current=ball(6)
   const {snowTrail}=engine.frame(walk,0,1)
   if (current[13]>previous) {
@@ -143,9 +145,12 @@ for(const stars of [0,0x1fffff]) {
   assert.deepEqual(outside(0,6,Math.PI,1.1),[],'clear view after turning')
   assert.deepEqual(outside(0,6,0,1.4),[],'looking down over the tree')
   assert.deepEqual(outside(0,6,0,.22,true),[],'cinematic poses keep the stage intact')
-  assert.deepEqual(outside(0,1,Math.PI),[1],'only the central cottage crosses the sight line')
-  assert.deepEqual(outside(-7,1,Math.PI),[0])
-  assert.deepEqual(outside(7,0,Math.PI),[2])
+  assert.deepEqual(outside(0,1,Math.PI),[1],'only the entrance hall crosses the sight line')
+  assert.deepEqual(outside(-7,1,Math.PI),[10])
+  assert.deepEqual(outside(7,0,Math.PI),[12])
+  assert.deepEqual(outside(-13.7,10.55,Math.PI),[0])
+  assert.deepEqual(outside(6,26.5,Math.PI),[2])
+  assert.ok(!outside(0,-4,0).some(i=>i===11||i===13),'open gates frame the walk')
   assert.ok(!outside(3,6,0).includes(3),'the tree clears on a sidestep')
 }
 const inside=observe(2,[{kind:'lamp',x:2,z:1}])

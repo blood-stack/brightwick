@@ -1,25 +1,25 @@
 namespace brightwickcore
 
 test "all lanes from each threshold to the square are broad enough to walk abreast" {
-    for x in [-7.0f32,0.0,7.0] {
-        let start = if x == 0.0 { -5.37f32 } else { -4.37f32 }
+    for lane in LANES {
+        let length = std.f32.sqrt(lane.dx*lane.dx+lane.dz*lane.dz)
         for j in 0..81 {
             let t = j.to_f32()/80.0
-            let px = x*(1.0-0.78*t*t*(3.0-2.0*t))
-            let pz = start+(1.23-start)*t
-            for lane in [-0.75f32,0.0,0.75] {
-                assert clear(math.Vec2.new(px+lane,pz),0.35)
+            for gap in [-0.75f32,0.0,0.75] {
+                let x = lane.x+lane.dx*t+lane.dz*gap/length
+                let z = lane.z+lane.dz*t-lane.dx*gap/length
+                assert clear(math.Vec2.new(x,z),0.35)
             }
         }
     }
 }
 
 test "the outer loop fits a fully grown snowball in either direction" {
-    for i in 0..65 {
-        let a = i.to_f32()*0.5-16.0
+    for i in 0..69 {
+        let a = i.to_f32()*0.5-17.0
         for b in [-16.0f32,16.0] {
             assert clear(math.Vec2.new(a,b),0.92)
-            assert clear(math.Vec2.new(b,a),0.92)
+            assert clear(math.Vec2.new(if b < 0.0 { -17.0 } else { b },a),0.92)
         }
     }
 }
@@ -41,20 +41,23 @@ test "all four walkers can save and resume in the new corners" {
 test "every lane has a broad paved surface and snow grows only off the path" {
     let m = mesh()
     world(mut m,0)
-    for x in [-7.0f32,0.0,7.0] {
-        let front = if x == 0.0 { -5.37f32 } else { -4.37f32 }
-        let px = x*0.61
-        let pz = (front+1.23)*0.5
+    for lane in LANES {
+        let px = lane.x+lane.dx*0.5
+        let pz = lane.z+lane.dz*0.5
+        let length = std.f32.sqrt(lane.dx*lane.dx+lane.dz*lane.dz)
         let left = false
         let right = false
         for v in m.vertices {
-            if v.rgba >> 24 == 22 && (v.z-pz).abs() < 0.30 {
-                if v.x > px+0.86 && v.x < px+1.8 { right = true }
-                if v.x < px-0.86 && v.x > px-1.8 { left = true }
+            if v.rgba >> 24 != 22 { continue }
+            let u = ((v.x-px)*lane.dx+(v.z-pz)*lane.dz)/length
+            let lateral = ((v.x-px)*lane.dz-(v.z-pz)*lane.dx)/length
+            if u.abs() < 0.51 {
+                if lateral > 0.86 && lateral < 1.8 { right = true }
+                if lateral < -0.86 && lateral > -1.8 { left = true }
             }
         }
         assert left && right
-        assert !exposed_snow(math.Vec2.new(px+0.86,pz))
+        assert !exposed_snow(math.Vec2.new(px+0.86*lane.dz/length,pz-0.86*lane.dx/length))
     }
     assert exposed_snow(math.Vec2.new(-3.0,-2.9))
 }

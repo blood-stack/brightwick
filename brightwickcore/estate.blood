@@ -1,0 +1,213 @@
+namespace brightwickcore
+
+priv const BATH_STONE: u32 = 0xffe4be
+priv const ROSE_CLAY: u32 = 0xbc7067
+priv const SAGE: u32 = 0x426659
+priv const IRON: u32 = 0x28383b
+priv const SLEET: u32 = 0xf0f7ff
+
+// Flush detail on a solid reveal. One outward quad, with the same winding,
+// normals and packed tile as the front of a box. No hidden back faces.
+priv fn estate_face(mut m: Mesh,x: f32,y: f32,z: f32,w: f32,h: f32,a: f32,rgb: u32,tile: i32) {
+    let (s,c) = std.f32.sin_cos(a)
+    let base = m.vertices.len().to_u32()
+    let rgba = (tile.to_u32() << 24) | ((rgb & 255) << 16) | (rgb & 0xff00) | (rgb >> 16)
+    for v in [0.0f32,1.0] {
+        for u in [0.0f32,1.0] {
+            let offset = w*(u-0.5)
+            m.vertices.push(Vertex { x:x+c*offset,y:y+h*(0.5-v),z:z-s*offset,nx:s,ny:0.0,nz:c,u,v,rgba })
+        }
+    }
+    triangle(mut m,base,base+2,base+1)
+    triangle(mut m,base+1,base+2,base+3)
+}
+
+priv fn sash(mut m: Mesh,x: f32,y: f32,z: f32,a: f32,principal: bool) {
+    let (s,c) = std.f32.sin_cos(a)
+    let w: f32 = if principal { 1.13 } else { 0.99 }
+    let depth: f32 = if principal { 0.19 } else { 0.128 }
+    part(mut m,0,x+s*0.05,y,z+c*0.05,w,1.57,0.16,0.0,a,0.0,BATH_STONE,0)
+    let px = x+s*0.136
+    let pz = z+c*0.136
+    estate_face(mut m,px,y,pz,0.875,1.39,a,0x543832,0)
+    estate_face(mut m,px+s*0.008,y,pz+c*0.008,0.797,1.31,a,SAGE,0)
+    estate_face(mut m,px+s*0.016,y,pz+c*0.016,0.70,1.21,a,0xffca78,20)
+    estate_face(mut m,px+s*0.024,y,pz+c*0.024,0.046,1.24,a,SAGE,0)
+    for v in [-0.19f32,0.19] {
+        estate_face(mut m,px+s*0.032,y+v,pz+c*0.032,0.749,0.052,a,SAGE,0)
+    }
+    part(mut m,0,x+s*depth,y-0.737,z+c*depth,w+0.08,0.11,0.24,0.0,a,0.0,0xf9f4e7,19)
+    if principal {
+        for side in [-1.0f32,1.0] {
+            part(mut m,0,x+side*c*0.5+s*depth,y,z-side*s*0.5+c*depth,0.12,1.5,0.19,0.0,a,0.0,BATH_STONE,0)
+        }
+        part(mut m,0,x+s*depth,y+0.78,z+c*depth,1.2,0.14,0.3,0.0,a,0.0,0xffedcf,0)
+    }
+}
+
+priv fn garden_light(mut m: Mesh,x: f32,y: f32,z: f32) {
+    block_world(mut m,x,y,z,0.24,0.41,0.24,IRON)
+    part(mut m,0,x,y,z,0.255,0.31,0.255,0.0,0.0,0.0,0xffbf5b,6)
+    part(mut m,6,x,y+0.27,z,0.45,0.18,0.45,0.0,0.7854,0.0,BRASS,0)
+}
+
+priv fn fanlight(mut m: Mesh) {
+    // Round crown behind the lintel, with five radial leaded bars.
+    for i in 0..3 {
+        let d = 1.48-i.to_f32()*0.16
+        part(mut m,2,0.0,1.84,-6.07+i.to_f32()*0.045,d,0.14,d,1.5708,0.0,0.0,
+            if i == 0 { BATH_STONE } else if i == 1 { IRON } else { 0xffcc76 },if i == 2 { 20 } else { 0 })
+    }
+    for i in 0..5 {
+        let a = (i.to_f32()-2.0)*0.523599
+        part(mut m,0,0.28*std.f32.sin(a),1.84+0.28*std.f32.cos(a),-5.897,0.037,0.58,0.05,0.0,0.0,-a,IRON,0)
+    }
+    block_world(mut m,0.0,1.01,-5.98,1.36,1.78,0.24,0x173e34)
+    block_world(mut m,0.0,1.86,-5.84,1.42,0.075,0.10,BRASS)
+    for side in [-1.0f32,1.0] {
+        for y in [0.62f32,1.39] {
+            block_world(mut m,side*0.306,y,-5.837,0.49,0.63,0.055,SAGE)
+            block_world(mut m,side*0.306,y,-5.802,0.4,0.54,0.039,0x164936)
+        }
+        block_world(mut m,side*0.78,1.04,-5.975,0.19,2.03,0.39,BATH_STONE)
+        garden_light(mut m,side*0.9,1.64,-5.65)
+    }
+    block_world(mut m,0.0,0.9,-5.745,0.35,0.085,0.076,BRASS)
+    part(mut m,5,0.5,1.04,-5.731,0.14,0.14,0.14,0.0,0.0,0.0,BRASS,0)
+    for i in 0..3 {
+        let k = i.to_f32()
+        block_world(mut m,0.0,0.045+k*0.08,-5.02-k*0.346,2.3-k*0.15,0.09+k*0.16,0.36,0xd5b79b)
+    }
+}
+
+// A bud is visible at a few pixels. Two four-sided fans share their equator.
+priv fn floret(mut m: Mesh,x: f32,y: f32,z: f32,r: f32,rgb: u32) {
+    let base = m.vertices.len().to_u32()
+    let rgba = ((rgb & 255) << 16) | (rgb & 0xff00) | (rgb >> 16)
+    for h in [1.0f32,-1.0] {
+        m.vertices.push(Vertex { x,y:y+r*h,z,nx:0.0,ny:h,nz:0.0,u:0.5,v:0.5,rgba })
+    }
+    for i in 0..4 {
+        let (s,c) = std.f32.sin_cos(0.5+i.to_f32()*1.570796)
+        m.vertices.push(Vertex { x:x+r*s,y,z:z+r*c,nx:s,ny:0.0,nz:c,u:0.5,v:0.5,rgba })
+        let a = base+2+i.to_u32()
+        let b = base+2+((i+1)%4).to_u32()
+        triangle(mut m,base,a,b)
+        triangle(mut m,base+1,b,a)
+    }
+}
+
+priv fn wisteria(mut m: Mesh,side: f32) {
+    for i in 0..16 {
+        let n = i.to_f32()
+        let x = side*(1.03+n*0.259)
+        let y = 2.38+0.097*std.f32.cos(n*0.97)
+        let h = 0.28+(i*7%9).to_f32()*0.072
+        part(mut m,5,x,y,-5.91,0.55,0.30,0.36,0.0,n,0.0,if i%2 == 0 { SAGE } else { 0x639157 },0)
+        part(mut m,6,x,y-h*0.45,-5.75,0.33,h,0.3,3.14159,n,0.0,if i%3 == 0 { 0xe2baf9 } else { 0x9260c2 },0)
+        part(mut m,6,x+0.056,y-h*0.285,-5.681,0.244,h*0.72,0.23,3.14159,n,0.0,0xc999ec,0)
+    }
+    for j in 0..8 {
+        let k = j.to_f32()
+        let x = side*(2.15+0.115*std.f32.sin(k*1.6))
+        part(mut m,5,x,0.38+k*0.28,-6.0,0.46,0.49,0.39,0.0,k,0.0,SAGE,0)
+        floret(mut m,x+0.081,0.42+k*0.28,-5.81,0.164,if j%3 == 0 { 0xfff9e5 } else { 0xff879f })
+    }
+}
+
+priv fn estate_front(mut m: Mesh) {
+    part(mut m,0,0.0,3.36,-8.9,10.2,6.72,5.4,0.0,0.0,0.0,ROSE_CLAY,18)
+    // The wider pauses after bays two and five bracket the central pavilion.
+    for y in [1.28f32,3.47,5.64] {
+        for x in [-4.39f32,-3.02,-1.39,0.0,1.39,3.02,4.39] {
+            if x == 0.0 && y < 2.0 { continue }
+            sash(mut m,x,y,-6.2,0.0,x.abs()<1.5)
+        }
+        for x in [-4.28f32,-2.94,-1.42,0.0,1.42,2.94,4.28] { sash(mut m,x,y,-11.6,3.141593,false) }
+    }
+    for y in [0.2f32,2.32,4.57,6.68] {
+        block_world(mut m,0.0,y,-8.9,10.4,if y < 0.5 { 0.41 } else { 0.16 },5.61,BATH_STONE)
+    }
+    block_world(mut m,0.0,6.82,-8.9,10.56,0.17,5.76,0xd0ae92)
+    part(mut m,0,0.0,6.94,-8.9,10.53,0.14,5.73,0.0,0.0,0.0,SLEET,19)
+    for side in [-1.0f32,1.0] {
+        for z in [-10.7f32,-8.9,-7.1] { sash(mut m,side*5.1,5.64,z,side*1.570796,false) }
+        for x in [2.23f32,4.99] {
+            block_world(mut m,side*x,3.39,-6.137,0.205,6.55,0.195,BATH_STONE)
+        }
+        let z = -8.9+side*2.68
+        for i in 0..25 {
+            let post = i%6 == 0
+            block_world(mut m,(i.to_f32()-12.0)*0.422,7.23,z,if post { 0.26 } else { 0.105 },0.51,0.22,BATH_STONE)
+        }
+        part(mut m,0,0.0,7.5,z,10.5,0.14,0.31,0.0,0.0,0.0,SLEET,19)
+        block_world(mut m,side*5.06,7.21,-8.9,0.22,0.49,5.33,BATH_STONE)
+        part(mut m,0,side*5.06,7.5,-8.9,0.31,0.141,5.36,0.0,0.0,0.0,SLEET,19)
+        let cx = side*3.41
+        part(mut m,0,cx,7.49,-9.74,1.05,1.21,0.71,0.0,0.0,0.0,ROSE_CLAY,18)
+        block_world(mut m,cx,8.06,-9.74,1.21,0.16,0.87,BATH_STONE)
+        for dx in [-0.31f32,0.0,0.31] {
+            part(mut m,4,cx+dx,8.39,-9.74,0.30,0.58,0.30,0.0,0.0,0.0,0x994e3d,0)
+            block_world(mut m,cx+dx,8.68,-9.74,0.284,0.092,0.286,0x754136)
+        }
+        wisteria(mut m,side)
+    }
+    fanlight(mut m)
+}
+
+priv fn rotunda(mut m: Mesh,side: f32) {
+    let x = side*6.92
+    // Half a facet of rotation puts a flat wall perpendicular to each sash.
+    part(mut m,2,x,2.22,-8.15,4.84,4.44,4.84,0.0,0.261799,0.0,ROSE_CLAY,18)
+    for y in [0.19f32,2.29,4.45] {
+        part(mut m,2,x,y,-8.15,5.05,if y < 0.5 { 0.39 } else { 0.14 },5.05,0.0,0.261799,0.0,BATH_STONE,0)
+    }
+    part(mut m,2,x,4.58,-8.15,5.23,0.15,5.23,0.0,0.261799,0.0,0xd2ad98,0)
+    part(mut m,2,x,4.76,-8.15,5.18,0.24,5.18,0.0,0.261799,0.0,SLEET,19)
+    part(mut m,4,x,4.91,-8.15,4.98,0.19,4.98,0.0,0.261799,0.0,SLEET,19)
+    for j in 0..9 {
+        let a = side*(j.to_f32()-1.0)*0.523599
+        for y in [1.27f32,3.37] {
+            sash(mut m,x+2.338*std.f32.sin(a),y,-8.15+2.338*std.f32.cos(a),a,false)
+        }
+    }
+}
+
+// One object per gate leaf and its planting. No bounding box spans the path.
+priv fn parterre(mut m: Mesh,side: f32) {
+    block_world(mut m,side*3.55,0.15,-4.86,4.55,0.31,1.13,0xb68a70)
+    for j in 0..10 {
+        let k = j.to_f32()
+        let x = side*(1.65+0.417*k)
+        let y = 0.44+0.08*std.f32.cos(1.61*k)
+        part(mut m,5,x,y,-4.86,0.87,0.81,1.16,0.0,k,0.0,if j%2 == 0 { 0x306449 } else { 0x568650 },0)
+        part(mut m,5,x,y+0.296,-4.97,0.78,0.27,0.79,0.0,k,0.0,SLEET,19)
+        for n in 0..3 {
+            let hues = [0xff97aau32,0xfff9ce,0xcf83dc,0xff657a]
+            floret(mut m,x+(n.to_f32()-1.0)*0.16,y+0.22+0.16*(n%2).to_f32(),-4.51,0.157,hues[(j+n)%4])
+        }
+    }
+    let ux = side*1.51
+    block_world(mut m,ux,0.42,-4.38,0.53,0.81,0.53,BATH_STONE)
+    part(mut m,4,ux,0.96,-4.38,0.74,0.5,0.74,3.14159,0.0,0.0,0xf7c48e,0)
+    part(mut m,5,ux,1.3,-4.38,0.75,0.52,0.76,0.0,0.0,0.0,0x528252,0)
+    for i in 0..5 {
+        let a = i.to_f32()*1.256637
+        floret(mut m,ux+0.24*std.f32.sin(a),1.49,-4.38+0.24*std.f32.cos(a),0.18,0xffacc3)
+    }
+    let gx = side*1.64
+    block_world(mut m,gx,0.83,-2.78,0.38,1.66,0.4,BATH_STONE)
+    block_world(mut m,gx,1.66,-2.78,0.48,0.12,0.49,IRON)
+    garden_light(mut m,gx,1.96,-2.78)
+    for y in [0.27f32,1.16] {
+        part(mut m,0,side*2.1,y,-3.319,1.43,0.082,0.078,0.0,side*0.87,0.0,IRON,0)
+    }
+    for i in 0..7 {
+        let k = i.to_f32()
+        let x = side*(1.73+0.13*k)
+        let z = -2.89-0.154*k
+        let h = 1.4+0.12*std.f32.cos(k)
+        block_world(mut m,x,0.5*h,z,0.055,h,0.054,IRON)
+        part(mut m,6,x,h+0.05,z,0.153,0.22,0.153,0.0,0.0,0.0,BRASS,0)
+    }
+}

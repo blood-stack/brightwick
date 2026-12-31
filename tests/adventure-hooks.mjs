@@ -5,9 +5,9 @@ import {game,restore,FISH} from '../web/fishing.js'
 import {pond} from '../web/pond.js'
 
 // The village trail works before any adventure or story is enabled.
-for(const x of [1.85,3.5,5.15])for(const z of [-1,-3.8,-6.5])
+for(const x of [9.9,11,12.1])for(const z of [-3.7,-5,-8])
   assert.equal(route(0,x,z,0,{})?.action,'camp')
-for(const [x,z] of [[1.8,-6],[5.2,-5],[6,-1],[0,7.4]])
+for(const [x,z] of [[9.8,-6],[12.2,-6],[1.8,-6],[5.2,-5],[6,-1],[0,7.4]])
   assert.equal(route(0,x,z,0,{}),null)
 
 const cards={}
@@ -18,12 +18,12 @@ for(const [name,feature] of Object.entries(features)){
     return state.done=true
   }}
 }
-for(const [room,key,x,z] of [[6,'swim',-.75,-3],[7,'bedtime',1,-3],[8,'lake',10,0],[9,'mine',2,-9]]){
-  const from=room<8?2:4
+for(const [room,key,x,z] of [[6,'swim',-.75,-3],[7,'bedtime',4.4,1],[8,'lake',10,0],[9,'mine',2,-9]]){
+  const from=room===7?12:room<8?2:4
   assert.equal(parent(room),from)
   assert.equal(route(from,x,z,0,{}),null)
   assert.equal(route(from,x,z,0,cards).room,room)
-  assert.equal(route(room,0,2.85,0,cards).room,from)
+  assert.equal(route(room,room===7?-4.3:0,room===7?1:2.85,0,cards).room,from)
   assert.equal(route(room,0,0,0,cards).action,key)
 }
 assert.equal(route(9,0,0,2,cards).action,'lift')
@@ -35,7 +35,7 @@ const mine={room:9,x:4,z:1,yaw:0,variant:2}
 assert.deepEqual(read(home,mine).place,home)
 assert.deepEqual(read(home,mine).trail,mine)
 assert.equal(read(home,{...mine,variant:4}).trail.room,4)
-assert.equal(read({...home,room:7,z:30}).place.room,2)
+assert.equal(read({...home,room:7,z:30}).place.room,12)
 assert.equal(read({...home,room:6}).place.room,6)
 
 let now=0,saves=0

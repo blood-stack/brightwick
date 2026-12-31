@@ -1,6 +1,15 @@
 # Brightwick changelog
 
-[Play Brightwick](https://bloodstack.dev/brightwick/) · [What to try in 2.8.1](docs/user/world-textures-testing.md)
+[Play Brightwick](https://bloodstack.dev/brightwick/) · [Tour Wisteria House](README.md#wisteria-house)
+
+## v3.0.0
+
+- **Wisteria House** replaces the three cottages. Walk through the flower-covered gates and explore seven rooms across three floors. Visit the dining and drawing rooms, read in the west wing, tuck everyone in upstairs or climb to the observatory.
+- **Winter textures** bring the 16 surfaces introduced in 2.8.1 to the new village layout. Look for rose brick, snowy cornices, gravel paths and wood-grain floors. Come back at dusk to see the windows and gate lanterns glow.
+- Follow the southwest path to the greenhouse or walk south past the holiday tree to Snowdrop Tailors. The forest trail starts east of the gates.
+- Earlier villages keep their progress. The game moves paving and decorations clear of new buildings. Look for **Unpack** at Snow Market if a piece needs more space.
+- The opening view fits both curved wings and the roof. Auto starts square and widens after sustained smooth play on Epic. The red markings on the basketball stay visible as you turn the camera.
+- In solo play, open the game with `?dev` and choose **Menu → Dev** to visit any room, change the lighting or add items to your save.
 
 ## v2.8.1
 

@@ -1,0 +1,210 @@
+namespace brightwickcore
+
+// Four bowed rooms share the same perimeter and inward-facing threshold.
+fn estate_clear(room: i32,p: math.Vec2) -> bool {
+    let x = p.x.abs()
+    let z = p.y
+    if x > 4.6 || z.abs() > 3.6 { return false }
+    if room == 12 { return (x <= 2.25 || z >= -1.8) && (x >= 1.15 || z >= -2.6) }
+    if room == 14 { return p.distance_sq(math.Vec2.new(0.0,-1.25)) >= 1.69 }
+    if (x/4.6)*(x/4.6)+(z/3.6)*(z/3.6) > 1.0 { return false }
+    if room == 7 { return bedroom_clear(p,0) }
+    if room == 10 { return p.distance_sq(math.Vec2.new(0.0,-0.85)) >= 4.41 }
+    if room == 11 { return (x >= 2.25 || z >= -1.15) && p.distance_sq(math.Vec2.new(0.0,0.15)) >= 0.81 }
+    (x >= 2.55 || z >= -2.0) && (x >= 1.55 || (z+1.1).abs() >= 0.8)
+}
+
+priv fn side_portal(mut m: Mesh,side: f32,z: f32) {
+    let x = if z > 2.0 { 5.0f32 } else { 4.88f32 }
+    for dz in [-0.88f32,0.88] {
+        board(mut m,x*side,1.31,z+dz,0.22,2.62,0.18,TIMBER)
+        board(mut m,x*side,0.23,z+dz,0.31,0.46,0.29,BATH_STONE)
+        board(mut m,x*side,2.43,z+dz,0.3,0.12,0.25,BRASS)
+    }
+    board(mut m,x*side,2.65,z,0.29,0.19,2.03,BATH_STONE)
+    lamp(mut m,(x-0.19)*side,2.62,z)
+    board(mut m,(x-0.41)*side,0.018,z,1.09,0.04,1.51,0x983f56)
+    for s in [-1.0f32,1.0] {
+        part(mut m,9,(x-0.42)*side,0.046,z+s*0.13,0.45,0.01,0.093,0.0,s*side*0.66,0.0,BRASS,0)
+    }
+}
+
+priv fn round_salon(mut m: Mesh,room: i32,paint: u32) {
+    let side: f32 = if room == 10 || room == 13 { 1.0 } else { -1.0 }
+    part(mut m,2,0.0,-0.156,0.0,10.54,0.31,8.58,0.0,0.0,0.0,CEDAR,17)
+    // Chords of an ellipse. Full-height rear arc, low dado on the near arc.
+    for i in 0..24 {
+        if (side > 0.0 && (i == 4 || i == 5)) || (side < 0.0 && (i == 18 || i == 19)) { continue }
+        if room == 7 && i >= 10 && i <= 13 { continue }
+        let a = (i.to_f32()+0.5)*0.2617994
+        let (s,c) = std.f32.sin_cos(a)
+        let x = 4.98*s
+        let z = 4.04*c
+        let h: f32 = if c < -0.35 { 3.07 } else if c < 0.0 { 1.18 } else { 0.45 }
+        let w = 0.26*std.f32.sqrt(25.0*c*c+16.5*s*s)+0.037
+        let yaw = std.f32.atan2(4.04*s,4.98*c)
+        part(mut m,0,x,h*0.5,z,w,h,0.16,0.0,yaw,0.0,paint,0)
+        for y in [0.12f32,h] {
+            part(mut m,0,x,y,z,w+0.023,0.12,0.23,0.0,yaw,0.0,if y == h { BATH_STONE } else { TIMBER },17)
+        }
+        if h > 2.0 && (i == 9 || i == 14) {
+            let (sx,sz) = std.f32.sin_cos(yaw)
+            part(mut m,0,x-sx*0.1,1.83,z-sz*0.1,0.93,1.95,0.08,0.0,yaw,0.0,BATH_STONE,0)
+            part(mut m,0,x-sx*0.16,1.83,z-sz*0.16,0.78,1.73,0.07,0.0,yaw,0.0,0xffcb8b,20)
+            part(mut m,0,x-sx*0.21,1.83,z-sz*0.21,0.055,1.73,0.05,0.0,yaw,0.0,SAGE,0)
+            part(mut m,0,x-sx*0.21,1.83,z-sz*0.21,0.78,0.067,0.05,0.0,yaw,0.0,SAGE,0)
+        }
+    }
+    if room == 7 {
+        // Flatten only the headboard bay of the drum.
+        for s in [-1.0f32,1.0] { board(mut m,s*2.32,1.52,-3.69,0.66,3.04,0.52,paint) }
+    }
+    side_portal(mut m,side,1.0)
+}
+
+priv fn tea_room(mut m: Mesh) {
+    part(mut m,2,0.0,0.45,-0.85,0.64,0.9,0.64,0.0,0.0,0.0,TIMBER,17)
+    part(mut m,2,0.0,0.92,-0.85,2.64,0.16,2.64,0.0,0.0,0.0,BRASS,0)
+    part(mut m,2,0.0,1.01,-0.85,2.59,0.065,2.59,0.0,0.0,0.0,0x9d455a,0)
+    for i in 0..4 {
+        let a = i.to_f32()*1.570796+0.785398
+        let (s,c) = std.f32.sin_cos(a)
+        let x = 1.55*s
+        let z = -0.85+1.55*c
+        for d in [-0.24f32,0.24] {
+            part(mut m,0,x+c*d,0.25,z-s*d,0.1,0.5,0.27,0.0,a,0.0,TIMBER,17)
+        }
+        part(mut m,0,x,0.5,z,0.71,0.15,0.54,0.0,a,0.0,CEDAR,17)
+        part(mut m,0,x+0.23*s,0.88,z+0.23*c,0.71,0.79,0.12,0.0,a,0.0,SAGE,0)
+        part(mut m,2,s*0.9,1.06,-0.85+c*0.9,0.46,0.043,0.46,0.0,a,0.0,SLEET,0)
+        part(mut m,2,s*0.71+c*0.34,1.14,-0.85+c*0.71-s*0.34,0.17,0.19,0.17,0.0,a,0.0,0xfed4ad,0)
+    }
+    part(mut m,4,0.0,1.26,-0.85,0.41,0.46,0.41,0.0,0.0,0.0,MOSS,0)
+    for i in 0..5 {
+        let a = i.to_f32()*1.25664
+        part(mut m,5,0.167*std.f32.sin(a),1.55,-0.85+0.167*std.f32.cos(a),0.33,0.31,0.33,0.0,a,0.0,if i%2 == 0 { 0xff829b } else { BUTTER },0)
+    }
+}
+
+priv fn rose_parlour(mut m: Mesh) {
+    board(mut m,0.0,0.27,-2.2,3.62,0.46,1.31,TIMBER)
+    for i in 0..3 {
+        let x = (i.to_f32()-1.0)*1.09
+        part(mut m,1,x,0.64,-2.12,1.47,0.57,1.56,0.0,0.0,0.0,0xe98e96,0)
+        part(mut m,1,x,1.11,-2.71,1.52,1.46,0.61,-0.13,0.0,0.0,0xba596f,0)
+    }
+    for s in [-1.0f32,1.0] {
+        part(mut m,1,s*1.71,0.91,-2.17,0.53,0.85,1.61,0.0,0.0,0.0,0xad4f6a,0)
+        part(mut m,0,s*1.08,1.16,-2.21,0.64,0.64,0.31,-0.25,0.0,s*0.35,0xffcb6f,0)
+    }
+    part(mut m,4,0.0,0.32,0.15,0.62,0.64,0.62,0.0,0.0,0.0,0x734935,17)
+    part(mut m,2,0.0,0.68,0.15,1.23,0.11,1.23,0.0,0.0,0.0,BATH_STONE,0)
+    for i in 0..2 { library_cocoa(mut m,(i.to_f32()-0.5)*0.58,0.743,0.15,1.0,SAGE) }
+}
+
+priv fn reading_desk(mut m: Mesh) {
+    for side in [-1.0f32,1.0] {
+        let x = side*1.08
+        board(mut m,x,1.36,-3.03,2.13,2.72,0.36,TIMBER)
+        for row in 0..4 {
+            let y = 0.26+row.to_f32()*0.62
+            board(mut m,x,y,-2.75,2.14,0.077,0.54,CEDAR)
+            for i in 0..10 {
+                let h = 0.33+((i+3*row)%5).to_f32()*0.047
+                let colors = [0x416754u32,0xb55a4c,0xc88348,0x555487,0x843751]
+                board(mut m,x+(i.to_f32()-4.5)*0.19,y+0.04+h*0.5,-2.64,0.173,h,0.31,colors[(row+i)%5])
+            }
+        }
+        board(mut m,side*0.91,0.44,-1.1,0.21,0.88,0.75,TIMBER)
+        part(mut m,0,side*0.293,0.997,-1.1,0.59,0.105,0.74,0.0,0.0,side*0.14,BUTTER,0)
+    }
+    board(mut m,0.0,0.86,-1.1,2.35,0.133,0.9,CEDAR)
+    lamp(mut m,-0.93,1.13,-1.19)
+}
+
+priv fn star_floor(mut m: Mesh,top: bool) {
+    board(mut m,0.0,-0.12,0.0,10.14,0.24,8.11,if top { 0x50456b } else { CEDAR })
+    for i in 0..20 {
+        let x = i.to_f32()*0.5-4.75
+        board(mut m,x,0.002,0.0,0.489,0.011,7.99,if top { 0x494b78 } else { 0xd59f75 })
+    }
+    for side in [-1.0f32,1.0] {
+        let w: f32 = if top { 5.0 } else { 4.24 }
+        block_world(mut m,side*(5.0-w*0.5),1.55,-3.98,w,3.1,0.15,if top { 0x283052 } else { 0x7b9486 })
+        board(mut m,side*2.97,0.24,3.95,4.03,0.48,0.12,TIMBER)
+        if !top {
+            side_portal(mut m,side,1.0)
+            board(mut m,side*4.98,0.32,-1.94,0.17,0.64,4.1,TIMBER)
+            board(mut m,side*4.98,0.32,2.94,0.17,0.64,2.1,TIMBER)
+        } else {
+            board(mut m,side*4.98,0.31,0.0,0.18,0.62,8.0,TIMBER)
+        }
+    }
+    for j in 0..5 {
+        let k = j.to_f32()
+        board(mut m,0.0,-0.063-k*0.17,4.09+k*0.24,1.84,0.17,0.26,CEDAR)
+        board(mut m,0.0,0.024-k*0.17,4.19+k*0.24,1.85,0.036,0.05,BRASS)
+        if !top {
+            board(mut m,0.0,0.102+k*0.106,-2.86-k*0.307,1.61,0.204+k*0.212,0.32,CEDAR)
+            board(mut m,0.0,0.21+k*0.212,-2.71-k*0.307,1.63,0.046,0.04,BRASS)
+        }
+    }
+    board(mut m,0.0,0.021,3.38,1.87,0.035,1.05,0x893f58)
+    for x in [-0.91f32,0.91] {
+        board(mut m,x,0.51,3.94,0.14,1.0,0.14,BRASS)
+        if !top {
+            part(mut m,0,x,1.33,-3.45,0.13,0.136,1.95,0.60,0.0,0.0,TIMBER,17)
+            for i in 0..5 { board(mut m,x,0.45+i.to_f32()*0.212,-2.83-i.to_f32()*0.31,0.08,0.90,0.08,BRASS) }
+        }
+    }
+}
+
+priv fn star_scope(mut m: Mesh) {
+    for i in 0..23 {
+        let k = i.to_f32()
+        part(mut m,0,(k-11.0)*0.411,1.63+0.91*std.f32.sin(k*2.71),-3.86,0.132,0.132,0.06,
+            0.0,0.0,0.785398,if i%3 == 0 { BRASS } else { SLEET },6)
+    }
+    for j in 0..3 {
+        let a = j.to_f32()*2.094395
+        part(mut m,0,0.4*std.f32.sin(a),0.78,-1.25+0.4*std.f32.cos(a),0.111,1.76,0.111,-0.47,a,0.0,CEDAR,17)
+    }
+    part(mut m,1,0.0,1.56,-1.25,0.5,0.5,0.5,0.0,0.0,0.0,BRASS,0)
+    for i in 0..4 {
+        let t = (i.to_f32()-1.5)*0.528
+        let w = 0.34+0.077*i.to_f32()
+        part(mut m,2,0.824*t,1.83+t*0.566,-1.25,w,0.57,w,0.0,0.0,-0.969,if i%2 == 0 { IRON } else { BRASS },0)
+    }
+    part(mut m,2,0.89,2.44,-1.25,0.46,0.035,0.46,0.0,0.0,-0.969,0x7ec8e8,20)
+}
+
+pub fn estate_room(mut m: Mesh,room: i32) {
+    if room == 12 || room == 14 {
+        star_floor(mut m,room == 14)
+    } else {
+        round_salon(mut m,room,if room == 10 { 0xb15a51 } else if room == 11 { 0xe6ae98 } else { 0x49676c })
+    }
+    end_object(mut m)
+    part(mut m,2,0.0,0.013,0.0,5.87,0.009,4.34,0.0,0.0,0.0,BRASS,0)
+    part(mut m,2,0.0,0.021,0.0,5.57,0.006,4.05,0.0,0.0,0.0,if room == 14 { 0x34345e } else if room == 11 { 0x7d435d } else { SAGE },0)
+    for i in 0..12 {
+        let a = i.to_f32()*0.523599
+        part(mut m,9,2.53*std.f32.sin(a),0.027,1.83*std.f32.cos(a),0.17,0.005,0.17,0.0,a+0.7854,0.0,BUTTER,0)
+    }
+    if room == 10 { tea_room(mut m) }
+    else if room == 11 { rose_parlour(mut m) }
+    else if room == 13 { reading_desk(mut m) }
+    else if room == 14 { star_scope(mut m) }
+    else {
+        for s in [-1.0f32,1.0] {
+            board(mut m,s*3.55,0.46,-2.97,2.09,0.92,1.47,SAGE)
+            board(mut m,s*3.55,0.96,-2.97,2.19,0.12,1.56,BATH_STONE)
+            lamp(mut m,s*3.55,1.22,-2.57)
+            board(mut m,s*3.55,2.08,-3.81,1.67,1.55,0.12,BRASS)
+            board(mut m,s*3.55,2.08,-3.73,1.47,1.35,0.07,0x3b526d)
+            part(mut m,2,s*3.55,2.08,-3.67,0.95,0.055,0.95,1.5708,0.0,0.0,BUTTER,0)
+            part(mut m,2,s*3.4,2.13,-3.62,0.85,0.06,0.85,1.5708,0.0,0.0,0x3b526d,0)
+        }
+    }
+    end_object(mut m)
+}

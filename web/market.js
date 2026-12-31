@@ -44,9 +44,13 @@ export function canPlace(p,pieces,occupants=[]) {
   const [w,d]=size(p)
   if(Math.abs(x)+w>17.35 || Math.abs(z)+d>17.35) return false
   if(occupants.some(a=>marketSpot(p,a.x,a.z,a.radius??.65))) return false
-  // Reserve the plaza, all three cottage approaches, both snowmen and the party.
+  // Reserve the plaza, the gate and walking routes, both snowmen and the party.
   if(Math.abs(x)<3.6+w && z+d>-11 && z-d<8.3) return false
   if(Math.abs(x)<10.5+w && z+d>-6 && z-d<1.45) return false
+  if(Math.abs(x-11)<1.5+w && z+d> -9 && z-d< -1) return false
+  if(Math.abs(x-3)<1.55+w && z+d>6) return false
+  if(x-w< -2 && x+w> -11 && z+d>4.6 && z-d<8.3) return false
+  if(x-w< -8 && x+w> -15 && z+d>7.5 && z-d<11.9) return false
   if(Math.abs(x-stall.x)<2.9+w && Math.abs(z-stall.z)<2.35+d) return false
   for(let i=-Math.ceil(w);i<=Math.ceil(w);i++) for(let j=-Math.ceil(d);j<=Math.ceil(d);j++){
     if(!freePlot(x+i,z+j)) return false
@@ -70,6 +74,32 @@ export function nearest(p,pieces,occupants) {
   return best
 }
 
+// Protect unchanged plots before finding the closest open cell for each mover.
+// If a large piece no longer fits, keep it packed at the stall.
+export function moveYard(raw){
+  if(!Array.isArray(raw?.pieces))return
+  const kept=[],movers=[]
+  for(const p of raw.pieces.slice(0,256)){
+    if(!p||!find(p.kind)||!Number.isInteger(p.x)||!Number.isInteger(p.z)||
+        Math.abs(p.x)>17||Math.abs(p.z)>17)continue
+    if(canPlace(p,kept))kept.push(p)
+    else movers.push(p)
+    if(kept.length+movers.length===24)break
+  }
+  const placed=kept.slice()
+  for(const p of movers){
+    const next=nearest(p,placed)
+    if(!next){
+      if(!Array.isArray(raw.boxed))raw.boxed=[]
+      raw.boxed.push(p)
+      raw.pieces=raw.pieces.filter(item=>item!==p)
+      continue
+    }
+    Object.assign(p,next)
+    placed.push(p)
+  }
+}
+
 export function restore(raw) {
   const pieces=[]
   if(Array.isArray(raw?.pieces)) for(const item of raw.pieces.slice(0,256)){
@@ -80,7 +110,17 @@ export function restore(raw) {
     if(canPlace(piece,pieces)) pieces.push(keepPiece(piece,item))
     if(pieces.length===24) break
   }
-  return {version:1,pieces}
+  const state={version:1,pieces}
+  if(Array.isArray(raw?.boxed)){
+    state.boxed=[]
+    for(const item of raw.boxed.slice(0,24-pieces.length)){
+      if(!find(item?.kind)||!Number.isInteger(item.x)||!Number.isInteger(item.z))continue
+      const turn=[0,1,2,3].includes(item.turn)?item.turn:0
+      const color=Number.isInteger(item.color)&&item.color>=0&&item.color<=0xffffff?item.color:paints[0][1]
+      state.boxed.push(keepPiece({kind:item.kind,x:item.x,z:item.z,color,turn},item))
+    }
+  }
+  return state
 }
 
 export const scenery=(state,replace)=>state.pieces.filter(piece=>piece!==replace)
@@ -107,14 +147,14 @@ export function open(ctx){
     <div id="stock-tip" role="status"></div>`
   const $=id=>root.querySelector('#stock-'+id)
   const history=[]
-  let current,draft,editing,center,overview=false
+  let current,draft,editing,packed,center,overview=false
   function others(){return state.pieces.filter(piece=>piece!==editing)}
   const inPlace=()=>editing && draft.x===editing.x && draft.z===editing.z
   const repaint=()=>inPlace() && draft.turn===editing.turn
   const allowed=()=>repaint() || canPlace(draft,others(),occupants)
   function refresh(message){
     const same=repaint() && draft.color===editing.color
-    const full=!editing && state.pieces.length>=24
+    const full=!editing && !packed && state.pieces.length+(state.boxed?.length??0)>=24
     const valid=!full && allowed()
     const selected=paints.find(([_,c])=>c===draft.color)
     $('item').textContent=current.name
@@ -129,14 +169,16 @@ export function open(ctx){
     $('back').disabled=!history.length
     $('remove').hidden=!editing
     $('apply').disabled=Boolean(same||full)
-    const apply=repaint()?'Repaint':inPlace()?'Turn here':editing?'Move here':'Place · Free'
+    const apply=repaint()?'Repaint':inPlace()?'Turn here':editing?'Move here':packed?'Unpack':'Place · Free'
     $('apply').textContent=same?'Placed ✓':full?'Full':!valid?'Find space':apply
     $('tip').textContent=message || (overview?'Tap the map to zoom in':full?'Tap a decoration to return it':!valid?'Leave room to walk':same?'Tap a spot to move it':'Tap snow to choose a spot')
+    if(!message && packed)$('tip').textContent=valid?'Saved decoration · Choose a spot':'Saved decoration · Make room first'
     const replace=valid && !same && inPlace()?editing:undefined
     ctx.preview({...draft,family:current.family,id:current.id,footprint:size(draft),invalid:!valid,occupied:same,replace})
   }
   function focus(p){center={x:p.x,z:p.z};overview=false}
   function select(p){
+    packed=null
     editing=p
     draft={...p}
     current=find(p.kind)
@@ -145,16 +187,17 @@ export function open(ctx){
   }
   function browse(index,origin=draft){
     current=items[(index+items.length)%items.length]
-    const p={kind:current.kind,x:Math.round(origin.x),z:Math.round(origin.z),turn:0,color:origin.color??paints[0][1]}
+    packed=state.boxed?.find(p=>p.kind===current.kind)
+    const p=packed??{kind:current.kind,x:Math.round(origin.x),z:Math.round(origin.z),turn:0,color:origin.color??paints[0][1]}
     editing=null
-    draft=nearest(p,state.pieces,occupants)??p
+    draft=nearest(p,state.pieces,occupants)??{...p}
     focus(draft)
     refresh()
   }
   function cycle(n){browse(yardKinds.indexOf(current.kind)+n)}
   function remember(){
     if(history.length===24) history.shift()
-    history.push(state.pieces.slice())
+    history.push([state.pieces.slice(),state.boxed?.slice()])
   }
   $('prev').onclick=()=>cycle(-1)
   $('next').onclick=()=>cycle(1)
@@ -174,7 +217,8 @@ export function open(ctx){
       return
     }
     remember()
-    const next=keepPiece({...draft},editing)
+    const next=keepPiece({...draft},editing??packed)
+    if(packed)state.boxed=state.boxed.filter(p=>p!==packed)
     if(editing) state.pieces[state.pieces.indexOf(editing)]=next
     else state.pieces.push(next)
     ctx.save()
@@ -190,7 +234,9 @@ export function open(ctx){
   }
   $('back').onclick=()=>{
     if(!history.length)return
-    state.pieces=history.pop()
+    const [pieces,boxed]=history.pop()
+    state.pieces=pieces
+    if(boxed)state.boxed=boxed
     ctx.save()
     const restored=state.pieces.find(p=>marketSpot(p,draft.x,draft.z))
     if(restored) select(restored)
@@ -198,7 +244,7 @@ export function open(ctx){
     refresh('Last change undone')
   }
   if(ctx.landmark?.piece) select(ctx.landmark.piece)
-  else browse(0,position)
+  else browse(state.boxed?.length?yardKinds.indexOf(state.boxed[0].kind):0,position)
   return {
     point(x,z,commit,dragging) {
       if(!commit && !dragging) return

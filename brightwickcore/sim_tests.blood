@@ -27,11 +27,16 @@ test "scene bench bounds include both ends" {
     assert clear(math.Vec2.new(-9.5, 5.0), 0.35)
 }
 
-test "scene three cottages block and alleys stay open" {
+test "estate solids block walkers and the eastern forest approach stays open" {
     assert !clear(math.Vec2.new(-7.0, -7.0), 0.35)
     assert !clear(math.Vec2.new(0.0, -8.0), 0.35)
     assert !clear(math.Vec2.new(7.0, -7.0), 0.35)
-    assert clear(math.Vec2.new(3.5, -7.0), 0.35)
+    assert !clear(math.Vec2.new(3.5,-7.0),0.35)
+    assert !clear(math.Vec2.new(-13.7,6.45),0.35)
+    assert !clear(math.Vec2.new(6.0,22.4),0.35)
+    assert clear(math.Vec2.new(10.84,-7.0),0.35)
+    assert clear(math.Vec2.new(2.59,18.5),0.35)
+    assert !clear(math.Vec2.new(6.0,18.5),0.35)
 }
 
 test "scene spawns form a group" {
@@ -242,10 +247,10 @@ test "sim Helen waits without jitter when Kevin blocks route" {
 
 test "sim companions settle near fence after approach" {
     let g = start()
-    g.now[0].z = -11.5
-    g.now[2].z = -11.2
+    g.now[0].z = -16.5
+    g.now[2].z = -16.2
     g.now[2].x = -1.0
-    g.now[3].z = -11.2
+    g.now[3].z = -16.2
     g.now[3].x = 1.0
     tick(mut g, 0.0, 1.0, false, 0.0)
     advance(mut g, 0.0, false, 80)
@@ -335,16 +340,19 @@ test "camera orbit wraps both ways and reset leaves the walker alone" {
     assert g.player == 2 && pose(g,2,1.0).x == p.x && pose(g,2,1.0).z == p.z
 }
 
-test "opening view shows the front doors above the tree and party" {
+test "opening view shows the estate facade above the tree and party" {
     let g = start()
     let m = camera(g,1.0,1.77778,1.27)
     let center_arch = m[5]*2.38-m[9]*5.98+m[13]
     let top_star = m[5]*5.4+m[9]*TREE_Z+m[13]
     let feet = m[9]*3.0+m[13]
-    assert center_arch < 0.97 && center_arch > 0.30
+    assert center_arch < 0.97 && center_arch > 0.20
+    assert m[5]*7.57-m[9]*6.22+m[13] < 0.98
     assert m[0]*9.4 < 0.995
+    let phone = camera(g,1.0,0.46,1.27)
+    assert phone[0]*9.54 < 0.96 && phone[5]*7.57-phone[9]*6.22+phone[13] < 0.98
     assert top_star > -0.96 && top_star < feet
     for i in 0..16 {
-        assert path_x(0.0,i.to_f32()/16.0).abs() < 0.55
+        assert clear(math.Vec2.new(0.0,-5.32+i.to_f32()*0.4),0.35)
     }
 }

@@ -15,8 +15,10 @@ vec3 winter(vec3 rgb,vec3 p,float sun) {
   vec3 day=mix(morning,afternoon,gold);
   if(dusk<.001) return day;
   vec3 moon=rgb*vec3(.375,.51,.745)+vec3(.019,.02,.048);
-  vec2 door=vec2(p.x-7.*clamp(round(p.x/7.),-1.,1.),p.z+5.+max(0.,1.-abs(p.x/3.)));
-  float amber=pool(door*vec2(.32,.41))+.9*pool((p.xz-vec2(0.,9.8))*.33)
+  float amber=pool((p.xz-vec2(0.,-5.84))*vec2(.23,.38))
+    +.62*pool((vec2(abs(p.x),p.z)-vec2(6.92,-5.9))*.46)
+    +pool((p.xz-vec2(-13.7,8.46))*.42)+pool((p.xz-vec2(6.,24.37))*.42)
+    +.48*pool((vec2(abs(p.x),p.z)-vec2(1.64,-2.78))*.62)+.9*pool((p.xz-vec2(0.,9.8))*.33)
     +.77*pool((p.xz-vec2(3.45,3.))*.54)+.32*pool((p.xz-vec2(0.,3.))*.42);
   vec3 candle=vec3(1.,.495,.135)*amber;
   moon+=candle*(.11+rgb*.82);
@@ -58,8 +60,9 @@ void main(){
   } else {
     id += float(gl_InstanceID*flakes);
     p = vec3(hash(id),fract(hash(id+117.)-time*(.085+.05*hash(id+82.))),hash(id+61.));
-    p *= vec3(26.,9.,26.);
-    p.xz += vec2(-13.) + .48*sin(time*.7+id+p.y*.62);
+    if(library) p = p*vec3(26.,9.,26.)-vec3(13.,0.,13.);
+    else p = p*vec3(38.,11.,49.)-vec3(19.,0.,19.);
+    p.xz += .48*sin(time*.7+id+p.y*.62);
     // Keep falling snow beyond the cutaway walls.
     if(library && abs(p.x)<4.8 && abs(p.z)<4.3) p.z-=9.;
     size = .018+.046*hash(id+95.);

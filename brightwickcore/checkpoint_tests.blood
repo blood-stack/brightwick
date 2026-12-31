@@ -55,10 +55,31 @@ test "every room rejects fixtures and exits at its own door after either restore
                 if valid { assert resume_walk(mut g,0.0,1.0,3.14159265) }
                 set_room(mut g,0)
                 let p = pose(g,id,0.0)
-                assert p.x == (room-2).to_f32()*7.0
-                assert p.z == (if room == 2 { -5.0 } else { -4.0 })
+                assert p.x == (if room == 1 { -13.7 } else if room == 2 { 0.0 } else { 6.0 })
+                assert p.z == (if room == 1 { 10.55 } else if room == 2 { -4.1 } else { 26.5 })
                 assert clear(point(p),radius(id))
             }
         }
+    }
+}
+
+test "the estate parks one cast through the landing and both circular floors" {
+    for id in 0i32..4i32 {
+        let g = start_as(id)
+        assert resume_walk(mut g,0.0,-5.0,3.14)
+        for room in [2i32,10,2,11,2,12,13,12,7,12,14,12,2] {
+            set_room(mut g,room)
+            let entry = walk_checkpoint(g)
+            assert room_clear(g,point(entry))
+            assert resume_walk(mut g,entry.x,entry.z,entry.yaw)
+            select_player(mut g,(id+1)%4)
+            assert point(walk_checkpoint(g)) == point(entry)
+            select_player(mut g,id)
+        }
+        set_room(mut g,0)
+        assert point(walk_checkpoint(g)) == math.Vec2.new(0.0,-4.1)
+        assert resume_walk(mut g,2.59,25.6,0.0)
+        assert !resume_walk(mut g,2.59,28.6,0.0)
+        assert !resume_walk(mut g,-3.0,21.0,0.0)
     }
 }

@@ -96,8 +96,7 @@ async function hike(page,id) {
   }
   if(trail){
     await snap('plaza')
-    const entry=id===1?[2.05,-1.35]:id===2?[4.95,-1.35]:[3.5,-3.8]
-    await walk(page,...entry)
+    for(const point of [[3.7,-2.12],[6,-2.68],[11,-2.68],[11,-4.4]])await walk(page,...point)
     await snap('forest')
     await gate('Forest')
   }else{

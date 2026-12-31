@@ -22,7 +22,7 @@ assert.equal(items.length,13)
 assert.equal(visit([],stall.x,stall.z+1.8).kind,'market')
 assert.deepEqual(restore({pieces:[null,{},true,{kind:'unsafe',x:4,z:5}]}).pieces,[])
 const draft={kind:'arch',color:0x983743,turn:0,x:-4,z:6}
-for(const [x,z] of [[0,3],[-3,3],[3,3],[0,7],[0,9],[-7,-4],[7,-4],[0,-5],[5,3],[9,0],[-10,4],[-9,1],[-10,14],[-15,18],[0,-9]]){
+for(const [x,z] of [[0,3],[-3,3],[3,3],[0,7],[0,9],[-14,10],[3,17],[11,-5],[0,-5],[5,3],[9,0],[-10,4],[-9,1],[-10,14],[-15,18],[0,-9]]){
   for(const item of items)assert.ok(!canPlace({...draft,kind:item.kind,x,z},[]),'protected '+item.kind+' at '+x+' '+z)
 }
 const all=[]

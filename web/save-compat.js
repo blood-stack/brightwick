@@ -20,7 +20,7 @@ function extendList(key,now,prior) {
       ? {...prior[i],...item} : item)
     return slots.concat(prior.slice(slots.length))
   }
-  if(key==='pieces') return now.map(item=>{
+  if(key==='pieces'||key==='boxed') return now.map(item=>{
     const original=originals.get(item)
     if(!original) return item
     const {turn,bouquet,...base}=original

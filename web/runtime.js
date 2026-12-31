@@ -56,9 +56,11 @@ export async function owner(bytes) {
       Boolean(e.placeable(place,x,z))
   }
   function arrange(place, items, wear, stars=0, variant=0) {
-    if (![0,1,2,3,4,5,6,7,8,9].includes(place)) throw Error('Unknown village room')
+    if (![0,1,2,3,4,5,6,7,8,9,10,11,12,13,14].includes(place)) throw Error('Unknown village room')
     if (place===5 && room!==4 && room!==5) throw Error('Enter the tent from camp')
-    if ([6,7].includes(place) && room!==2 && room!==place) throw Error('Enter from the cottage')
+    if ([6,10,11].includes(place) && room!==2 && room!==place) throw Error('Enter from the hall')
+    if ([7,13,14].includes(place) && room!==12 && room!==place) throw Error('Enter from the landing')
+    if (place===12 && ![2,7,12,13,14].includes(room)) throw Error('Take the stairs')
     if ([8,9].includes(place) && room!==4 && room!==place) throw Error('Enter from the forest')
     if (place===9 && ![0,1,2].includes(variant)) throw Error('Unknown mine floor')
     const rows = new Int32Array(e.memory.buffer,props,184*5)

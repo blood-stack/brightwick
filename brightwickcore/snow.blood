@@ -57,13 +57,14 @@ fn pushed_snow(g: Game, id: i32, p: math.Vec2) -> math.Vec2 {
 
 fn exposed_snow(p: math.Vec2) -> bool {
     if p.distance_sq(math.Vec2.new(0.45,3.0)) < 7.2 { return false }
-    if p.y < -5.8 || p.y > 1.21 { return true }
-    for x in [-7.0f32,0.0,7.0] {
-        let start = path_start(x)
-        // Before the first paver, keep the sheltered doorstep dry.
-        let t = std.f32.max(0.0,(p.y-start)/(1.23-start))
-        let slope = x*4.68*t*(1.0-t)/(1.23-start)
-        if (p.x-path_x(x,t)).abs() < 1.24*std.f32.sqrt(1.0+slope*slope) { return false }
+    for i in 0..12 {
+        let lane = LANES[i]
+        let dx = p.x-lane.x
+        let dz = p.y-lane.z
+        let u = (dx*lane.dx+dz*lane.dz)/(lane.dx*lane.dx+lane.dz*lane.dz)
+        let t = std.f32.max(0.0,std.f32.min(1.0,u))
+        let delta = math.Vec2.new(dx-t*lane.dx,dz-t*lane.dz)
+        if delta.length_sq() < (if i == 0 { 1.37 } else { 0.93 }) { return false }
     }
     true
 }

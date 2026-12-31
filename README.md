@@ -1,10 +1,12 @@
 # Brightwick
 
-[**Play Brightwick**](https://bloodstack.dev/brightwick/) · A cozy 3D winter village for phones and keyboards · [Try 2.8.1](docs/user/world-textures-testing.md) · [Changelog](CHANGELOG.md#v281)
+[**Play Brightwick**](https://bloodstack.dev/brightwick/) · [Tour Wisteria House](#wisteria-house) · [What’s new in 3.0.0](CHANGELOG.md#v300)
 
-[![The family in Brightwick’s snowy plaza, with three cottages and a fishing pond](assets/courtyard.jpg)](https://bloodstack.dev/brightwick/)
+[![Kevin, Helen, Filippe and Harry Pawter outside Wisteria House in Brightwick](assets/courtyard.jpg)](https://bloodstack.dev/brightwick/)
 
-Brightwick is a cozy 3D winter village you play in the browser. Three-year-old Harry Pawter has invited a snowball to the Snow Ball. His big brother Filippe, four, spots a problem. How do you dance without feet? Dad (Kevin) starts planning a path. Mom (Helen) picks out a flower. Filippe heads to the pond to ask an expert.
+Brightwick is a cozy 3D winter village you can play on a phone or computer. Pick any of four family members to lead the way from the greenhouse to the kitchen, then climb to the third floor of Wisteria House to find the telescope.
+
+Three-year-old Harry Pawter has invited a snowball to the Snow Ball. His big brother Filippe, four, spots a problem. How do you dance without feet? Dad (Kevin) starts planning a path. Mom (Helen) picks out a flower. Filippe heads to the pond to ask an expert.
 
 Tap your name to choose a family member. Walk with the stick or **WASD** and tap the glowing action when you get close. Everyone shares the garden, kitchen and bag, so you can pick a flower as Helen and put it in a vase as Kevin. Take your time. The village stays open at night. Harry and Filippe play their outdoor games during daylight.
 
@@ -29,7 +31,7 @@ For a piggyback ride, walk close to either boy outdoors as Kevin or Helen. Open 
 - [WebAssembly](docs/contract.md) exposes one allocation so the renderer can read actor poses and mesh data directly.
 - [WebGL2](web/renderer.js) draws repeated geometry in batches. [JavaScript](web/main.js) handles input, camera controls and frame timing independently of the simulation.
 
-The kitchen and tailor shop use [Wood Table 001](https://polyhaven.com/a/wood_table_001) from Poly Haven, photographed by Dimitrios Savva and processed by Rico Cilliers, under [CC0](https://polyhaven.com/license). The game loads the local 1K diffuse JPEG on first entry to the house. Its red channel adds grain to the floorboards and cabinetry. A solid tint keeps the room playable if the file is unavailable.
+The estate and tailor shop use [Wood Table 001](https://polyhaven.com/a/wood_table_001) from Poly Haven, photographed by Dimitrios Savva and processed by Rico Cilliers, under [CC0](https://polyhaven.com/license). The game loads the local 1K diffuse JPEG on first entry to the house. Its red channel adds grain to the floorboards and cabinetry. A solid tint keeps the room playable if the file is unavailable.
 
 </details>
 
@@ -37,11 +39,11 @@ The kitchen and tailor shop use [Wood Table 001](https://polyhaven.com/a/wood_ta
 
 1. **Pick a family member.** Tap your name or press **C**. Drag the stick or use **WASD** to walk. Push the stick to its rim or hold **Shift** to run twice as fast. Ease the stick back or release **Shift** for a slower approach to a doorway.
 2. **Follow the compass.** The arrow turns with your camera. Tap it or press **N** for a quick look. Walk to skip. A heart means you’ve arrived. Try the glowing button. For Kevin’s first stone, choose **Menu → Paths**, tap the snow and choose **Done**.
-3. **Grow your first Frostbell.** Enter the glass greenhouse on the left. Walk to the pots. Choose a seed, tap an empty pot and tap again to water. Come back in eight seconds of play to pick the bloom.
-4. **Make tea.** Leave with **Exit** or **G**. In the middle cottage, approach the stove. Deselect the snowberry and choose a petal and honey. Tap the pot, then stir as the marker crosses gold. A miss costs no ingredients.
+3. **Grow your first Frostbell.** Take the southwest path past the bench to the glass greenhouse. Walk to the pots. Choose a seed, tap an empty pot and tap again to water. Come back in eight seconds of play to pick the bloom.
+4. **Make tea.** Leave with **Exit** or **G**. In the estate, approach the stove. Deselect the snowberry and choose a petal and honey. Tap the pot, then stir as the marker crosses gold. A miss costs no ingredients.
 5. **Find your first star.** Open **Menu → ★** or press **J**. Grow flowers, cook, fish, decorate, pave or play catch. Each activity has three goals, with three more for the village. Collect all 21. Every star lights an ornament on the tree.
 
-**Read together.** Enter the flat-roofed glass house in the middle. Stand on the star rug and tap **Read together** or press **F**. Helen reaches for an atlas while Kevin reads, Harry holds his cocoa and Filippe rests by the fire. Try **Room**, **Fire**, **Snow** and **Above** or cycle with the arrow keys. Tap **×** or press **Esc** to return to your furnished room.
+**Read together.** Walk north between the open gates and enter the estate. Stand on the star rug and tap **Read together** or press **F**. Helen reaches for an atlas while Kevin reads, Harry holds his cocoa and Filippe rests by the fire. Try **Room**, **Fire**, **Snow** and **Above** or cycle with the arrow keys. Tap **×** or press **Esc** to return to your furnished room.
 
 ## Chapter 1 · Join the Snow Ball
 
@@ -51,14 +53,29 @@ Each favor lights a dot on the compass. With four lights, follow the arrow to th
 
 For your first family album picture, tap the camera or press **V** during the finale, then **Save**. The PNG downloads to your device. Brightwick keeps a small copy of that first photo in your local village save when storage is available. Reopen **Snow Ball → Album** to see it. Later downloads leave it in place. Restarting the village clears the album.
 
+## Wisteria House
+
+Look for the rose brick, lilac wisteria and two curved wings. At dusk, the windows light up above the gates. Open **Menu → Textures** for eight stops around the village and beyond.
+
+From the plaza, follow the pale gravel north. Pass between the open iron gates and choose **Entrance hall** at the green door. Tap a doorway prompt or press **F** to go through. **G** takes you back one room.
+
+| From | Left | Straight ahead | Right |
+| --- | --- | --- | --- |
+| Entrance hall | Round dining room | Backyard through the glass door or stairs up to the landing | Round drawing room |
+| Upper landing | Round reading room | Stairs up to the observatory | Round family bedroom |
+
+Take any family member up to the telescope. For a story, stand by the open book in the reading room or on the star rug downstairs and choose **Read together**. Closing the scene puts you back where you stood.
+
+For Snowdrop Tailors, head south on the path just to the right of the holiday tree. Go through the fence opening, walk past the shop and turn right under the striped awning. Snow Market is still at the stall southwest of the tree. When loading an older village, paths and decorations in the way move to a nearby free spot. If a large decoration has no space, open Snow Market and choose **Unpack** after making room.
+
 ## Five family adventures
 
-Head to the middle cottage or start a camping trip. Walk up to a doorway, then tap the action or press **F**. Follow the same route back or press **G**.
+For family activities, enter the estate or start a camping trip. Walk up to a doorway, then tap the action or press **F**. Follow the same route back or press **G**.
 
 | Where to go | What to try |
 |---|---|
-| Glass door at the back of the cottage | Filippe sweeps his tail to swim. Watch Harry’s blue polka-dot shorts as he kicks. Tap **Cheer Harry on** or press **F**. Harry grins if you catch his eye or nods if he’s already paddling. He learns the crawl even if you just watch. After the 15-second lap, take a family photo or try again. |
-| Stairs beside the glass door | Choose **Tuck in** at the foot of the big bed. Kevin dims the lamp, Helen lifts the quilt and Harry snuggles up to Filippe. A second player upstairs can choose **Join bedtime**. The scene lasts ten seconds. Wake up upstairs with the village and camp clocks unchanged. |
+| Glass door at the back of the entrance hall | Filippe sweeps his tail to swim. Watch Harry’s blue polka-dot shorts as he kicks. Tap **Cheer Harry on** or press **F**. Harry grins if you catch his eye or nods if he’s already paddling. He learns the crawl even if you just watch. After the 15-second lap, take a family photo or try again. |
+| Up the stairs beside the glass door, then right on the landing | Choose **Tuck in** at the foot of the big bed. Kevin dims the lamp, Helen lifts the quilt and Harry snuggles up to Filippe. A second player upstairs can choose **Join bedtime**. The scene lasts ten seconds. Wake up upstairs with the village and camp clocks unchanged. |
 | Blue star sign on the right at camp | At Star Lake, cast from the dock and the reeds. Each bank has three fish. The lake has its own records and catches go into your bag. Sit under the lights for a portrait. |
 | North of the tall forest fir | At Lantern Mine, strike a rock to reveal its seam and again to collect ore. Two copper unlock the silver floor. Two silver unlock crystal. Use the lift to change floors. |
 | Village paths from 6 AM to 6 PM | Watch Harry and Filippe water flowers, dance, pass a ball or shoot baskets. Step close and tap the pass prompt or press **F** to join in. |
@@ -69,7 +86,7 @@ Any family member can lead. In the shared village, pick a leader for the activit
 
 [![Kevin, Filippe, Harry and Helen sharing supper beside their campfire](assets/family-camping.png)](https://bloodstack.dev/brightwick/)
 
-Harry packed four bowls. Filippe packed a map. Take Kevin, Helen and the boys into the snowy forest for as long as you like. Pick any family member to lead. Just right of the middle cottage, step onto the wide path with gold arrows and choose **Forest**. The entrance is open from the start, day or night. You can also use **Menu → Camp** outdoors or in the cottage.
+Harry packed four bowls. Filippe packed a map. Take Kevin, Helen and the boys into the snowy forest for as long as you like. Pick any family member to lead. Follow the gold arrows east past the open gates, turn north beside the round wing and choose **Forest**. The entrance is open from the start, day or night. You can also use **Menu → Camp** outdoors or in the entrance hall.
 
 At the fork, blue arrows on the right lead to **Star Lake**. Gold arrows take you north between two frozen ponds to **Lantern Mine**. Tap the compass or press **N**, then use **›** to preview the next destination. The lake compass points to the pier, the reeds or the seats. To walk home, follow the trail south to **Return home**.
 
@@ -92,7 +109,7 @@ Walk to the striped stall below the bench or use **Menu → Snow Market** outdoo
 2. Tap **Map**, then tap open snow to zoom in. Change the paint, tap **Turn** and choose **Place · Free**. **Find space** suggests an open spot. You still choose whether to place it.
 3. Walk up to your new decoration for a surprise. Light the arch, check the mailbox or sit on a toadstool for a photo. Choose **Move** to edit it. **Return** puts it back in the shop. **Undo** brings it back.
 
-You can have 24 outdoor decorations and 160 path tiles. Draw a trail with **Menu → Paths**. Drag across the snow and lift your finger. One **Undo** removes the whole stroke. Inside the middle cottage, **Menu → Decorate** lets you arrange furniture and choose a wall finish. Room exits and the main paths stay open.
+You can have 24 outdoor decorations and 160 path tiles. Draw a trail with **Menu → Paths**. Drag across the snow and lift your finger. One **Undo** removes the whole stroke. Inside the estate, **Menu → Decorate** lets you arrange furniture and choose a wall finish. Room exits and the main paths stay open.
 
 ## A day in Brightwick
 
@@ -106,8 +123,8 @@ A day lasts five minutes. Open **Menu** to see the village clock. Try the pond i
 | --- | --- |
 | Pond on the right | Tap the water, wait for a splash and hook the fish. Hold to reel and release before the line turns red. Aim for the moving shoal to add 200 g. Try both the landing and the reeds. |
 | Greenhouse | Pick a Rose and a Frostbell to unlock Aurora. Grow Aurora beside another flower. Pick the one marked **×2** first for double the harvest. |
-| Middle cottage | Tap the guest portrait to pick a recipe. Open **Menu → Decorate** away from the stove to place a chair, turn a table or fill a vase. |
-| Snowdrop Tailors on the right | Try a swatch, turn your walker in the mirror and choose **Wear**. Each family member keeps their own outfit. |
+| Entrance hall | Tap the guest portrait to pick a recipe. Open **Menu → Decorate** away from the stove to place a chair, turn a table or fill a vase. |
+| Snowdrop Tailors south of the square | Try a swatch, turn your walker in the mirror and choose **Wear**. Each family member keeps their own outfit. |
 | Snowmen | Walk up to either snowman. Choose **Play catch** and tap when the button turns gold. Can you return three throws in a row? |
 | Bench on the left | Choose **Sit together**. All four lean in together. Tap **Shuffle** to switch seats. Use the camera for a portrait. |
 | Snowy firs | Shake the branches for a shower of snow. Visit the big tree to make a wish. |
@@ -117,7 +134,7 @@ Press **B** and hover, drag or use the arrow keys to try a dance on your walker.
 
 ## Play together
 
-Open [Kevin](https://bloodstack.dev/brightwick/kevin) or [Helen](https://bloodstack.dev/brightwick/helen) on a computer or phone. Enter the shared private code and choose **Join village**. Wi-Fi and mobile data both work without a VPN. Try a pass during daylight, then walk both players through the middle cottage’s glass door. One player chooses **Swim together** and a leader. The other can join from anywhere in the backyard. The [regular game](https://bloodstack.dev/brightwick/) keeps using its own browser save.
+Open [Kevin](https://bloodstack.dev/brightwick/kevin) or [Helen](https://bloodstack.dev/brightwick/helen) on a computer or phone. Enter the shared private code and choose **Join village**. Wi-Fi and mobile data both work without a VPN. Try a pass during daylight, then walk both players through the estate’s glass door. One player chooses **Swim together** and a leader. The other can join from anywhere in the backyard. The [regular game](https://bloodstack.dev/brightwick/) keeps using its own browser save.
 
 Each walker has one active device. Stop walking for a second before joining as the same person elsewhere. The old screen pauses and the other walker can continue. On the public site, enter the code once per browser and role. Reload to take control again. A secure cookie lasts 180 days from the last successful sign-in. Clear site cookies to forget this browser. Anyone using that browser can reclaim the walker. If the saved spot is blocked, you may return to the plaza. Anyone with the code can play either role and change the village. Keep it private.
 
@@ -202,7 +219,7 @@ Dances loop until you stop or interact. Outdoors, the rest of the family hurries
 
 The pond has two fishing spots. Cast toward the landing or try the reeds on the right. Bread attracts a bite faster. The gold lure raises the rare catch chance from 10% to 25%. The catch stays on display until your next cast. Open the fish journal for each species’ best weight.
 
-Start at the green and gold compass in the plaza. The three stone paths lead to the greenhouse, kitchen and clothes shop. Walk anywhere on the snow, take a shortcut across the square or try a lap behind the cottages. Friends give you room to pass. The bench sits west of the pond and a snowman watches each side path.
+Start at the green and gold compass in the plaza. The three stone paths lead to the greenhouse, kitchen and clothes shop. Walk anywhere on the snow, take a shortcut across the square or try a lap behind the estate. Friends give you room to pass. The bench sits west of the pond and a snowman watches each side path.
 
 If you return to an older village, path stones under new scenery move to nearby open ground. Your other paths stay in place.
 
@@ -242,7 +259,7 @@ The [performance record](docs/performance.md) covers the GTX 1070 trial, frame p
 
 On touch screens up to 480 CSS pixels wide, the greeting replaces the controls at the bottom of the scene. Tap anywhere inside the game to close it and restore the controls.
 
-Portrait and landscape use a narrower camera view. A translucent thumbstick sits inside the lower-left safe area. The inner tenth is a dead zone. Drag past the rim for full speed and swipe elsewhere with a second finger to turn. Release to stop. The landscape camera lifts the party above the controls. The 3D buffer is capped at 2× CSS resolution and about 1.4 million pixels. HUD elements and the illustrated cottage sign remain native. Auto adjusts resolution and optional effects as frame times change. The simulation stays at 60 Hz.
+The village camera frames both wings on desktop and mobile. Pinch to move closer. A translucent thumbstick sits inside the lower-left safe area. The inner tenth is a dead zone. Drag past the rim for full speed and swipe elsewhere with a second finger to turn. Release to stop. In the forest, the landscape camera lifts the party above the controls. The 3D buffer is capped at 2× CSS resolution and about 1.4 million pixels. HUD elements and the illustrated cottage sign remain native. Auto adjusts resolution and optional effects as frame times change. The simulation stays at 60 Hz.
 
 Append `--mobile` to the Chrome check for the touch layouts. This exercises a desktop GPU under emulation. Repeat on physical phones for release.
 
@@ -250,9 +267,9 @@ Append `--mobile` to the Chrome check for the touch layouts. This exercises a de
 
 The Vercel project `brightwick-hp` publishes `web/` from `blood-stack/brightwick` on `main`. Run `pnpm refresh-wasm` after changing Blood sources, workspace files or package.json. Commit both files in `deploy/` with the change. The Vercel build verifies the source and module fingerprints before copying the module into the site.
 
-Run `node scripts/prepare.mjs --vercel --dry-run` to verify the release locally and `node tests/preview.mjs` to check for stale releases. After deployment, run `node scripts/verify-live.mjs v2.8.1` for this release. The [release handoff](docs/handoffs/brightwick-2.0.md) covers the acceptance and recovery steps. It compares the bytes served at both public addresses with the tagged files.
+Run `node scripts/prepare.mjs --vercel --dry-run` to verify the release locally and `node tests/preview.mjs` to check for stale releases. After deployment, run `node scripts/verify-live.mjs v3.0.0` for this release. The [release handoff](docs/handoffs/brightwick-2.0.md) covers the acceptance and recovery steps. It compares the bytes served at both public addresses with the tagged files.
 
-To refresh the public images, start the local game, then run `node scripts/social-preview.cjs http://127.0.0.1:3002/` with the printed port. It opens a clean Google Chrome profile, captures the courtyard and greeting and uses a real group portrait for the link preview. Review the three images under `assets/`. The next build copies the card to the site. GitHub’s own social preview is a separate repository setting.
+To refresh the public images, start the local game, then run `node scripts/social-preview.cjs http://127.0.0.1:3002/` with the printed port. It opens a clean Google Chrome profile, poses the family at the gates of Wisteria House and captures the README image and link preview. Review both images under `assets/`. The next build copies the card to the site. GitHub’s own social preview is a separate repository setting.
 
 ## Version history
 

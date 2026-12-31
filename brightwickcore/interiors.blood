@@ -41,8 +41,14 @@ pub fn finished_interior(mut m: Mesh, room: i32, theme: i32) {
     if room == 2 { room_finish(mut m,theme) }
     end_object(mut m)
     for sign in [-1.0f32,1.0] {
-        board(mut m,5.0*sign,0.32,0.0,0.18,0.64,8.1,trim)
-        board(mut m,5.0*sign,0.64,0.0,0.23,0.09,8.12,BRASS)
+        if room == 2 {
+            side_portal(mut m,sign,2.8)
+            board(mut m,5.0*sign,0.32,-1.0,0.18,0.64,6.02,trim)
+            board(mut m,5.0*sign,0.64,-1.0,0.23,0.09,6.02,BRASS)
+        } else {
+            board(mut m,5.0*sign,0.32,0.0,0.18,0.64,8.1,trim)
+            board(mut m,5.0*sign,0.64,0.0,0.23,0.09,8.12,BRASS)
+        }
         end_object(mut m)
         board(mut m,3.1*sign,0.11,4.0,3.88,0.24,0.18,trim)
         end_object(mut m)

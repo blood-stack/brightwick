@@ -18,6 +18,7 @@ async function render(room) {
   const gl=canvas.getContext('webgl2',{alpha:false,antialias:true,preserveDrawingBuffer:true})
   const staged=room===6||room===7
   game.arrange(staged?2:4,[])
+  if(room===7)game.arrange(12,[])
   if(room!==4)game.arrange(room,[],undefined,0,room===6?1:0)
   const frame=game.frame([0,0,0,0,w/h,1.27,0,staged?8:0],0,1)
   const gpu=renderer(gl,frame)

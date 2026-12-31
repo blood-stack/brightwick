@@ -114,7 +114,7 @@ const dirty = restore({
     {x: 0, z: 18, color: PINE},
     {x: 0, z: 0, color: 1e12},
     {x: 0, z: 0, color: 'red'},
-    {x: -7, z: -5, color: PINE},
+    {x: -14, z: 10, color: PINE},
     {x: 0, z: 10, color: PINE},
     {x: 6, z: 3, color: PINE},
     {x: 2, z: 2, color: PINE}
@@ -128,7 +128,7 @@ assert.deepEqual(dirty.tiles, [{x: 1, z: 1, color: SNOW}, {x: 2, z: 2, color: PI
 const grid = []
 for (let x = -17; x <= 17; x++) for (let z = -17; z <= 17; z++) grid.push({x, z, color: HONEY})
 // Saves load before the engine. Every cell must match its native clearance.
-const engine = await owner(readFileSync(new URL('../deploy/brightwick.wasm', import.meta.url)))
+const engine = await owner(readFileSync(new URL('../web/brightwick.wasm', import.meta.url)))
 const mismatch = []
 for (const tile of grid) {
   const {x, z} = tile
@@ -140,7 +140,7 @@ assert.deepEqual(mismatch, [])
 for (const [x,z] of [[-16,16],[0,16],[0,-16],[8,-11],[-7,2],[5,-1],[0,-2]]) {
   assert.ok(engine.allowed(0,x,z), 'open path '+x+','+z)
 }
-const protectedCells = [[7,-4], [-7,-3], [0,-4], [8,-8], [-10,4], [4,5], [-6,9], [10,-1], [13,-5], [14,6], [0,10]]
+const protectedCells = [[7,-7], [-14,10], [0,-4], [8,-8], [-10,4], [4,5], [-6,9], [10,-1], [13,-5], [14,6], [0,10]]
 const valid = {x: 7, z: -2, color: PINE, turn: 3}
 const mixed = {tiles: [...protectedCells.map(([x,z]) => ({x,z,color:HONEY})), valid]}
 assert.deepEqual(restore(mixed).tiles, [valid])
@@ -153,7 +153,7 @@ for (const tile of capped.tiles) assert.ok(HEX(tile.color))
 assert.ok(capped.tiles.every(tile => Number.isInteger(tile.x) && Number.isInteger(tile.z)))
 
 // A protected threshold is not a useful first cursor position.
-for(const [x,z] of [[-7,-4.35],[0,-5],[7,-4.35],[-9.5,4.92],[.25,8.2]]) {
+for(const [x,z] of [[-13.7,10.35],[0,-5],[2,-3],[-9.5,4.92],[.25,8.2]]) {
   const {ctx,calls}=makeContext()
   ctx.position={x,z}
   ctx.allowed=(a,b)=>engine.allowed(0,a,b)
@@ -208,7 +208,7 @@ first.api.key({key: 'Backspace'})
 assert.equal(first.ctx.state.tiles.length, 1)
 
 // Bounds, both doorways, the tree and the pond are protected.
-for (const [x, z] of [[18, 0], [-18, 0], [0, 18], [0, -18], [-7, -5], [0, -6], [0, 10], [6, 3]]) {
+for (const [x, z] of [[18, 0], [-18, 0], [0, 18], [0, -18], [-14, 10], [0, -6], [0, 10], [6, 3]]) {
   first.api.point(x, z, true)
   assert.ok(!first.ctx.state.tiles.some(tile => tile.x === x && tile.z === z), `${x},${z} is protected`)
   assert.equal(first.calls.preview.at(-1).invalid, true)

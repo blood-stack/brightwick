@@ -98,7 +98,7 @@ function key(controller, code, extra = {}) {
 // The specification's own floor: 9 by 7 cells, minus the aisle, entrance,
 // kitchen and the player's cell.
 const kitchen = (x, z) => Math.hypot(x + 3, z + 3) <= 2
-const engine = await owner(readFileSync('deploy/brightwick.wasm'))
+const engine = await owner(readFileSync('web/brightwick.wasm'))
 const playable = []
 for (let z = -3; z <= 3; z++) {
   for (let x = -4; x <= 4; x++) {
@@ -156,7 +156,8 @@ function walkTo(axis, target) {
 walkTo(1,-2)
 assert.equal(walkTo(0,-2), 'cooking')
 walkTo(0,0)
-assert.equal(walkTo(1,2.8), 'exit')
+assert.equal(walkTo(1,2.8), null)
+assert.equal(walkTo(1,3.4), 'exit')
 assert.equal(capped.pieces.length, 24)
 for (const piece of capped.pieces) {
   assert.ok(!kitchen(piece.x, piece.z) && piece.x !== 0 && piece.z < 2)

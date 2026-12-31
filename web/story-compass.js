@@ -3,7 +3,7 @@ import {recommendFavor,favor} from './snow-ball.js'
 const stops={
   paving:[0,4,'Open Menu, then Paths'],
   decorating:[0,1,'Open Menu, then Decorate'],
-  greenhouse:[-7,-4,'Grow and pick a Frostbell'],
+  greenhouse:[-13.7,9.95,'Grow and pick a Frostbell'],
   fishing:[3,3,'Cast at the pond'],
   cooking:[0,-5,'Cook the free snowberry'],
   party:[0,7.4,'Start the Snow Ball']

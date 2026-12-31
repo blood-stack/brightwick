@@ -13,8 +13,8 @@ test "snowball coasts briefly after a push then settles" {
 
 test "a snowball cannot roll through the fence or another actor" {
     let g = start()
-    g.snow.center = math.Vec2.new(3.0,17.68)
-    g.now[0] = Pose { x:3.0, z:17.01 }
+    g.snow.center = math.Vec2.new(7.0,17.68)
+    g.now[0] = Pose { x:7.0, z:17.01 }
     assert clear(g.snow.center,g.snow.size) && clear(point(g.now[0]),radius(0))
     for _ in 0..60 { tick(mut g, 0.0, 1.0, true, 0.0) }
     assert g.snow.center.y <= 17.68 && g.now[0].z <= 17.011
@@ -39,11 +39,11 @@ test "snowball turns one radian per radius and reverses back to its start" {
 
 test "Kevin can sidestep a snowball pinned to the fence" {
     let g = start()
-    g.snow.center = math.Vec2.new(3.0,17.68)
-    g.now[0] = Pose { x:3.0, z:17.01 }
+    g.snow.center = math.Vec2.new(7.0,17.68)
+    g.now[0] = Pose { x:7.0, z:17.01 }
     assert clear(g.snow.center,g.snow.size) && clear(point(g.now[0]),radius(0))
     tick(mut g, 1.0, 1.0, false, 0.0)
-    assert g.now[0].x > 3.0 && g.now[0].z <= 17.011
+    assert g.now[0].x > 7.0 && g.now[0].z <= 17.011
 }
 
 test "snowball piles block walkers and rolling snow" {
@@ -90,8 +90,11 @@ test "rolling off the plaza grows the ball and lifts its center" {
 test "snow pickup density holds at walk and run speed" {
     for jog in [false,true] {
         let g = start()
+        // The southeast diagonal now crosses the paved tailor lane.
+        g.now[0].x = -2.7
+        g.snow.center = math.Vec2.new(-2.7,5.0)
         for _ in 0..168 {
-            tick(mut g,1.0,1.0,jog,0.0)
+            tick(mut g,0.0,1.0,jog,0.0)
             assert snow_clear(g,-1,g.snow.center)
         }
         assert g.snow.size > 0.48
@@ -113,7 +116,7 @@ test "a sustained push keeps gathering fresh snow without farming the same strip
     g.snow.center = math.Vec2.new(-2.7,6.5)
     collect(mut g,g.snow.center)
     assert g.picked == count
-    assert !exposed_snow(math.Vec2.new(7.0,-5.51))
+    assert !exposed_snow(math.Vec2.new(6.0,25.63))
 }
 
 test "walkers can brush past a snowball pinned to the pond" {
@@ -132,15 +135,15 @@ test "walkers can brush past a snowball pinned to the pond" {
 test "a glancing push against the tailor wall keeps the lane open" {
     let g = start()
     select_player(mut g,2)
-    g.now[2] = Pose { x:3.750285,z:-4.400012 }
-    g.snow.center = math.Vec2.new(4.134987,-5.199298)
+    g.now[2] = Pose { x:2.750285,z:24.999988 }
+    g.snow.center = math.Vec2.new(3.134987,24.200702)
     g.snow.size = 0.615
     for _ in 0..27 {
         tick(mut g,1.0,0.0,true,0.0)
         assert point(g.now[2]).distance(g.snow.center) >= radius(2)+g.snow.size-0.00001
         assert clear(g.snow.center,g.snow.size)
     }
-    assert g.now[2].x > 5.0
+    assert g.now[2].x > 4.0
 }
 
 

@@ -23,11 +23,13 @@ test "world respects mesh and instance budgets" {
 
 test "world closes the perimeter and places smoke above three roofs" {
     assert count(2) == 48
-    assert count(7) == 3
-    for i in 0..3 {
-        let t = placement(7, i.to_i32())
-        assert t[13] > 4.0 && t[14] <= -7.0
-        assert (t[12] - (i.to_f32() - 1.0) * 7.0).abs() < 2.25
+    assert count(7) == 4
+    let xs = [-12.15f32,-3.41,3.41,7.55]
+    let zs = [5.65f32,-9.74,-9.74,21.6]
+    for i in 0..4 {
+        let t = placement(7,i.to_i32())
+        assert t[13] == (if i == 0 || i == 3 { 4.94 } else { 8.75 })
+        assert t[12] == xs[i] && t[14] == zs[i]
     }
 }
 
@@ -46,13 +48,13 @@ test "world water and lights retain their materials" {
     assert water && lit
 }
 
-test "cottage doorways have a walking path and snowy shrubs" {
+test "estate and shop doorways have a walking path and snowy shrubs" {
     let m = mesh()
     world(mut m,0)
-    for door in [-7.0f32,0.0,7.0] {
+    for door in [math.Vec2.new(-13.7,9.95),math.Vec2.new(0.0,-4.5),math.Vec2.new(6.0,25.63)] {
         let path = false
         for v in m.vertices {
-            if (v.x-door).abs()<0.65 && v.z > -4.8 && v.z < -4.0 && v.y>0.0 && v.y<0.02 { path=true }
+            if v.rgba >> 24 == 22 && (v.x-door.x).abs()<0.65 && (v.z-door.y).abs()<0.55 && v.y>0.0 && v.y<0.02 { path=true }
         }
         assert path
     }
@@ -139,4 +141,23 @@ test "the rolling snowball is a single round surface without raised clumps" {
         let p = math.Vec3.new(v.x,v.y,v.z)
         assert (p.length()-BALL_RADIUS).abs() < 0.00001
     }
+}
+
+test "the front has two groups of two and a crowned middle trio" {
+    let m = mesh()
+    estate_front(mut m)
+    for y in [1.28f32,3.47,5.64] {
+        for bay in [-4.39f32,-3.02,-1.39,0.0,1.39,3.02,4.39] {
+            let corners: i32 = 0
+            for v in m.vertices {
+                if v.rgba >> 24 == 20 && (v.z+6.048).abs() < 0.002 && (v.x-bay).abs() < 0.37 && (v.y-y).abs() < 0.62 {
+                    corners += 1
+                }
+            }
+            assert corners == (if bay == 0.0 && y < 2.0 { 0 } else { 4 })
+        }
+    }
+    let scene = mesh()
+    courtyard(mut scene,true,0)
+    assert scene.objects.len() == 15 && scene.objects.len()+24 <= 40
 }

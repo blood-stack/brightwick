@@ -39,7 +39,7 @@ const titles = {
 }
 const verbs = {
   party:'Start Snow Ball','enter-boutique':'Enter clothing shop',boutique:'Try on outfits',
-  'enter-greenhouse':'Enter greenhouse','enter-house':'Enter house',
+  'enter-greenhouse':'Enter greenhouse','enter-house':'Entrance hall',
   library:'Read together',greenhouse:'Tend flowers', cooking:'Cook a meal', fishing:'Go fishing',exit:'Go outside'
 }
 
@@ -153,7 +153,7 @@ export function village(names, pause, portrait, shutter, network) {
 
   function arrange() {
     const id=['paving','greenhouse','decorating'][room]
-    const reading=room===2 && dialog.open && dialog.dataset.feature==='library'
+    const reading=(room===2||room===13) && dialog.open && dialog.dataset.feature==='library'
     const next=id && !reading ? modules[id].scenery(data[id]) : []
     if(!room)next.unshift(...market.scenery(data.market,prop?.replace))
     const wear=fitting??data.boutique.wear
@@ -272,8 +272,8 @@ export function village(names, pause, portrait, shutter, network) {
     $('#camp').hidden=room!==0 && room!==2
     $('#emote').hidden=onTrail(room)||!!area(room)
     $('#stars').hidden=onTrail(room)||!!area(room)
-    leave.querySelector('strong').textContent=room===4?'Home':room===5?'Camp':parent(room)===4?'Forest':parent(room)===2?'Cottage':'Exit'
-    leave.title=room===4?'Return home (G)':room===5?'Return to camp (G)':area(room)?'Go back (G)':'Go outside (G)'
+    leave.querySelector('strong').textContent=room===4?'Home':room===5?'Camp':parent(room)===4?'Forest':parent(room)===2?'Hall':parent(room)===12?'Landing':'Exit'
+    leave.title=room===4?'Return home (G)':room===5?'Return to camp (G)':parent(room)?'Go back (G)':'Go outside (G)'
     directions.refresh(room,true)
     action=null
     act.hidden=true
@@ -282,7 +282,7 @@ export function village(names, pause, portrait, shutter, network) {
     edit.hidden=room!==0&&room!==2
     edit.querySelector('strong').textContent=room===2?'Decorate':'Paths'
     edit.title=room===2?'Decorate (P)':'Lay paths (P)'
-    document.body.dataset.room=['outside','greenhouse','house','boutique','forest','tent','backyard','bedroom','lake','mine'][room]
+    document.body.dataset.room=['outside','greenhouse','house','boutique','forest','tent','backyard','bedroom','lake','mine','dining','drawing','landing','reading','observatory'][room]
     arrange()
     if(returning && place===2) game.resume(data.place)
     persist()
@@ -423,7 +423,10 @@ export function village(names, pause, portrait, shutter, network) {
       moveTo(4)
     }
     if(target===5 && !data.camping.trip.site) camping.act(data.camping,'pitch','hollow')
-    if(parent(target)===2 && room!==2) moveTo(2)
+    if(parent(target)===12 && room!==12){
+      if(room!==2)moveTo(2)
+      moveTo(12)
+    }else if(parent(target)===2 && room!==2) moveTo(2)
     if(room!==target) moveTo(target)
   }
   if(dev){
@@ -474,10 +477,14 @@ export function village(names, pause, portrait, shutter, network) {
       const home=data.place
       if(home) {
         const id=area(home.room)
-        if(id)moveTo(2)
+        if(parent(home.room)){
+          moveTo(2)
+          game.resume({room:2,x:0,z:2.85,yaw:Math.PI})
+          if(parent(home.room)===12)moveTo(12)
+        }
         if(!id||features[id].enabled){
           if(home.room)moveTo(home.room)
-          if(!game.resume(home)&&id)moveTo(2)
+          if(!game.resume(home)&&id)moveTo(parent(home.room))
         }
       }
       const trail=network?network.place:data.trail
