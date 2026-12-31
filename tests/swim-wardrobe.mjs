@@ -15,13 +15,15 @@ function joints({scene,indices,vertices},id){
 
 game.arrange(2,[])
 let plush
-for(const look of [0,1,2]){
-  const wear=[look,2-look,look,2-look]
+for(const look of [0,1,2,3,4,5]){
+  const wear=[look,5-look,look,5-look]
   game.arrange(6,[],wear)
   const before=frame(8),position=game.position()
   const dressed=wear.map((_,id)=>joints(before,id))
   game.arrange(6,[],wear,0,1)
   const lesson=frame(8)
+  assert.equal(before.wardrobe,wear[0]+8*wear[1]+64*wear[2]+512*wear[3])
+  assert.equal(lesson.wardrobe,before.wardrobe+4096)
   assert.notEqual(lesson.wardrobe,before.wardrobe,'swim changes the renderer wardrobe key')
   assert.ok(lesson.revision>before.revision)
   for(const id of [0,1])assert.deepEqual(joints(lesson,id),dressed[id])
@@ -65,3 +67,6 @@ for(const look of [0,1,2]){
   assert.deepEqual(game.position(),position)
 }
 console.log('🧸 Swim-only plush joints, adult outfits and wardrobe restoration passed')
+for(const bad of [-1,6,7,1.5,'3',null,undefined]){
+  assert.throws(()=>game.arrange(6,[],[0,0,0,bad]),/Unknown outfit/)
+}

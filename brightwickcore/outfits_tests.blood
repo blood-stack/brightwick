@@ -9,7 +9,7 @@ test "wardrobe preserves the default, faces, hands and worst-case courtyard budg
         for joint in 0..6 { character(mut original, id, joint.to_i32()) }
         let first = mesh()
         dressed(mut first, id, 0, 1)
-        for look in [-1i32, 0i32, 1i32, 2i32, 3i32] {
+        for look in [-1i32, 0i32, 1i32, 2i32, 3i32, 4i32, 5i32, 6i32] {
             let outfit = mesh()
             for j in 0..6 {
                 let joint = j.to_i32()
@@ -17,23 +17,22 @@ test "wardrobe preserves the default, faces, hands and worst-case courtyard budg
                 dressed(mut outfit, id, joint, look)
                 let base = mesh()
                 character(mut base, id, joint)
-                let unchanged = look < 1 || look > 2 || joint == 1 || joint >= 4
+                let unchanged = look < 1 || look > 5 || (joint == 1 && !(id == 0 && look == 5)) || (id == 2 && joint >= 4)
                 if unchanged { assert outfit.vertices.len() == start + base.vertices.len() }
                 for i in 0..base.vertices.len() {
                     let v = base.vertices[i]
-                    if unchanged || (joint >= 2 && (v.rgba == 0x99c3ff || v.rgba == 0x273353 || v.rgba == 0xf0f8e8)) {
+                    if unchanged || joint == 1 || (joint >= 2 && joint < 4 && (v.rgba == 0x99c3ff || v.rgba == 0x273353 || v.rgba == 0xf0f8e8)) {
                         let w = outfit.vertices[start+i]
                         assert v.rgba == w.rgba && v.x == w.x && v.y == w.y && v.z == w.z
                     }
                 }
                 if joint == 0 && look == 2 {
-                    assert outfit.indices.len() != first.indices.len()
                     let changed = false
                     for i in 0..first.vertices.len() {
                         if i >= outfit.vertices.len() { break }
                         let a = first.vertices[i]
                         let b = outfit.vertices[i]
-                        if a.rgba != b.rgba && (a.x != b.x || a.y != b.y || a.z != b.z) { changed = true }
+                        if a.rgba != b.rgba || a.x != b.x || a.y != b.y || a.z != b.z { changed = true }
                     }
                     assert changed
                 }

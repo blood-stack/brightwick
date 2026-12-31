@@ -110,7 +110,7 @@ for(let id=0;id<4;id++){
   assert.deepEqual(posed,expected,'face the wheel where the walker stands')
   assert.deepEqual(game.frame(walk,0,1).actors,original,'restore the walking direction')
 }
-for(let look=0;look<3;look++){
+for(let look=0;look<6;look++){
   game.arrange(0,[],Array(4).fill(look))
   for(let id=0;id<4;id++){
     game.select(id)
@@ -180,4 +180,4 @@ for(let look=0;look<3;look++){
     assert.equal(poses.size,6)
   }
 }
-console.log('🌟 Six emotes passed across four walkers and three outfits')
+console.log('🌟 Six emotes passed across four walkers and six outfits')

@@ -1,130 +1,179 @@
 namespace brightwickcore
 
 pub fn dressed(mut m: Mesh, id: i32, joint: i32, look: i32) {
-    if look < 1 || look > 2 || joint == 1 || joint >= 4 {
-        character(mut m, id, joint)
+    if look < 1 || look > 5 || joint == 1 || (id == 2 && joint >= 4) {
+        character(mut m,id,joint)
+        if id == 0 && joint == 1 && look == 5 {
+            band(mut m,0.0,1575.0,-6.0,378.0,157.0,376.0,0x191921)
+            oval(mut m,0.0,1507.0,186.0,391.0,34.0,252.0,0xc51a35)
+            band(mut m,0.0,1658.0,-6.0,39.0,15.0,39.0,0xc51a35)
+        }
         return
     }
-    let first = look == 1
-    let fabrics = [0x245545u32, 0xb3442c, 0x962547, 0x463e85, 0x203c65, 0x673379, 0xde9234, 0x754038]
-    let trims = [0x9bc586u32, 0xffbe47, 0xffdbc2, 0x68e0cd, 0xfff0cf, 0xffce58, 0x31564a, 0xffe2ae]
-    let index = (id * 2 + look - 1).to_u64()
-    let wool = fabrics[index]
-    let trim = trims[index]
+    let fabrics = [0x15151bu32,0x191921,0x17171d,0x83858b,0xc51a35,
+        0x8051a3,0xf3e5cc,0xf6dfcb,0xf6a2c2,0xffd6d9,
+        0x194991,0x91dfdc,0xe3a12a,0xfb86b9,0x5895cc,
+        0xb66533,0x236c4b,0xbf1831,0x743c2b,0xcb3029]
+    let trims = [0x22222bu32,0xffffff,0xc79949,0x30323b,0x17171d,
+        0xdcb8ff,0x37333b,0xae2038,0xbba8fa,0xd95672,
+        0xffffff,0x245257,0x553a26,0x942957,0xf3fcff,
+        0xffebcb,0xcd2338,0x1a1921,0xffe6bf,0xfffaf0]
+    let i = (id*5+look-1).to_u64()
+    let wool = fabrics[i]
+    let trim = trims[i]
+    let s: f32 = if joint == 2 || joint == 4 { -1.0 } else { 1.0 }
+    let anchor = pivot(id,joint)
+    let x = anchor[0]*1000.0
+    let y = anchor[1]*1000.0
     if joint == 0 {
-        if id < 2 { winter_coat(mut m, id, first, wool, trim) }
-        else if id == 2 { parade(mut m, first, wool, trim) }
-        else { bear_vest(mut m, first, wool, trim) }
-        return
+        if id < 2 { jacket(mut m,id,look,wool,trim) }
+        else { plush_top(mut m,id,look,wool,trim) }
+    } else if joint >= 4 {
+        street_shoes(mut m,id,look,x,y,s,trim)
+    } else if id == 3 { bear(mut m,joint,s,wool,trim) }
+    else {
+        if id == 2 { seal_sleeve(mut m,s,wool,trim) }
+        else { sleeve(mut m,id,x,y,s,wool,trim) }
+        if (id == 2 && look == 1) || (id == 0 && look == 2) {
+            for k in [-1.0f32,0.0,1.0] {
+                let seal_arm = id == 2
+                let cx: f32 = if seal_arm { 232.0 } else { 228.0 }
+                let cy: f32 = if seal_arm { 305.0 } else { 913.0 }
+                let angle: f32 = if seal_arm { 0.59 } else { 0.37 }
+                shape(mut m,0,s*(cx+k*27.0),cy+k*27.0*angle,if seal_arm { 69.0 } else { 74.0 },
+                    14.0,188.0,8.0,0.0,s*angle,trim,0)
+            }
+        }
     }
-    let s: f32 = if joint == 2 { -1.0 } else { 1.0 }
+}
+
+priv fn jacket(mut m: Mesh,id: i32,look: i32,wool: u32,trim: u32) {
+    let kev = id == 0
+    let y: f32 = if kev { 1085.0 } else { 1035.0 }
+    if kev { family_mesh(mut m,kevin_neck(),0xffc399,0) }
+    else { band(mut m,0.0,y,0.0,153.0,180.0,153.0,0xffc399) }
+    let rows = if kev { kevin_knit() } else { helen_knit() }
+    for j in 0..rows.len() {
+        let r = rows[j]
+        let drop = (y-r[0]) / 430.0
+        if kev {
+            r[2] *= 1.11 - 0.05*drop
+            r[3] *= 1.08
+            if look == 1 || look == 3 { r[0] -= 56.0*drop }
+        } else if look <= 3 { r[0] -= 46.0*drop }
+        rows[j] = r
+    }
+    family_mesh(mut m,rows,0xffffff,id.to_u32()+1)
+    let hem = rows[rows.len()-1]
+    band(mut m,0.0,hem[0],0.0,hem[2]*2.17,41.0,hem[3]*2.17,trim)
+    band(mut m,0.0,y-6.0,0.0,238.0,49.0,215.0,trim)
+    if kev && (look == 1 || look == 3 || look == 4) {
+        oval(mut m,0.0,y-60.0,-144.0,403.0,238.0,228.0,wool)
+        for side in [-1.0f32,1.0] {
+            shape(mut m,0,side*67.0,y-89.0,163.0,10.0,126.0,11.0,-0.25,side*0.09,trim,0)
+        }
+    }
+    if kev && look == 4 {
+        for side in [-1.0f32,1.0] {
+            shape(mut m,0,side*108.0,865.0,153.0,136.0,175.0,53.0,0.0,0.0,0x262732,0)
+            shape(mut m,0,side*108.0,925.0,183.0,136.0,20.0,8.0,0.0,0.0,0xdce7ed,0)
+        }
+        shape(mut m,0,0.0,859.0,196.0,44.0,486.0,17.0,0.0,-0.68,0x101017,0)
+        shape(mut m,0,-82.0,751.0,213.0,233.0,142.0,72.0,0.0,-0.25,0x343540,0)
+        shape(mut m,0,-82.0,776.0,251.0,195.0,10.0,8.0,0.0,-0.25,0xc3cbd5,0)
+    } else if !kev && look <= 3 {
+        for k in 0..3 {
+            oval(mut m,0.0,833.0-k.to_f32()*84.0,170.0,30.0,30.0,21.0,0xc69452)
+        }
+    }
+}
+
+priv fn plush_top(mut m: Mesh,id: i32,look: i32,wool: u32,trim: u32) {
     if id == 2 {
-        seal_sleeve(mut m, s, wool, trim)
-    } else if id == 3 {
-        bear(mut m, joint, s, wool, trim)
+        oval(mut m,0.0,85.0,-173.0,245.0,160.0,264.0,0xe8f8f0)
+        shape(mut m,7,0.0,193.0,0.0,430.0,386.0,378.0,0.0,0.0,0xe8f8f0,0)
+        family_mesh(mut m,filippe_knit(),0xffffff,3)
+        band(mut m,0.0,176.0,0.0,558.0,27.0,479.0,trim)
+        if look == 5 {
+            band(mut m,0.0,397.0,0.0,498.0,69.0,456.0,trim)
+            shape(mut m,0,-113.0,325.0,214.0,83.0,169.0,39.0,0.0,-0.24,trim,0)
+        } else if look == 4 {
+            for s in [-1.0f32,1.0] {
+                shape(mut m,1,s*44.0,375.0,221.0,103.0,73.0,44.0,0.0,s*0.38,trim,0)
+            }
+            oval(mut m,0.0,375.0,237.0,53.0,51.0,42.0,0xffdbeb)
+        }
     } else {
-        let anchor = pivot(id, joint)
-        sleeve(mut m, id, anchor[0] * 1000.0, anchor[1] * 1000.0, s, wool, trim)
+        oval(mut m,0.0,257.0,0.0,365.0,127.0,302.0,wool)
+        oval(mut m,0.0,214.0,-155.0,108.0,102.0,102.0,0xd49b60)
+        family_mesh(mut m,harry_knit(),0xffffff,4)
+        band(mut m,0.0,235.0,0.0,393.0,35.0,348.0,trim)
+        if look == 2 || look == 5 {
+            band(mut m,0.0,294.0,0.0,447.0,48.0,389.0,0x31242b)
+            shape(mut m,0,0.0,294.0,200.0,69.0,57.0,16.0,0.0,0.0,0xffc641,0)
+            for s in [-1.0f32,1.0] {
+                shape(mut m,5,s*78.0,426.0,152.0,105.0,119.0,64.0,0.0,-s*0.42,trim,0)
+            }
+        } else if look == 4 { family_mesh(mut m,harry_collar(),trim,0) }
     }
 }
 
-priv fn winter_coat(mut m: Mesh, id: i32, first: bool, wool: u32, trim: u32) {
-    let helen = id == 1
-    let y: f32 = if helen { 795.0 } else { 845.0 }
-    band(mut m, 0.0, y + 245.0, 0.0, 153.0, 180.0, 153.0, 0xffc399)
-    oval(mut m, 0.0, y + 138.0, 0.0, 425.0, 199.0, 306.0, wool)
-    band(mut m, 0.0, y + 210.0, 0.0, 251.0, 78.0, 226.0, trim)
-    let length: f32 = if first { 270.0 } else if helen { 440.0 } else { 348.0 }
-    let width: f32 = if helen && !first { 562.0 } else { 462.0 }
-    shape(mut m, 4, 0.0, y + (182.0 - length) * 0.5, 0.0, width, length + 182.0, 387.0, 0.0, 0.0, wool, 0)
-    band(mut m, 0.0, y - length, 0.0, width + 4.0, 34.0, 393.0, trim)
-    if first {
-        let mantle: u32 = if helen { 0xd14662 } else { 0x397956 }
-        shape(mut m, 4, 0.0, y + 123.0, -18.0, 575.0, 175.0, 427.0, 0.0, 0.0, mantle, 0)
-        band(mut m, 0.0, y + 39.0, -18.0, 577.0, 25.0, 430.0, trim)
-        oval(mut m, 0.0, y + 85.0, 178.0, 63.0, 66.0, 38.0, 0xffc04a)
-        if helen {
-            for side in [-1.0f32, 1.0] {
-                shape(mut m, 1, side * 47.0, y + 92.0, 169.0, 83.0, 46.0, 36.0, 0.0, side * 0.46, 0xffe5ca, 0)
+priv fn street_shoes(mut m: Mesh,id: i32,look: i32,x: f32,y: f32,s: f32,trim: u32) {
+    let black: u32 = 0x191921
+    let pants: u32 = if id != 0 { 0x302c39 } else if look == 5 { 0xb91732 }
+        else if look == 3 { 0x78787c } else if look == 4 { 0x383840 } else { black }
+    if id == 3 { band(mut m,x,217.0,0.0,162.0,116.0,161.0,pants) }
+    else {
+        oval(mut m,x,y-24.0,0.0,208.0,194.0,249.0,pants)
+        shape(mut m,4,x,(y+160.0)*0.5,0.0,201.0,y-124.0,238.0,3.141593,0.0,pants,0)
+        if id == 0 && look == 2 {
+            for k in [-1.0f32,0.0,1.0] {
+                shape(mut m,0,x+s*91.0,375.0,k*26.0,13.0,321.0,13.0,0.0,-s*0.045,trim,0)
             }
-        } else {
-            band(mut m, 0.0, y - 106.0, 0.0, 429.0, 62.0, 361.0, 0x56352b)
-            shape(mut m, 0, 0.0, y - 106.0, 178.0, 72.0, 52.0, 15.0, 0.0, 0.0, 0xf7b954, 0)
-        }
-    } else if helen {
-        band(mut m, 0.0, y - 23.0, 0.0, 474.0, 62.0, 323.0, trim)
-        band(mut m, 0.0, y - 381.0, 0.0, 555.0, 18.0, 384.0, 0xa99cff)
-        for side in [-1.0f32, 1.0] {
-            shape(mut m, 1, side * 40.0, y - 22.0, 161.0, 111.0, 68.0, 49.0, 0.0, side * 0.39, 0xa99cff, 0)
-        }
-        jewel(mut m, y + 94.0, 149.0)
-        for i in 0..12 {
-            let a = i.to_f32() * 0.523599
-            shape(mut m, 5, 273.0 * std.f32.sin(a), y - 350.0, 186.0 * std.f32.cos(a),
-                29.0, 54.0, 29.0, 0.0, 0.0, trim, 0)
-        }
-    } else {
-        for side in [-1.0f32, 1.0] {
-            shape(mut m, 0, side * 112.0, y - 156.0, 166.0, 111.0, 19.0, 31.0, -0.11, 0.0, trim, 0)
-            shape(mut m, 0, side * 112.0, y - 190.0, 153.0, 109.0, 95.0, 44.0, -0.11, 0.0, 0x832c25, 0)
-            for i in 0..4 {
-                let t = i.to_f32()
-                shape(mut m, 5, side * 47.0, y + 114.0 - t * 85.0, 138.0 + t * 10.0, 37.0, 37.0, 32.0, 0.0, 0.0, trim, 0)
+        } else if id == 0 && (look == 3 || look == 4) {
+            shape(mut m,0,x+s*93.0,432.0,12.0,47.0,147.0,159.0,0.0,0.0,pants,0)
+            shape(mut m,0,x+s*99.0,487.0,12.0,49.0,38.0,164.0,0.0,0.0,0x464651,0)
+            if look == 3 {
+                for k in 0..6 {
+                    let t = k.to_f32()
+                    shape(mut m,5,x+43.0*std.f32.sin(t*4.0),258.0+t*53.0,98.0,103.0,75.0,39.0,0.0,t,if k%2 == 0 { 0x42434a } else { 0xb5b7b9 },0)
+                }
             }
         }
     }
-}
-
-priv fn jewel(mut m: Mesh, y: f32, z: f32) {
-    for angle in [0.0f32, 1.570796] {
-        shape(mut m, 5, 0.0, y, z, 41.0, 128.0, 41.0, 0.0, angle, 0xffdb67, 0)
-    }
-    shape(mut m, 0, 0.0, y, z + 10.0, 51.0, 51.0, 29.0, 0.0, 0.785398, 0xfff7d9, 0)
-}
-
-priv fn parade(mut m: Mesh, first: bool, wool: u32, trim: u32) {
-    oval(mut m, 0.0, 85.0, -173.0, 245.0, 160.0, 264.0, 0xe8f8f0)
-    shape(mut m, 7, 0.0, 193.0, 0.0, 460.0, 386.0, 409.0, 0.0, 0.0, 0xe8f8f0, 0)
-    let hem: f32 = if first { 185.0 } else { 146.0 }
-    shape(mut m, 4, 0.0, (hem + 451.0) * 0.5, 0.0, 537.0, 451.0 - hem, 496.0, 0.0, 0.0, wool, 0)
-    band(mut m, 0.0, hem, 0.0, 542.0, 28.0, 499.0, trim)
-    band(mut m, 0.0, 435.0, 0.0, 446.0, 60.0, 412.0, trim)
-    if first {
-        for s in [-1.0f32, 1.0] {
-            shape(mut m, 0, s * 57.0, 373.0, 198.0, 43.0, 162.0, 34.0, -0.26, -s * 0.78, trim, 0)
-        }
-        oval(mut m, 0.0, 341.0, 213.0, 73.0, 74.0, 46.0, 0xc43c35)
-    } else {
-        band(mut m, 0.0, 201.0, 0.0, 519.0, 16.0, 479.0, 0xcc86d5)
-        jewel(mut m, 313.0, 215.0)
-        for s in [-1.0f32, 1.0] {
-            shape(mut m, 0, s * 114.0, 314.0, 182.0, 28.0, 28.0, 24.0, 0.0, 0.785398, trim, 0)
+    let start = m.vertices.len()
+    let high = id == 3 || (id == 0 && (look == 3 || look == 5))
+    let accent: u32 = if id == 0 && look == 1 { 0x1583ee } else if (id == 0 && look == 5) || (id == 3 && look == 3) { 0xe42138 } else { trim }
+    let upper: u32 = if id == 1 { 0xfff3ec } else { black }
+    let h: f32 = if high { 212.0 } else { 155.0 }
+    band(mut m,x,11.0,54.0,183.0,22.0,316.0,accent)
+    band(mut m,x,40.0,54.0,183.0,37.0,315.0,if id == 0 && look == 4 { black } else { 0xfff5ec })
+    oval(mut m,x,88.0,85.0,178.0,118.0,253.0,upper)
+    band(mut m,x,(h+40.0)*0.5,0.0,171.0,h-40.0,190.0,upper)
+    band(mut m,x,h,0.0,174.0,24.0,193.0,accent)
+    shape(mut m,1,x,137.0,105.0,115.0,71.0,133.0,0.67,0.0,upper,0)
+    for k in 0..3 {
+        let t = k.to_f32()
+        shape(mut m,0,x,141.0+13.0*t,156.0-16.0*t,99.0,10.0,12.0,0.67,0.0,accent,0)
+        if id == 0 && look == 2 {
+            shape(mut m,0,x+s*86.0,101.0,23.0+t*30.0,9.0,72.0,14.0,-0.35,0.0,accent,0)
         }
     }
-}
-
-priv fn bear_vest(mut m: Mesh, first: bool, wool: u32, trim: u32) {
-    oval(mut m, 0.0, 257.0, 0.0, 365.0, 127.0, 302.0, 0xf9e6cb)
-    oval(mut m, 0.0, 214.0, -155.0, 108.0, 102.0, 102.0, 0xd49b60)
-    shape(mut m, 4, 0.0, 350.0, 0.0, 423.0, 258.0, 376.0, 0.0, 0.0, wool, 0)
-    band(mut m, 0.0, 224.0, 0.0, 427.0, 32.0, 379.0, trim)
-    if first {
-        shape(mut m, 4, 0.0, 435.0, 0.0, 432.0, 91.0, 363.0, 0.0, 0.0, trim, 0)
-        for s in [-1.0f32, 1.0] {
-            shape(mut m, 0, s * 30.0, 364.0, 166.0, 45.0, 112.0, 31.0, -0.23, s * 0.4, trim, 0)
+    if high {
+        shape(mut m,0,x+s*84.0,123.0,36.0,16.0,94.0,72.0,0.29,0.0,accent,0)
+        oval(mut m,x,193.0,99.0,112.0,95.0,39.0,upper)
+    } else if id == 1 || look == 1 {
+        shape(mut m,5,x+s*85.0,103.0,26.0,19.0,30.0,191.0,0.29,0.0,accent,0)
+        shape(mut m,5,x+s*85.0,100.0,115.0,18.0,64.0,31.0,0.48,0.0,accent,0)
+    }
+    if id == 3 {
+        for j in start..m.vertices.len() {
+            let v = m.vertices[j]
+            v.y *= 0.76
+            v.z *= 0.81
+            v.ny /= 0.76
+            v.nz /= 0.81
+            m.vertices[j] = v
         }
-        oval(mut m, 0.0, 408.0, 167.0, 66.0, 61.0, 38.0, 0xffdb67)
-    } else {
-        band(mut m, 0.0, 464.0, 0.0, 318.0, 41.0, 299.0, wool)
-        for s in [-1.0f32, 1.0] {
-            shape(mut m, 0, s * 80.0, 452.0, 124.0, 32.0, 78.0, 33.0, -0.29, 0.0, trim, 0)
-            shape(mut m, 5, s * 78.0, 430.0, 164.0, 25.0, 25.0, 20.0, 0.0, 0.0, 0xb96843, 0)
-        }
-        band(mut m, 0.0, 307.0, 0.0, 399.0, 33.0, 354.0, trim)
-        for s in [-1.0f32, 1.0] {
-            shape(mut m, 1, s * 35.0, 307.0, -171.0, 94.0, 56.0, 39.0, 0.0, s * 0.43, trim, 0)
-        }
-        shape(mut m, 0, 0.0, 325.0, 165.0, 202.0, 254.0, 37.0, -0.21, 0.0, trim, 0)
-        shape(mut m, 0, 0.0, 266.0, 194.0, 141.0, 76.0, 20.0, -0.21, 0.0, 0xb96843, 0)
     }
 }

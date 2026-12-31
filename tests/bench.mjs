@@ -5,7 +5,7 @@ import {sit} from '../web/bench.js'
 
 const game=await owner(readFileSync(new URL('../web/brightwick.wasm',import.meta.url)))
 const fresh=()=>game.frame([0,0,0,0,1.6,1.27,0],0,1)
-for(let look=0;look<3;look++){
+for(let look=0;look<6;look++){
   game.arrange(0,[],Array(4).fill(look))
   fresh()
   const frame=fresh(), original=frame.instances.slice(), actors=frame.actors.slice(), camera=frame.camera.slice()

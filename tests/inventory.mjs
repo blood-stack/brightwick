@@ -26,7 +26,7 @@ assert.match(report(),/>9007199254740991</)
 
 const {spawn,catalog,restore}=await import('../web/debug.js')
 const stock={bag:{fish:0,meal:0,vegetable:0,flower:0},debug:{},mine:{totals:[0,0,0]},camping:{trip:null}}
-for(const item of ['Flower','Fish','Vegetable','Meal','Copper','Silver','Crystal','Tofu','Sausage','Berry','Mushroom','Nut','Greens','Wood','Chair','Silver minnow','Glass sprat','Honey','Garland arch','Aurora dress','Berry oats']){
+for(const item of ['Flower','Fish','Vegetable','Meal','Copper','Silver','Crystal','Tofu','Sausage','Berry','Mushroom','Nut','Greens','Wood','Chair','Silver minnow','Glass sprat','Honey','Garland arch','Folklore cardigan','Bred Jordans','Snow Day','Santa’s Helper','Berry oats']){
   assert.ok(catalog.includes(item),item)
   assert.ok(spawn(stock,item,10000))
   assert.ok(spawn(stock,item,1))
@@ -50,3 +50,5 @@ assert.equal(stock.debug.Berry,10000)
 assert.equal(stock.debug.Wood,10000)
 supplyCamp(stock)
 assert.equal(stock.debug.Berry,10000)
+assert.deepEqual(restore({'Aurora dress':3,'Folklore cardigan':2,'Honey scout':1}),
+  {'Folklore cardigan':5,'Gingerbread':1})

@@ -10,7 +10,8 @@ const engine=await owner(readFileSync('web/brightwick.wasm'))
 const actors=[0,0,0,0, 1,0,0,0, -3,3,0,0, 3,3,0,0]
 assert.equal(nearbySpeaker(actors,0,1,1),0,'Helen can greet Kevin')
 assert.equal(nearbySpeaker(actors,1,1,1),1,'no speaker returns the active ID')
-for(let id=0;id<4;id++) {
+for(let look=0;look<6;look++) for(let id=0;id<4;id++) {
+  engine.arrange(0,[],Array(4).fill(look))
   engine.reset()
   engine.select(id)
   const index=id*4
@@ -110,14 +111,14 @@ const originals=wardrobe([0,0,0,0])
 const looks=[0,0,0,0]
 for(let actor=0;actor<4;actor++) {
   const variants=new Set([originals[actor]])
-  for(const look of [1,2]) {
+  for(const look of [1,2,3,4,5]) {
     looks[actor]=look
     const dressed=wardrobe(looks)
     variants.add(dressed[actor])
     dressed[actor]=originals[actor]
     assert.deepEqual(dressed,originals,'a fitting must leave companions untouched')
   }
-  assert.equal(variants.size,3,'each walker has three distinct fitted models')
+  assert.equal(variants.size,6,'each walker has six distinct fitted models')
   looks[actor]=0
 }
 const paths=[]
@@ -126,7 +127,7 @@ for(let x=-11;x<=11;x++) for(let z=-11;z<=11;z++)
 assert.equal(paths.length,160)
 wardrobe([0,2,1,2],paths)
 assert.deepEqual(wardrobe([0,0,0,0]),originals,'undress restores every original joint')
-console.log('Twelve wearable models, independent rigs and full courtyard budget passed')
+console.log('Twenty-four wearable models, independent rigs and full courtyard budget passed')
 
 // Use the very first frame so the renderer cannot cull a single courtyard asset.
 const decorated=await owner(readFileSync('web/brightwick.wasm'))

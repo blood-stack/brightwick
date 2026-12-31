@@ -34,8 +34,16 @@ add(['Snowberry','Pine nut','Honey',...looks.flat(),...Object.values(kindNames),
 export const catalog=[...stacks.keys()]
 
 export function restore(raw){
-  return Object.fromEntries(catalog.filter(name=>!stacks.get(name)&&
+  const counts=Object.fromEntries(catalog.filter(name=>!stacks.get(name)&&
     Number.isSafeInteger(raw?.[name])&&raw[name]>0).map(name=>[name,raw[name]]))
+  const retired=['Pine ranger','Lantern coat','Berry cape','Aurora dress',
+    'Harbor watch','Starlight parade','Honey scout','Cocoa baker']
+  for(const [index,old] of retired.entries()){
+    if(!Number.isSafeInteger(raw?.[old]) || raw[old]<=0) continue
+    const name=looks[Math.floor(index/2)][1+index%2]
+    counts[name]=Math.min(Number.MAX_SAFE_INTEGER,(counts[name]??0)+raw[old])
+  }
+  return counts
 }
 
 export function supplyCamp({camping,debug}){
