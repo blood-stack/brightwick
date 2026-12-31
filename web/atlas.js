@@ -155,9 +155,9 @@ export function atlas() {
     const scalp = new Path2D('M0 0 H512 V327 Q425 328 397 250 L371 219 C346 180 364 105 319 108 Q285 96 256 102 Q227 96 193 108 C148 105 166 180 141 219 L115 250 Q87 328 0 327 Z')
     c.clip(scalp)
     const fade = c.createLinearGradient(0,0,0,325)
-    fade.addColorStop(0,'#665e5b')
-    fade.addColorStop(.36,'#89776b')
-    fade.addColorStop(.76,'#997666')
+    fade.addColorStop(0,'#4b4646')
+    fade.addColorStop(.36,'#645955')
+    fade.addColorStop(.76,'#887168')
     fade.addColorStop(1,'#e8aa89')
     rect(fade,0,0,512,330)
     // Fixed grain keeps the shave identical after a graphics reset.
@@ -204,7 +204,7 @@ export function atlas() {
       dot('#fff9ec',-3-side*7,helen ? -7 : -5,helen ? 5 : 4)
       dot('#ffc58d',-3+side*7,7,2)
       c.restore()
-      stroke(helen ? 'M-33 3 Q-7 -32 34 -4 L38 -7' : 'M-32 2 Q-5 -24 35 -1','#351f21',5)
+      stroke(helen ? 'M-33 3 Q-7 -34 34 -4 L39 -10' : 'M-32 2 Q-5 -26 35 -1','#351f21',5)
       c.restore()
     }
     c.restore()
@@ -215,8 +215,8 @@ export function atlas() {
     c.save()
     c.translate(256,256)
     c.scale(side,1)
-    stroke('M0 10 Q23 29 36 10','#09090b',5)
-    stroke('M91 23 L128 31 M94 33 L115 45','#09090b',7)
+    stroke('M0 9 Q20 46 38 15','#09090b',5)
+    stroke('M91 18 L131 22 M94 36 L119 48','#09090b',7)
     c.restore()
   }
   return canvas

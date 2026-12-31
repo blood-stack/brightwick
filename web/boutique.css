@@ -30,7 +30,7 @@
   .boutique-stage:active{cursor:grabbing}
   .boutique-mirror{display:grid;justify-items:center;width:100%;gap:4px}
   .boutique-model{
-    height:auto;cursor:grab;width:90px;border:3px solid #f6c973;border-radius:50%;box-shadow:0 0 0 2px #83512e;
+    position:static;height:auto;cursor:grab;width:90px;border:3px solid #f6c973;border-radius:50%;box-shadow:0 0 0 2px #83512e;
     touch-action:none;background:#fffae8
   }
   .boutique-turn{display:grid;align-items:center;width:100%;grid-template-columns:44px 44px;justify-content:space-between}

@@ -1,0 +1,50 @@
+namespace brightwickcore
+
+// Rewrap Bloodlathe's oval sections on the same atlas as the moving limbs.
+// Normals follow both changing radii and the forward lean of the profile.
+priv fn family_mesh(mut m: Mesh, rows: Vec<[f32; 4]>, color: u32, tile: u32) {
+    let rgba = (tile << 24) | ((color & 255) << 16) | (color & 0xff00) | (color >> 16)
+    let last = rows.len() - 1
+    let sides: u32 = if tile >= 8 { 20 } else { 16 }
+    let stride = sides + 1
+    let base = m.vertices.len().to_u32()
+    for j in 0..rows.len() {
+        let row = rows[j]
+        let above = rows[if j == 0 { 0 } else { j - 1 }]
+        let below = rows[if j == last { last } else { j + 1 }]
+        let dy = above[0] - below[0]
+        let v = (rows[0][0] - row[0]) / (rows[0][0] - rows[last][0])
+        if tile >= 8 {
+            // Ring nine sits through the eyes. Open the painted eye band.
+            let t = j.to_f32() - 9.0
+            v = if t < -2.0 { 0.432 * j.to_f32() / 7.0 }
+                else if t < 0.0 { 0.5 + t * 0.034 }
+                else { 0.5 + t / 24.0 }
+        }
+        for i in 0..stride {
+            let u = i.to_f32() / sides.to_f32()
+            let dir = radial(u)
+            let nx = dir.x / row[2]
+            let nz = dir.z / row[3]
+            let ny = (nx*dir.x*(below[2]-above[2]) + nz*(below[1]-above[1]+dir.z*(below[3]-above[3]))) / dy
+            let n = math.Vec3.new(nx,ny,nz).normalize_or_zero()
+            let a = m.vertices.len().to_u32()
+            m.vertices.push(Vertex {
+                x: dir.x*row[2]*0.001, y: row[0]*0.001, z: (row[1]+dir.z*row[3])*0.001,
+                nx: n.x, ny: n.y, nz: n.z, u: if tile == 1 { u.clamp(0.06,0.94) } else { u }, v, rgba
+            })
+            if j > 0 && i > 0 {
+                triangle(mut m,a-stride-1,a-1,a-stride)
+                triangle(mut m,a-stride,a-1,a)
+            }
+        }
+    }
+    for j in [0u64,last] {
+        let start = base + j.to_u32()*stride
+        for i in 1..(sides-1) {
+            let a = start + i
+            if j == 0 { triangle(mut m,start,a,a+1) }
+            else { triangle(mut m,start,a+1,a) }
+        }
+    }
+}

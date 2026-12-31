@@ -314,3 +314,32 @@ test "Harry's eyes sit above the muzzle with a smooth crown" {
     }
     assert eyes
 }
+
+test "winter portraits keep the jaw, cheeks, muzzle and flared brim in silhouette" {
+    for id in 0..4 {
+        let m = mesh()
+        character(mut m,id.to_i32(),1)
+        let feature = false
+        for v in m.vertices {
+            let x = v.x.abs()
+            if id == 0 && v.rgba >> 24 == 8 && v.y > 1.21 && v.y < 1.24 && x > 0.16 { feature = true }
+            if id == 1 && v.rgba >> 24 == 9 && v.y < 1.26 && x > 0.23 { feature = true }
+            if id == 2 && v.y > 0.64 && v.y < 0.7 && x > 0.3 { feature = true }
+            if id == 3 && v.rgba == 0xb0dfff && v.z > 0.20 && x > 0.106 { feature = true }
+        }
+        assert feature
+    }
+}
+
+test "four winter knits follow individual shoulder and belly widths" {
+    let widths = [0.227f32,0.214,0.277,0.212]
+    for id in 0..4 {
+        let m = mesh()
+        character(mut m,id.to_i32(),0)
+        let width = 0.0f32
+        for v in m.vertices {
+            if v.rgba >> 24 == id.to_u32()+1 && v.x > width { width = v.x }
+        }
+        assert (width - widths[id]).abs() < 0.002
+    }
+}

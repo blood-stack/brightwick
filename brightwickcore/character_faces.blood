@@ -1,32 +1,20 @@
 namespace brightwickcore
 
-// Stretch the painted eyes over the two front rings without shifting the scalp or chin.
-priv fn face_mesh(mut m: Mesh, y: f32, w: f32, h: f32, d: f32, tile: i32) {
-    let start = m.vertices.len()
-    shape(mut m, 7, 0.0, y, 0.0, w, h, d, 0.0, 0.0, 0xffffff, tile)
-    for i in start..m.vertices.len() {
-        let v = m.vertices[i]
-        if v.nz > 0.25 && (v.v - 0.5).abs() < 0.10 {
-            v.v = 0.5 + (v.v - 0.5) * 0.76
-            m.vertices[i] = v
-        }
-    }
-}
-
 priv fn portrait(mut m: Mesh, id: i32) {
     let helen = id == 1
     let y: f32 = if helen { 1310.0 } else { 1385.0 }
-    let radius: f32 = if helen { 228.0 } else { 206.0 }
-    face_mesh(mut m, y, radius * 2.0, 501.0, 433.0, 8 + id)
-    smile(mut m, y, radius, helen)
+    let face = if helen { helen_face() } else { kevin_face() }
+    family_mesh(mut m,face,0xffffff,8 + id.to_u32())
+    smile(mut m, y, face, helen)
     if !helen {
         for s in [1.0f32, -1.0] {
-            glasses_rim(mut m, s * 98.0, y + 21.0)
-            part(mut m, 0, s * 0.198, (y + 50.0) * 0.001, 0.115, 0.013, 0.016, 0.241, 0.0, -s * 0.13, 0.0, 0x1e1d26, 0)
+            glasses_rim(mut m, s * 97.0, y + 17.0)
+            part(mut m, 0, s * 0.198, (y + 50.0) * 0.001, 0.107, 0.014, 0.021, 0.226, 0.0, -s * 0.13, 0.0, 0x1e1d26, 0)
+            oval(mut m, s * 185.0, y + 56.0, 226.0, 22.0, 9.0, 8.0, 0xeccb89)
             oval(mut m, s * 197.0, y - 32.0, 0.0, 77.0, 109.0, 62.0, 0xe8aa89)
             oval(mut m, s * 208.0, y - 31.0, 23.0, 39.0, 65.0, 23.0, 0xcd806b)
         }
-        oval(mut m, 0.0, y + 48.0, 230.0, 46.0, 15.0, 15.0, 0x1e1d26)
+        oval(mut m, 0.0, y + 48.0, 230.0, 50.0, 20.0, 16.0, 0x1e1d26)
         oval(mut m, 0.0, y - 49.0, 205.0, 57.0, 45.0, 52.0, 0xe8aa89)
         return
     }
@@ -36,20 +24,33 @@ priv fn portrait(mut m: Mesh, id: i32) {
         oval(mut m, s * 234.0, y - 22.0, 34.0, 54.0, 86.0, 35.0, 0xd98970)
     }
     oval(mut m, 0.0, y - 50.0, 208.0, 48.0, 39.0, 40.0, skin)
-    shape(mut m, 7, 0.0, 1315.0, -78.0, 520.0, 660.0, 430.0, 0.0, 0.0, 0x221b1d, 0)
-    for s in [1.0f32, -1.0] {
-        shape(mut m, 1, s * 201.0, 1241.0, -59.0, 171.0, 538.0, 336.0, 0.0, s * 0.13, 0x402526, 0)
-        shape(mut m, 1, s * 216.0, 1268.0, 84.0, 122.0, 437.0, 212.0, -0.23, s * 0.07, 0x382624, 0)
-        shape(mut m, 1, s * 183.0, 1080.0, 128.0, 106.0, 359.0, 150.0, -0.17, -s * 0.31, 0x70452e, 0)
-        shape(mut m, 7, s * 115.0 + 46.0, 1496.0, 96.0, 149.0, if s < 0.0 { 387.0 } else { 285.0 }, 212.0, 0.0, s * 0.98, 0x271d1f, 0)
-        shape(mut m, 1, s * 115.0 + 46.0, 1514.0, 181.0, 40.0, 238.0, 45.0, 0.0, s * 0.99, 0x46322c, 0)
-        shape(mut m, 1, s * 211.0, 1110.0, 149.0, 57.0, 270.0, 83.0, -0.19, s * 0.19, 0x996039, 0)
+    let back = m.vertices.len()
+    family_mesh(mut m, helen_hair(), 0x271c20, 0)
+    for i in back..m.vertices.len() {
+        let v = m.vertices[i]
+        let t = ((v.v - 0.43)*1.75).clamp(0.0,1.0)
+        let curl = std.f32.cos(v.u*37.7)
+        v.y += 0.022*t*t*curl
+        v.z -= 0.012*t*curl
+        v.rgba = 0x201c27 + ((t*(71.0+11.0*curl)).to_u32()) + ((t*31.0).to_u32()<<8) + ((t*11.0).to_u32()<<16)
+        m.vertices[i] = v
     }
-    // Stagger the locks so the lower edge drapes over the shoulders.
-    shape(mut m, 1, 0.0, 1250.0, -197.0, 209.0, 596.0, 222.0, 0.19, 0.0, 0x271d1f, 0)
-    for s in [-1.0f32, 1.0] {
-        shape(mut m, 1, s * 104.0, 1262.0, -180.0, 169.0, 594.0, 198.0, 0.19, s * 0.03, 0x502e28, 0)
-        shape(mut m, 1, s * 186.0, 1260.0, -129.0, 143.0, 529.0, 184.0, 0.19, s * 0.04, 0x452627, 0)
+    for s in [1.0f32, -1.0] {
+        // Side part and two layers of curls, dark at the roots and honey at the ends.
+        shape(mut m, 7, s*121.0+47.0, 1507.0, 85.0, 147.0, if s < 0.0 { 414.0 } else { 282.0 }, 226.0, 0.0, s*0.99, 0x2d2022, 0)
+        shape(mut m, 1, s*111.0+44.0, 1531.0, 183.0, 21.0, 215.0, 37.0, 0.0, s*1.06, 0x55342b, 0)
+        let start = m.vertices.len()
+        family_mesh(mut m,helen_curl(),0x382523,0)
+        for i in start..m.vertices.len() {
+            let v = m.vertices[i]
+            let t = v.v
+            let wave = 11.0*t - 0.6*s
+            v.x += s * (0.216 + 0.029*std.f32.sin(wave) - 0.067*t*t*t)
+            v.ny += s * v.nx * (0.53*std.f32.cos(wave) - 0.33*t*t)
+            let gold = ((t - 0.28)*1.54).clamp(0.0,1.0) * (0.9 + 0.1*std.f32.cos(v.u*37.7))
+            v.rgba = 0x232538 + (gold*139.0).to_u32() + ((gold*77.0).to_u32()<<8) + ((gold*30.0).to_u32()<<16)
+            m.vertices[i] = v
+        }
     }
 }
 
@@ -59,16 +60,18 @@ priv fn glasses_rim(mut m: Mesh, x: f32, y: f32) {
         let angle = (i.to_f32() + 0.5) * 0.2617994
         let dx = std.f32.cos(angle)
         let dy = std.f32.sin(angle)
-        let frame_x = dx * 86.0 / std.f32.sqrt(dx.abs())
-        let frame_y = dy * 66.0 / std.f32.sqrt(dy.abs())
+        let frame_x = dx * (84.0 + 7.0 * dy) / std.f32.sqrt(dx.abs())
+        let frame_y = dy * 65.0 / std.f32.sqrt(dy.abs())
+        let rim = 6.7 + 2.4*dy
+        let bend = (x + frame_x) / 186.0
         for j in 0..6 {
             let a = j.to_f32() * 1.0471976
             let r = std.f32.cos(a)
             let z = std.f32.sin(a)
             m.vertices.push(Vertex {
-                x: (x + frame_x + dx * 6.0 * r) * 0.001,
-                y: (y + frame_y + dy * 6.0 * r) * 0.001,
-                z: 0.230 + 0.008 * z, nx: dx * r, ny: dy * r, nz: z,
+                x: (x + frame_x + dx * rim * r) * 0.001,
+                y: (y + frame_y + dy * rim * r) * 0.001,
+                z: 0.231 - 0.016 * bend * bend + 0.009 * z, nx: dx * r, ny: dy * r, nz: z,
                 u: 0.0, v: 0.0, rgba: 0x261d1e
             })
             let left = base + i.to_u32() * 6
@@ -82,20 +85,27 @@ priv fn glasses_rim(mut m: Mesh, x: f32, y: f32) {
 }
 
 // Follow the cheek curvature so the smile stays flush in profile.
-priv fn smile(mut m: Mesh, y: f32, radius: f32, helen: bool) {
+priv fn smile(mut m: Mesh, y: f32, face: Vec<[f32; 4]>, helen: bool) {
     for teeth in [false, true] {
-        let span: f32 = if helen { 89.0 } else { 78.0 }
+        let span: f32 = if helen { 102.0 } else { 85.0 }
         let width: f32 = if teeth { span * 0.84 } else { span }
         let color: u32 = if teeth { 0xe8f8ff } else { 0x221c59 }
         for i in 0..17 {
             let t = i.to_f32() / 8.0 - 1.0
             let x = t * width
             let top = if teeth { -108.0 + 10.0 * t * t } else { -104.0 + 13.0 * t * t }
-            let depth: f32 = if teeth { 15.0 } else { 36.0 }
-            let lift: f32 = if teeth { 5.0 } else { 3.0 }
+            let depth: f32 = if teeth { 19.0 } else { 43.0 }
+            let lift: f32 = if teeth { 6.0 } else { 4.0 }
             let a = m.vertices.len().to_u32()
             for h in [top, top - 2.0 - depth * std.f32.sqrt(1.0 - t * t)] {
-                let z = 216.5 * std.f32.sqrt(1.0 - x * x / (radius * radius) - h * h / 62750.25)
+                let j: u64 = 1
+                while j+1 < face.len() && face[j][0] > y+h { j += 1 }
+                let lo = face[j]
+                let hi = face[j-1]
+                let f = (y+h-lo[0]) / (hi[0]-lo[0])
+                let radius = lo[2] + f*(hi[2]-lo[2])
+                let depth_z = lo[3] + f*(hi[3]-lo[3])
+                let z = lo[1] + f*(hi[1]-lo[1]) + depth_z*std.f32.sqrt(1.0-x*x/(radius*radius))
                 m.vertices.push(Vertex {
                     x: x * 0.001, y: (y + h) * 0.001, z: (z + lift) * 0.001,
                     nx: x / radius, ny: h / 250.5, nz: z / 216.5, u: 0.0, v: 0.0, rgba: color

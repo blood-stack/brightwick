@@ -229,7 +229,7 @@ Open the star book outdoors to gather all four walkers for a moment.
 
 ## Local Setup
 
-From a checkout, use Blood 0.0.25, wasm-ld-19, Node.js 22 and pnpm. Set `BLOOD_WASM_LD` to use a different compatible linker. The lockfile pins Blood’s math package.
+From a checkout, use Blood 0.0.26, wasm-ld-19, Node.js 22 and pnpm. Set `BLOOD_WASM_LD` to use a different compatible linker. The lockfile pins Blood’s math package.
 
 ```sh
 pnpm pns
@@ -240,6 +240,8 @@ Open the printed URL in a browser with WebGL2 enabled. The launcher builds missi
 The server listens on all interfaces by default. Use the Wi-Fi link on the same network or the Phone link with Tailscale connected. Restart after changing networks. For local access only, run `pnpm pns --host 127.0.0.1`. Both `pnpm dev` and `pnpm start` use the same launcher.
 
 ## Verification Commands
+
+The four family models use [Bloodlathe](https://github.com/Sstobo/bloodlathe/tree/2d83704df2c7109912a18a1b97bb22eb3fa7d469) for the head and clothing profiles. The generated sections are checked in, so playing and building Brightwick require no modeling tools or photos. To change a shape, edit the millimetre measurements in `scripts/family-models.mjs`. In the linked Bloodlathe checkout, build `out/spin` with its own Blood 0.0.25 toolchain and `./bloodlathe setup`. Back in Brightwick, run `node scripts/family-models.mjs /path/to/bloodlathe/out/spin`, then `pnpm refresh-wasm` with Blood 0.0.26. The importer reads measured GLB sections and keeps the existing six moving parts per walker.
 
 Run `blood check`, `blood test --release`, `pnpm build` and `pnpm test` in order. The final command compares native and Wasm actor poses after 30,000 ticks. For the native timing alone use `blood run brightwick.main --release`. It prints JSON. CPU timings cannot establish display performance.
 
