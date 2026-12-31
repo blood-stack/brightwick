@@ -2,6 +2,10 @@
 
 [Play Brightwick](https://bloodstack.dev/brightwick/) · [Tour Wisteria House](README.md#wisteria-house)
 
+## v3.0.2
+
+- **Wisteria canopy**: the lilac bunches above the gate now hang at uneven lengths. Walk north to the plaza, look up past the fanlight and find the longest drops falling over both stone piers while shorter tips tuck behind the rounded flowers.
+
 ## v3.0.1
 
 - **Pass back** gets a tip in What’s New. When Harry Pawter and Filippe play basketball during daylight, walk close and choose **Pass back** to join them. Turn the camera mid-throw to see the red swoosh and ELITE lettering on their black Nike basketball.
