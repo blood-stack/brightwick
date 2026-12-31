@@ -8,7 +8,7 @@ and drawing approach already proven by the pool.
 
 - [x] `star-lake-sim`: lake simulation wrapper and its Node test.
 - [x] `star-lake-shader`: world-shader lake normals, crest and splash rings.
-- [ ] `star-lake-events`: per-frame lake data and cast/bite impacts.
+- [x] `star-lake-events`: per-frame lake data and cast/bite impacts.
 - [ ] `star-lake-release`: manual wave review, docs, version and deploy.
 
 ## Branch decisions
@@ -373,3 +373,9 @@ unverified until their cards run.
   upload. The before/after pairs under captures/scenes/star-lake-{before,after}
   differed by 179,554 and 36,085 pixels. Motion and performance review remain
   part of the deferred release.
+- Fishing milestone. The missing water helper failed first. Star Lake tests
+  now pass for all four leaders, both banks and peer transitions. The activity
+  uses performance.now() when no clock is supplied. A confirmed landing
+  changes the panel phase without calling castPhase, so the view detects it.
+  The full pnpm test suite passed and the Vercel dry run verified the pinned
+  web/brightwick.wasm. No release files or pre-existing assets were staged.

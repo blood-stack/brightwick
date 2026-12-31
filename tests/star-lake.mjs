@@ -9,6 +9,16 @@ import {book} from '../web/achievements.js'
 import {localActions,route} from '../web/adventures.js'
 import {act,initAdventures} from '../scripts/adventure-host.mjs'
 
+assert.equal(typeof lake.water,'function')
+const surface={},impacts=[{x:-3.5,z:-4.4,at:1.5,power:1}]
+lake.water(surface,{now:2000,reducedMotion:false},impacts)
+assert.deepEqual(surface.lakeWater,{time:2,reduced:false,impacts})
+lake.water(surface,{now:4000,reducedMotion:true},impacts)
+assert.deepEqual(surface.lakeWater,{time:4,reduced:true,impacts:[]})
+assert.equal(impacts.length,1)
+lake.draw(surface,{now:4200,actor:0,casts:[]})
+assert.deepEqual(surface.lakeWater,{time:4.2,reduced:false,impacts:[]})
+
 assert.equal(lake.catalog?.length,6,'Star Lake needs six lake-only species')
 for(const bank of [0,1]){
   assert.deepEqual(lake.catalog.filter(f=>f.spot===bank).map(f=>f.rarity),['Common','Uncommon','Rare'])
@@ -164,7 +174,7 @@ for(let leader=0;leader<4;leader++){
   const root=panel(),solo={actor:leader,lake:lake.restore(),bag:{fish:0}}
   const channel=localActions(solo,()=>{})
   const ctx={root,leader,actor:leader,elapsed:()=>clock,model:game.model,reducedMotion:leader%2===0}
-  const rod=lake.open({...ctx,action:'fish',bank,fishModel:'lake',state:solo.lake,
+  const rod=lake.open({...ctx,now:2000,action:'fish',bank,fishModel:'lake',state:solo.lake,
     casts:()=>channel.casts,
     castPhase:(phase,bank)=>channel.send('cast',{bank,phase,castId:1,leader}),
     catchSink:({kind,grams})=>channel.send('catch',{bank,species:kind,grams,castId:1})})
@@ -182,9 +192,11 @@ for(let leader=0;leader<4;leader++){
     clientY:(1-m[5]*(-.06)-m[9]*(-3.77)-m[13])*422}
   water.pointerdown(tap)
   assert.equal(root['data-phase'],'cast')
+  assert.deepEqual(draw().lakeWater.impacts,[{x:x+2.5,z:-4.4,at:2,power:1}])
   rod.frame(700)
   rod.frame(3800)
   assert.equal(root['data-phase'],'bite')
+  assert.deepEqual(draw().lakeWater.impacts.map(hit=>hit.power),[1,.7])
   assert.ok(rod.key({type:'keydown',code:'Space'}))
   for(let t=3900;t<30000&&!solo.bag.fish;t+=100){
     const line=Number(root.querySelector('.fw-tension-track')['aria-valuenow'])
@@ -196,6 +208,7 @@ for(let leader=0;leader<4;leader++){
   assert.equal(solo.lake.records[bank],633,'shoal bonus')
   assert.match(root.querySelector('.fw-status').innerHTML,/Shoal/)
   assert.deepEqual(draw().parts[0].mesh,game.model('lake',bank))
+  assert.deepEqual(draw().lakeWater.impacts.map(hit=>hit.power),[1,.7,1.2])
   const alternate=frame(6,rod.pose())
   alternate.player=(leader+1)%4
   rod.view(alternate,390,844)
@@ -233,7 +246,7 @@ for(const actor of [0,1]){
   game.select(actor)
   game.arrange(4,[])
   game.arrange(8,[])
-  const ctx={root:panel(),action:'fish',actor,leader,bank:actor,fishModel:'lake',
+  const ctx={root:panel(),action:'fish',actor,leader,bank:actor,fishModel:'lake',now:clock,
     model:(family,id)=>({family,id}),state:data.lake,elapsed:()=>clock,
     casts:()=>live.casts,castPhase:()=>true,catchSink:()=>false,reducedMotion:true}
   const first=lake.open({...ctx,casts:()=>[]})
@@ -253,12 +266,23 @@ for(const actor of [0,1]){
     assert.ok(Math.abs(f.actors[peer.leader*4+1]+5.4)<.001)
     const walking=frame()
     lake.draw(walking,{...ctx,casts:live.casts,now:clock})
+    const staged=frame(6,rod.pose())
+    staged.staged=true
+    lake.draw(staged,{...ctx,casts:live.casts,now:clock})
+    assert.deepEqual(staged.lakeWater,walking.lakeWater)
+    rod.view(staged,844,390)
+    assert.deepEqual(staged.lakeWater,walking.lakeWater)
+    if(phase==='bite'||phase==='landed'){
+      assert.equal(walking.lakeWater.impacts.length,phase==='bite'?1:2)
+      assert.deepEqual(walking.lakeWater.impacts.at(-1),{x:places[peer.bank].x+2.5,z:-4.4,at:clock/1000,power:.9})
+    }
     for(const view of [walking,f]){
       assert.ok(view.parts.some(({mesh})=>phase==='landed'
         ?mesh.family==='lake'&&mesh.id===peer.species:mesh.family==='tackle'&&mesh.id===0))
     }
   }
   rod.dispose()
+  lake.draw({}, {actor,casts:[],now:clock})
   game.arrange(4,[])
   game.arrange(0,[])
 }
