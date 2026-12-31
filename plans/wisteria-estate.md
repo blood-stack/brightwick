@@ -17,7 +17,7 @@ The follow-up request promotes this build to 3.0.0. The supplied dev URL serves 
 
 - [x] Baseline Blink audit of the site and GitHub. The site showed the 1280 × 640 tree portrait, while GitHub served a generic 1200 × 600 card.
 - [x] Refresh the beginner guide, release notes, game title, metadata, screenshots and card. Check the final card at sharing size. Run the complete release checks on the integrated tree.
-Release procedure after the commit — publish main, the matching v3.0.0 tag, GitHub release and About. Verify both production routes with node scripts/verify-live.mjs v3.0.0. Recheck Blink, the shared host and the three private playtest URLs. Share the verified links privately.
+- [x] Published main, v3.0.0, the GitHub release and About. Verified the public routes, Blink, the shared host and the three playtest URLs. Sent the links privately and verified the message.
 
 ## Verification and release review
 
@@ -25,4 +25,9 @@ Release procedure after the commit — publish main, the matching v3.0.0 tag, Gi
 - Blood 0.0.25 passed check and 160 release tests. Both build commands, deployment validation, pnpm test, inventory, multiplayer, peer motion, public village and relay passed. The courtyard draws 81,096 triangles and the full market 96,284. All 17 adventure network tests passed.
 - Chrome verified the doors, family reading, seven rooms, observatory reload, daylight and dusk, desktop and 320 × 568 and 568 × 320 touch emulation. Two clients split, reloaded and reunited upstairs with both motion settings. Paired bedtime, swimming, fishing and mining passed. Physical phones remain untested. All three preview routes returned 100 matching resources including the dev entry.
 - Independent review confirmed room layout, family roles, migration, texture history and the family portrait. The new 1280 × 640 PNG is below 1 MB. At 400 px the title, three floors, both wings and four walkers remain distinct. GitHub requires a signed-in admin browser for its separate image setting.
-- For release, back up the host save and validate it with the new code before switching the service. Roll back the host and save together if required. Verify the tag against both public origins and record deployment receipts separately from the immutable release.
+- Backed up the shared save, loaded a copy, then switched the host to the release. Both role pages and sign-in checks passed. Roll back the host and save together if required.
+
+## Delivery
+
+- Release 0405177 reached Ready in production. Running node scripts/verify-live.mjs v3.0.0 matched 99 files at each public address. Blink found the 547,874-byte card across five platforms, and the local, GitHub release and website image digests match. GitHub repository links still use its generated card.
+- The Python version check exposed a conflict with the [2.7.0 release decision](brightwick-2.7.0-release.md). The test now requires a single public entry for that update and checks every other release tag in order. The four CLI checks, What’s New and preview tests pass. This follow-up changes only verification and documentation.

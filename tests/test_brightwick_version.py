@@ -53,6 +53,10 @@ class VersionTest(unittest.TestCase):
         self.assertTrue(history.stdout.isascii())
         tags = subprocess.check_output(["git", "tag", "--sort=-version:refname", "--list", "v*"], cwd=ROOT, text=True).splitlines()
         versions = re.findall(r"^v[0-9.]+", history.stdout, re.M)
+        # The 2.7.0 release plan kept the 2.6.1 build tag but announced the swim update once.
+        self.assertIn("v2.7.0", versions)
+        self.assertNotIn("v2.6.1", versions)
+        tags = [tag for tag in tags if tag != "v2.6.1"]
         self.assertEqual([v for v in versions if v in tags], tags)
         preview = run("--md")
         self.assertEqual(preview.returncode, 0, preview.stderr)

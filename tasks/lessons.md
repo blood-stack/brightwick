@@ -36,3 +36,4 @@
 - When a fresh Brightwick worktree rejects the math pin, select the installed Blood toolchain matching package.lock before rebuilding. A stale preview can return the compiler error as the Wasm response.
 - When adding texture layers, check WebGL row alignment for the single-pixel fallback and expand the Wasm palette and adjacent buffer offsets together. Test both the mesh IDs and a real draw.
 - Test new asset formats through the shared village host as well as the static preview. The multiplayer server filters file extensions, so a camp model can load in solo play and return 404 for both visitors.
+- Run the version command tests with the full tag list before publishing. Brightwick retained v2.6.1 as the internal tag for the update announced as v2.7.0.
