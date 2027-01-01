@@ -6,7 +6,9 @@ export const tracks=['outside','greenhouse','house','boutique','forest','tent','
   'bedroom','lake','mine','dining','drawing','landing','reading','observatory','town','beach','bathroom']
 const surfaces=['snow','grass','wood_floor','wood_floor','grass','carpet','stone_tile',
   'carpet','gravel','stone_tile','wood_floor','carpet','wood_floor','carpet','wood_floor',
-  'stone_tile','gravel','stone_tile']
+  'stone_tile','sand','stone_tile']
+const outdoor=new Set([0,4,6,8,9,15,16])
+const steps={snow:['snow','snow3','snow5','snow2','snow4'],sand:['sand','sand3','sand2']}
 
 async function decode(name,ctx,signal){
   const response=await fetch(new URL('./audio/'+name,import.meta.url),{signal})
@@ -16,7 +18,7 @@ async function decode(name,ctx,signal){
 
 export function mixer(create=()=>new AudioContext(),load=decode){
   let ctx,bank,loading,active,request,hidden=false,song,room
-  let walker,px,pz,distance=0,alternate=false
+  let walker,px,pz,distance=0,stride=0,lastStep=-Infinity
   const levels={music:.5,effects:.65}, buses={}
   function gain(output,value){
     const node=ctx.createGain()
@@ -79,7 +81,7 @@ export function mixer(create=()=>new AudioContext(),load=decode){
   }
   return {
     unlock,cue,
-    greet(id){cue('pop_in',.7,[.9,1,1.12,1.25][id])},
+    greet(id){cue('pop_in',.28,[.9,1,1.08,1.14][id])},
     volume(key,value){
       levels[key]=value
       if(buses[key])buses[key].gain.value=value
@@ -94,7 +96,7 @@ export function mixer(create=()=>new AudioContext(),load=decode){
     scene(next,dance=false){
       const track=dance?'dance':tracks[next]
       if(next!==room){
-        if(room!=null)cue('lock_latch',.38)
+        if(room!=null && !(outdoor.has(room)&&outdoor.has(next)))cue('lock_latch',.22,.88)
         room=next
         walker=undefined
       }
@@ -102,16 +104,26 @@ export function mixer(create=()=>new AudioContext(),load=decode){
       song=track
       refresh()
     },
-    walk(id,x,z){
+    walk(id,x,z,now=performance.now()){
       const delta=Math.hypot(x-px,z-pz)
-      distance=id===walker && delta<1.5 ? distance+delta : 0
+      if(id!==walker || delta>=1.5){
+        distance=0
+        lastStep=-Infinity
+      }else distance+=delta
       walker=id
       px=x
       pz=z
-      if(distance<.77)return
-      distance%=.77
-      alternate=!alternate
-      cue(surfaces[room],.21,(id<2?1:1.17)*(alternate?.96:1.04))
+      // World movement is accelerated. Leave room for a heel and a trailing crunch.
+      if(!delta || distance<.85 || now-lastStep<265)return
+      distance=0
+      lastStep=now
+      const pier=room===16 && Math.abs(x+5)<=1.01 && z>3
+      const surface=pier?'wood_floor':surfaces[room]
+      const variants=steps[surface]
+      const sound=variants?variants[stride%variants.length]:surface
+      const rate=(id<2?1:1.055)*(stride%2?.98:1.02)
+      cue(sound,variants?.32:.16,rate)
+      stride++
     }
   }
 }
@@ -140,7 +152,7 @@ export function soundSettings(panel){
   for(const type of ['pointerdown','pointerup','keydown'])addEventListener(type,audio.unlock,true)
   document.addEventListener('visibilitychange',()=>audio.hidden(document.hidden))
   document.addEventListener('click',event=>{
-    if(event.target.closest('button') && !event.target.closest('#activity'))audio.cue('ui_click',.34)
+    if(event.target.closest('button') && !event.target.closest('#activity'))audio.cue('ui_click',.14,.92)
   },true)
   return audio
 }

@@ -253,9 +253,11 @@ The server listens on all interfaces by default. Use the Wi-Fi link on the same 
 
 ### Rebuilding the soundtrack
 
-The game includes all 18 room loops, the dance tune and 29 effects. [Blood Sound](https://github.com/anomalyco/blood-sound/tree/bd2e177fd103bb23a67492e5a9b5c891e7acc610) renders the original [score](scripts/brightwick.blood) and seeded foley offline. To change them, run `python3 scripts/render-audio.py` with Blood **0.0.29** first on that process’s PATH, Clang 16+, LLD, Git, NumPy, SciPy and FFmpeg with libmp3lame. Keep the game compiler at 0.0.26.
+The game includes all 18 room loops, the dance tune and 36 effect clips. [Blood Sound](https://github.com/anomalyco/blood-sound/tree/bd2e177fd103bb23a67492e5a9b5c891e7acc610) renders the original [score](scripts/brightwick.blood) and seeded foley offline. To change them, run `python3 scripts/render-audio.py` with Blood **0.0.29** first on that process’s PATH, Clang 16+, LLD, Git, NumPy, SciPy and FFmpeg with libmp3lame. Keep the game compiler at 0.0.26.
 
-The script clones the pinned studio into temporary storage, folds the instrument tails into each loop and checks the decoded MP3s. It packs the effects into one WAV with offsets in `web/audio/effects.js`. Run `node tests/audio.mjs` and `node tests/multiplayer.mjs` to check playback logic and asset serving.
+The script clones the pinned studio into temporary storage, folds the instrument tails into each loop and checks the decoded MP3s. Use `--effects-only` to keep all music intact. It packs the effects into one WAV with offsets in `web/audio/effects.js`. Run `node tests/audio.mjs` and `node tests/multiplayer.mjs` to check playback logic and asset serving.
+
+Snow and sand use [Ryding’s snow recording](https://freesound.org/people/Ryding/sounds/94337/) and [worthahep88’s sand recording](https://freesound.org/people/worthahep88/sounds/319224/), both CC0, from the [credited field recordings](https://github.com/luanti-org/minetest_game/blob/2617ea9081882955f16a98bb0298fab656e351eb/mods/default/README.md). Rebuilding the bank requires curl. The renderer verifies each source hash, resamples to mono and balances the levels.
 
 ## Verification Commands
 

@@ -4,6 +4,7 @@ Build the module, open the preview in Chrome and check the game before collectin
 
 | Action | Expected |
 |---|---|
+| Walk across the snowy plaza, stop, then cross the beach and step onto the pier. | Crunches vary, stop with the walker and give way to sand and then wood. No latch plays on an open path. |
 | Before interacting, check for silence. Walk as Kevin, water a pot as Helen, cast as Filippe and cook as Harry Pawter. Start a dance and walk away. | Footsteps follow movement, room music crossfades, each action has its own cue and the room theme returns after the dance. |
 | Set Music to zero in Settings, reset the view, reload and walk. Swap the two volume levels. Hide and restore the tab. | Only footsteps play at first. Then only music plays. The hidden tab is silent. View settings leave audio alone. |
 | From the bedroom’s east door, stand on the bath mat and choose **Bath time**. Watch all 22 seconds, replay, then choose Done. Repeat with reduced motion and have another player join during the laugh. | Harry steps over the rim, laughs without jolting and keeps the crown between his ears. Filippe stays hat-free with his usual face shape, including under the dryer. Kevin gives out towels and Helen dries the pair. The camera eases between shots. Reduced motion skips the zoom and repeated movement. Both players see the same beat and return to their own walking spots. |

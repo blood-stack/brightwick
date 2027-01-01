@@ -564,7 +564,7 @@ export function village(names, pause, portrait, shutter, network, audio) {
     },
     update(frame,now) {
       audio?.scene(room,Boolean(dancing||session?.dancing||heldScene?.finalePhoto))
-      if(!session&&!dancing&&!frame.staged)audio?.walk(data.actor,frame.actors[data.actor*4],frame.actors[data.actor*4+1])
+      if(!session&&!dancing&&!frame.staged)audio?.walk(data.actor,frame.actors[data.actor*4],frame.actors[data.actor*4+1],now)
       const camera=frame.camera
       // Activity close-ups and the dance camera must frame the canvas that
       // actually renders them. The window may be wider (View width) or taller

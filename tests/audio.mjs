@@ -12,7 +12,7 @@ for(const song of [...tracks,'dance']){
   recordings.add(createHash('sha256').update(file).digest('hex'))
 }
 assert.equal(recordings.size,19)
-assert.equal(Object.keys(effects).length,29)
+assert.equal(Object.keys(effects).length,36)
 const wav=readFileSync('web/audio/effects.wav')
 assert.equal(wav.toString('ascii',0,4),'RIFF')
 for(const name of ['snow','wood_floor','water_pour','bubbles','shutter','glass_tap','splash_small','gear_ratchet','metal_anvil','page_turn','ui_click']){
@@ -58,9 +58,23 @@ for(let id=0;id<4;id++){
   sound.walk(id,2,0)
   assert.deepEqual(sources.at(-1).args,[0,...effects.gravel])
 }
+sound.scene(0)
+const start=sources.length
+for(let i=0;i<=60;i++)sound.walk(0,i*.52,0,i*100)
+const steps=sources.slice(start)
+assert.ok(steps.length>=12 && steps.length<=21)
+assert.equal(new Set(steps.map(s=>s.args[1])).size,5)
+sound.scene(16)
+sound.walk(1,0,0,7000)
+sound.walk(1,1,0,7400)
+assert.ok([effects.sand,effects.sand2,effects.sand3].some(([offset])=>sources.at(-1).args[1]===offset))
+sound.walk(1,-5,5,7800)
+sound.walk(1,-5,6,8200)
+assert.deepEqual(sources.at(-1).args,[0,...effects.wood_floor])
+const count=sources.length
 sound.volume('effects',0)
 sound.cue('shutter')
-assert.equal(sources.length,6)
+assert.equal(sources.length,count)
 sound.scene(8,true)
 await flush()
 loads.get('dance.mp3')()

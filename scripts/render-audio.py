@@ -1,5 +1,6 @@
 """Render in a clean, pinned blood-sound clone. Keep game builds compiler-independent."""
 import argparse
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -39,12 +40,39 @@ def pcm(data):
     return np.rint(np.clip(data, -1, 1) * 32767).astype(np.int16)
 
 
+# CC0 field recordings, Ryding (snow) and worthahep88 (sand). See README.
+STEPS = {
+    'sand': ('default_sand_footstep.1.ogg', '175ee186d26ccfef5e69645f02fab12e8e04daf68f86d0bfba4c5bcb5cf8f6a8'),
+    'sand2': ('default_sand_footstep.2.ogg', 'ad7a89ee5b9950e731d4f13815c1053a336a392eebcaef9ec16ea0e31fc52746'),
+    'sand3': ('default_sand_footstep.3.ogg', '02bd63ae8bea844d58f18514b35dd7a0fa9da8317e1ad177fdda5a0fd000a4c4'),
+    'snow': ('default_snow_footstep.1.ogg', 'db0e8d254c09b99a72f6f23951a179bcb0e120f3693c0832d3cdd237fd1ba8b5'),
+    'snow2': ('default_snow_footstep.2.ogg', 'e522df1e1108b9ce4d26e48211eac73575d23c386d96f1d2a7c6bdf1052ad086'),
+    'snow3': ('default_snow_footstep.3.ogg', 'a5f95310d6a27549a2ec98bbb40f916cdcdbbd7f9836556aeffed3bf498cd206'),
+    'snow4': ('default_snow_footstep.4.ogg', '154585bdd27761b21d4299809860927076934b56220ea852341c18852b3e31ed'),
+    'snow5': ('default_snow_footstep.5.ogg', '6cf2266f57376ae1b82ef98858bc34c2a4637ab6edcd78adba548ed0beda3c30'),
+}
+
+
+def recording(name):
+    file, digest = STEPS[name]
+    base = 'https://raw.githubusercontent.com/luanti-org/minetest_game/2617ea9081882955f16a98bb0298fab656e351eb/mods/default/sounds/'
+    data = run('curl', '-fsSL', base + file, stdout=subprocess.PIPE).stdout
+    if hashlib.sha256(data).hexdigest() != digest:
+        raise ValueError('Recording checksum mismatch for ' + file)
+    audio = run('ffmpeg', '-v', 'error', '-i', 'pipe:0', '-ar', '24000', '-ac', '1',
+                '-f', 'f32le', 'pipe:1', input=data, stdout=subprocess.PIPE)
+    return np.frombuffer(audio.stdout, dtype='<f4').copy()
+
+
 def effects():
     clips, offsets, start = [], {}, 0
-    for index, name in enumerate(CUES):
-        path = 'target/' + name + '.wav'
-        run('target/lab', 'sfx', name, path, '--seed', str(41 + index), stdout=subprocess.DEVNULL)
-        clip = resample_poly(read(path).mean(axis=1), 1, 2)
+    for index, name in enumerate(CUES + [key for key in STEPS if key not in CUES]):
+        if name in STEPS:
+            clip = recording(name)
+        else:
+            path = 'target/' + name + '.wav'
+            run('target/lab', 'sfx', name, path, '--seed', str(41 + index), stdout=subprocess.DEVNULL)
+            clip = resample_poly(read(path).mean(axis=1), 1, 2)
         # Trim long pours and clanks so repeated interactions stay intelligible.
         clip = clip[:28800]
         clip[-480:] *= np.linspace(1, 0, 480)
@@ -95,7 +123,13 @@ def music(room):
 def render():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--plain', action='store_true')
+    parser.add_argument('--effects-only', action='store_true')
+    parser.add_argument('--dry-run', action='store_true')
     args = parser.parse_args()
+    if args.dry_run:
+        print(('' if args.plain else '🎧 ') + 'Would rebuild effects.wav and effects.js' +
+              ('' if args.effects_only else ' and 19 music tracks'))
+        return
     os.environ['BLOOD_SOUND_SILENT'] = '1'
     with tempfile.TemporaryDirectory() as tmp:
         print('Preparing Blood Sound' if args.plain else '🎧 Preparing Blood Sound', flush=True)
@@ -104,9 +138,11 @@ def render():
         run('git', 'checkout', '--quiet', '--detach', PIN)
         shutil.copy(ROOT / 'scripts/brightwick.blood', 'examples/scores')
         run('./scripts/sounds', 'sfx', '--list', stdout=subprocess.DEVNULL)
-        run('blood', 'build', 'sounds_examples.brightwick.main', '--release', '-o', 'target/brightwick')
         OUT.mkdir(exist_ok=True)
         effects()
+        if args.effects_only:
+            return
+        run('blood', 'build', 'sounds_examples.brightwick.main', '--release', '-o', 'target/brightwick')
         print('Room / ms / LUFS / dBTP' if args.plain else '🎵 Room / ms / LUFS / dBTP')
         for room in ROOMS:
             print(room, flush=True)
