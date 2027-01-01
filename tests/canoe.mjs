@@ -8,7 +8,8 @@ import {sit} from '../web/bench.js'
 import {progress} from '../web/village-state.js'
 import {act,initAdventures} from '../scripts/adventure-host.mjs'
 
-const game=await owner(readFileSync(new URL('../web/brightwick.wasm',import.meta.url)))
+const game=await owner(readFileSync(new URL('../web/brightwick.wasm',import.meta.url)),null,
+  readFileSync(new URL('../web/wardrobe.bin',import.meta.url)))
 
 function bounds({vertices,indices}){
   const data=new DataView(vertices.buffer,vertices.byteOffset,vertices.length)
@@ -92,6 +93,89 @@ function panel(){
 }
 const row=(f,id,joint=0)=>(f.scene[34]+id*6+joint)*16
 const tip=part=>part.matrix[13]+.9*part.matrix[9]
+const point=(m,x=0,y=0,z=0)=>[0,1,2].map(i=>m[i]*x+m[i+4]*y+m[i+8]*z+m[i+12])
+const dist=(a,b)=>Math.hypot(...a.map((v,i)=>v-b[i]))
+const joint=(f,id,j)=>f.instances.subarray(row(f,id,j),row(f,id,j)+16)
+const paddles=f=>f.parts.filter(p=>p.kind===1).map(p=>p.matrix)
+// Dressed mesh centres from character_pets.blood. Harry's right sleeve starts raised.
+const hand=(f,id,side)=>point(joint(f,id,side<0?2:3),
+  side*(id===2?.307:.301),id===2?.193:.402+side*.151)
+
+// The bench pose extends Harry's shoes into the stroke. Check the actual
+// clothed leg vertices against the shaft, including the pull past his knee.
+function checkFeet(f,p){
+  const data=new DataView(f.vertices.buffer,f.vertices.byteOffset)
+  for(const j of [4,5]){
+    const at=32+3*24+j*4,m=joint(f,3,j)
+    const indices=f.indices.subarray(f.scene[at],f.scene[at]+f.scene[at+1])
+    for(const i of new Set(indices)){
+      const foot=point(m,...[0,4,8].map(k=>data.getFloat32(i*36+k,true)))
+      const along=foot.reduce((sum,x,k)=>sum+(x-p[12+k])*p[8+k],0)
+      if(along>=0 && along<=.78)
+        assert.ok(dist(foot,point(p,0,0,along))>.015,'shoe clears the shaft')
+    }
+  }
+}
+
+function checkStroke(session,leader){
+  const run=session()
+  let grip=0,jump=0,shoulder=0,clearance=Infinity,armStep=0,entries=0
+  let railHeight=Infinity
+  let waveHeight
+  const previous=[],hands=[],pulls=[[],[]]
+  for(let ms=0;ms<=20000;ms+=10){
+    const f=run.sample(ms)
+    if(ms===5000)assert.ok(run.live.key({code:'KeyF'}))
+    const hull=f.parts.find(p=>p.kind===0).matrix
+    for(const [i,p] of paddles(f).entries()){
+      const id=i+2,side=i?1:-1,blade=point(p,0,0,.9)
+      if(id===3 && leader===0 && ms%80===0)checkFeet(f,p)
+      const local=(axis,pos=blade)=>pos.reduce((n,v,j)=>n+(v-hull[12+j])*hull[axis+j],0)
+      const top=point(p),across=side*local(0),start=side*local(0,top)
+      clearance=Math.min(clearance,across)
+      // At the outside face of the rail, the entire shaft must clear its top.
+      const u=(.37-start)/(across-start)
+      railHeight=Math.min(railHeight,local(4,top)*(1-u)+u*local(4))
+      assert.ok(Math.abs(dist(top,blade)-.9)<1e-5,'rigid paddle')
+      if(ms===20000)assert.ok(blade[1]>top[1]+.2,'both blades point up in the final photo')
+      for(const s of [-1,1]){
+        const j=s===-1?2:3,anchor=[s*.18,.38]
+        shoulder=Math.max(shoulder,dist(point(joint(f,id,0),...anchor),point(joint(f,id,j),...anchor)))
+        const paw=hand(f,id,s),k=2*i+(j-2)
+        if(hands[k])armStep=Math.max(armStep,dist(paw,hands[k]))
+        hands[k]=paw
+        if(id===3 && s===-1 && ms>5000 && ms<6800)continue
+        grip=Math.max(grip,dist(paw,point(p,0,0,s===side?.30:0)))
+      }
+      if(previous[i]){
+        jump=Math.max(jump,dist(blade,previous[i]))
+        if(previous[i][1]>=-.06 && blade[1]<-.06){
+          entries++
+          const hit=f.lakeWater.impacts.find(h=>h.power===.5&&Math.abs(h.at-ms/1000)<.011)
+          assert.ok(hit && Math.hypot(hit.x-blade[0],hit.z-blade[2])<.05,'ring at blade entry')
+        }
+      }
+      previous[i]=blade
+      if(ms>=5700+i*800 && ms<=6500+i*800 && blade[1]<-.06)pulls[i].push(local(8))
+    }
+    if(ms===6000)waveHeight=hand(f,3,-1)[1]
+    if(ms===11320){
+      const joined=session().sample(ms)
+      assert.deepEqual(joined.instances,f.instances,'same pose on late join')
+      assert.deepEqual(joined.parts,f.parts)
+    }
+  }
+  const metrics={leader,grip,jump,armStep,shoulder,clearance,finish:previous.map(v=>v[1])}
+  assert.ok(grip<=.02,'fixed shaft contact '+JSON.stringify(metrics))
+  assert.ok(waveHeight>.57,'Harry raises his free paw to wave')
+  assert.ok(shoulder<1e-5 && armStep<.04,'connected and smooth arms')
+  assert.ok(jump<.05 && clearance>.375,'smooth blade outside its own rail')
+  assert.ok(railHeight>.185+.015,'shaft clears the hull')
+  assert.ok(previous.every(v=>v[1]>.25),'both blades raised for the photo')
+  for(const pull of pulls)assert.ok(pull[0]-pull.at(-1)>.2,'blade draws aft through the water')
+  assert.ok(entries>=16 && entries<=19,'alternating strokes')
+  assert.deepEqual(run.sounds,Array(entries).fill('slosh'),'one slosh per entry')
+}
 
 for(let leader=0;leader<4;leader++){
   game.select(leader)
@@ -100,8 +184,9 @@ for(let leader=0;leader<4;leader++){
   let elapsed=0
   const sends=[],counters={replays:0,closed:0},shot={}
   function session(reducedMotion=false){
-    const root=panel()
+    const root=panel(),sounds=[]
     const ctx={leader,actor:leader,root,model:game.model,reducedMotion,
+      cue:name=>sounds.push(name),
       elapsed:()=>elapsed,now:0,participants:()=>[0],
       send(kind){sends.push(kind)},
       groupPhoto(view,stage){shot.view=view;shot.stage=stage},
@@ -115,8 +200,17 @@ for(let leader=0;leader<4;leader++){
       live.view(f,width,height)
       return f
     }
-    return {ctx,root,live,sample}
+    return {ctx,root,live,sample,sounds}
   }
+  checkStroke(session,leader)
+  sends.length=0
+  for(let look=leader;look<=10;look+=4){
+    game.arrange(8,[],[look,10-look,look,10-look])
+    const f=session().sample(6000)
+    for(const [i,p] of paddles(f).entries())for(const s of [-1,1])
+      assert.ok(dist(hand(f,2+i,s),point(p,0,0,s===(i?1:-1)?.30:0))<=.02,'wardrobe grip '+look)
+  }
+  game.arrange(8,[],[0,0,0,0])
   const run=session()
   run.sample(1000)
   assert.ok(run.sample(1000).parts.some(part=>part.kind===4),'the rope holds the canoe at the post')
@@ -181,9 +275,10 @@ for(let leader=0;leader<4;leader++){
   assert.match(run.ctx.root.querySelector('.ball-caption').textContent,
     /^Kevin and Helen wave from the shore. Harry waves back, grinning.$/)
   assert.ok(responded.smiling)
-  for(const at of [row(responded,0,2),row(responded,2,3)])
+  for(const at of [row(responded,0,2),row(responded,1,2),row(responded,3,2)])
     assert.notDeepEqual(responded.instances.slice(at,at+16),plain.instances.slice(at,at+16),
       'the shore and Harry wave back')
+  for(const [id,j] of [[2,2],[2,3],[3,3]])assert.deepEqual(joint(responded,id,j),joint(plain,id,j))
   assert.deepEqual(responded.actors.slice(0,8),plain.actors.slice(0,8),'a wave moves no one')
   assert.equal(run.sample(6900).smiling,true)
 
@@ -217,6 +312,8 @@ for(let leader=0;leader<4;leader++){
   const first=calm.sample(3000),second=calm.sample(6000)
   assert.deepEqual(first.instances,second.instances)
   assert.deepEqual(first.actors,second.actors)
+  assert.deepEqual(paddles(first),paddles(second))
+  assert.deepEqual(calm.sounds,[])
   const hull=first.parts.find(part=>part.kind===0).matrix
   assert.ok(Math.abs(hull[13]+.02)<.001,'reduced motion stills the bob')
 }

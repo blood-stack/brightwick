@@ -29,18 +29,18 @@ previous one. The lead reviews all diffs and commits the regression, fix,
 check script, incident and plan together as
 `fix(canoe): keep paws and flippers on the paddles through each stroke`.
 
-- [ ] **stroke-regression** — Edit `tests/canoe.mjs`. Run the existing scene
+- [x] **stroke-regression** — Edit `tests/canoe.mjs`. Run the existing scene
   with its Wasm and wardrobe. Measure both hand centres against fixed shaft
   stations, shoulders, tip direction, travel, shore response, and final lift.
   Check the whole loop every 10 ms, all leaders and all eleven looks.
   `node tests/canoe.mjs` must expose the original gaps and jumps first.
-- [ ] **natural-stroke** — Edit `web/canoe.js` and `web/canoe-motion.js`.
+- [x] **natural-stroke** — Edit `web/canoe.js` and `web/canoe-motion.js`.
   Calculate rigid seats, torso, jacket, limbs and paddle in the hull frame.
   Use continuous catch, pull, exit and recovery with a short torso lean.
   Ease into paddling and raise both blades at the finish. Synchronize
   ripples and slosh to downward water crossings. Keep the remaining grip
   during the wave and ease the other back. `node tests/canoe.mjs` exits 0.
-- [ ] **playtest** — Add `scripts/check-canoe.mjs` with dry run and plain
+- [x] **playtest** — Add `scripts/check-canoe.mjs` with dry run and plain
   output, update `docs/smoke-tests.md`, the incident and this plan.
   `node scripts/check-canoe.mjs` and `pnpm test` must exit 0. Inspect
   push-off, both stroke halves, a turn, the wave and final photo at
@@ -73,3 +73,23 @@ opencode run -m opendesign/deepseek-v4.1-flash-eco 'Read prompts/canoe-motion-wo
 
 Baseline canoe, Star Lake and release fingerprint checks passed. The
 measured grip and wave failures are in the incident above.
+
+### Review
+
+- `node tests/canoe.mjs` first failed on Harry's wave, then on the original
+  0.921 m maximum grip error. With the new motion the largest error was
+  below 0.001 mm. Both sleeves follow the shaft except Harry's waving paw.
+- The first visual pass showed the low final pose behind the shore party.
+  A new assertion caught the downward blade angle. The raised tips now
+  finish at 0.787 m and 0.838 m. The camera and route remain unchanged.
+- `node scripts/check-canoe.mjs`, its dry run, `pnpm test` (60 scripts) and
+  `node scripts/prepare.mjs --vercel --dry-run` passed on an isolated export
+  of e69f1c0 plus this fix. Concurrent fishing changes and local assets were
+  excluded. The next change on main added only visibility planning docs.
+- Blood Browser failed the first WebGL draw. Chrome rendered nine controlled
+  frames at each of the three target sizes, including imported outfits at
+  390×844. The string lights and chairs still pass in front during the
+  existing route. See [smoke checks](../docs/smoke-tests.md) for reproduction.
+- The playback review exposed a shoe crossing the shaft on Harry's pull.
+  `checkFeet` failed on that pose. Tucking his feet inboard kept the nearest
+  sampled shoe vertex more than 26 mm from the shaft centre.

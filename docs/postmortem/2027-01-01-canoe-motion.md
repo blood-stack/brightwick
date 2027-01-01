@@ -18,7 +18,41 @@ The shared incident search for canoe paddle rotation and shaft grip is
 blocked by unrelated backup and terminal ledger errors. The local swim
 motion tests provide a working example of measuring joint attachment.
 
-## Status
+## Resolution
 
-Reproduced on the original scene. Add a regression measuring the actual
-hand centres, both blade trajectories and the wave before changing the pose.
+The regression failed first on the missing wave and then on grip separation.
+Each shoulder now constrains one point on the same rigid shaft. The hull
+carries the entire pose. Harry briefly releases his left paw to wave, then
+regrips. The other three contact points remain attached. Blade entries drive
+the rings and sound. Both paddles rise before the final photo.
+
+Run `node scripts/check-canoe.mjs` from a checkout with matching release
+inputs. In 2,001 samples at 10 ms intervals, grip error remained below
+0.001 mm. Peak tip movement fell to 0.02964 m per interval. The shaft
+centre cleared the rail by at least 0.037 m. All 18 entries had a matching
+slosh cue. Both final blade tips were above 0.78 m. The 60-script suite
+passed on the scoped build.
+
+## Playback check
+
+Blood Browser 0.1.14 exposed WebGL2 over CDP but returned WebGL 1285
+(out of memory) on the first 1280×720 draw on Low and High at 0 ms. No frame
+was accepted. The incident lookup for WebGL 1285 hit the same ledger errors.
+Chrome drew all 27 comparison frames on Low without a GL error. The first
+ending held the paddles too low behind the shore party. The new upward
+angle assertion failed before the lift and passed after it. Chrome repeated
+all 27 frames on High at 1280×720, 390×844 and 568×320. This checks the
+scene in browser viewports. Physical device performance remains unmeasured.
+
+## Shoe clearance
+
+The controlled playback revealed that the bench leg angle placed Harry's
+shoes across his lower grip. The first measurement reused a variable name in
+the probe. After removing the duplicate, the right shoe came within 0.72 mm
+of the shaft centre at 2,680 ms, inside its 15 mm radius. Check the dressed
+shoe vertices directly and tuck his feet down inside the canoe.
+
+The new shoe check failed before changing the leg angles. Turning the
+seated legs towards the centre and lowering the feet left at least 26.5 mm
+between the default shoe vertices and the shaft centre in 40 ms samples.
+The full grip and clearance checks then passed.

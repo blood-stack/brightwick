@@ -1,5 +1,5 @@
 import {frameActivity,modelAt} from './scene.js'
-import {sit} from './bench.js'
+import {stroke} from './canoe-motion.js'
 
 export const enabled=true
 export const duration=20000
@@ -64,18 +64,21 @@ export function heading(ms){
   return Math.atan2(Math.sin(raw),Math.cos(raw))*weight
 }
 
-// Village supplies cloned actor and instance buffers, as Star Lake keeps them.
-function stand(frame,id,x,z,yaw,lift=0){
-  const {instances,actors,scene}=frame
-  const {matrix}=modelAt(null,x,lift,z,1,yaw)
-  for(let j=0;j<6;j++)instances.set(matrix,scene[34]*16+id*96+j*16)
+// Keep the staged actor marker and its shadow together.
+function locate({instances,actors,scene},id,x,z,yaw){
   actors.set([x,z,yaw,0],4*id)
   const shadow=(scene[26]+id)*16
   instances[shadow+12]=x
   instances[shadow+14]=z
 }
 
-// Raise a paw or mitten around its shoulder in local space.
+function stand(frame,id,x,z,yaw){
+  locate(frame,id,x,z,yaw)
+  const {matrix}=modelAt(null,x,0,z,1,yaw)
+  for(let j=0;j<6;j++)frame.instances.set(matrix,(frame.scene[34]+id*6+j)*16)
+}
+
+// Raise a mitten around its shoulder in local space.
 function reach(frame,id,angle,arm=2){
   const m=frame.instances,k=frame.scene[34]*16+id*96+arm*16
   const c=Math.cos(angle),s=Math.sin(angle),height=[1,.94,.38,.38][id]
@@ -104,13 +107,6 @@ function cheer(frame,id,beat){
   }
 }
 
-// Local z along the shaft, rolled about the grip so the blade can dip.
-// The blade tip sits at local (0, 0, 0.9).
-function paddle(x,y,z,yaw,dip){
-  const c=Math.cos(yaw),s=Math.sin(yaw),d=Math.cos(dip),e=Math.sin(dip)
-  return new Float32Array([c,0,-s,0, e*s,d,e*c,0, d*s,-e,d*c,0, x,y,z,1])
-}
-
 const cache=new WeakMap()
 function mesh(ctx,kind){
   if(!cache.has(ctx.model))cache.set(ctx.model,{})
@@ -118,9 +114,6 @@ function mesh(ctx,kind){
 }
 
 const post=[-3,-1.56]
-// The plan starts both at -0.51; the seal's root sits lower, so it lifts less.
-const lift=[0,0,-.514,-.404]
-
 // The idle canoe floats at the post with both paddles resting in the hull.
 export function moor(frame,ctx){
   const parts=frame.parts??[]
@@ -154,7 +147,7 @@ export function open(ctx){
   const buttons=root.querySelector('.swim-end'),prompt=root.querySelector('.swim-cheer')
   const replay=root.querySelector('.swim-end [aria-keyshortcuts="R"]')
   let elapsed=0,finished=false,wavedAt=null,reaction=0
-  const hits=[],down=[false,false]
+  const hits=[],previous=[]
   let lastBow=null
   const canWave=()=>wavedAt===null&&elapsed>=3000&&elapsed<14000
   prompt.onclick=()=>{
@@ -173,37 +166,30 @@ export function open(ctx){
     const parts=frame.parts??[]
     frame.parts=parts
     const [cx,cz]=position(ms),yaw=heading(ms)
-    const dx=Math.sin(yaw),dz=Math.cos(yaw),px=Math.cos(yaw),pz=-Math.sin(yaw)
+    const dx=Math.sin(yaw),dz=Math.cos(yaw)
     const baseY=-.02+bob,bowx=cx+dx,bowz=cz+dz
-    parts.push({...modelAt(mesh(ctx,0),cx,baseY,cz,1,yaw,roll),kind:0})
+    const hull=modelAt(mesh(ctx,0),cx,baseY,cz,1,yaw,roll)
+    parts.push({...hull,kind:0})
     if(ms<2500){
       // A slack line runs from the bow to the post until Filippe unties it.
       const ux=post[0]-bowx,uz=post[1]-bowz
       parts.push({...modelAt(mesh(ctx,4),bowx,.12,bowz,Math.hypot(ux,uz)/.9,Math.atan2(-uz,ux)),kind:4})
     }
-    for(const [id,side,seat,arm] of [[2,-1,-.35,2],[3,1,.35,3]]){
-      const ax=cx+dx*seat,az=cz+dz*seat
-      stand(frame,id,ax,az,yaw)
-      sit(frame,id,ax,az,ms,reducedMotion,0)
-      const start=(frame.scene[34]+id*6)*16
-      for(let j=0;j<6;j++)frame.instances[start+j*16+13]+=lift[id]
-      parts.push({...modelAt(mesh(ctx,id),frame.instances[start+12],
-        frame.instances[start+13],frame.instances[start+14],1,frame.actors[id*4+2]),kind:id})
-      // Half a stroke apart, each paddle dips on its own side of the hull.
-      const cycle=(ms-2500)/1600+(side>0 ? .5 : 0)
-      const dip=ms<2500?-.35:.9*Math.tanh(6*Math.sin(tau*cycle))/Math.tanh(6)
-      const gx=cx+px*.36*side+dx*seat,gz=cz+pz*.36*side+dz*seat,gy=.42+bob
-      parts.push({mesh:mesh(ctx,1),matrix:paddle(gx,gy,gz,side*Math.PI/2,dip),kind:1})
-      reach(frame,id,1.1+.3*Math.sin(tau*cycle),arm)
-      const index=side>0?1:0,below=gy-.9*Math.sin(dip)<-.06
-      if(ms>=2500&&below&&!down[index]){
-        if(!finished)ctx.cue?.('slosh',.24,index?1.09:.94)
-        const now=ctx.now??performance.now()
-        splash(hits,{x:gx+.9*Math.cos(dip)*side,z:gz,at:now/1000,power:.5})
+    const now=ctx.now??performance.now(),time=now/1000
+    for(const id of [2,3]){
+      const {body,paddle,seat}=stroke(frame,hull.matrix,id,ms,id===3?reaction:0)
+      locate(frame,id,seat[0],seat[2],yaw)
+      parts.push({mesh:mesh(ctx,id),matrix:body,kind:id})
+      parts.push({mesh:mesh(ctx,1),matrix:paddle,kind:1})
+      const x=paddle[12]+.9*paddle[8],y=paddle[13]+.9*paddle[9],z=paddle[14]+.9*paddle[10]
+      const last=previous[id]
+      if(!reducedMotion && !finished && last && last.ms<ms && last.y>=-.06 && y<-.06){
+        const u=(last.y+.06)/(last.y-y)
+        ctx.cue?.('slosh',.24,id===3?1.09:.94)
+        splash(hits,{x:last.x+u*(x-last.x),z:last.z+u*(z-last.z),at:time,power:.5})
       }
-      down[index]=below
+      previous[id]={x,y,z,ms}
     }
-    if(reaction)reach(frame,2,2.1+.22*Math.sin(tau*t),3)
     stand(frame,0,-2,-.95,Math.PI+.25)
     stand(frame,1,-3.75,-.8,Math.PI-.25)
     if(ms<2500)reach(frame,0,1.0)
@@ -212,8 +198,7 @@ export function open(ctx){
       cheer(frame,0,beat)
       cheer(frame,1,beat)
     }
-    const now=ctx.now??performance.now(),time=now/1000
-    const moving=ms>=2500&&ms<17000
+    const moving=!reducedMotion&&ms>=2500&&ms<17000
     if(moving){
       if(lastBow===null)lastBow=now
       else if(now-lastBow>=800){
