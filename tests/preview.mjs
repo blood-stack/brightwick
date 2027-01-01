@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import {createHash} from 'node:crypto'
 import {spawnSync} from 'node:child_process'
 import {mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync} from 'node:fs'
 import {tmpdir} from 'node:os'
@@ -16,7 +17,10 @@ for(const tag of ['og:title','og:description','og:image','og:url','og:image:alt'
   assert.ok(page.includes('="'+tag+'" content="'),'missing '+tag)
 }
 assert.ok(page.includes('property="og:url" content="'+homepage+'"'))
-assert.ok(page.includes('property="og:image" content="'+homepage+'social-preview.png"'))
+const image=readFileSync('assets/social-preview.png')
+const cardURL=bytes=>homepage+'social-preview.png?v='+createHash('sha256').update(bytes).digest('hex').slice(0,12)
+for(const tag of ['property="og:image"','name="twitter:image"'])
+  assert.ok(page.includes(tag+' content="'+cardURL(image)+'"'),tag+' must change with the PNG')
 assert.match(page, /og:title.*Wisteria House/)
 assert.match(page, /og:image:alt.*Wisteria House/)
 const title=page.match(/<title>([^<]+)<\/title>/)[1]
@@ -24,7 +28,6 @@ assert.ok(page.includes('property="og:title" content="'+title+'"'))
 const alt=page.match(/property="og:image:alt" content="([^"]+)"/)[1]
 assert.ok(page.includes('name="twitter:image:alt" content="'+alt+'"'),'both cards describe the same screenshot')
 assert.equal(readFileSync('README.md','utf8').match(/What’s new in ([\d.]+)/)[1],title.split(' ')[1])
-const image=readFileSync('assets/social-preview.png')
 assert.ok(image.length<1_000_000)
 assert.deepEqual([image.readUInt32BE(16),image.readUInt32BE(20)],[1280,640])
 for(const [,p] of readFileSync('README.md','utf8').matchAll(/!\[[^\]]*\]\((assets\/[^)]+)\)/g))
@@ -33,10 +36,22 @@ for(const [,p] of readFileSync('README.md','utf8').matchAll(/!\[[^\]]*\]\((asset
 const root = mkdtempSync(join(tmpdir(), 'brightwick-'))
 const cwd = process.cwd()
 const moduleURL = pathToFileURL('scripts/prepare.mjs')
+const syncCard=(...args)=>spawnSync(process.execPath,[join(cwd,'scripts/social-preview.cjs'),'--sync',...args],{encoding:'utf8'})
 try {
   process.chdir(root)
   for (const dir of ['brightwicknative','brightwickcore','web','assets']) mkdirSync(dir)
   for (const path of ['workspace.blood','package.json','package.lock']) writeFileSync(path, '')
+  // Refresh the same filename with different bytes in an isolated checkout.
+  const changed=Buffer.concat([image,Buffer.from('new')])
+  writeFileSync('assets/social-preview.png',changed)
+  writeFileSync('web/index.html',page)
+  assert.equal(syncCard('--dry-run').status,0)
+  assert.equal(readFileSync('web/index.html','utf8'),page)
+  for(let run=0;run<2;run++){
+    const sync=syncCard()
+    assert.equal(sync.status,0,sync.stderr)
+    assert.equal(readFileSync('web/index.html','utf8'),page.replaceAll(cardURL(image),cardURL(changed)))
+  }
   writeFileSync('assets/social-preview.png',image)
   writeFileSync('brightwickcore/model.blood', 'one')
   writeFileSync('blood', `#!/bin/sh

@@ -327,7 +327,7 @@ The Vercel project `brightwick-hp` publishes `web/` from `blood-stack/brightwick
 
 Run `node scripts/prepare.mjs --vercel --dry-run` to verify the release locally and `node tests/preview.mjs` to check for stale releases. After deployment, run `node scripts/verify-live.mjs v4.0.0` for this release. The [release handoff](docs/handoffs/brightwick-2.0.md) covers the acceptance and recovery steps. It compares the bytes served at both public addresses with the tagged files.
 
-To refresh the public images, start the local game, then run `node scripts/social-preview.cjs http://127.0.0.1:3002/` with the printed port. It opens a clean Google Chrome profile, poses the family in the drawing room and captures `assets/drawing-room.jpg` for the guide and `assets/social-preview.png` for shared links. Check that all three fires remain legible at 400 px wide. The next build copies the card to the site. GitHub’s own social preview is a separate repository setting.
+To refresh the public images, start the local game, then run `node scripts/social-preview.cjs http://127.0.0.1:3002/` with the printed port. It opens a clean Google Chrome profile, poses the family in the drawing room and captures `assets/drawing-room.jpg` for the guide and `assets/social-preview.png` for shared links. Check that all three fires remain legible at 400 px wide. The generator adds a fingerprint of the PNG to both social image URLs in `web/index.html`. If the artwork already exists, run `node scripts/social-preview.cjs --sync` to update only those links. Add `--dry-run` to inspect the change first. The next build copies the card to the site. GitHub’s own social preview is a separate repository setting.
 
 ## Version history
 

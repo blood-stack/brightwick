@@ -57,3 +57,4 @@
 - Compare saved positions against Wasm on both sides of rotated furniture edges. The host’s live movement allowance can accept a point the single-precision simulation cannot resume.
 - Exercise both network roles on both sides of an interior door. A negative shadow offset can silently give one player a short pose packet.
 - For a repository card, confirm Settings is available in the selected Chrome tab. Verify the saved image against GitHub’s public image bytes before reporting it live.
+- Check social artwork in an already-open Blink preview after changing the PNG. A new tab and a CLI byte check can both pass while a tab still displays the old picture at the same URL.

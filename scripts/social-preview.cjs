@@ -1,9 +1,25 @@
 // Render a family portrait with the real drawing room, outfits and group-photo poses.
-const {chromium}=require('playwright-core')
+const {createHash}=require('node:crypto')
 const assert=require('node:assert/strict')
 const {readFileSync,writeFileSync}=require('node:fs')
-const url=new URL(process.argv[2])
-assert.ok(['127.0.0.1','localhost'].includes(url.hostname),'Use the local game URL')
+const plain=process.argv.includes('--plain') || process.env.CLI_PLAIN==='1'
+
+// A tab can reuse a decoded preview even after the server replaces the PNG.
+function syncCard(image,dryRun=false){
+  const version=createHash('sha256').update(image).digest('hex').slice(0,12)
+  const path='web/index.html'
+  const html=readFileSync(path,'utf8')
+  const address='https://bloodstack.dev/brightwick/social-preview.png?v='+version
+  let next=html
+  for(const tag of ['property="og:image"','name="twitter:image"']){
+    const field=new RegExp('(<meta '+tag+' content=")[^"]+(">)','g')
+    assert.equal(html.match(field)?.length,1,'Expected one '+tag+' in '+path)
+    next=next.replace(field,'$1'+address+'$2')
+  }
+  if(next!==html && !dryRun) writeFileSync(path,next)
+  const action=next===html?'Current':dryRun?'Would update':'Updated'
+  console.log((plain?'':'🔗 ')+action+' preview links',address)
+}
 
 async function portrait(){
   const {owner}=await import('./runtime.js')
@@ -39,7 +55,7 @@ async function portrait(){
   if(gl.getError())throw Error('WebGL error while rendering the drawing room')
 }
 
-async function capture(browser){
+async function capture(browser,url){
   const page=await browser.newPage({viewport:{width:1280,height:640}})
   const errors=[]
   page.on('pageerror',e=>errors.push(e.message))
@@ -66,11 +82,17 @@ async function capture(browser){
   assert.ok(image.length<1_000_000 && image.readUInt32BE(16)===1280 && image.readUInt32BE(20)===640)
   for(const [name,bytes] of [['drawing-room.jpg',room],['social-preview.png',image]]){
     writeFileSync('assets/'+name,bytes)
-    console.log('📷',name,bytes.length)
+    console.log((plain?'':'📷 ')+name,bytes.length)
   }
+  syncCard(image)
 }
 
 ;(async()=>{
+  if(process.argv[2]==='--sync')
+    return syncCard(readFileSync('assets/social-preview.png'),process.argv.includes('--dry-run'))
+  const url=new URL(process.argv[2])
+  assert.ok(['127.0.0.1','localhost'].includes(url.hostname),'Use the local game URL')
+  const {chromium}=require('playwright-core')
   const browser=await chromium.launch({channel:'chrome',ignoreDefaultArgs:['--disable-gpu'],args:['--enable-gpu','--use-angle=gl']})
-  try {await capture(browser)} finally {await browser.close()}
+  try {await capture(browser,url)} finally {await browser.close()}
 })().catch(error=>{console.error(error);process.exitCode=1})

@@ -4,6 +4,7 @@ Build the module, open the preview in Chrome and check the game before collectin
 
 | Action | Expected |
 |---|---|
+| Keep a [Blink](https://bloodstack.dev/blink/) Slack preview of the game open across an artwork change. Press **Preview** again with the same game URL. | The card shows the new picture without clearing browser data. The Image URL ends in `?v=` followed by the first 12 hex characters of the new PNG’s SHA-256. |
 | Open the game, check What’s new and follow the newest tip. Compare the guide image and the 400 px link preview. | The first entry and browser title agree. The family, fireplace and two dark O centres are visible in both images. The preview adds the Brightwick sign and release number. |
 | Press **T** and visit the house rooms, greenhouse and Snowdrop Tailors. | Snowy windows follow the curved walls. The hall door, bedroom moon, landing stairs, mirrors and Big Dipper remain clear. |
 | Water the six greenhouse pots, pitch a tent, sit at Star Lake and unlock the mine lift lamps. Repeat with openvfx.bin blocked. | The copper spout pours onto the soil in front of cedar benches. Check the terracotta rims, camp lights and lit brass lanterns. At the lake, eight tiny red, green, blue and gold LEDs alternate on a thin cable. At night, check the canoe return for glare. Photos and reduced motion keep the lights steady. Four wooden Adirondack chairs with slatted backs and wide arms stay in both modes. All four characters can sit for a photo. |
