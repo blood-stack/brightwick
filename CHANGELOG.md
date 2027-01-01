@@ -2,6 +2,12 @@
 
 [Play Brightwick](https://bloodstack.dev/brightwick/) · [Tour Wisteria House](README.md#wisteria-house)
 
+## v3.9.0
+
+- **Village music.** Tap or press a key to hear 18 room themes and a dance tune. Adjust Music and Effects separately in Settings.
+- **Footsteps.** Hear snow crunch underfoot, then sand and wood as you cross the beach onto the pier.
+- **Family bath.** Filippe has a rounder crown and looks up as Helen dries him.
+
 ## v3.8.0
 
 - **Canoe on Star Lake.** A red canoe lies tethered at the post west of the pier. Choose Paddle the canoe: Harry Pawter and Filippe zip into orange and yellow life jackets and paddle a loop past the string lights. Press F to wave hello and Harry waves back. Another player can join the paddle.

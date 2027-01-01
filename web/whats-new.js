@@ -1,5 +1,6 @@
 // Newest first. Keep one playable suggestion per changelog entry.
 export const releases=[
+  ['3.9.0','Music and footsteps','Walk through the snow, then head south from town to the beach. Listen for sand giving way to wood on the pier. Adjust Music and Effects in Settings.'],
   ['3.8.0','Canoe on Star Lake','Walk to the post west of the Star Lake pier and choose Paddle the canoe. Harry and Filippe put on life jackets and paddle a loop past the string lights. Press F to wave hello.'],
   ['3.7.0','Beach and bath','Walk south from town to the beach. Pick up shells and fish from the pier. Through the bedroom’s east door, the family bath has a 22-second scene to share.'],
   ['3.6.0','Family wardrobe','Visit Snowdrop Tailors south of the square. Press 2 for Kevin’s OVO Canada hoodie or try all six looks for each walker. Drag the mirror to turn, then choose Wear.'],
