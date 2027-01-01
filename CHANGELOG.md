@@ -2,6 +2,10 @@
 
 [Play Brightwick](https://bloodstack.dev/brightwick/) · [Tour Wisteria House](README.md#wisteria-house)
 
+## v3.16.0
+
+- This release carries forward the snow footsteps and Star Lake seating fixes from 3.15.1. Gameplay and saves are unchanged.
+
 ## v3.15.1
 
 - Hear the neighbourhood’s five snow crunches wherever you walk, including indoors and on the pier.

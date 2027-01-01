@@ -1,5 +1,6 @@
 // Newest first. Keep one playable suggestion per changelog entry.
 export const releases=[
+  ['3.16.0','A walk to Star Lake','Follow the crunch of snow to the chairs under the Christmas lights. Choose Sit together, then press V for a family photo.'],
   ['3.15.1','Snowy footsteps','Listen for the neighbourhood snow crunch everywhere you walk. At Star Lake, choose Sit together to see everyone seated on top of the wooden slats.'],
   ['3.15.0','Christmas lights at Star Lake','Choose Paddle the canoe west of the pier. Listen for the water dripping from each blade, then settle into the Adirondack chairs under the blinking lights.'],
   ['3.14.0','Sleep or supper?','Pitch a tent before gathering wood. Open Menu → Journal to see when you can sleep and what supper needs next. Back home, look for falling petals above the gate.'],
