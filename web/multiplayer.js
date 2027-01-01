@@ -1,6 +1,7 @@
 import {actionOwned,adventures} from './adventure-network.js'
 
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b)
+const noShadow=new Float32Array(16)
 
 function blendPose(a,b,t){
   const out=a.map((v,i)=>v+(b[i]-v)*t)
@@ -164,20 +165,21 @@ export async function connect(){
       const {instances,actors,scene,room}=frame
       const joints=id=>scene[34]*16+id*96
       const shadow=id=>(scene[26]+scene[27]-scene[23]-4+id)*16
+      const hasShadow=room>=10||[0,4,6,7,8,9].includes(room)
       const other=1-actor
       pose=[...actors.subarray(actor*4,actor*4+4),...instances.subarray(joints(actor),joints(actor)+96),
-        ...instances.subarray(shadow(actor),shadow(actor)+16)]
+        ...(hasShadow?instances.subarray(shadow(actor),shadow(actor)+16):noShadow)]
       if(!peer.place) return
       if(peer.place.room!==room || (room===9 && peer.place.variant!==frame.variant) || !peer.pose){
         instances.fill(0,joints(other),joints(other)+96)
-        if(room>=10||[0,4,6,7,8,9].includes(room)) instances.fill(0,shadow(other),shadow(other)+16)
+        if(hasShadow) instances.fill(0,shadow(other),shadow(other)+16)
         actors[other*4]=10000
         return
       }
       const remote=displayed(performance.now())
       actors.set(remote.slice(0,4),other*4)
       instances.set(remote.slice(4,100),joints(other))
-      if(room>=10||[0,4,6,7,8,9].includes(room)) instances.set(remote.slice(100),shadow(other))
+      if(hasShadow) instances.set(remote.slice(100),shadow(other))
       frame.peer=other
     }
   })

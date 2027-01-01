@@ -10,7 +10,7 @@ fn estate_clear(room: i32,p: math.Vec2) -> bool {
     if (x/4.6)*(x/4.6)+(z/3.6)*(z/3.6) > 1.0 { return false }
     if room == 7 { return bedroom_clear(p,0) }
     if room == 10 { return p.distance_sq(math.Vec2.new(0.0,-0.85)) >= 4.41 }
-    if room == 11 { return (x >= 2.25 || z >= -1.15) && p.distance_sq(math.Vec2.new(0.0,0.15)) >= 0.81 }
+    if room == 11 { return parlour_clear(p) }
     (x >= 2.55 || z >= -2.0) && (x >= 1.55 || (z+1.1).abs() >= 0.8)
 }
 
@@ -56,6 +56,9 @@ priv fn round_salon(mut m: Mesh,room: i32,paint: u32) {
     for i in 0..24 {
         if (side > 0.0 && (i == 4 || i == 5)) || (side < 0.0 && (i == 18 || i == 19)) { continue }
         if room == 7 && (i == 4 || i == 5 || (i >= 10 && i <= 13)) { continue }
+        // Replace exactly four rear chords with a flat bay. The adjacent
+        // chords end at (+/-2.50,-3.54). Leave the portal and dado alone.
+        if room == 11 && i >= 10 && i <= 13 { continue }
         let a = (i.to_f32()+0.5)*0.2617994
         let (s,c) = std.f32.sin_cos(a)
         let x = 4.98*s
@@ -63,6 +66,10 @@ priv fn round_salon(mut m: Mesh,room: i32,paint: u32) {
         let h: f32 = if c < -0.35 { 3.07 } else if c < 0.0 { 1.18 } else { 0.45 }
         let w = 0.26*std.f32.sqrt(25.0*c*c+16.5*s*s)+0.037
         let yaw = std.f32.atan2(4.04*s,4.98*c)
+        if room == 11 && i >= 7 && i <= 16 {
+            parlour_window(mut m,x,z,yaw+3.141593,w)
+            continue
+        }
         part(mut m,0,x,h*0.5,z,w,h,0.16,0.0,yaw,0.0,paint,0)
         for y in [0.12f32,h] {
             part(mut m,0,x,y,z,w+0.023,0.12,0.23,0.0,yaw,0.0,if y == h { BATH_STONE } else { TIMBER },17)
@@ -77,6 +84,10 @@ priv fn round_salon(mut m: Mesh,room: i32,paint: u32) {
         for s in [-1.0f32,1.0] { board(mut m,s*2.32,1.52,-3.69,0.66,3.04,0.52,paint) }
     }
     side_portal(mut m,side,1.0)
+    if room == 11 {
+        visibility_cut(mut m)
+        parlour_hearth(mut m)
+    }
 }
 
 priv fn tea_room(mut m: Mesh) {
@@ -116,25 +127,15 @@ priv fn tea_room(mut m: Mesh) {
 }
 
 priv fn rose_parlour(mut m: Mesh) {
-    board(mut m,0.0,0.27,-2.2,3.62,0.46,1.31,TIMBER)
-    for i in 0..3 {
-        let x = (i.to_f32()-1.0)*1.09
-        part(mut m,1,x,0.64,-2.12,1.47,0.57,1.56,0.0,0.0,0.0,0xe98e96,0)
-        part(mut m,1,x,1.11,-2.71,1.52,1.46,0.61,-0.13,0.0,0.0,0xba596f,0)
-    }
-    for s in [-1.0f32,1.0] {
-        part(mut m,1,s*1.71,0.91,-2.17,0.53,0.85,1.61,0.0,0.0,0.0,0xad4f6a,0)
-    }
-    part(mut m,0,-1.08,1.16,-2.21,0.64,0.64,0.31,-0.25,0.0,-0.35,0xffcb6f,0)
-    // Filippe's cushion has two padded ivory flippers on the face.
-    part(mut m,5,1.075,1.225,-2.195,1.0,0.79,0.50,-0.28,0.0,0.0,0x316e7e,0)
-    for side in [-1.0f32,1.0] {
-        part(mut m,5,1.075+side*0.118,1.275,-1.995,0.198,0.407,0.142,-0.28,0.0,-side*0.54,0xfff1d4,0)
-    }
+    parlour_table(mut m)
     visibility_cut(mut m)
-    part(mut m,4,0.0,0.32,0.15,0.62,0.64,0.62,0.0,0.0,0.0,0x734935,17)
-    part(mut m,2,0.0,0.68,0.15,1.23,0.11,1.23,0.0,0.0,0.0,BATH_STONE,0)
-    for i in 0..2 { library_cocoa(mut m,(i.to_f32()-0.5)*0.58,0.743,0.15,1.0,SAGE) }
+    parlour_chair(mut m)
+    visibility_cut(mut m)
+    parlour_sofa(mut m)
+    visibility_cut(mut m)
+    parlour_tree(mut m)
+    visibility_cut(mut m)
+    parlour_books(mut m)
 }
 
 priv fn reading_desk(mut m: Mesh) {
@@ -248,14 +249,18 @@ pub fn estate_room(mut m: Mesh,room: i32) {
     if room == 12 || room == 14 {
         star_floor(mut m,room == 14)
     } else {
-        round_salon(mut m,room,if room == 10 { 0xb15a51 } else if room == 11 { 0xe6ae98 } else { 0x49676c })
+        round_salon(mut m,room,if room == 10 { 0xb15a51 } else if room == 11 { 0xb7794c } else { 0x49676c })
     }
     end_object(mut m)
-    part(mut m,2,0.0,0.013,0.0,5.87,0.009,4.34,0.0,0.0,0.0,BRASS,0)
-    part(mut m,2,0.0,0.021,0.0,5.57,0.006,4.05,0.0,0.0,0.0,if room == 14 { 0x34345e } else if room == 11 { 0x7d435d } else { SAGE },0)
-    for i in 0..12 {
-        let a = i.to_f32()*0.523599
-        part(mut m,9,2.53*std.f32.sin(a),0.027,1.83*std.f32.cos(a),0.17,0.005,0.17,0.0,a+0.7854,0.0,BUTTER,0)
+    if room == 11 {
+        parlour_rug(mut m)
+    } else {
+        part(mut m,2,0.0,0.013,0.0,5.87,0.009,4.34,0.0,0.0,0.0,BRASS,0)
+        part(mut m,2,0.0,0.021,0.0,5.57,0.006,4.05,0.0,0.0,0.0,if room == 14 { 0x34345e } else { SAGE },0)
+        for i in 0..12 {
+            let a = i.to_f32()*0.523599
+            part(mut m,9,2.53*std.f32.sin(a),0.027,1.83*std.f32.cos(a),0.17,0.005,0.17,0.0,a+0.7854,0.0,BUTTER,0)
+        }
     }
     visibility_cut(mut m)
     if room == 10 { tea_room(mut m) }

@@ -349,8 +349,11 @@ function loop(now) {
     if(world.room && !outsideCamera) { outsideCamera=camera; camera=cameraZoom() }
     if(!world.room && outsideCamera) { camera=outsideCamera; outsideCamera=undefined }
     input[4]=view.width/view.height
-    input[10]=view.fit
-    const zoom=Math.max(.28,camera.frame(ms,reducedMotion.matches)/view.zoom)
+    // Keep the full drawing room in the walking overview. The default 120%
+    // crop starts tracking the visitor at the door and cuts off the sofa.
+    input[10]=world.room===11 && view.autoWidth ? input[4] : view.fit
+    const zoomScale=world.room===11 && view.zoom===1.2 ? 1 : view.zoom
+    const zoom=Math.max(.28,camera.frame(ms,reducedMotion.matches)/zoomScale)
     input[5]=touch.matches && world.room===4 ? Math.max(.42,zoom*(width < height ? .68 : .74)) : zoom
     input[8]=Number(world.room===4 && touch.matches && width > height)
     world.layout(input,touch.matches)

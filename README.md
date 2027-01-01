@@ -107,7 +107,9 @@ From the plaza, follow the pale gravel north. Pass between the open iron gates a
 | Entrance hall | Round dining room | Backyard through the glass door or stairs up to the landing | Round drawing room |
 | Upper landing | Round reading room | Stairs up to the observatory | Round family bedroom |
 
-Take any family member up to the telescope. For a story, stand by the open book in the reading room or on the star rug downstairs and choose **Read together**. Closing the scene puts you back where you stood.
+Turn right from the entrance hall and choose **Drawing room**. Walk across the blue star rug to see three fires spell OVO under a tiny carved owl. Look for the two mugs by the lamp and the open book beside the tree. The door on the left takes you back to the hall. If new furniture covers your old save spot, you’ll start on the drawing-room mat.
+
+Take any family member up to the telescope. For a story, stand by the open book in the reading room or on the entrance hall rug and choose **Read together**. Closing the scene puts you back where you stood.
 
 For Snowdrop Tailors, follow the path east past the pond and go through the gate into town. The shop faces the square. Three fenced plots wait for future shops.
 

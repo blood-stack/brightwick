@@ -34,6 +34,30 @@ export function estatePlot(x,z){
   return estateObstacle(x,z,.46) || (Math.abs(x)<1.5&&z>=-7&&z<=-4) ||
     (Math.abs(x+13.7)<1.5&&z>=9&&z<=11)
 }
+// Match parlour_clear's f32 intermediates on furniture edges. Only live
+// updates get the host's millimetre allowance. Saves must actually resume.
+function drawingSpace(x,z,allowance=.001){
+  const f=Math.fround
+  const offset=(value,origin)=>f(value-f(origin))
+  const scale=(factor,value)=>f(f(factor)*value)
+  const square=a=>f(a*a)
+  const outside=(u,v,w,d,r=.35)=>{
+    const dx=Math.max(0,offset(Math.abs(u),w)), dz=Math.max(0,offset(Math.abs(v),d))
+    return f(square(dx)+square(dz))>=square(f(r-allowance))
+  }
+  x=f(x)
+  z=f(z)
+  const u=offset(x,-3.43), v=offset(z,-1.12)
+  const dx=offset(x,3.55), dz=offset(z,.55)
+  const along=f(scale(.28,dx)+scale(.96,dz)), across=f(scale(.28,dz)-scale(.96,dx))
+  return outside(x,offset(z,-3.18),2.51,.42) &&
+    outside(f(scale(.6,u)-scale(.8,v)),f(scale(.8,u)+scale(.6,v)),.77,.72) &&
+    outside(offset(x,-2.6),offset(z,-2.27),0,0,.83) &&
+    outside(offset(x,2.88),offset(z,-2.13),0,0,.71) &&
+    outside(offset(x,2.2),offset(z,-2.11),.34,.25) &&
+    outside(along,offset(across,.04),.86,.82) &&
+    outside(offset(Math.abs(along),1.22),offset(across,.23),.45,.88)
+}
 export function estateSpace(room,x,z){
   const a=Math.abs(x), b=Math.abs(z)
   if(room===0){
@@ -53,7 +77,7 @@ export function estateSpace(room,x,z){
     if((x/4.6)**2+(z/3.6)**2>1.0001)return false
     if(room===7)return !(a<2.7999 && z<.3199) && (a>=3.7599 || Math.abs(z+1.77)>=1.2599)
     if(room===10)return x*x+(z+.85)**2>=4.4099
-    if(room===11)return !(a<2.25 && z< -1.1501) && x*x+(z-.15)**2>=.8099
+    if(room===11)return drawingSpace(x,z)
     return !(a<2.5499 && z< -2) && !(a<1.5499 && Math.abs(z+1.1)<.7999)
   }
   return true
@@ -63,6 +87,11 @@ export function estateSpace(room,x,z){
 export function migratePlace(p){
   if(!p || ![p.x,p.z,p.yaw].every(Number.isFinite))return p
   const {room,x,z}=p
+  // Only migrate valid former floor.
+  if(room===11 && (p.variant??0)===0 && Math.abs(p.yaw)<=Math.PI+.0001 &&
+    (x/4.6)**2+(z/3.6)**2<=1.0001 && !(Math.abs(x)<2.25 && z< -1.1501) &&
+    x*x+(z-.15)**2>=.8099 && !drawingSpace(x,z,0))
+    return {...p,x:-3,z:1,yaw:Math.PI/2}
   const lane=x>=1.669 && x<=4.331 && z>17.731 && z<=26
   const court=x>=1.669 && x<=9.731 && z>=19.269 && z<=28.231
   if(room===0 && (lane||court))return {...p,x:0,z:-4,yaw:0}

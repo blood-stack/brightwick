@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
 import {connect} from '../web/multiplayer.js'
+import {owner} from '../web/runtime.js'
 
 let now=0,sync,peer
 globalThis.location={pathname:'/kevin'}
@@ -52,4 +54,26 @@ for(let j=4;j<100;j+=16) peer.pose[j]=peer.pose[j+10]=-1
 await sync()
 draw(549)
 assert.ok(Math.abs(frame.instances[162]+1)<.001,'a half turn should preserve body width')
+
+// The hall has no walker shadow slots. Both clients still send a full pose.
+const game=await owner(readFileSync(new URL('../web/brightwick.wasm',import.meta.url)))
+let sent
+globalThis.fetch=async(_,request)=>{
+  sent=JSON.parse(request.body)
+  return {ok:true,json:()=>({save:{},peer})}
+}
+for(const [id,name] of ['kevin','helen'].entries()){
+  location.pathname='/'+name
+  const visitor=await connect()
+  game.select(id)
+  visitor.start({},()=>game.position(),()=>false,()=>{})
+  await new Promise(resolve=>setImmediate(resolve))
+  for(const room of [2,11,2]){
+    game.arrange(room,[])
+    visitor.draw(game.frame([0,0,0,0,1.6,1.27,1],1,1))
+    await sync()
+    assert.equal(sent.pose.length,116,name+' in room '+room)
+    assert.equal(sent.pose[115],room===11?1:0)
+  }
+}
 console.log('Remote motion, U-turn, stop, teleport and room transition passed')

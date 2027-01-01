@@ -397,7 +397,7 @@ test('estate positions survive a host restart and reject nonexistent rooms and b
     assert.deepEqual((await h.send({})).peer.place,place)
     await k.send({place:{...place,variant:3}},400)
   }
-  for(const [room,x,z] of [[18,0,0],[15,10.1,0],[16,0,-10.1],[17,0,3.7],[10,0,-1],[11,0,-2],[13,0,-1],[14,0,-1],[0,7,-8],[0,6,22],[0,12,25]]){
+  for(const [room,x,z] of [[18,0,0],[15,10.1,0],[16,0,-10.1],[17,0,3.7],[10,0,-1],[11,0,-2.8],[13,0,-1],[14,0,-1],[0,7,-8],[0,6,22],[0,12,25]]){
     await k.send({place:{room,x,z,yaw:0}},400)
   }
   await h.send({place:{room:15,x:0,z:8,yaw:0}})
@@ -412,4 +412,29 @@ test('estate positions survive a host restart and reject nonexistent rooms and b
   await restart()
   assert.equal((await login('kevin')).first.home.z,-4)
   assert.equal((await login('helen')).first.place.x,-3)
+})
+
+test('drawing room only moves displaced saved walkers when the host loads its file',async t=>{
+  const {k,h,login,restart,file}=await village(t)
+  for(const z of [.15,-2]){
+    const place={room:11,x:0,z,yaw:0}
+    assert.deepEqual((await k.send({place})).place,place)
+    assert.deepEqual((await h.send({})).peer.place,place)
+  }
+  const chair={room:11,x:-3.43,z:-1.12,yaw:0}
+  const sofa={room:11,x:3.55,z:.55,yaw:0}
+  const open={room:11,x:-2,z:1,yaw:.25}
+  for(const place of [chair,sofa])await k.send({place},400)
+  const raw=JSON.parse(readFileSync(file))
+  raw.save.layout=5
+  raw.places=[chair,open]
+  raw.homes=[sofa,open]
+  writeFileSync(file,JSON.stringify(raw))
+  await restart()
+  const visitor=await login('kevin')
+  const mat={room:11,x:-3,z:1,yaw:Math.PI/2}
+  assert.deepEqual(visitor.first.place,mat)
+  assert.deepEqual(visitor.first.home,mat)
+  assert.deepEqual(visitor.first.peer.place,open)
+  await visitor.send({place:chair},400)
 })

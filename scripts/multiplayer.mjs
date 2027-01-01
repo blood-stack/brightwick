@@ -12,7 +12,7 @@ import {migratePlace} from '../web/estate.js'
 import {migrateLayout,progress} from '../web/village-state.js'
 
 const roles=['/kevin','/helen']
-const types={mp3:'audio/mpeg',wav:'audio/wav',bin:'application/octet-stream',txt:'text/plain',html:'text/html',js:'text/javascript',css:'text/css',svg:'image/svg+xml',jpg:'image/jpeg',png:'image/png',wasm:'application/wasm'}
+const types={mp3:'audio/mpeg',wav:'audio/wav',bin:'application/octet-stream',txt:'text/plain',html:'text/html',js:'text/javascript',css:'text/css',svg:'image/svg+xml',jpg:'image/jpeg',webp:'image/webp',png:'image/png',wasm:'application/wasm'}
 function restore(raw,modules){
   const data=progress({getItem:()=>JSON.stringify(raw)},modules)
   if(data.newer()) throw Error('Unsupported village format')
@@ -35,8 +35,12 @@ export function host(dir,code,{features,daytime=village.daytime,now=Date.now}={}
   }
   const file=dir+'/village.json'
   let state=existsSync(file)?JSON.parse(readFileSync(file,'utf8')):{save:restore(null,modules),places:[null,null]}
-  if((state.save?.layout??1)<5){
-    for(const key of ['places','homes'])if(Array.isArray(state[key]))state[key]=state[key].map(migratePlace)
+  // Only records read from disk are eligible. Network updates below must pass
+  // validPlace directly, including requests from clients with the old room.
+  const oldLayout=(state.save?.layout??1)<5
+  for(const key of ['places','homes'])if(Array.isArray(state[key]))
+    state[key]=state[key].map(p=>(oldLayout || p?.room===11) ? migratePlace(p) : p)
+  if(oldLayout){
     // Keep extension data indexed by the migrated cells on the first write.
     migrateLayout(state.save,modules)
   }
@@ -145,6 +149,8 @@ export function host(dir,code,{features,daytime=village.daytime,now=Date.now}={}
           before.fish+=extra
           after.fish=Math.min(Number.MAX_SAFE_INTEGER,after.fish+extra)
         }
+        // Both players may claim the same furnished-house stars on first load.
+        if(key==='achievements' && same(next.save[key],after)) continue
         if(!same(next.save[key],before)) return send(409)
         next.save[key]=after
       }

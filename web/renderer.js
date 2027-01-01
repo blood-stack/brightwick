@@ -244,6 +244,14 @@ void main() {
     return;
   }
   if(tile==6) {
+    if(room==11 && world.z< -3.04 && abs(world.x)<1.8 && world.y>.4 && world.y<1.32) {
+      // Fine striations follow the mesh. Its unlit gaps are actual holes.
+      vec2 p=world.xy*vec2(94.,13.);
+      p.x+=4.*noiseAt(p*vec2(.088,.3));
+      float wisp=noiseAt(p);
+      color=vec4(shade*vec3(1.26,.7+.67*wisp,.38+.8*wisp)+vec3(.17,.034,0.),1.);
+      return;
+    }
     color = vec4(mix(shade*(1.08+daylight.y*.25) + vec3(.14,.065,.025)+vec3(.17,.13,.055)*daylight.y,haze,mist),1.);
     return;
   }
@@ -328,6 +336,38 @@ void main() {
   } else if(room==5 || room==9) {
     float glow=1./(1.+.28*dot(world.xz,world.xz));
     rgb*=mix(vec3(1.09,1.,.94),vec3(.95,.81,.83),daylight.y)+glow*vec3(.25,.16,.08);
+  } else if(room==11) {
+    rgb*=mix(vec3(1.03,1.04,1.04),vec3(.92,.94,1.035),daylight.y);
+    // The firebox backing is opaque, including during a rear orbit.
+    if(world.z> -3.445) {
+      // The three beds are 1.15 m apart. Keep the recess dark and let the
+      // nearest bed tint the stone lip and the oak in front of it.
+      vec3 q=world-vec3(0.,.56,-3.12);
+      q.x=abs(q.x);
+      q.x=min(q.x,abs(q.x-1.15));
+      float glow=1./(1.+dot(q*q,vec3(7.,2.6,2.2)));
+      float lamp=pool((world.xz-vec2(-2.6,-2.42))*1.36);
+      rgb+=(.14+albedo)*vec3(1.,.49,.105)*(glow*glow*.77+lamp*.32);
+      if(world.z< -2.74 && abs(world.x)<2.51 && world.y>.2) {
+        // Grazing light along the lintel, the edge of the stone, and the logs.
+        float lip=min(abs(world.y-1.334),abs(world.y-.255));
+        rgb+=vec3(.72,.29,.028)*pool(vec2(3.*q.x,lip*19.));
+        if(world.z< -3.41 && world.y<1.334)
+          rgb+=vec3(.25,.06,.003)*pool(vec2(2.45*q.x,3.3*q.y));
+      }
+      if(world.y<.04) {
+        // Short falloff under the two seats. Use the same local axes as collision.
+        vec2 d=world.xz-vec2(3.55,.55);
+        vec2 sofa=mat2(.28,-.96,.96,.28)*d;
+        sofa.y-=.136*sofa.x*sofa.x;
+        float edge=length(max(abs(sofa)-vec2(1.35,.46),0.));
+        vec2 chair=mat2(.6,.8,-.8,.6)*(world.xz-vec2(-3.43,-1.12));
+        edge=min(edge,length(max(abs(chair)-vec2(.44,.37),0.)));
+        rgb*=.48+.52*smoothstep(.1,.58,edge);
+        if(tile==0 && world.y>.015) rgb*=relief(4.,world.xz*2.,.21);
+        rgb+=vec3(.51,.263,.053)*pool(q.xz*vec2(3.7,1.3));
+      }
+    }
   } else if(room==1 || room==2 || room==3 || room==7 || room>=10) {
     rgb*=mix(vec3(1.),vec3(1.025,.948,.902),daylight.y);
     vec2 fromLamp = world.xz-vec2(-3.,-3.1);

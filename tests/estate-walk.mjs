@@ -2,9 +2,53 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {owner} from '../web/runtime.js'
 import {route} from '../web/adventures.js'
+import {progress} from '../web/village-state.js'
+import {estateSpace,migratePlace} from '../web/estate.js'
 import {validPlace} from '../scripts/adventure-host.mjs'
 
 const bytes=readFileSync(new URL('../web/brightwick.wasm',import.meta.url))
+const drawing=(x,z)=>({room:11,x,z,yaw:0})
+const displaced=[drawing(-3.43,-1.12),drawing(-2.6,-2.27),drawing(3.55,.55),
+  drawing(2.88,-2.13),drawing(2.32,-2.11),drawing(2.38,-.65)]
+const mat={...drawing(-3,1),yaw:Math.PI/2}
+function restored(layout,place){
+  let saved=JSON.stringify({version:1,layout,actor:3,place,bag:{meal:4}})
+  const storage={getItem:()=>saved,setItem:(_,value)=>{saved=value}}
+  const data=progress(storage,{})
+  assert.equal(data.actor,3)
+  assert.equal(data.bag.meal,4)
+  assert.ok(data.save())
+  return progress(storage,{}).place
+}
+for(const place of displaced){
+  assert.equal(validPlace(place),false,'never migrate a network position')
+  assert.deepEqual(migratePlace(place),mat)
+  for(const layout of [4,5])assert.deepEqual(restored(layout,place),mat)
+}
+for(const p of [drawing(-2.38,-.65),drawing(0,.15),drawing(-4.3,1),drawing(0,-2.3)]){
+  assert.equal(migratePlace(p),p)
+  assert.deepEqual(restored(5,p),p)
+}
+for(const p of [drawing(0,-3.1),drawing(4,3),{...displaced[0],yaw:4},{...displaced[0],variant:2}]){
+  assert.equal(migratePlace(p),p,'never rescue an invalid legacy position')
+  assert.equal(restored(5,p),null)
+}
+assert.ok(estateSpace(11,0,-2.4105),'float allowance at the hearth')
+assert.ok(!estateSpace(11,0,-2.412))
+// The host's 1 mm allowance must not strand a formerly valid local save.
+const tolerance=drawing(2.88,-1.4205)
+assert.ok(validPlace(tolerance))
+assert.deepEqual(restored(5,tolerance),mat)
+// Old saves can land exactly on a new edge. Keep every position Wasm can resume.
+const edges=await owner(bytes)
+edges.arrange(2,[])
+edges.arrange(11,[])
+for(const p of [drawing(-4.47,-.5),drawing(-4.23,-.32),drawing(2.32,-1.51),
+  drawing(2.32,-1.509999),drawing(2.37,-1.21),drawing(3.59,-2.13)]){
+  const expected=edges.resume(p)?p:mat
+  assert.deepEqual(restored(5,p),expected)
+  assert.ok(edges.resume(migratePlace(p)))
+}
 for(let id=0;id<4;id++){
   const game=await owner(bytes)
   game.select(id)
@@ -33,7 +77,18 @@ for(let id=0;id<4;id++){
   enter(2)
   for(const [s,r] of [[-1,10],[1,11]]){
     walk(4.4*s,2.8);gate(r)
+    if(r===11){
+      assert.ok(Math.abs(game.position().x+3)<.001 && game.position().z===1)
+      for(const p of [...displaced,tolerance,drawing(0,-3.1),drawing(4,3)])assert.equal(game.resume(p),false)
+      assert.ok(game.resume(mat))
+      walk(0,.15);walk(0,-2.26);walk(1.55,.15);walk(-1.55,.15);walk(-3,1)
+      const f=game.frame([0,0,0,0,390/844,1.27,0],0,1)
+      assert.equal(f.objects[1],f.scene[1])
+      assert.ok(!f.objects[2] && f.visibilityEnds.length>=9)
+      assert.ok(f.vertices.length/36<=250000 && f.indices.length<=600000)
+    }
     walk(-4.3*s,1);gate(2)
+    if(r===11)assert.ok(Math.abs(game.position().x-3)<.001 && Math.abs(game.position().z-2.8)<.001)
   }
   walk(0,2.8);walk(0,-2.8);walk(.85,-3);gate(12)
   for(const [s,r] of [[-1,13],[1,7]]){

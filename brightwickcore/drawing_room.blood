@@ -1,0 +1,243 @@
+namespace brightwickcore
+
+// Room 11. Body clearance in metres, mirrored by drawingSpace in web/estate.js.
+// The chair faces (0.8,0.6). Two short end boxes follow the sofa's bowed arms.
+priv fn parlour_clear(p: math.Vec2) -> bool {
+    let u = p.x+3.43
+    let v = p.y+1.12
+    let chair = math.Vec2.new(0.6*u-0.8*v,0.8*u+0.6*v)
+    let dx = p.x-3.55
+    let dz = p.y-0.55
+    let sofa = math.Vec2.new(0.28*dx+0.96*dz,0.28*dz-0.96*dx)
+    outside(p,0.35,0.0,-3.18,2.51,0.42) &&
+        outside(chair,0.35,0.0,0.0,0.77,0.72) &&
+        p.distance_sq(math.Vec2.new(-2.6,-2.27)) >= 0.83*0.83 &&
+        p.distance_sq(math.Vec2.new(2.88,-2.13)) >= 0.71*0.71 &&
+        outside(p,0.35,2.2,-2.11,0.34,0.25) &&
+        outside(sofa,0.35,0.0,0.04,0.86,0.82) &&
+        outside(math.Vec2.new(sofa.x.abs(),sofa.y),0.35,1.22,0.23,0.45,0.88)
+}
+
+priv fn parlour_vertex(mut m: Mesh,x: f32,y: f32,z: f32,n: math.Vec3,rgb: u32,tile: i32) {
+    let rgba = (tile.to_u32() << 24) | ((rgb & 255) << 16) | (rgb & 0xff00) | (rgb >> 16)
+    m.vertices.push(Vertex { x,y,z,nx:n.x,ny:n.y,nz:n.z,u:0.5,v:0.5,rgba })
+}
+
+// Turn a local +Z-facing grouping once, including its normals.
+priv fn parlour_turn(mut m: Mesh,first: u64,x: f32,z: f32,s: f32,c: f32) {
+    for i in first..m.vertices.len() {
+        let v = m.vertices[i]
+        m.vertices[i].x = x+c*v.x+s*v.z
+        m.vertices[i].z = z-s*v.x+c*v.z
+        m.vertices[i].nx = c*v.nx+s*v.nz
+        m.vertices[i].nz = c*v.nz-s*v.nx
+    }
+}
+
+priv fn parlour_window(mut m: Mesh,x: f32,z: f32,a: f32,w: f32) {
+    let first = m.vertices.len()
+    // Shallow winter dioramas sit between the frosted pane and ironwork.
+    part(mut m,0,0.0,1.535,-0.04,w,3.07,0.10,0.0,0.0,0.0,0x75472f,17)
+    estate_face(mut m,0.0,1.57,0.017,w-0.05,2.78,0.0,0x4072ae,23)
+    estate_face(mut m,0.0,0.57,0.024,w-0.06,0.78,0.0,0xbed5ee,0)
+    let side: f32 = if x < 0.0 { -1.0 } else { 1.0 }
+    let bx = -w*side*0.215
+    let y = 1.24+0.14*std.f32.sin(4.6*x)
+    estate_face(mut m,bx,y,0.044,0.36,0.47,0.0,0x47567b,0)
+    part(mut m,6,bx,y+0.317,0.039,0.48,0.27,0.044,0.0,0.0,0.0,SLEET,0)
+    for sign in [-1.0f32,1.0] {
+        estate_face(mut m,bx+sign*0.082,y,0.054,0.067,0.12,0.0,0xffb64c,6)
+    }
+    for j in 0..3 {
+        let h = j.to_f32()*0.31
+        let size = (0.49-0.085*j.to_f32())*w
+        let py = 1.18+h+0.17*std.f32.sin(z*4.0+x)
+        part(mut m,6,-bx,py,0.06,size,0.73,0.059,0.0,0.0,0.0,0x234064,0)
+        part(mut m,6,-bx,py+0.083,0.08,size*0.84,0.58,0.044,0.0,0.0,0.0,0xd3e6ff,0)
+    }
+    for i in 0..9 {
+        let k = i.to_f32()
+        estate_face(mut m,w*0.41*std.f32.sin(k*4.7+x),2.06+0.74*std.f32.sin(k*3.6+z),0.114,0.024,0.027,0.0,0xb5d7f1,6)
+    }
+    for px in [-0.47f32,0.0,0.47] {
+        part(mut m,0,px*w,1.56,0.15,if px == 0.0 { 0.036 } else { 0.058 },2.84,0.055,0.0,0.0,0.0,0x192535,0)
+    }
+    for py in [0.21f32,0.88,1.75,2.53,2.95] {
+        part(mut m,0,0.0,py,0.148,w-0.03,0.042,0.05,0.0,0.0,0.0,0x192535,0)
+    }
+    for py in [0.096f32,3.03] {
+        board(mut m,0.0,py,0.05,w+0.018,0.18,0.29,0xad744e)
+    }
+    let (s,c) = std.f32.sin_cos(a)
+    parlour_turn(mut m,first,x,z,s,c)
+}
+
+// Concentric bands share edge positions. No stack of coincident filled discs.
+priv fn parlour_rug(mut m: Mesh) {
+    let radii = [1.0f32,0.978,0.932,0.915]
+    let colors = [0xe8cfa9u32,0x354056,0xf2dbb8,0x415573]
+    let center = m.vertices.len().to_u32()
+    parlour_vertex(mut m,0.0,0.018,0.34,math.Vec3.Y,0x34465d,0)
+    for band in 0..4 {
+        let base = m.vertices.len().to_u32()
+        for i in 0..64 {
+            let (s,c) = std.f32.sin_cos(i.to_f32()*0.09817477)
+            let r = radii[band]
+            parlour_vertex(mut m,3.30*r*s,0.018,0.34+2.70*r*c,math.Vec3.Y,colors[band],0)
+            if band == 3 {
+                triangle(mut m,center,base+i.to_u32(),base+((i+1)%64).to_u32())
+            } else {
+                let inner = radii[band+1]
+                parlour_vertex(mut m,3.30*inner*s,0.018,0.34+2.70*inner*c,math.Vec3.Y,colors[band],0)
+                let j = base+2*i.to_u32()
+                let k = base+2*((i+1)%64).to_u32()
+                triangle(mut m,j,k,j+1)
+                triangle(mut m,k,k+1,j+1)
+            }
+        }
+    }
+    for i in 0..12 {
+        let (s,c) = std.f32.sin_cos(i.to_f32()*0.5235988)
+        let x = 3.04*s
+        let z = 0.34+2.487*c
+        let size = if i%3 == 0 { 0.155f32 } else { 0.102f32 }
+        let base = m.vertices.len().to_u32()
+        parlour_vertex(mut m,x,0.035,z,math.Vec3.Y,0xffdf80,0)
+        for j in 0..8 {
+            let (u,v) = std.f32.sin_cos(j.to_f32()*0.785398)
+            let r = if j%2 == 0 { size } else { size*0.41 }
+            parlour_vertex(mut m,x+u*r,0.023,z+v*r,math.Vec3.Y,if j < 4 { BRASS } else { 0xffcd65 },0)
+            triangle(mut m,base,base+1+j.to_u32(),base+1+((j+1)%8).to_u32())
+        }
+    }
+}
+
+priv fn parlour_table(mut m: Mesh) {
+    let x: f32 = -2.60
+    let z: f32 = -2.27
+    part(mut m,8,x,0.004,z,0.86,0.006,0.79,0.0,0.0,0.0,0x6b4031,0)
+    part(mut m,4,x,0.286,z,0.58,0.57,0.58,0.0,0.0,0.0,TIMBER,17)
+    part(mut m,2,x,0.608,z,0.96,0.088,0.96,0.0,0.0,0.0,0xc58854,17)
+    for s in [-1.0f32,1.0] {
+        library_cocoa(mut m,x+0.196*s,0.755,z+0.19,s,0xffe6b8)
+    }
+    part(mut m,4,x,0.798,z-0.153,0.24,0.292,0.24,0.0,0.0,0.0,0x9c552d,17)
+    part(mut m,2,x,0.965,z-0.153,0.072,0.13,0.072,0.0,0.0,0.0,BRASS,0)
+    // An alternating radius gives the lampshade a real pleated silhouette.
+    let base = m.vertices.len().to_u32()
+    for i in 0..32 {
+        let (s,c) = std.f32.sin_cos(i.to_f32()*0.19634954)
+        let r = if i%2 == 0 { 0.277f32 } else { 0.249f32 }
+        let n = math.Vec3.new(s,0.28,c).normalize_or_zero()
+        let tint = if i%2 == 0 { 0xffcf76u32 } else { 0xc67636u32 }
+        parlour_vertex(mut m,x+r*s,0.999,z-0.153+r*c,n,tint,6)
+        parlour_vertex(mut m,x+r*0.6*s,1.39,z-0.153+r*0.6*c,n,tint,6)
+        let j = base+2*i.to_u32()
+        let k = base+2*((i+1)%32).to_u32()
+        triangle(mut m,j,k,j+1)
+        triangle(mut m,k,k+1,j+1)
+    }
+    part(mut m,2,x,1.375,z-0.153,0.30,0.01,0.30,0.0,0.0,0.0,0xffda8a,6)
+}
+
+priv fn parlour_chair(mut m: Mesh) {
+    let first = m.vertices.len()
+    part(mut m,8,0.0,0.021,0.0,1.47,0.004,1.31,0.0,0.0,0.0,0x442f2d,0)
+    for s in [-1.0f32,1.0] {
+        board(mut m,s*0.46,0.105,0.0,0.12,0.21,0.87,WALNUT)
+        library_pad(mut m,s*0.594,0.573,0.0,0.347,0.635,1.30,0.16,-0.11,0.0,0x223459,0)
+    }
+    library_pad(mut m,0.0,0.318,0.0,1.36,0.37,1.29,0.16,0.0,0.0,0x172645,0)
+    library_pad(mut m,0.0,0.823,-0.498,1.41,1.09,0.38,0.186,-0.12,0.0,0x233962,0)
+    library_pad(mut m,0.0,0.55,0.147,1.06,0.251,1.04,0.12,0.0,0.0,0x314871,0)
+    library_pad(mut m,0.04,0.902,0.094,0.68,0.613,0.283,0.136,-0.33,-0.21,0xffe1bc,0)
+    parlour_turn(mut m,first,-3.43,-1.12,0.8,0.6)
+}
+
+priv fn parlour_sofa(mut m: Mesh) {
+    let first = m.vertices.len()
+    // Three seats, made in local space, then bowed together toward the fire.
+    for i in 0..3 {
+        let x = i.to_f32()-1.0
+        part(mut m,8,x,0.021,0.0,1.37,0.004,1.24,0.0,0.0,0.0,0x6c4435,0)
+        library_pad(mut m,x,0.245,0.0,1.13,0.38,1.36,0.14,0.0,0.0,0xd7b89c,0)
+        library_pad(mut m,x,0.704,-0.508,1.14,1.028,0.397,0.188,-0.119,0.0,0xffebd4,0)
+        library_pad(mut m,x,0.491,0.15,1.023,0.242,1.11,0.113,0.0,0.0,0xffefd9,0)
+    }
+    for side in [-1.0f32,1.0] {
+        library_pad(mut m,side*1.487,0.53,0.029,0.358,0.803,1.377,0.175,-0.06,0.0,0xfce6ce,0)
+    }
+    let cushion = m.vertices.len()
+    library_pad(mut m,0.0,0.918,0.0,0.672,0.696,0.283,0.134,-0.26,0.175,0x243959,0)
+    parlour_turn(mut m,cushion,-0.967,0.037,0.412,0.91118)
+    library_pad(mut m,-0.415,0.859,0.095,0.551,0.58,0.28,0.133,-0.31,-0.18,0xc24f28,0)
+    // A folded throw follows the seat, rolls over its lip and hangs free.
+    let ys = [0.86f32,0.654,0.633,0.602,0.514,0.252]
+    let zs = [-0.174f32,0.074,0.552,0.745,0.811,0.907]
+    let base = m.vertices.len().to_u32()
+    for i in 0..17 {
+        let x = -0.019+i.to_f32()*0.071
+        let fold = if i%2 == 0 { 0.035f32 } else { 0.0f32 }
+        for j in 0..6 {
+            let t = j.to_f32()*0.314159
+            let (s,c) = std.f32.sin_cos(t)
+            let n = math.Vec3.new(if i%2 == 0 { -0.18 } else { 0.18 },c,s).normalize_or_zero()
+            parlour_vertex(mut m,x,ys[j]+c*fold,zs[j]+s*fold,n,if i%2 == 0 { 0xf7a634 } else { 0xb46410 },0)
+            if i < 16 && j < 5 {
+                let v = base+i.to_u32()*6+j.to_u32()
+                triangle(mut m,v,v+1,v+6)
+                triangle(mut m,v+6,v+1,v+7)
+            }
+        }
+    }
+    for i in 0..17 {
+        let x = -0.019+i.to_f32()*0.071
+        let fold = if i%2 == 0 { 0.035f32 } else { 0.0f32 }
+        part(mut m,0,x,0.195,0.925+fold,0.036,0.142,0.034,-0.29,0.0,-0.12,0xf7b845,0)
+    }
+    for i in first..m.vertices.len() {
+        let v = m.vertices[i]
+        m.vertices[i].z += 0.136*v.x*v.x
+        let n = math.Vec3.new(v.nx-0.272*v.x*v.nz,v.ny,v.nz).normalize_or_zero()
+        m.vertices[i].nx = n.x
+        m.vertices[i].ny = n.y
+        m.vertices[i].nz = n.z
+    }
+    parlour_turn(mut m,first,3.55,0.55,-0.96,0.28)
+}
+
+priv fn parlour_tree(mut m: Mesh) {
+    let x: f32 = 2.88
+    let z: f32 = -2.13
+    part(mut m,8,x,0.004,z,0.89,0.006,0.79,0.0,0.0,0.0,0x724634,0)
+    part(mut m,4,x,0.303,z,0.72,0.606,0.72,3.141593,0.0,0.0,0xebd7ba,0)
+    part(mut m,2,x,0.605,z,0.611,0.024,0.611,0.0,0.0,0.0,0x533426,0)
+    part(mut m,4,x,1.139,z,0.108,1.142,0.111,0.0,0.0,0.0,TIMBER,17)
+    for j in 0..7 {
+        let a = j.to_f32()*2.39996
+        let (s,c) = std.f32.sin_cos(a)
+        let y = 1.014+j.to_f32()*0.111
+        part(mut m,0,x+0.167*s,y+0.16,z+0.167*c,0.061,0.515,0.057,0.81,a,0.0,TIMBER,17)
+        for i in 0..4 {
+            let b = a+i.to_f32()*1.571
+            let (u,v) = std.f32.sin_cos(b)
+            part(mut m,5,x+0.336*s+u*0.12,y+0.346+u*0.106,z+0.336*c+v*0.12,
+                0.26,0.168,0.505,0.41,b,0.0,if i%2 == 0 { 0x55753c } else { 0x87a24d },0)
+        }
+    }
+}
+
+priv fn parlour_books(mut m: Mesh) {
+    let colors = [0x704938u32,0xb54e32,0x2e415e]
+    for i in 0..3 {
+        let y = 0.062+i.to_f32()*0.118
+        let a = 0.145-0.125*i.to_f32()
+        part(mut m,0,2.2,y,-2.11,0.556,0.108,0.386,0.0,a,0.0,colors[i],0)
+        part(mut m,0,2.2,y,-2.098,0.518,0.073,0.388,0.0,a,0.0,0xe4c090,0)
+    }
+    // Harry's open book, within reach of the stack.
+    for side in [-1.0f32,1.0] {
+        part(mut m,0,2.2+side*0.148,0.396,-2.10,0.307,0.032,0.361,0.0,0.0,side*0.185,0x982e22,0)
+        part(mut m,0,2.2+side*0.143,0.428,-2.10,0.28,0.045,0.324,0.0,0.0,side*0.185,0xffedc8,0)
+    }
+}

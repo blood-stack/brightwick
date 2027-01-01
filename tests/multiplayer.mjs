@@ -24,11 +24,19 @@ try {
     assert.ok(sound.headers.get('content-type').includes(mime))
     assert.deepEqual(Buffer.from(await sound.arrayBuffer()),readFileSync(new URL('../web/audio/'+name,import.meta.url)))
   }
-  const detail=await fetch('http://127.0.0.1:'+server.address().port+'/camp-detail.bin')
-  assert.equal(detail.status,200)
-  assert.equal(detail.headers.get('content-type'),'application/octet-stream')
-  assert.deepEqual(Buffer.from(await detail.arrayBuffer()),readFileSync(new URL('../web/camp-detail.bin',import.meta.url)))
+  for(const [name,mime] of [['camp-detail.bin','application/octet-stream'],['wardrobe.webp','image/webp']]){
+    const asset=await fetch('http://127.0.0.1:'+server.address().port+'/'+name)
+    assert.equal(asset.status,200,name)
+    assert.equal(asset.headers.get('content-type'),mime)
+    assert.deepEqual(Buffer.from(await asset.arrayBuffer()),readFileSync(new URL('../web/'+name,import.meta.url)))
+  }
   const k=await post('kevin'), h=await post('helen')
+  // Both browsers credit the already furnished house on their first frame.
+  const earned={earned:['nest','collection','flowers','stone','trail','mosaic']}
+  const changes={achievements:[k.save.achievements,earned]}
+  await post('kevin',{token:k.token,changes})
+  assert.deepEqual((await post('helen',{token:h.token,changes})).save.achievements,earned)
+  await post('helen',{token:h.token,changes:{achievements:[h.save.achievements,{earned:['nest']}]}},409)
   const place={room:0,x:2,z:3,yaw:0}
   const bag={...k.save.bag,flower:1}
   await post('kevin',{token:k.token,place,changes:{bag:[k.save.bag,bag]}})

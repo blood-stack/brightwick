@@ -1,0 +1,51 @@
+namespace brightwickcore
+
+test "drawing room opens the old tea table and preserves entry, exit and party positions" {
+    for id in 0i32..4i32 {
+        let g = start_as(id)
+        set_room(mut g,2)
+        set_room(mut g,11)
+        let entry = walk_checkpoint(g)
+        assert entry.x == -3.0 && entry.z == 1.0
+        for friend in g.now { assert estate_clear(11,point(friend)) }
+        for x in [-4.3f32,-3.0,-1.55,0.0,1.55] { assert resume_walk(mut g,x,1.0,0.0) }
+        for z in [-2.35f32,-1.3,0.15,1.0,2.46] { assert resume_walk(mut g,0.0,z,0.0) }
+        assert !resume_walk(mut g,0.0,-2.56,0.0)
+        assert !resume_walk(mut g,-3.43,-1.12,0.0)
+        assert !resume_walk(mut g,-2.60,-2.27,0.0)
+        assert !resume_walk(mut g,2.88,-2.13,0.0)
+        assert !resume_walk(mut g,2.2,-2.11,0.0)
+        assert !resume_walk(mut g,3.55,0.55,0.0)
+        assert !resume_walk(mut g,2.38,-0.65,0.0)
+        assert resume_walk(mut g,-2.38,-0.65,0.0)
+        assert resume_walk(mut g,-4.3,1.0,0.0)
+        set_room(mut g,2)
+        let back = walk_checkpoint(g)
+        assert back.x == 3.0 && back.z == 2.8
+    }
+}
+
+test "drawing room has six wintry panes and separate visibility cuts for the hearth and seating" {
+    let m = mesh()
+    estate_room(mut m,11)
+    assert m.objects.len() == 2 && m.visibility.len() >= 9
+    assert m.objects[1].to_u64() == m.indices.len()
+    assert m.indices.len() < 39000
+    let winter: i32 = 0
+    let flame = [false;3]
+    for v in m.vertices {
+        if v.rgba >> 24 == 23 && v.y > 2.4 && v.z < -0.7 { winter += 1 }
+        if v.rgba >> 24 == 6 && v.z < -3.04 && v.x.abs() < 1.8 && v.y > 0.51 && v.y < 1.24 {
+            let bed = if v.x < -0.58 { 0u64 } else if v.x > 0.58 { 2u64 } else { 1u64 }
+            let dx = v.x-(bed.to_f32()-1.0)*1.15
+            assert dx.abs() < 0.52
+            // Sparks behind the ridges must clear the centre row in the walking view.
+            if v.z < -3.19 { assert (v.y-(v.z+3.153)*10.6/12.0-0.734).abs() > 0.04 }
+            if (v.y-0.74).abs() < 0.06 {
+                assert dx.abs() > 0.085
+                flame[bed] = true
+            }
+        }
+    }
+    assert winter >= 12 && flame[0] && flame[1] && flame[2]
+}
