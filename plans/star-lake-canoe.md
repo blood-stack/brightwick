@@ -450,9 +450,9 @@ command is the repo's own `scripts/serve.mjs` through `pnpm pns`.
 - [x] `canoe-models`: done-check rerun by the orchestrator, diff read
 - [x] `canoe-scene`: done-check rerun, stills reviewed
 - [x] `canoe-release`: docs and Wasm release files committed
-- [ ] Kevin's go: merged, tagged `v3.8.0`, pushed
-- [ ] `node scripts/verify-live.mjs v3.8.0` passes on both hosts
-- [ ] Discord post with PC, Wi-Fi and Tailscale links
+- [x] Kevin's go: merged, tagged `v3.8.0`, pushed (`8bd3e3d`, tag `v3.8.0`)
+- [x] `node scripts/verify-live.mjs v3.8.0` passes on both hosts
+- [x] Discord post with PC, Wi-Fi and Tailscale links
 
 ## Verification
 
@@ -466,8 +466,13 @@ command is the repo's own `scripts/serve.mjs` through `pnpm pns`.
 | `node scripts/activity-view-chrome.cjs http://127.0.0.1:5345` | exit 0 | Unverified until card 2 |
 | `pnpm test` | exit 0 | Passed 2027-01-01 |
 | `node scripts/prepare.mjs --vercel --dry-run` | `🧱 web/brightwick.wasm verified` | Passed 2027-01-01 |
-| `node scripts/verify-live.mjs v3.8.0` | `v3.8.0 <sha> <base> <count> matching files` | After the tag |
+| `node scripts/verify-live.mjs v3.8.0` | `v3.8.0 <sha> <base> <count> matching files` | Passed 2027-01-01 on both hosts, 109 files each |
 | `git ls-files --error-unmatch plans/star-lake-canoe.md prompts/star-lake-canoe-worker.md` | exit 0 | Passed 2026-12-31 after `d816190` |
+
+Live evidence: `v3.8.0 8bd3e3d https://brightwick-hp.vercel.app/ 109 matching files`
+and `v3.8.0 8bd3e3d https://bloodstack.dev/brightwick/ 109 matching files`.
+The Blink audit resolved the new relative favicon, and the live tab title is
+`Brightwick 3.8.0 · Wisteria House`.
 
 ## Risks, edge cases and rollback
 
