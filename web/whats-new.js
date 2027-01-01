@@ -1,5 +1,6 @@
 // Newest first. Keep one playable suggestion per changelog entry.
 export const releases=[
+  ['3.15.0','Christmas lights at Star Lake','Choose Paddle the canoe west of the pier. Listen for the water dripping from each blade, then settle into the Adirondack chairs under the blinking lights.'],
   ['3.14.0','Sleep or supper?','Pitch a tent before gathering wood. Open Menu → Journal to see when you can sleep and what supper needs next. Back home, look for falling petals above the gate.'],
   ['3.13.0','Archive the misses','Visit Snowdrop Tailors and choose Archive on an outfit you do not want. It leaves the rail but keeps its thumbnail on the Archived shelf; Unarchive brings it back. Later cleanups show those looks as Deleted.'],
   ['3.12.0','Twenty close cuts','Press T and search Tailors. Try looks 15–19 for Kevin’s racing gear, Helen’s petal skirts, Filippe’s sportswear and Harry’s patterned shirts. Drag to see the back.'],
@@ -138,7 +139,7 @@ function textureGuide(){
     [9,'#da9265','Family outfits','Zoom in on each walker’s knitwear. At camp, check the woven packs and leather straps.'],
     [10,'#8ecfe9','Forest trail','Take the gold arrows east of the estate. Look for pine bark, fir needles, packed snow and frozen ponds.'],
     [8,'#e69850','Campsite','Pitch a tent at either clearing. Inspect the canvas, sleeping bags, bench, stone fire ring and bucket.'],
-    [4,'#c48b60','Star Lake','Follow the blue arrows east. Compare the dock planks, seat cushions and snowy shore rocks.'],
+    [4,'#c48b60','Star Lake','Follow the blue arrows east. Compare the dock planks, Adirondack chair slats and snowy shore rocks.'],
     [7,'#9c8aa6','Lantern Mine','Go north past the ponds for rough stone, gravel floors and timber supports.']
   ]
   const camp=document.querySelector('#camp')

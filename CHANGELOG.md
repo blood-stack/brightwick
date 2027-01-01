@@ -2,6 +2,12 @@
 
 [Play Brightwick](https://bloodstack.dev/brightwick/) · [Tour Wisteria House](README.md#wisteria-house)
 
+## v3.15.0
+
+- Take a family photo in four wooden Adirondack chairs on the shore of Star Lake.
+- Listen for three different splashes and trailing drops as Harry and Filippe paddle the canoe.
+- Watch eight tiny red, green, blue and gold Christmas lights blink above the chairs. They stay steady in photo mode and with reduced motion on.
+
 ## v3.14.0
 
 - Open **Menu → Journal** during a camping trip to see separate paths for sleep and supper. A pitched tent is enough for a nap.
