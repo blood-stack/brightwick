@@ -93,3 +93,13 @@ measured grip and wave failures are in the incident above.
 - The playback review exposed a shoe crossing the shaft on Harry's pull.
   `checkFeet` failed on that pose. Tucking his feet inboard kept the nearest
   sampled shoe vertex more than 26 mm from the shaft centre.
+
+### Live verification
+
+- [x] Pushed f8ff4e2 to main. Vercel reported that SHA ready on
+  [Brightwick](https://brightwick-hp.vercel.app/). Nine production assets
+  matched the tested build byte for byte. The browser check rendered all
+  27 frames again from the live site on High without WebGL errors.
+- [x] Verified the same files on local, Wi-Fi and Tailscale routes from
+  an isolated preview. Shared the play instructions and verified links.
+  The local review clip covers all 20 seconds at 25 frames per second.

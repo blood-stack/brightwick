@@ -56,3 +56,12 @@ The new shoe check failed before changing the leg angles. Turning the
 seated legs towards the centre and lowering the feet left at least 26.5 mm
 between the default shoe vertices and the shaft centre in 40 ms samples.
 The full grip and clearance checks then passed.
+
+## Deployment
+
+Vercel reported f8ff4e2 ready. Chrome rendered all 27 controlled frames
+from the production host. A simultaneous build occupied the requested
+preview port. The first probe correctly rejected a different runtime.
+Using the actual port printed by the server verified all nine files on
+each of the three local routes. The incident lookup remained blocked by
+the same pre-existing ledger issues.
