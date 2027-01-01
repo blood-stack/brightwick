@@ -36,10 +36,12 @@ layout(location=2) in vec3 chimney;
 uniform mat4 camera;
 uniform float time, pixels, brightness;
 uniform int lights, flakes;
-uniform bool library;
+uniform bool library, petals;
+out vec2 tilt;
 out vec4 fog;
 float hash(float n) { return fract(sin(n*73.69+4.8)*4123.57); }
 void main(){
+  tilt=vec2(0.);
   int index=gl_VertexID-lights;
   if(index<0){
     gl_Position=gl_InstanceID==0?camera*vec4(place,1.):vec4(0.,0.,2.,1.);
@@ -57,6 +59,18 @@ void main(){
     p = chimney + vec3(age*.95+.13*sin(age*8.),age*2.4,.09*cos(id));
     size = .25+age*.95;
     fog = vec4(.99,.96,.94,.21*(1.-age));
+  } else if(petals && index+gl_InstanceID*flakes<24){
+    // Trade a few flakes for petals. Anchor both falls to the wisteria, not the camera.
+    id += float(gl_InstanceID*flakes);
+    float age=fract(hash(id+20.)+time*(.16+.07*hash(id+86.)));
+    float x=(mod(id,2.)*2.-1.)*(1.6+3.2*hash(id));
+    float curl=time*1.9+id;
+    p=vec3(x,2.46-age*2.4,-5.46+age*(.55+1.3*hash(id+37.)));
+    p.xz+=age*(vec2(.68,.17)+.34*vec2(sin(curl),cos(curl)));
+    size=.086+.06*hash(id+71.);
+    tilt=vec2(cos(curl),sin(curl));
+    fog=vec4(mix(vec3(.78,.47,1.),vec3(1.,.69,.86),hash(id+12.)),
+      .94*smoothstep(0.,.12,age)*(1.-smoothstep(.76,1.,age)));
   } else {
     id += float(gl_InstanceID*flakes);
     p = vec3(hash(id),fract(hash(id+117.)-time*(.085+.05*hash(id+82.))),hash(id+61.));
@@ -69,10 +83,12 @@ void main(){
     fog = vec4(1.,1.,1.,.48+.4*hash(id+12.));
   }
   gl_Position = camera*vec4(p,1.);
+  if(tilt!=vec2(0.)) fog.a*=smoothstep(.4,1.5,gl_Position.w);
   gl_PointSize = clamp(pixels*size/max(.1,gl_Position.w),1.3,180.);
 }`,`#version 300 es
 precision highp float;
 in vec4 fog;
+in vec2 tilt;
 out vec4 color;
 void main(){
   vec2 p=gl_PointCoord*2.-1.;
@@ -82,6 +98,10 @@ void main(){
     float a=1.-smoothstep(0.,1.,d);
     color=vec4(fog.rgb*(-fog.a)*(a*a*.67+.33*max(0.,1.-d*4.)),0.);
   } else {
+    if(tilt!=vec2(0.)){
+      p=mat2(tilt,-tilt.y,tilt.x)*p;
+      p.y*=1.75+.52*p.x;
+    }
     float a=fog.a*(1.-smoothstep(.04,1.,dot(p,p)));
     color=vec4(fog.rgb*a,a);
   }
@@ -89,7 +109,7 @@ void main(){
   const uniform=name=>gl.getUniformLocation(shader,name)
   const camera=uniform('camera'),pixels=uniform('pixels'),time=uniform('time')
   const brightness=uniform('brightness'),flakes=uniform('flakes'),lights=uniform('lights')
-  const library=uniform('library')
+  const library=uniform('library'),petals=uniform('petals')
   const array=gl.createVertexArray(),buffer=gl.createBuffer()
   gl.bindVertexArray(array)
   gl.bindBuffer(gl.ARRAY_BUFFER,buffer)
@@ -127,6 +147,7 @@ void main(){
       gl.uniform1i(lights,n)
       gl.uniform1i(flakes,snow)
       gl.uniform1i(library,Number(!!data.library))
+      gl.uniform1i(petals,Number(data.room===0 && !data.library && !data.reducedMotion))
       gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA)
       gl.drawArraysInstanced(gl.POINTS,0,n+snow+puffs,chimneys)
     },
