@@ -15,8 +15,10 @@ pub fn canoe_prop(mut m: Mesh, kind: i32) {
         }
     } else if kind == 1 {
         // Grip at the origin, shaft along +z, blade at the far end.
-        part(mut m,2,0.0,0.0,0.45,0.03,0.9,0.03,1.5708,0.0,0.0,0xd9a066,17)
-        part(mut m,0,0.0,0.0,0.86,0.2,0.02,0.16,0.0,0.0,0.0,0xf3e3c3,17)
+        part(mut m,1,0.0,0.0,0.028,0.105,0.04,0.056,0.0,0.0,0.0,0xb86a36,17)
+        part(mut m,2,0.0,0.0,0.34,0.03,0.65,0.03,1.5708,0.0,0.0,0xd9a066,17)
+        part(mut m,1,0.0,0.0,0.76,0.148,0.026,0.38,0.0,0.0,0.0,0xb86a36,17)
+        part(mut m,1,0.0,0.0,0.735,0.032,0.034,0.36,0.0,0.0,0.0,0xd9a066,17)
     } else if kind == 2 {
         // Harry's jacket wraps his torso centre at y 0.34.
         part(mut m,2,0.0,0.34,0.0,0.43,0.25,0.43,0.0,0.0,0.0,0xff6a1f,0)

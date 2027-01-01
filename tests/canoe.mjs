@@ -38,6 +38,16 @@ assert.ok(hull.z[0]>=-1.0&&hull.z[1]<=1.0,'Hull stays 2.0 long with the bow at +
 
 const paddle=bounds(game.model('canoe',1))
 assert.ok(paddle.z[0]>=-0.001&&paddle.z[1]<=0.96,'The paddle runs from the grip at the origin to its blade')
+assert.ok(paddle.x[1]-paddle.x[0]<=.16,"Canoe blade stays narrow")
+const wood=game.model("canoe",1).vertices
+const profile=new DataView(wood.buffer,wood.byteOffset,wood.length)
+let shoulder=false,grip=false
+for(let i=0;i<wood.length;i+=36){
+  const x=Math.abs(profile.getFloat32(i,true)),z=profile.getFloat32(i+8,true)
+  if(z>.58 && z<.74 && x>.045)shoulder=true
+  if(z<.06 && x>.04)grip=true
+}
+assert.ok(shoulder && grip,"The blade widens early and the handle has a palm grip")
 
 for(const kind of [2,3]){
   const jacket=bounds(game.model('canoe',kind))
