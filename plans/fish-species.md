@@ -52,7 +52,7 @@ opencode run -m opendesign/deepseek-v4.1-flash-eco 'Read prompts/fish-species-wo
 - [x] Verify the baseline fishing, beach, lake, village and release checks.
 - [x] Confirm both regression failures.
 - [x] Integrate the models and portraits, run native and web checks.
-- [ ] Review all 18 in the browser, verify the live fix and record evidence.
+- [x] Review all 18 in the browser, verify the live fix and record evidence.
 
 ## Implementation evidence
 
@@ -60,4 +60,8 @@ The unchanged game failed the shape check on 18 pairs and repeated one outline a
 
 The release candidate passed all 153 normalized mesh and portrait comparisons, 166 native tests, Blood check, the full pnpm suite and the Vercel input check. Chrome rendered 54 landings and journal rows. Blood Browser returned WebGL 1285 on the first catch. Review confirmed the visual differences between the pike and minnow, the trout and char, and the three honeycomb rings on the tang. These are simulated viewports, not device performance measurements.
 
-The build uses a clean snapshot to exclude unrelated changes in progress. Verify the deployed Wasm and both fishing modules against the release after pushing.
+## Live verification
+
+Vercel marked the production build of `50792ef` ready. The [live game](https://brightwick-hp.vercel.app/) served the release copies of the HTML, Wasm, fishing module and portrait module byte for byte. The PC, Wi-Fi and Tailscale previews passed the same comparison. The family update included all four verified links.
+
+Running `node scripts/check-fish.mjs --browser https://brightwick-hp.vercel.app/ --cdp chrome` against production passed all 18 landings and journal rows at 1280×720, 390×844 and 568×320. The script writes a side-by-side review sheet to `captures/fishing/comparison.png`. The release check used a clean checkout to exclude unrelated renderer edits in progress.
