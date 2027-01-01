@@ -4,6 +4,7 @@ Build the module, open the preview in Chrome and check the game before collectin
 
 | Action | Expected |
 |---|---|
+| On the PBR branch, sign in to Vercel and run `node scripts/check-pbr-preview.mjs <deployment-url>` with the unique Ready preview URL for the checked-out SHA. Use `--dry-run` for a local file list. | The preview SHA matches. The HTML is exact or includes only this deployment's Vercel feedback tag. Renderer, release Wasm, model packs and any PBR sheets match Git exactly. A different SHA, production URL or changed file fails. |
 | Water the six greenhouse pots, pitch a tent, sit at Star Lake and unlock the mine lift lamps. Repeat with openvfx.bin blocked. | The copper spout pours onto the soil in front of cedar benches. Check the terracotta rims, both light strands, four bentwood seats and lit brass lanterns. Blocking the pack restores the original props and keeps each interaction working. |
 | At sunset, take Kevin, Helen, Harry Pawter and Filippe through town to the beach. After dark, go to the forest and Star Lake. Sleep in the tent and return home. | Sunset and moonlight follow the menu clock across paths. A campfire lights only the campsite. Morning follows the family home. |
 | Walk across the snowy plaza, stop, then cross the beach and step onto the pier. | Crunches vary, stop with the walker and give way to sand and then wood. No latch plays on an open path. |

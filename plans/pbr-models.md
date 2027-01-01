@@ -7,6 +7,8 @@ Rework every model and 3D surface in the pinned game. Start with a repeatable co
 - [x] Create `.worktrees/pbr-models` on `feat/pbr-models` from `v3.11.0`, commit `039d2d0a331303658c0c860fc4732b872c13cd30`. All paths below are relative to this root.
 - [x] Verify the unchanged release, inventory the runtime and identify the source of each asset class.
 - [x] Specify the contracts, card order, checks and reusable prompt. First commit subject `docs(plan): add pbr-models`.
+- [x] Push `15772c3` to `origin/feat/pbr-models`. The preview matched that SHA. All 39 launch lines and checks passed Fish syntax validation. All cards resolved their file dependencies and the prompt matched the embedded template. No modeling cards ran.
+- [x] Add a [branch preview check](../scripts/check-pbr-preview.mjs). Its regression test, dry run and authenticated comparison of five files passed. See the [preview byte review](../docs/postmortem/2027-01-01-pbr-preview-bytes.md). Production checks remain byte-exact.
 - [ ] Freeze reference frames, timings and asset coverage.
 - [ ] Complete the renderer, packs, adaptive parallax and the courtyard review.
 - [ ] Complete family, wardrobe, locations, props, water and derived previews.
@@ -491,4 +493,4 @@ The worst market leaves little geometry headroom. Alpha premultiplication can si
 - [ ] Run `blood check`, `blood test --release`, `pnpm build` and `pnpm test`. Compare the rebuilt Wasm with the release pair after the lead's refresh. Run `node scripts/prepare.mjs --vercel --dry-run`.
 - [ ] Repeat `node tests/openvfx.mjs`, `node tests/camp-detail.mjs`, `node tests/lake-water.mjs`, `node tests/pool-water.mjs`, `node tests/multiplayer.mjs`, `node tests/visibility.mjs` and `node tests/pbr-coverage.mjs`. Verify solo and shared visits, carried friends, wardrobe restore, reduced motion, equipment, photos, save reloads and network peers.
 - [ ] Run `node scripts/check-pbr.mjs --all` with the CDP endpoint and complete the paired reviews. Record reference and candidate SHAs, fixture IDs, warmed and cold results, dimensions, clocks, device, browser, GL errors, worst-case counts and time distributions per run. Keep local captures out of Git.
-- [ ] Confirm the branch preview SHA, assets and all tested links. Record each approved commit's subject, test exit codes, reviewer outcome, blocked checks and rollback here with the work. Leave the default branch and production deployment untouched.
+- [ ] Confirm the branch preview SHA and assets with `node scripts/check-pbr-preview.mjs <deployment-url>`. Verify all tested links. Record each approved commit's subject, test exit codes, reviewer outcome, blocked checks and rollback here with the work. Leave the default branch and production deployment untouched.
