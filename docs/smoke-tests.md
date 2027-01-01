@@ -4,6 +4,7 @@ Build the module, open the preview in Chrome and check the game before collectin
 
 | Action | Expected |
 |---|---|
+| Water the six greenhouse pots, pitch a tent, sit at Star Lake and unlock the mine lift lamps. Repeat with openvfx.bin blocked. | The copper spout pours onto the soil in front of cedar benches. Check the terracotta rims, both light strands, four bentwood seats and lit brass lanterns. Blocking the pack restores the original props and keeps each interaction working. |
 | At sunset, take Kevin, Helen, Harry Pawter and Filippe through town to the beach. After dark, go to the forest and Star Lake. Sleep in the tent and return home. | Sunset and moonlight follow the menu clock across paths. A campfire lights only the campsite. Morning follows the family home. |
 | Walk across the snowy plaza, stop, then cross the beach and step onto the pier. | Crunches vary, stop with the walker and give way to sand and then wood. No latch plays on an open path. |
 | Before interacting, check for silence. Walk as Kevin, water a pot as Helen, cast as Filippe and cook as Harry Pawter. Start a dance and walk away. | Footsteps follow movement, room music crossfades, each action has its own cue and the room theme returns after the dance. |

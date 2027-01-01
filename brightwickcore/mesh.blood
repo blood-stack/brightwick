@@ -11,6 +11,8 @@ pub struct Vertex {
 pub struct Mesh {
     // The library diorama reuses outdoor builders with the original painted finishes.
     painted: bool = false
+    pub imports: Vec<Vertex> = []
+    pub offsets: Vec<u32> = []
     pub vertices: Vec<Vertex> = []
     pub indices: Vec<u32> = []
     pub objects: Vec<u32> = []

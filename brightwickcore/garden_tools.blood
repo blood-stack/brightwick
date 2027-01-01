@@ -16,6 +16,7 @@ priv fn garden_bail(mut m: Mesh, y: f32, r: f32, w: f32, color: u32) {
 }
 
 priv fn watering_can(mut m: Mesh) {
+    if open_prop(mut m,4,0.0,0.0,0.0,1.0) { return }
     let enamel: u32 = 0x35b6ba
     let teal: u32 = 0x176672
     part(mut m,2,0.0,0.0,0.0,0.58,0.58,0.58,0.0,0.0,0.0,enamel,0)

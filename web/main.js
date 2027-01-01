@@ -459,9 +459,14 @@ async function boot(){
   const id=++generation
   try{
     if(!gl) throw Error('Brightwick needs WebGL2. Enable graphics acceleration and reload.')
-    const response=await fetch('brightwick.wasm')
+    const [response,pack]=await Promise.all([
+      fetch('brightwick.wasm'),
+      fetch('openvfx.bin',{signal:AbortSignal.timeout?.(5000)})
+        .then(async r=>r.ok?new Uint8Array(await r.arrayBuffer()):null)
+        .catch(()=>null)
+    ])
     if(!response.ok) throw Error(response.status===503 ? 'Build failed. Check the Brightwick service log and reload.' : 'Build brightwick.wasm and reload.')
-    const next=await owner(await response.arrayBuffer())
+    const next=await owner(await response.arrayBuffer(),pack)
     if(id!==generation)return
     game=next
     world.attach(game)

@@ -15,7 +15,20 @@ priv const VERTICES: u32 = INSTANCES + LIMIT * 64
 priv const INDICES: u32 = VERTICES + 250000 * 36
 
 priv const MODEL: u32 = INDICES + 600000 * 4
-priv const PROPS: u32 = MODEL + 384 * 1024
+priv const ASSETS: u32 = MODEL + 512 * 1024
+priv const PROPS: u32 = ASSETS + 320 * 1024
+
+@export("asset_buffer") pub fn asset_buffer(base: u32) -> u32 { base + ASSETS }
+
+// The host writes seven triangle-list boundaries followed by packed Vertex records.
+priv fn load_props(base: u32, mut m: brightwickcore.Mesh) needs { std.Unsafe } {
+    let offsets = ptr<u32>(base,ASSETS)
+    let count = offsets.read_at(6)
+    if count == 0 || count > (PROPS-ASSETS-28)/36 { return }
+    let vertices = ptr<brightwickcore.Vertex>(base,ASSETS+28)
+    for i in 0u64..7u64 { m.offsets.push(offsets.read_at(i)) }
+    for i in 0u64..count.to_u64() { m.imports.push(vertices.read_at(i)) }
+}
 
 @export("version") pub fn version() -> i32 { 1 }
 @export("stride") pub fn stride() -> i32 { std.mem.size_of<brightwickcore.Vertex>().to_i32() }
@@ -29,6 +42,9 @@ priv fn ptr<T>(base: u32, offset: u32) -> std.ffi.MutPtr<T> needs { std.Unsafe }
 // Room geometry, draw groups, shadows and game state remain unchanged.
 @export("model") pub fn model(base: u32, family: i32, kind: i32, turn: i32, color: u32) -> u32 {
     let m = brightwickcore.mesh()
+    if (family == 0 && kind == 0) || (family == 9 && kind == 20) {
+        provide { std.Unsafe } { load_props(base,mut m) }
+    }
     if family == 0 && kind >= 0 && kind < 3 {
         brightwickcore.garden_tool(mut m,kind)
     } else if family == 1 && kind >= 0 && kind < 9 {
@@ -75,7 +91,7 @@ priv fn ptr<T>(base: u32, offset: u32) -> std.ffi.MutPtr<T> needs { std.Unsafe }
     let nv = m.vertices.len().to_u32()
     let ni = m.indices.len().to_u32()
     let offset = MODEL+8+nv*36
-    assert nv > 0 && ni > 0 && offset+ni*4 <= PROPS
+    assert nv > 0 && ni > 0 && offset+ni*4 <= ASSETS
     provide { std.Unsafe } {
         ptr<u32>(base,MODEL).write(nv)
         ptr<u32>(base,MODEL+4).write(ni)
@@ -200,6 +216,7 @@ priv fn write_objects(base: u32, m: brightwickcore.Mesh) needs { std.Unsafe } {
 
 @export("init") pub fn init(base: u32) -> u32 {
     provide { std.Unsafe } {
+        ptr<u32>(base,ASSETS+24).write(0)
         assert std.mem.size_of<brightwickcore.Game>() <= (TRAIL-8-STATE).to_u64()
         let m = brightwickcore.mesh()
         let scene = ptr<u32>(base, SCENE)
@@ -243,6 +260,7 @@ priv fn write_objects(base: u32, m: brightwickcore.Mesh) needs { std.Unsafe } {
         brightwickcore.arrange_room(mut g,room,variant)
         let props = ptr<[i32;5]>(base,PROPS)
         let m = brightwickcore.mesh()
+        if room == 1 || room == 8 || room == 9 { load_props(base,mut m) }
         if room == 4 {
             if variant == -1 || variant == 1 {
                 g.campsite = variant

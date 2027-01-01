@@ -36,12 +36,19 @@ export function cameraZoom() {
 const families = ['garden','kitchen','fish','tackle','guide','decor','festival','trinkets','rides','camp','daytime','lake','beach','bath','canoe']
 const kinds = ['','path','sprout','bloom','vegetable','chair','table','lamp','vase',...yardKinds]
 
-export async function owner(bytes) {
+export async function owner(bytes,pack) {
   const {instance:{exports:e}} = await WebAssembly.instantiate(bytes)
   e.__wasm_call_ctors?.()
   if (e.version() !== 1 || e.stride() !== 36) throw Error('Unsupported Brightwick ABI')
   const base = e.blood_alloc(e.capacity(),16) >>> 0
   if (!base || e.init(base) !== base) throw Error('Courtyard allocation failed')
+  if (pack && e.asset_buffer) {
+    const offsets = [0,2478,4854,5814,6066,7308,7644]
+    const view = new DataView(pack.buffer,pack.byteOffset,pack.byteLength)
+    if (pack.length===28+offsets.at(-1)*36 && offsets.every((n,i)=>view.getUint32(i*4,true)===n)) {
+      new Uint8Array(e.memory.buffer,e.asset_buffer(base),pack.length).set(pack)
+    } else console.warn('Invalid OpenVFX pack, using original props')
+  }
   const header = new Uint32Array(e.memory.buffer,base,16).slice()
   const [version,input,actor,camera,vertex,nv,index,ni,scene,groups,instances,capacity] = header
   if (version !== 1 || groups !== 32 || !nv || !ni || ni%3) throw Error('Invalid courtyard layout')

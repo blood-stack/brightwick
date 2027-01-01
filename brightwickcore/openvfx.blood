@@ -1,0 +1,18 @@
+namespace brightwickcore
+
+// Keep the original builders for native previews and browsers without the optional pack.
+fn open_prop(mut m: Mesh, slot: u64, x: f32, y: f32, z: f32, scale: f32) -> bool {
+    if m.offsets.len() != 7 { return false }
+    let start = m.offsets[slot].to_u64()
+    let finish = m.offsets[slot+1].to_u64()
+    if start >= finish || finish > m.imports.len() || (finish-start)%3 != 0 { return false }
+    for i in start..finish {
+        let v = m.imports[i]
+        v.x = x+v.x*scale
+        v.y = y+v.y*scale
+        v.z = z+v.z*scale
+        m.indices.push(m.vertices.len().to_u32())
+        m.vertices.push(v)
+    }
+    true
+}

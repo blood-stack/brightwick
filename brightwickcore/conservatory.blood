@@ -67,9 +67,13 @@ fn conservatory(mut m: Mesh, x: f32, z: f32) {
 
 priv fn potting_room(mut m: Mesh) {
     for y in [1.52f32,2.53] { board(mut m,0.0,y,-3.88,10.0,0.075,0.15,MOSS) }
-    board(mut m,0.0,0.68,-3.58,9.35,0.19,0.72,TIMBER)
-    for x in [-4.4f32,-2.2,0.0,2.2,4.4] {
-        board(mut m,x,0.33,-3.60,0.13,0.67,0.44,CEDAR)
+    if m.offsets.len() > 0 {
+        for i in -2i32..3i32 { open_prop(mut m,3,i.to_f32()*1.865,0.0,-3.58,1.0) }
+    } else {
+        board(mut m,0.0,0.68,-3.58,9.35,0.19,0.72,TIMBER)
+        for x in [-4.4f32,-2.2,0.0,2.2,4.4] {
+            board(mut m,x,0.33,-3.60,0.13,0.67,0.44,CEDAR)
+        }
     }
     for side in [-1.0f32,1.0] {
         let x = side*4.12
@@ -121,12 +125,14 @@ priv fn potting_room(mut m: Mesh) {
             }
         }
     }
-    // Enamel watering can with a bent bail and flared brass rose.
-    part(mut m,2,-0.43,1.06,-3.54,0.62,0.56,0.56,0.0,0.0,0.0,0x409eab,0)
-    for x in [-0.66f32,-0.20] { board(mut m,x,1.49,-3.54,0.053,0.38,0.053,BRASS) }
-    board(mut m,-0.43,1.67,-3.54,0.51,0.08,0.09,TIMBER)
-    part(mut m,4,-0.90,1.27,-3.52,0.17,0.78,0.17,0.0,0.0,0.86,0x409eab,0)
-    part(mut m,4,-1.20,1.52,-3.52,0.27,0.16,0.27,0.0,0.0,-2.28,BRASS,0)
+    if !open_prop(mut m,4,-0.43,1.06,-3.54,0.86) {
+        // Enamel watering can with a bent bail and flared brass rose.
+        part(mut m,2,-0.43,1.06,-3.54,0.62,0.56,0.56,0.0,0.0,0.0,0x409eab,0)
+        for x in [-0.66f32,-0.20] { board(mut m,x,1.49,-3.54,0.053,0.38,0.053,BRASS) }
+        board(mut m,-0.43,1.67,-3.54,0.51,0.08,0.09,TIMBER)
+        part(mut m,4,-0.90,1.27,-3.52,0.17,0.78,0.17,0.0,0.0,0.86,0x409eab,0)
+        part(mut m,4,-1.20,1.52,-3.52,0.27,0.16,0.27,0.0,0.0,-2.28,BRASS,0)
+    }
     for x in [1.87f32,2.23] {
         part(mut m,5,x,0.87,-3.50,0.24,0.15,0.40,0.0,0.0,0.0,0xa7c4cb,0)
         part(mut m,2,x,1.17,-3.67,0.085,0.62,0.085,-0.43,0.0,0.0,TIMBER,0)
@@ -149,8 +155,10 @@ priv fn potting_room(mut m: Mesh) {
 }
 
 priv fn pot(mut m: Mesh, x: f32,y: f32,z: f32,w: f32) {
-    part(mut m,4,x,y+w*0.31,z,w,w*0.62,w,3.141593,0.0,0.0,0xc66e4e,0)
-    part(mut m,2,x,y+w*0.58,z,w*1.05,w*0.14,w*1.05,0.0,0.0,0.0,0xf09e69,0)
+    if !open_prop(mut m,5,x,y,z,w) {
+        part(mut m,4,x,y+w*0.31,z,w,w*0.62,w,3.141593,0.0,0.0,0xc66e4e,0)
+        part(mut m,2,x,y+w*0.58,z,w*1.05,w*0.14,w*1.05,0.0,0.0,0.0,0xf09e69,0)
+    }
     part(mut m,2,x,y+w*0.65,z,w*0.9,0.025,w*0.9,0.0,0.0,0.0,0x603a2c,0)
 }
 
