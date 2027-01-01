@@ -36,12 +36,31 @@ export function cameraZoom() {
 const families = ['garden','kitchen','fish','tackle','guide','decor','festival','trinkets','rides','camp','daytime','lake','beach','bath','canoe']
 const kinds = ['','path','sprout','bloom','vegetable','chair','table','lamp','vase',...yardKinds]
 
-export async function owner(bytes,pack) {
+function installWardrobe(e,base,bytes) {
+  if(!e.wardrobe_buffer || bytes.length<484 || bytes.length>2097152 || bytes.length%4)
+    throw Error('Invalid wardrobe size')
+  const words=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength)
+  const read=offset=>words.getUint32(offset,true)
+  let offset=484, count=0
+  for(let row=0;row<120;row++){
+    if(read(row*4)!==offset || offset+8>bytes.length) throw Error('Invalid wardrobe offset')
+    const nv=read(offset), ni=read(offset+4)
+    offset+=8+nv*16
+    count=(row%6 ? count : 0)+ni
+    if(nv>ni || count>9000 || ni%3 || offset+ni*4>bytes.length) throw Error('Invalid wardrobe mesh')
+    for(let i=0;i<ni;i++,offset+=4) if(read(offset)>=nv) throw Error('Invalid wardrobe index')
+  }
+  if(offset!==bytes.length || read(480)!==offset) throw Error('Incomplete wardrobe')
+  new Uint8Array(e.memory.buffer,e.wardrobe_buffer(base),bytes.length).set(bytes)
+}
+
+export async function owner(bytes,pack,garments) {
   const {instance:{exports:e}} = await WebAssembly.instantiate(bytes)
   e.__wasm_call_ctors?.()
   if (e.version() !== 1 || e.stride() !== 36) throw Error('Unsupported Brightwick ABI')
   const base = e.blood_alloc(e.capacity(),16) >>> 0
   if (!base || e.init(base) !== base) throw Error('Courtyard allocation failed')
+  if(garments) installWardrobe(e,base,garments)
   if (pack && e.asset_buffer) {
     const offsets = [0,2478,4854,5814,6066,7308,7644]
     const view = new DataView(pack.buffer,pack.byteOffset,pack.byteLength)
@@ -81,12 +100,12 @@ export async function owner(bytes,pack) {
       if (++n===184) break
     }
     if (wear) {
-      if (wear.length!==4 || !Array.from(wear).every(id=>Number.isInteger(id) && id>=0 && id<=5)) throw Error('Unknown outfit')
-      wardrobe=wear.reduce((code,id,i)=>code | (id << (i*3)),0)
+      if (wear.length!==4 || !Array.from(wear).every(id=>Number.isInteger(id) && id>=0 && id<=(garments?10:5))) throw Error('Unknown outfit')
+      wardrobe=wear.reduce((code,id,i)=>code | (id<6 ? id << (i*3) : (id-5) << (14+i*3)),0)
     }
-    // The renderer caches joint ranges by wardrobe. Keep the low 12 bits for fitted outfits.
+    // The renderer caches joint ranges by wardrobe. Bits 12–13 override plush clothing. Imports start at bit 14.
     const plush=place===6 ? 4096 : place===17 ? 8192 : 0
-    wardrobe=(wardrobe & 4095) | (variant===1 ? plush : 0)
+    wardrobe=(wardrobe & ~12288) | (variant===1 ? plush : 0)
     e.arrange(base,place,n,wardrobe,stars & 0x1fffff,variant)
     if (room!==place) tracks=undefined
     floor=place===9 ? variant : 0

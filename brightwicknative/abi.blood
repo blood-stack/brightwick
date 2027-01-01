@@ -16,7 +16,8 @@ priv const INDICES: u32 = VERTICES + 250000 * 36
 
 priv const MODEL: u32 = INDICES + 600000 * 4
 priv const ASSETS: u32 = MODEL + 512 * 1024
-priv const PROPS: u32 = ASSETS + 320 * 1024
+priv const GARMENTS: u32 = ASSETS + 320 * 1024
+priv const PROPS: u32 = GARMENTS + 2 * 1024 * 1024
 
 @export("asset_buffer") pub fn asset_buffer(base: u32) -> u32 { base + ASSETS }
 
@@ -24,7 +25,7 @@ priv const PROPS: u32 = ASSETS + 320 * 1024
 priv fn load_props(base: u32, mut m: brightwickcore.Mesh) needs { std.Unsafe } {
     let offsets = ptr<u32>(base,ASSETS)
     let count = offsets.read_at(6)
-    if count == 0 || count > (PROPS-ASSETS-28)/36 { return }
+    if count == 0 || count > (GARMENTS-ASSETS-28)/36 { return }
     let vertices = ptr<brightwickcore.Vertex>(base,ASSETS+28)
     for i in 0u64..7u64 { m.offsets.push(offsets.read_at(i)) }
     for i in 0u64..count.to_u64() { m.imports.push(vertices.read_at(i)) }
@@ -188,7 +189,9 @@ priv fn wardrobe(base: u32, looks: i32) needs { std.Unsafe } {
     for id in 0i32..4i32 {
         for joint in 0i32..6i32 {
             let first = m.indices.len()
-            if id >= 2 && looks >= 4096 { brightwickcore.swim_plush(mut m,id,joint,(looks & 4096) != 0) }
+            let slot = (looks >> (14+id*3)) & 7
+            if id >= 2 && (looks & 12288) != 0 { brightwickcore.swim_plush(mut m,id,joint,(looks & 4096) != 0) }
+            else if slot >= 1 && slot <= 5 { garment(base,mut m,id,joint,slot) }
             else { brightwickcore.dressed(mut m,id,joint,packed%8) }
             let row = (8+id*6+joint).to_u64()*4
             scene.write_at(row, ni+first.to_u32())
@@ -217,6 +220,7 @@ priv fn write_objects(base: u32, m: brightwickcore.Mesh) needs { std.Unsafe } {
 @export("init") pub fn init(base: u32) -> u32 {
     provide { std.Unsafe } {
         ptr<u32>(base,ASSETS+24).write(0)
+        for i in 0u64..121u64 { ptr<u32>(base,GARMENTS).write_at(i,0) }
         assert std.mem.size_of<brightwickcore.Game>() <= (TRAIL-8-STATE).to_u64()
         let m = brightwickcore.mesh()
         let scene = ptr<u32>(base, SCENE)

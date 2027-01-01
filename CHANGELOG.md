@@ -2,6 +2,11 @@
 
 [Play Brightwick](https://bloodstack.dev/brightwick/) · [Tour Wisteria House](README.md#wisteria-house)
 
+## v3.10.0
+
+- **Snowdrop Tailors.** Five new looks per walker bring the family wardrobe to 44 choices. Swatches 1–6 and existing saves keep their original meanings.
+- **Fitted clothing.** Blood assembles reduced Wardrobe meshes in WebAssembly when a fitting changes. Swimming and bath time still use their own plush outfits.
+
 ## v3.9.0
 
 - **Village music.** Tap or press a key to hear 18 room themes and a dance tune. Adjust Music and Effects separately in Settings.

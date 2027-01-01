@@ -1,6 +1,6 @@
 # Brightwick
 
-[**Play Brightwick**](https://bloodstack.dev/brightwick/) · [Tour Wisteria House](#wisteria-house) · [What’s new in 3.9.0](CHANGELOG.md#v390)
+[**Play Brightwick**](https://bloodstack.dev/brightwick/) · [Tour Wisteria House](#wisteria-house) · [What’s new in 3.10.0](CHANGELOG.md#v3100)
 
 [![Kevin, Helen, Filippe and Harry Pawter outside Wisteria House in Brightwick](assets/courtyard.jpg)](https://bloodstack.dev/brightwick/)
 
@@ -16,7 +16,17 @@ Tap your name to choose a family member. Walk with the stick or **WASD** and tap
 
 **Walk to the beach in 3.7.0.** Head south from town to pick up shells and fish from the pier. Through the bedroom’s east door, the family bath scene is ready to share.
 
-**Try the family wardrobe in 3.6.0.** Head east into town for Snowdrop Tailors. Press **1** for the original look or **2–6** for five new outfits. Try Kevin’s gold owl hoodie, Helen’s Folklore cardigan, Harry’s Gingerbread sweater or Filippe’s Snow Day scarf. Drag the mirror to turn and choose **Wear**.
+**Try the family wardrobe in 3.10.0.** Walk east to town and enter Snowdrop Tailors. Swatches **1–6** keep your old clothes. Choose **7–11** for the new collection. Drag the mirror to turn, then choose **Wear** to save.
+
+| Walker | 7 | 8 | 9 | 10 | 11 |
+|---|---|---|---|---|---|
+| Kevin | Outrun | Reissue | Gridlock | Downpour | Night Market |
+| Helen | Sweetpea | Edamame | Limonaia | Fresco | Wisteria |
+| Filippe | Counterlight | Thermocline | Faceoff | Cold Front | Swerve |
+| Harry Pawter | Tall Story | Apiary | Tea Cosy | Sunbreak | Fairlead |
+
+
+![New outfits 7 through 11, with Kevin, Helen, Filippe and Harry Pawter in rows from top to bottom](assets/wardrobe-3.10.png)
 
 **Share a feast in 3.4.0.** Take the left door in the entrance hall. Walk up to the big table and tap **Share a feast** or press **F**. Watch Harry and Filippe help each other to vegetables and mashed potatoes. Dinner ends after 14 seconds. Tap **×** to leave early. Anyone can lead, and replaying costs no ingredients.
 
@@ -46,6 +56,10 @@ For a piggyback ride, walk close to either boy outdoors as Kevin or Helen. Open 
 - [Blood](https://github.com/anomalyco/blood) generates the village meshes and runs the simulation at 60 Hz. The [same core](brightwickcore/) runs in native tests and in the browser.
 - [WebAssembly](docs/contract.md) exposes one allocation so the renderer can read actor poses and mesh data directly.
 - [WebGL2](web/renderer.js) draws repeated geometry in batches. [JavaScript](web/main.js) handles input, camera controls and frame timing independently of the simulation.
+
+The new clothes come from [Wardrobe](https://wardrobe-physika.floralbox256.chatgpt.site/). The game ships fitted rest poses with simplified geometry and vertex colors. Fine embroidery, cloth motion and reflective effects differ from the source. Wide sleeves and hems can intersect during movement. No model service runs during play.
+
+To reproduce the checked-in pack from the repository root, run `uv run --with numpy==2.2.6 --with scipy==1.16.3 --with fast-simplification==0.1.12 python scripts/import-wardrobe.py`. The importer checks each source against `scripts/wardrobe.sha256`. Run `node tests/wardrobe-import.mjs` after building to check saved slots, companion meshes, swimming and the market budget.
 
 The estate and tailor shop use [Wood Table 001](https://polyhaven.com/a/wood_table_001) from Poly Haven, photographed by Dimitrios Savva and processed by Rico Cilliers, under [CC0](https://polyhaven.com/license). The game loads the local 1K diffuse JPEG on first entry to the house. Its red channel adds grain to the floorboards and cabinetry. A solid tint keeps the room playable if the file is unavailable.
 
@@ -195,7 +209,7 @@ The game saves automatically in this browser on this web address. **Menu → Set
 | Tend a planter | Click the pot or select it with arrows and Enter | Pick a seed, tap the 3D pot and water it |
 | Cook at the stove | Click plates, then the pot. Stir with Space on gold | Tap up to three plates, start at the pot and tap again on gold |
 | Fish at the pond | Click the water or press Space. Hold to reel, release to ease | Tap the water to cast, tap at the splash and lift your finger before the line turns red |
-| Try on clothes | F inside the tailor shop, 1–6 to preview, Q / E to turn, Enter to wear | Tap Try on outfits, pick a swatch, drag the walker or mirror and tap Wear |
+| Try on clothes | F inside the tailor shop, 1–9, 0 and minus for looks 1–11, or arrows to preview, Q / E to turn, Enter to wear | Tap Try on outfits, pick a swatch, drag the walker or mirror and tap Wear |
 | Leave a room | G or F at the exit | Tap Exit or the prompt at the door |
 | Talk | Tap E within 2.5 m of a companion | Tap on or just outside the round chat button |
 | Orbit | Drag the scene, hold Q / E to turn or use Page Up / Down to tilt | Swipe to turn, twist with two fingers, or slide both fingers to tilt |
@@ -289,7 +303,7 @@ Append `--mobile` to the Chrome check for the touch layouts. This exercises a de
 
 The Vercel project `brightwick-hp` publishes `web/` from `blood-stack/brightwick` on `main`. Run `pnpm refresh-wasm` after changing Blood sources, workspace files or package.json. Commit both files in `deploy/` with the change. The Vercel build verifies the source and module fingerprints before copying the module into the site.
 
-Run `node scripts/prepare.mjs --vercel --dry-run` to verify the release locally and `node tests/preview.mjs` to check for stale releases. After deployment, run `node scripts/verify-live.mjs v3.9.0` for this release. The [release handoff](docs/handoffs/brightwick-2.0.md) covers the acceptance and recovery steps. It compares the bytes served at both public addresses with the tagged files.
+Run `node scripts/prepare.mjs --vercel --dry-run` to verify the release locally and `node tests/preview.mjs` to check for stale releases. After deployment, run `node scripts/verify-live.mjs v3.10.0` for this release. The [release handoff](docs/handoffs/brightwick-2.0.md) covers the acceptance and recovery steps. It compares the bytes served at both public addresses with the tagged files.
 
 To refresh the public images, start the local game, then run `node scripts/social-preview.cjs http://127.0.0.1:3002/` with the printed port. It opens a clean Google Chrome profile, poses the family at the gates of Wisteria House and captures the README image and link preview. Review both images under `assets/`. The next build copies the card to the site. GitHub’s own social preview is a separate repository setting.
 

@@ -2,10 +2,14 @@ import {frameActivity} from './scene.js'
 import {cast} from './characters.js'
 
 export const looks=[
-  ['Heart knit','OVO Canada','Tokyo Originals','Crooks & Castles','Hoodrich','Bred Jordans'],
-  ['Snowflake knit','Speak Now cardigan','Folklore cardigan','Red cardigan','Lover sweater','Rose Air'],
-  ['Dock scarf','Adidas Triple Stripe','Nike Baby Air','Mustard Club','Bubblegum','Snow Day'],
-  ['Cream hoodie','Gingerbread','Little Elf','Christmas Jordans','Hot Cocoa','Santa’s Helper']
+  ['Heart knit','OVO Canada','Tokyo Originals','Crooks & Castles','Hoodrich','Bred Jordans',
+    'Outrun','Reissue','Gridlock','Downpour','Night Market'],
+  ['Snowflake knit','Speak Now cardigan','Folklore cardigan','Red cardigan','Lover sweater','Rose Air',
+    'Sweetpea','Edamame','Limonaia','Fresco','Wisteria'],
+  ['Dock scarf','Adidas Triple Stripe','Nike Baby Air','Mustard Club','Bubblegum','Snow Day',
+    'Counterlight','Thermocline','Faceoff','Cold Front','Swerve'],
+  ['Cream hoodie','Gingerbread','Little Elf','Christmas Jordans','Hot Cocoa','Santa’s Helper',
+    'Tall Story','Apiary','Tea Cosy','Sunbreak','Fairlead']
 ]
 
 export function restore(raw) {
@@ -105,7 +109,8 @@ export function open(ctx) {
       }
       if (code==='ArrowRight'||code==='ArrowDown') preview((selected+1)%names.length)
       else if (code==='ArrowLeft'||code==='ArrowUp') preview((selected+names.length-1)%names.length)
-      else if (/^Digit[1-6]$/.test(code)) preview(Number(code.at(-1))-1)
+      else if (/^Digit[0-9]$/.test(code)) preview((Number(code.at(-1)) + 9) % 10)
+      else if (code==='Minus') preview(10)
       else return false
       wear.focus()
       return true

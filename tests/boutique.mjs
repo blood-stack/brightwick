@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import {open,restore} from '../web/boutique.js'
 
-for (const wear of [null,{},'012',[2.1,-1,6,'1']]) assert.deepEqual(restore({wear}).wear,[0,0,0,0])
+for (const wear of [null,{},'012',[2.1,-1,11,'1']]) assert.deepEqual(restore({wear}).wear,[0,0,0,0])
 assert.deepEqual(restore({wear:[1,2,0,2,1]}),{wear:[1,2,0,2]})
 assert.deepEqual(restore({wear:[1]}).wear,[1,0,0,0])
 
@@ -33,7 +33,7 @@ for (let actor=0;actor<4;actor++) {
   }
   const session=open(ctx)
   const choices=all(root).filter(el=>el.dataset.look!==undefined)
-  assert.deepEqual(choices.map(el=>el.dataset.look),['0','1','2','3','4','5'])
+  assert.deepEqual(choices.map(el=>el.dataset.look),Array.from({length:11},(_,i)=>String(i)))
   assert.equal(root.dataset.walker,String(actor))
   assert.equal(all(root).find(el=>el.className==='boutique-wear').textContent,'Keep')
   assert.deepEqual(events,[1,'draw'])
@@ -42,12 +42,12 @@ for (let actor=0;actor<4;actor++) {
   assert.equal(all(root).find(el=>el.className==='boutique-wear').textContent,'Wear')
   assert.equal(choices[2]['aria-pressed'],'true')
   for(const n of [4,5,6]) assert.equal(session.key({code:'Digit'+n}),true)
-  assert.equal(session.key({code:'Digit7'}),false)
+  for(const code of ['Digit7','Digit8','Digit9','Digit0','Minus']) assert.equal(session.key({code}),true)
   session.key({code:'ArrowRight'})
   assert.equal(choices[0]['aria-pressed'],'true')
   session.key({code:'Digit3'})
   choices[1].onclick()
-  assert.deepEqual(events.slice(2),[2,'draw',3,'draw',4,'draw',5,'draw',0,'draw',2,'draw',1,'draw'])
+  assert.deepEqual(events.slice(2),[2,'draw',3,'draw',4,'draw',5,'draw',6,'draw',7,'draw',8,'draw',9,'draw',10,'draw',0,'draw',2,'draw',1,'draw'])
   assert.equal(session.key({code:'KeyE'}),true)
   assert.ok(turns.at(-1)>0)
   assert.equal(session.key({code:'KeyQ'}),true)

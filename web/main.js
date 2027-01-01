@@ -459,14 +459,18 @@ async function boot(){
   const id=++generation
   try{
     if(!gl) throw Error('Brightwick needs WebGL2. Enable graphics acceleration and reload.')
-    const [response,pack]=await Promise.all([
+    const [response,pack,garments]=await Promise.all([
       fetch('brightwick.wasm'),
       fetch('openvfx.bin',{signal:AbortSignal.timeout?.(5000)})
         .then(async r=>r.ok?new Uint8Array(await r.arrayBuffer()):null)
-        .catch(()=>null)
+        .catch(()=>null),
+      fetch('wardrobe.bin').then(async r=>{
+        if(!r.ok) throw Error('Wardrobe download failed. Reload Brightwick.')
+        return new Uint8Array(await r.arrayBuffer())
+      })
     ])
     if(!response.ok) throw Error(response.status===503 ? 'Build failed. Check the Brightwick service log and reload.' : 'Build brightwick.wasm and reload.')
-    const next=await owner(await response.arrayBuffer(),pack)
+    const next=await owner(await response.arrayBuffer(),pack,garments)
     if(id!==generation)return
     game=next
     world.attach(game)
