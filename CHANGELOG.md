@@ -2,6 +2,12 @@
 
 [Play Brightwick](https://bloodstack.dev/brightwick/) · [Tour Wisteria House](README.md#wisteria-house)
 
+## v3.18.0
+
+- Strike a rock in Lantern Mine to split it into uneven pieces. Strike again to see the ore rise. Reduced motion skips the flying chips and rising ore.
+- The pickaxe has curved tips and a metallic ring. Helen lowers her free hand, Harry Pawter grips the handle, and Filippe has a water pail for rinsing ore.
+- Footsteps change with the ground. Listen for gravel in the mine, snow at Star Lake and sand on the beach.
+
 ## v3.17.0
 
 - Real hits nudge the camera. Catching or dropping a snowball at the winter playground, striking a seam in the Lantern Mine, hooking a fish and snapping a line each shake by their own force and stop inside a quarter second.
