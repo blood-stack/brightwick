@@ -29,6 +29,7 @@ uniform vec2 snowBounce;
 uniform bool smiling, asleep;
 out vec3 world, shade, lightUV;
 out vec3 fill, lighting;
+out float moonRim;
 uniform vec3 eyeDir;
 out vec2 cloth, localXZ;
 flat out int tile;
@@ -88,6 +89,8 @@ void main() {
   float rim = 1.-max(dot(surface,eyeDir),0.);
   float spec = max(0.,dot(surface,normalize(eyeDir+sun)));
   lighting = vec3(max(0.,dot(surface,sun)*.75+.25),rim*rim*max(0.,surface.y+.28),.045*pow(spec,24.));
+  // Use the rig, since fur and scenery share an untextured material.
+  moonRim = joint!=0u ? rim*rim*rim*rim*smoothstep(-.3,.28,surface.y)*smoothstep(.12,.46,position.y) : 0.;
   // Interpolate matte lighting, but keep the normal for sharp bauble reflections.
   if(tile>=11 && tile<=14) lighting = surface;
   gl_Position = camera * vec4(world,1.);
@@ -103,6 +106,7 @@ precision highp float;
 precision highp sampler2DShadow;
 ${winterLight}
 in vec3 world, shade, lightUV, fill, lighting;
+in float moonRim;
 in vec2 cloth, localXZ;
 flat in int tile;
 
@@ -300,7 +304,15 @@ void main() {
     rgb=mix(warm,snow,max(smoothstep(0.,.55,outside),step(4.01,world.y)));
   } else if(${outdoors.map(id=>'room=='+id).join(' || ')}) {
     float sun=tile==5 || (tile>=11 && tile<=14) ? .48 : max(lighting.x,0.);
+    if(tile==19) {
+      // Keep the powder grain under a cool sky and a cream directional key.
+      vec3 snowLight=mix(vec3(1.035,.945,1.06),vec3(1.035,.92,.735),sun*lit);
+      rgb*=mix(snowLight,vec3(1.),daylight.y);
+    } else if(tile==22) {
+      rgb=mix(rgb,vec3(dot(rgb,vec3(.21,.72,.07))),.24)*.91;
+    }
     rgb=winter(rgb,world,sun*lit);
+    rgb+=daylight.y*moonRim*vec3(.33,.53,.72);
     if(tile>=1 && tile<=4 || tile>=8 && tile<=10)
       rgb+=daylight.y*albedo*vec3(.37,.245,.13);
     if(room==4 && campFire!=0.) {

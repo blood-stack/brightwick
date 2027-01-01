@@ -16,13 +16,16 @@ module.exports=async({page,name,tap,use,key,snap,frame,save,door})=>{
     ctx.drawImage(canvas,0,0,160,100)
     const data=ctx.getImageData(0,0,160,100).data
     const sums=[0,0,0]
-    let amber=0,snow=0
+    let amber=0,snow=0,shade=0
     for(let i=0;i<data.length;i+=4){
       for(let j=0;j<3;j++) sums[j]+=data[i+j]
-      if(data[i]>213 && data[i+2]>data[i]+6 && data[i+1]>data[i]) snow++
+      const r=data[i],g=data[i+1],b=data[i+2]
+      // The morning sun warms the powder. Amber lamps and sunset are more saturated.
+      if(r>210 && g>195 && b>170 && r>g && g>b && r-b>7 && r-b<38) snow++
+      if(r>120 && b>r+12 && b>g+10) shade++
       if(data[i]>190 && data[i]>data[i+2]+70) amber++
     }
-    res([...sums.map(v=>Math.round(v/16000)),amber,snow])
+    res([...sums.map(v=>Math.round(v/16000)),amber,snow,shade])
   })))
   await set(0)
   await tap('#menu')
@@ -47,7 +50,7 @@ module.exports=async({page,name,tap,use,key,snap,frame,save,door})=>{
   }
   const [day,gold,night,next]=colors
   console.log(name,'sky samples',JSON.stringify(colors))
-  assert.ok(day[1]>150 && day[4]>500,'sunlit blue-white snow')
+  assert.ok(day[1]>150 && day[4]>500 && day[5]>20,'cream sunlight and cool shade on snow')
   assert.ok(gold[4]<day[4]/2 && night[4]<day[4]/2,'the snow reflects the change in light')
   assert.ok(gold[0]-gold[2]>day[0]-day[2]+20,'warm afternoon')
   assert.ok(night[2]-night[0]>24 && night[1]<day[1]-32 && night[1]>51,'legible blue night')
@@ -84,8 +87,9 @@ module.exports=async({page,name,tap,use,key,snap,frame,save,door})=>{
   await door(2)
   await set(175)
   await snap('warm-inside')
-  assert.equal(await page.locator('#leave:visible,#action:visible').count(),1)
-  await use('#action')
+  const exit='#leave:visible,#action:visible'
+  assert.equal(await page.locator(exit).count(),1)
+  await use(exit)
   await page.waitForFunction(()=>brightwick.room===0)
   await page.evaluate(()=>delete brightwick.sampleDay)
   await frame()

@@ -2,6 +2,12 @@
 
 [Play Brightwick](https://bloodstack.dev/brightwick/) · [Tour Wisteria House](README.md#wisteria-house)
 
+## v3.14.0
+
+- Open **Menu → Journal** during a camping trip to see separate paths for sleep and supper. A pitched tent is enough for a nap.
+- Sunlit snow takes on a cream tint, shadows stay cool and a narrow edge of moonlight picks out the family against the cobbles.
+- Wisteria hangs in tiers under fresh green leaves. Petals drift past the windows at the gate unless reduced motion is on.
+
 ## v3.13.0
 
 Archive an outfit from the fitting room to hide it from the live rail without

@@ -42,7 +42,7 @@
 - Run the version command tests with the full tag list before publishing. Brightwick retained v2.6.1 as the internal tag for the update announced as v2.7.0.
 - Check both camera axes in CSS pixels after room layout. Canvas size alone cannot detect a square scene squeezed by a widescreen lens.
 - Test the active planting camera separately from walking. Project pot centers through the canvas rectangle before comparing them with window-relative hit targets.
-- Check fitted meshes with the fully stocked market. An empty plaza can pass while 24 props, 160 paths and mixed outfits exceed the triangle limit.
+- Check fitted meshes and new estate scenery with the fully stocked market. An empty plaza can pass while 24 props, 160 paths and mixed outfits exceed the triangle limit.
 - After patching a clothing atlas cell, bind the depth texture explicitly before reallocating shadows. Check WebGL errors per fitting and compare wheel pixels after a fresh load.
 - Verify distinct rendered music bytes and fetch the effects map through the shared server. A successful audio batch can reuse the default room, and the multiplayer host restricts nested asset paths.
 - Preserve clothing panels before simplifying disconnected trim. Welding across nearby cloth layers can leave holes or put a single outfit over its budget.
