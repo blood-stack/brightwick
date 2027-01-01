@@ -445,8 +445,8 @@ command is the repo's own `scripts/serve.mjs` through `pnpm pns`.
 ## Progress
 
 - [x] Plan and worker prompt written
-- [ ] `docs(plan): add star-lake-canoe` committed and pushed
-- [ ] Branch `feat/star-lake-canoe` created from `main`
+- [x] `docs(plan): add star-lake-canoe` committed and pushed (`d816190`, `origin/main`)
+- [x] Branch `feat/star-lake-canoe` created from `main`
 - [ ] `canoe-models`: done-check rerun by the orchestrator, diff read
 - [ ] `canoe-scene`: done-check rerun, stills reviewed
 - [ ] `canoe-release`: docs and Wasm release files committed
@@ -467,7 +467,7 @@ command is the repo's own `scripts/serve.mjs` through `pnpm pns`.
 | `pnpm test` | exit 0 | Unverified until card 3 |
 | `node scripts/prepare.mjs --vercel --dry-run` | `🧱 web/brightwick.wasm verified` | Unverified until card 3 |
 | `node scripts/verify-live.mjs v3.8.0` | `v3.8.0 <sha> <base> <count> matching files` | After the tag |
-| `git ls-files --error-unmatch plans/star-lake-canoe.md prompts/star-lake-canoe-worker.md` | exit 0 | After step 1 |
+| `git ls-files --error-unmatch plans/star-lake-canoe.md prompts/star-lake-canoe-worker.md` | exit 0 | Passed 2026-12-31 after `d816190` |
 
 ## Risks, edge cases and rollback
 
