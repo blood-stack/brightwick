@@ -1,6 +1,6 @@
 source: https://x.com/1DavidNorman/status/2138721824376512559
 author: David | Making Games & Consoles 🧟‍♂️ 👾 (@1DavidNorman)
-discord_message: 1588417384480252050
+discord_messages: 1588417384480252050, 1588417385327497284, 1588417386514747550, 1588417387869241502, 1588417389538836636
 
 Do this before you start your next game!
 

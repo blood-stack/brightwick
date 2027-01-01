@@ -16,10 +16,10 @@ per post, verify every claim against the images, and own the single commit.
 
 ## 2. Task
 
-`docs/tweets/` already holds three captured X threads, four images each, with
-`post.txt` per post. Each post needs a `NOTES.md` that turns the cheat sheets
-into concrete Brightwick actions, and then the `twitter-docs` skill needs to
-exist in `linux-config`.
+`docs/tweets/` holds four captured X threads (19, 10, 10 and 1 images) with
+`post.txt` and `images.txt` per post. Each post needs a `NOTES.md` that turns
+each panel into concrete Brightwick actions, and then the `twitter-docs` skill
+must stay in step with the repository capture script.
 
 ## 3. Context
 
@@ -31,7 +31,7 @@ exist in `linux-config`.
 - Brightwick is a stylized village/camping game: visual reads, lighting cues,
   foliage motion and one-page system maps are the subject matter.
 - Worker model is `gpt-6.3-astra`, effort `medium`, sandbox `workspace-write`,
-  `-C /home/kevin/coding/blood/brightwick`. Spawn exactly three, in parallel.
+  `-C /home/kevin/coding/blood/brightwick`. Spawn exactly four, in parallel.
 
 ## 4. Constraints
 
@@ -69,7 +69,7 @@ only" with the reason>
 
 ## 02 ...
 ## 03 ...
-## 04 ...
+(continue to the last image)
 
 ## Applying this here
 <3-6 lines: where in Brightwick these techniques show up, what is already
@@ -84,7 +84,8 @@ NOTES.md is written and reply with its path and a one-line summary per panel.
 | --- | --- | --- | --- | --- | --- |
 | A | `docs/tweets/2138721824376512559-1DavidNorman` | one-page maps of game systems, mechanics, progression and economy | 4 | `https://x.com/1DavidNorman/status/2138721824376512559` | Compare with the camping, fishing and village loop docs already in `docs/`. |
 | B | `docs/tweets/2138581990542868943-Kong_Hank` | stylized lighting and shader cues that stop scenes reading as plastic | 4 | `https://x.com/Kong_Hank/status/2138581990542868943` | Compare with `docs/performance.md` and the outdoor lighting work already landed. |
-| C | `docs/tweets/2138970278717804911-Kong_Hank` | stylized foliage, grass and world-space wind | 4 | `https://x.com/Kong_Hank/status/2138970278717804911` | Compare with the canopy and world-texture work in `plans/wisteria-canopy.md` and `scripts/world-textures.py`. |
+| C | `docs/tweets/2138970278717804911-Kong_Hank` | stylized foliage, grass and world-space wind | 10 | `https://x.com/Kong_Hank/status/2138970278717804911` | Compare with the canopy and world-texture work in `plans/wisteria-canopy.md` and `scripts/world-textures.py`. |
+| D | `docs/tweets/2138519772702933248-CharmerChenmeng` | the OpenAssets CC0 library: 2,736 packs, 190K+ files, free for commercial use | 1 | `https://x.com/CharmerChenmeng/status/2138519772702933248` | Compare with the OpenVFX asset rule and `scripts/openvfx-check.cjs`. |
 
 ## 6. Skill card (serial, after the three workers report)
 
@@ -116,12 +117,13 @@ Run and paste the output of each:
 
 ```sh
 ls docs/tweets/*/NOTES.md
-grep -c '^## ' docs/tweets/*/NOTES.md
+for d in docs/tweets/*/; do echo "$d images=$(ls $d*.jpg | wc -l) sections=$(grep -c '^## ' $d/NOTES.md)"; done
 git status --short
 ```
 
-Pass conditions: three `NOTES.md` files, at least five `##` sections per file,
-`git status` showing only those three paths before your commit. Then commit as
+Pass conditions: four `NOTES.md` files, `sections` >= `images + 1` for each
+(one section per panel plus "Applying this here"), `git status` showing only
+those four paths before your commit. Then commit as
 `docs(tweets): classify each captured thread`, push, and confirm
 `git status -sb` reports the branch in sync.
 

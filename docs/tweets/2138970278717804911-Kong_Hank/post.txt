@@ -1,6 +1,6 @@
 source: https://x.com/Kong_Hank/status/2138970278717804911
 author: KyLove (@Kong_Hank)
-discord_message: 1588554590490591410
+discord_messages: 1588554590490591410, 1588554591774179353, 1588554593053450253
 
 Most stylized grass looks like green plastic spikes—not because of the mesh, but because of normals, lighting, and motion.
 

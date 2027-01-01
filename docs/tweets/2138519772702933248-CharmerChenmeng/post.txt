@@ -1,0 +1,11 @@
+source: https://x.com/CharmerChenmeng/status/2138519772702933248
+author: Charmer (@CharmerChenmeng)
+discord_messages: 1588419249590771823
+
+*Translated from Chinese*
+🚨190K+ game asset files, free for commercial use, no attribution required.
+
+The OpenAssets game asset library has 2,736 asset packs, including transparent character and scene PNGs, 3D models, UI feedback sound effects, etc., and supports Chinese search.
+
+The whole library is CC0, Chinese entry point👇 
+https://openvfx.ai/zh/assets/

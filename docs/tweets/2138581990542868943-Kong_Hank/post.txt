@@ -1,6 +1,6 @@
 source: https://x.com/Kong_Hank/status/2138581990542868943
 author: KyLove (@Kong_Hank)
-discord_message: 1588417522611257459
+discord_messages: 1588417522611257459, 1588417523815288997, 1588417525429838056
 
 Most indie 3D scenes don't look "low-budget" because of the models.
 
