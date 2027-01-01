@@ -50,6 +50,14 @@ opencode run -m opendesign/deepseek-v4.1-flash-eco 'Read prompts/fish-species-wo
 ## Progress and review
 
 - [x] Verify the baseline fishing, beach, lake, village and release checks.
-- [ ] Confirm both regression failures.
-- [ ] Integrate the models and portraits, run native and web checks.
+- [x] Confirm both regression failures.
+- [x] Integrate the models and portraits, run native and web checks.
 - [ ] Review all 18 in the browser, verify the live fix and record evidence.
+
+## Implementation evidence
+
+The unchanged game failed the shape check on 18 pairs and repeated one outline across the journals. The lead kept the worker's mesh projection, added anatomy checks and replaced a test-only SVG parser with the browser's rasterizer. The Node fallback test covers all 18 species.
+
+The release candidate passed all 153 normalized mesh and portrait comparisons, 166 native tests, Blood check, the full pnpm suite and the Vercel input check. Chrome rendered 54 landings and journal rows. Blood Browser returned WebGL 1285 on the first catch. Review confirmed the visual differences between the pike and minnow, the trout and char, and the three honeycomb rings on the tang. These are simulated viewports, not device performance measurements.
+
+The build uses a clean snapshot to exclude unrelated changes in progress. Verify the deployed Wasm and both fishing modules against the release after pushing.

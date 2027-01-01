@@ -1,4 +1,5 @@
 import {pond} from './pond.js'
+import {portrait} from './fish-portraits.js'
 
 const POND = {x:6,z:3,r:2.5}
 const ACTOR_LINES = [
@@ -286,24 +287,6 @@ export function game(state, sink = () => {}, actor = 0, catalog=FISH, onPhase=()
     }
   }
   return api
-}
-
-function portrait(kind,catalog) {
-  const fish = catalog[kind]
-  const markings = [
-    'M27 23Q46 19 66 23', 'M30 13l3 9m6-11 3 10m7-10 2 10',
-    'M29 19h1m7-4h1m5 5h1m7-5h1m6 5h1', 'M27 22l6-5m4 5 6-6m4 6 6-5',
-    'M32 15q5 9 10 1m9 3 6-4', 'M31 22l3-6 3 6 3-6 3 6 3-6 3 6 3-6 3 6'
-  ]
-  return `<svg viewBox="0 0 84 44" aria-hidden="true" fill="#${fish.color.toString(16)}" stroke="#24414a" stroke-linejoin="round" stroke-width="2">
-    <g transform="${kind===0 || kind===3 ? 'translate(0 5) scale(1 .76)' : ''}">
-    <path d="M29 14Q31 5 49 3L45 14M48 29L36 40L32 29M24 22Q12 12 3 10L8 22L3 35Q15 33 24 22" fill="${kind%2 ? '#f39358':'#6cbfc3'}"/>
-    <path d="M18 22C37 2 68 7 80 22C71 38 36 38 18 22Z"/>
-    <path d="M25 26Q49 31 77 23Q65 42 25 26" fill="#fff1ce" stroke="none"/>
-    <path d="${markings[kind]}" fill="none" stroke="${kind===1 ? '#864633':'#fff5d2'}" stroke-width="${kind===4 ? 7:3}" stroke-linecap="round"/>
-    <path d="M57 23Q50 23 43 29Q55 33 57 23M61 17Q56 23 62 28" fill="#ffd18c"/>
-    <circle cx="69" cy="20" r="4" fill="#fff"/><circle cx="70" cy="20" r="1.5" fill="#24414a"/>
-    </g></svg>`
 }
 
 const PANEL = `

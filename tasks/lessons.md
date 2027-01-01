@@ -34,6 +34,7 @@
 - Check the rendered view before and after an action. A correct caption can still describe a hidden face, and a restored trip can briefly show a hint from another room.
 - To simulate stale multiplayer state, replay the previous poll response. Holding a fetch while another browser acts can trigger the connection timeout and test a disconnect instead.
 - After changing speed, measure travel by distance and test cornering, followers and swept snow pickups. Refresh the deployed module before testing since the decorating check loads it directly.
+- Compare normalized catch silhouettes without color. Unique mesh hashes can hide identical outlines. Check the journal at its actual display width and compare each fallback landing with the named row.
 - Compare a swim mesh with the walking mesh in the actual horizontal pose. A seated shape can become a bump on the back, even when the standing silhouette looks right. Check tail motion separately from a human kick.
 - When a fresh Brightwick worktree rejects the math pin, select the installed Blood toolchain matching package.lock before rebuilding. A stale preview can return the compiler error as the Wasm response.
 - When adding texture layers, check WebGL row alignment for the single-pixel fallback and expand the Wasm palette and adjacent buffer offsets together. Test both the mesh IDs and a real draw.

@@ -245,6 +245,8 @@ Dances loop until you stop or interact. Outdoors, the rest of the family hurries
 
 The pond has two fishing spots. Cast toward the landing or try the reeds on the right. Bread attracts a bite faster. The gold lure raises the rare catch chance from 10% to 25%. The catch stays on display until your next cast. Open the fish journal for each species’ best weight.
 
+Try identifying a catch before reading its name. Look for the Snow trout’s spotted back at the pond, the Rosefin carp’s whiskers at Star Lake and the Honeycomb tang’s golden hexagons at the beach. Each fishing area has six illustrated journal entries. All 18 catches still go into the family’s shared Fish stack.
+
 Start at the green and gold compass in the plaza. The three stone paths lead to the greenhouse, kitchen and clothes shop. Walk anywhere on the snow, take a shortcut across the square or try a lap behind the estate. Friends give you room to pass. The bench sits west of the pond and a snowman watches each side path.
 
 If you return to an older village, path stones under new scenery move to nearby open ground. Your other paths stay in place.
