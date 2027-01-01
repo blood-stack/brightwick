@@ -19,6 +19,11 @@ assert.ok(page.includes('property="og:url" content="'+homepage+'"'))
 assert.ok(page.includes('property="og:image" content="'+homepage+'social-preview.png"'))
 assert.match(page, /og:title.*Wisteria House/)
 assert.match(page, /og:image:alt.*Wisteria House/)
+const title=page.match(/<title>([^<]+)<\/title>/)[1]
+assert.ok(page.includes('property="og:title" content="'+title+'"'))
+const alt=page.match(/property="og:image:alt" content="([^"]+)"/)[1]
+assert.ok(page.includes('name="twitter:image:alt" content="'+alt+'"'),'both cards describe the same screenshot')
+assert.equal(readFileSync('README.md','utf8').match(/What’s new in ([\d.]+)/)[1],title.split(' ')[1])
 const image=readFileSync('assets/social-preview.png')
 assert.ok(image.length<1_000_000)
 assert.deepEqual([image.readUInt32BE(16),image.readUInt32BE(20)],[1280,640])

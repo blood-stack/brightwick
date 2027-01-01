@@ -1,8 +1,8 @@
 # Brightwick
 
-[**Play Brightwick**](https://bloodstack.dev/brightwick/) · [Tour Wisteria House](#wisteria-house) · [What’s new in 3.19.0](CHANGELOG.md#v3190)
+[**Play Brightwick**](https://bloodstack.dev/brightwick/) · [Tour Wisteria House](#wisteria-house) · [What’s new in 4.0.0](CHANGELOG.md#v400)
 
-[![Kevin, Helen, Filippe and Harry Pawter outside Wisteria House in Brightwick](assets/courtyard.jpg)](https://bloodstack.dev/brightwick/)
+[![Kevin, Helen, Filippe and Harry Pawter on the star rug in front of the OVO fireplace at Wisteria House](assets/drawing-room.jpg)](https://bloodstack.dev/brightwick/)
 
 Brightwick is a cozy 3D winter village you can play on a phone or computer. Pick any of four family members to lead the way from the greenhouse to the kitchen, then climb to the third floor of Wisteria House to find the telescope.
 
@@ -10,7 +10,7 @@ Three-year-old Harry Pawter has invited a snowball to the Snow Ball. His big bro
 
 Tap your name to choose a family member. Walk with the stick or **WASD** and tap the glowing action when you get close. Everyone shares the garden, kitchen and bag, so you can pick a flower as Helen and put it in a vase as Kevin. Take your time. The village stays open at night. Harry and Filippe play their outdoor games during daylight.
 
-**Try 3.19.0.** Walk west from the pier at Star Lake and choose **Paddle the canoe** beside the red canoe. Wave to Harry Pawter and Filippe as they pass. Watch for the new wooden blades when they lift their paddles for a photo.
+**New in 4.0 · The drawing room.** Turn right in the entrance hall at Wisteria House or press **T** and choose **Drawing room**. Walk across the star rug to watch three fires spell OVO. Can you spot the tiny owl carved into the marble?
 
 **Hear the village.** Tap or press a key to start the music. Walk from the snow into the greenhouse, water a seed, then try the dance menu with **B**. Each room has its own tune. Open **Menu → Settings** to adjust **Music** and **Effects** separately. Zero mutes either one. This browser remembers the mix for all four walkers.
 
@@ -325,9 +325,9 @@ Append `--mobile` to the Chrome check for the touch layouts. This exercises a de
 
 The Vercel project `brightwick-hp` publishes `web/` from `blood-stack/brightwick` on `main`. Run `pnpm refresh-wasm` after changing Blood sources, workspace files or package.json. Commit both files in `deploy/` with the change. The Vercel build verifies the source and module fingerprints before copying the module into the site.
 
-Run `node scripts/prepare.mjs --vercel --dry-run` to verify the release locally and `node tests/preview.mjs` to check for stale releases. After deployment, run `node scripts/verify-live.mjs v3.16.0` for this release. The [release handoff](docs/handoffs/brightwick-2.0.md) covers the acceptance and recovery steps. It compares the bytes served at both public addresses with the tagged files.
+Run `node scripts/prepare.mjs --vercel --dry-run` to verify the release locally and `node tests/preview.mjs` to check for stale releases. After deployment, run `node scripts/verify-live.mjs v4.0.0` for this release. The [release handoff](docs/handoffs/brightwick-2.0.md) covers the acceptance and recovery steps. It compares the bytes served at both public addresses with the tagged files.
 
-To refresh the public images, start the local game, then run `node scripts/social-preview.cjs http://127.0.0.1:3002/` with the printed port. It opens a clean Google Chrome profile, poses the family at the gates of Wisteria House and captures the README image and link preview. Review both images under `assets/`. The next build copies the card to the site. GitHub’s own social preview is a separate repository setting.
+To refresh the public images, start the local game, then run `node scripts/social-preview.cjs http://127.0.0.1:3002/` with the printed port. It opens a clean Google Chrome profile, poses the family in the drawing room and captures `assets/drawing-room.jpg` for the guide and `assets/social-preview.png` for shared links. Check that all three fires remain legible at 400 px wide. The next build copies the card to the site. GitHub’s own social preview is a separate repository setting.
 
 ## Version history
 

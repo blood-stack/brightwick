@@ -56,3 +56,4 @@
 - Check a furnished room through the unmodified UI as well as the benchmark view. The default square and zoom settings can hide a seat even when the reference projection fits.
 - Compare saved positions against Wasm on both sides of rotated furniture edges. The host’s live movement allowance can accept a point the single-precision simulation cannot resume.
 - Exercise both network roles on both sides of an interior door. A negative shadow offset can silently give one player a short pose packet.
+- For a repository card, confirm Settings is available in the selected Chrome tab. Verify the saved image against GitHub’s public image bytes before reporting it live.

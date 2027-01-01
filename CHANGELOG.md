@@ -2,6 +2,12 @@
 
 [Play Brightwick](https://bloodstack.dev/brightwick/) · [Tour Wisteria House](README.md#wisteria-house)
 
+## v4.0.0
+
+- **The new drawing room at Wisteria House.** Turn right in the entrance hall. Three log fires spell OVO beneath a carved owl, with snow outside the curved windows.
+- Lead Kevin, Helen, Harry Pawter or Filippe across the open star rug between the armchair and sofa. If furniture covers an old save spot, you’ll return to the mat by the door with your belongings.
+- Shared visits now load the family’s outfits, credit the same home achievements once and keep both players in sync through the hall.
+
 ## v3.19.0
 
 - Harry Pawter and Filippe now paddle across Star Lake with long, rounded wooden blades and palm grips.

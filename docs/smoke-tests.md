@@ -3,8 +3,9 @@
 Build the module, open the preview in Chrome and check the game before collecting performance traces. Use the printed phone URL on a separate device for touch checks.
 
 | Action | Expected |
-| Press **T** and visit the house rooms, greenhouse and Snowdrop Tailors. | Snowy windows follow the curved walls. The hall door, bedroom moon, landing stairs, mirrors and Big Dipper remain clear. |
 |---|---|
+| Open the game, check What’s new and follow the newest tip. Compare the guide image and the 400 px link preview. | The first entry and browser title agree. The family, fireplace and two dark O centres are visible in both images. The preview adds the Brightwick sign and release number. |
+| Press **T** and visit the house rooms, greenhouse and Snowdrop Tailors. | Snowy windows follow the curved walls. The hall door, bedroom moon, landing stairs, mirrors and Big Dipper remain clear. |
 | Water the six greenhouse pots, pitch a tent, sit at Star Lake and unlock the mine lift lamps. Repeat with openvfx.bin blocked. | The copper spout pours onto the soil in front of cedar benches. Check the terracotta rims, camp lights and lit brass lanterns. At the lake, eight tiny red, green, blue and gold LEDs alternate on a thin cable. At night, check the canoe return for glare. Photos and reduced motion keep the lights steady. Four wooden Adirondack chairs with slatted backs and wide arms stay in both modes. All four characters can sit for a photo. |
 | Stand by the gate in the morning. Return after dark and take a group photo. | Sunlit snow looks warmer than the shade and retains its grain. Moonlight outlines the family’s heads and shoulders without lighting their feet. |
 | At sunset, take Kevin, Helen, Harry Pawter and Filippe through town to the beach. After dark, go to the forest and Star Lake. Sleep in the tent and return home. | Sunset and moonlight follow the menu clock across paths. A campfire lights only the campsite. Morning follows the family home. |
