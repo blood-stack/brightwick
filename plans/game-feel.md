@@ -84,5 +84,7 @@ not jitter, and the copy only exists on shaking frames.
 - [x] `node scripts/verify-live.mjs v3.17.0` matched 143 files byte for byte at
   both `https://brightwick-hp.vercel.app/` and
   `https://bloodstack.dev/brightwick/`.
-- [ ] Discord update-channel post for 3.17.0: the channel is not in
-  `~/.config/jarvis/webhooks.env`, so the captain posts with their bot.
+- [x] Posted the 3.17.0 update to `#brightwick` with what to try and verified
+  PC, Wi-Fi and Tailscale links (local server on port 3004, all returning
+  200). Confirmed at
+  `https://discord.com/channels/1582831201968980202/1586919848754028694/1588628962077319221`.
