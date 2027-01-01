@@ -1,7 +1,7 @@
 // Capture the real mirror on an isolated canvas without opening a player's save.
 const {chromium}=require('playwright-core')
 const {mkdirSync,writeFileSync,readFileSync}=require('node:fs')
-const [url,label,angle='0',pack]=process.argv.slice(2)
+const [url,label,angle='0',pack,release]=process.argv.slice(2)
 const folder='captures/wardrobe'
 mkdirSync(folder,{recursive:true})
 
@@ -9,6 +9,14 @@ async function capture(){
   const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
   try {
     const page=await browser.newPage()
+    if(release){
+      if(!/^v[0-9]+\.[0-9]+\.[0-9]+$/.test(release))throw Error('Expected a release tag')
+      for(const file of ['wardrobe.bin','wardrobe.webp','brightwick.wasm']){
+        const path=(file.endsWith('wasm')?'deploy/':'web/')+file
+        const body=require('node:child_process').execFileSync('git',['show',release+':'+path],{maxBuffer:4<<20})
+        await page.route('**/'+file,route=>route.fulfill({body}))
+      }
+    }
     if(pack==='views'){
       // Raise only the portrait buffer cap for high-resolution exports.
       await page.route('**/renderer.js',async route=>{
@@ -16,7 +24,7 @@ async function capture(){
         const body=(await response.text()).replace('Math.min(384,gl.drawingBufferWidth','Math.min(640,gl.drawingBufferWidth')
         await route.fulfill({response,body})
       })
-    }else if(pack && pack!=='all')await page.route('**/wardrobe.bin',route=>route.fulfill({body:readFileSync(pack)}))
+    }else if(pack && pack!=='all' && pack!=='imports')await page.route('**/wardrobe.bin',route=>route.fulfill({body:readFileSync(pack)}))
     await page.goto(new URL('runtime.js',url).href)
     await page.setContent('<canvas></canvas>')
     const png=await page.evaluate(async ([degrees,all,views])=>{

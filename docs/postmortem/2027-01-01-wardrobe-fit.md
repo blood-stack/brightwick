@@ -9,3 +9,9 @@ Side portraits exposed hood depth beyond 240 mm, plus ear intersections missed f
 The first live teleport test entered tobsrv when pressing T then typing obsrv. Opening the dialog focused the field during keydown, so suppress the opening key's default action.
 
 Run `scripts/check-wardrobe` against the local preview to verify the installed pack and regenerate all thumbnails. Use `--dry-run` to list steps. All 20 imports now carry baked UVs. The hood depth test passes. Review four-angle exports alongside the contact sheet because the front view alone hides back and sleeve defects. Roll back the mesh pack, atlas, runtime and Wasm together.
+
+## Second pass
+
+The 3.11 cap regression test fails for Kevin’s sixth outfit. Three looks append a cap to his head joint. Verify that all 14 have the base head fingerprint. The first ray bake dependency install selected Python 3.13 while the importer uses 3.12. Pin the interpreter and use a separate import path.
+
+The old seal hem ended at 170 mm instead of 176 mm. Compare all 21 rings to the original family cross sections. The new tests pass under `scripts/check-wardrobe`. Use the source comparison plan for the camera and texture settings.

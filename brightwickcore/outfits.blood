@@ -3,11 +3,6 @@ namespace brightwickcore
 pub fn dressed(mut m: Mesh, id: i32, joint: i32, look: i32) {
     if look < 1 || look > 5 || joint == 1 || (id == 2 && joint >= 4) {
         character(mut m,id,joint)
-        if id == 0 && joint == 1 && look == 5 {
-            band(mut m,0.0,1575.0,-6.0,378.0,157.0,376.0,0x191921)
-            oval(mut m,0.0,1507.0,186.0,391.0,34.0,252.0,0xc51a35)
-            band(mut m,0.0,1658.0,-6.0,39.0,15.0,39.0,0xc51a35)
-        }
         return
     }
     let fabrics = [0x15151bu32,0x191921,0x17171d,0x83858b,0xc51a35,
@@ -208,11 +203,20 @@ pub fn underlayer(mut m: Mesh, id: i32, joint: i32, slot: i32) {
             oval(mut m,0.0,85.0,-173.0,245.0,160.0,264.0,0xe8f8f0)
             shape(mut m,7,0.0,193.0,0.0,430.0,386.0,378.0,0.0,0.0,0xe8f8f0,0)
             let edges = [0x92c5dbu32,0x52ded3,0x2360bd,0xc4f2ee,0xea395c]
-            band(mut m,0.0,170.0,0.0,457.0,21.0,410.0,edges[(slot-1).to_u64()])
+            band(mut m,0.0,176.0,0.0,533.0,21.0,451.0,edges[(slot-1).to_u64()])
         } else {
-            if slot == 3 { family_mesh(mut m,harry_knit(),0xfce7bc,0) }
+            if slot == 3 {
+                family_mesh(mut m,harry_knit(),0xd597a1,0)
+                for sign in [-1.0f32,1.0] {
+                    for k in 0..6 {
+                        let j = k.to_f32()
+                        let braid = [0x874488u32,0x52c6c7,0xeeb655]
+                        oval(mut m,sign*(91.0+j*2.0),430.0-26.0*j,148.0,34.0,39.0,36.0,braid[k%3])
+                    }
+                }
+            }
             let edges = [0x346445u32,0x753d16,0x8b4888,0x302438,0x234876]
-            band(mut m,0.0,231.0,0.0,385.0,29.0,344.0,edges[(slot-1).to_u64()])
+            band(mut m,0.0,241.0,0.0,397.0,29.0,354.0,edges[(slot-1).to_u64()])
             oval(mut m,0.0,214.0,-155.0,108.0,102.0,102.0,0xd49b60)
         }
     } else if joint >= 4 && id < 2 {
@@ -223,13 +227,33 @@ pub fn underlayer(mut m: Mesh, id: i32, joint: i32, slot: i32) {
     } else if joint >= 4 {
         character(mut m,id,joint)
     } else if id == 2 {
-        let cloth = [0x1a2840u32,0x123b64,0x122949,0x8dc6dd,0x231f32]
+        let cloth = [0x1a2840u32,0x392885,0x122949,0x8dc6dd,0x231f32]
         let cuff = [0xb5d7ecu32,0x39d7d2,0x3274df,0xf1edff,0xee3753]
-        seal_sleeve(mut m,side,cloth[(slot-1).to_u64()],cuff[(slot-1).to_u64()])
+        let sleeve_color = if slot == 5 && side > 0.0 { 0xbd1c37u32 } else { cloth[(slot-1).to_u64()] }
+        seal_sleeve(mut m,side,sleeve_color,cuff[(slot-1).to_u64()])
+        if slot == 2 || slot == 3 || slot == 4 {
+            let colors = if slot == 2 { [0x323bbcu32,0x147ad9,0x1de1ef] }
+                else if slot == 3 { [0x274fedu32,0xfff8e6,0x3167ff] }
+                else { [0xd0f3ebu32,0xfff5ee,0xb8a7e2] }
+            for k in 0..3 {
+                let t = k.to_f32()*40.0
+                shape(mut m,2,side*(247.0+t*0.556),282.0-t*0.831,0.0,146.0,
+                    if slot == 3 { 18.0 } else { 40.0 },146.0,0.0,side*0.59,colors[k],0)
+            }
+        }
     } else if id == 3 {
-        let cloth = [0x374076u32,0xe3aa44,0xf7dfc2,0xffbe19,0xfff0d8]
-        let cuff = [0x6ab378u32,0x753d16,0x8b4888,0x302438,0x234876]
+        let cloth = [0x374076u32,0x626443,0xd597a1,0x282534,0xfff0d8]
+        let cuff = [0xb64422u32,0x753d16,0x8b4888,0x302438,0x234876]
         bear(mut m,joint,side,cloth[(slot-1).to_u64()],cuff[(slot-1).to_u64()])
+        if slot == 5 || (slot == 1 && side < 0.0) {
+            let stripes = if slot == 5 { [0x234876u32,0x234876,0x234876] }
+                else { [0xd47b41u32,0xffdfad,0x44863b] }
+            for k in 0..3 {
+                let t = k.to_f32()*27.0
+                shape(mut m,2,side*(208.0+t*0.682),402.0+side*(51.0+t*0.732),0.0,
+                    139.0,15.0,156.0,0.0,-0.75,stripes[k],0)
+            }
+        }
     } else {
         let color: u32 = if id == 1 { 0xffc399 } else if slot == 4 { 0xcb3426 } else { 0x202230 }
         sleeve(mut m,id,x,y,side,color,color)

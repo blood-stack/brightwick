@@ -5,7 +5,23 @@ from PIL import Image
 from scipy.ndimage import distance_transform_edt, gaussian_filter
 from scipy.spatial import cKDTree
 
-def unwrap(vertices, faces, source, colors, source_faces):
+def ray_color(points, faces, colors, origins, directions, limit, fallback):
+    """Sample the first source triangle, including small seams over broad panels."""
+    from embreex.mesh_construction import TriangleMesh
+    from embreex.rtcore_scene import EmbreeScene
+    scene = EmbreeScene()
+    _mesh = TriangleMesh(scene, points.astype('f'), faces.astype('i'))
+    hit = scene.run(np.ascontiguousarray(origins, 'f'), np.ascontiguousarray(directions, 'f'), output=1)
+    valid = (hit['primID'] >= 0) & (hit['tfar'] < limit)
+    tri = faces[hit['primID'][valid]]
+    u, v = hit['u'][valid], hit['v'][valid]
+    weights = np.column_stack([1-u-v, u, v])
+    out = fallback.copy()
+    out[valid] = np.einsum('ij,ijk->ik', weights, colors[tri])
+    return out
+
+
+def unwrap(vertices, faces, source, colors, source_faces, ray_bake):
     atlas = xatlas.Atlas()
     atlas.add_mesh(vertices.astype('f'), faces.astype('uint32'))
     options = xatlas.PackOptions()
@@ -49,14 +65,20 @@ def unwrap(vertices, faces, source, colors, source_faces):
     alignment = np.einsum('ijk,ik->ij', summed[ids], facing[valid])
     weights = np.exp(-dist/.005 + 4*alignment)
     image[valid] = np.einsum('ij,ijk->ik', weights, colors[ids])/weights.sum(1)[:,None]
+    # Cast from just above the panel to pick up raised seams and small prints.
+    if ray_bake:
+        direction = facing[valid]
+        image[valid] = ray_color(source, source_faces, colors, surface[valid]+.022*direction,
+                                 -direction, .045, image[valid])
     # Dilate into chart padding to avoid seams in mipmaps.
     image = image[tuple(distance_transform_edt(~valid, return_indices=True, return_distances=False))]
     u, v = np.rint(uv*4095).astype('uint32').T
     packed = u | (v << 12) | 0xff000000
-    return mapping, triangles, packed, Image.fromarray(gaussian_filter(image, (.75,.75,0)))
+    sigma = .41 if ray_bake else .75
+    return mapping, triangles, packed, Image.fromarray(gaussian_filter(image, (sigma,sigma,0)))
 
 
-def plush_shell(name, points, colors, seal):
+def plush_shell(name, points, faces, colors, profile):
     """Resample the imported torso on closed rings sized to the plush rig."""
     length = {'counterlight':.53, 'thermocline':.62, 'faceoff':.8,
               'cold_front':.51, 'swerve':.46, 'tall_story':.69,
@@ -75,21 +97,24 @@ def plush_shell(name, points, colors, seal):
     weights = np.exp(score-score.max(2,keepdims=True))
     weights /= weights.sum(2,keepdims=True)
     pixels = np.einsum('ijk,ijkl->ijl',weights,colors[keep][ids])
-    tile = Image.fromarray(gaussian_filter(pixels,(1,1,0)).astype('uint8'))
+    theta = (grid[:,:,0].ravel()-.5)*2*np.pi
+    radial = np.column_stack([np.sin(theta), -np.cos(theta), np.zeros_like(theta)])
+    origins = radial*.32
+    origins[:,2] = -grid[:,:,1].ravel()*length
+    torso = faces[np.abs(points[faces,0]).mean(1)<.238]
+    cloth = ray_color(points, torso, colors, origins, -radial, .25, pixels.reshape(-1,3))
+    tile = Image.fromarray(gaussian_filter(cloth.reshape(pixels.shape),(.65,.65,0)).astype('uint8'))
     relief = gaussian_filter((weights*radius[keep][ids]).sum(2),8)
     # Shoulder, belly and hem sizes are in millimetres. Retain source folds
     # within the clearance between the arm pivots and the soft body.
-    if seal:
-        rows = [[432,157,146],[397,209,182],[323,236,210],[247,246,216],[170,226,204]]
-    else:
-        rows = [[478,147,136],[435,179,156],[383,193,171],[310,201,178],[233,190,168]]
     j,i = np.mgrid[0:21,0:49]
     angle = (i/48-.5)*2*np.pi
-    y,w,d = [np.interp(j,[0,4,10,16,20],col) for col in np.array(rows).T]
+    y = profile[-1,0] + j/20*(profile[0,0]-profile[-1,0])
+    center,w,d = [np.interp(y, profile[:,0], col) for col in profile.T[1:]]
     folds = relief[np.rint(j*511/20).astype(int),np.rint(i*511/48).astype(int)]
-    delta = np.clip(125*(folds-folds.mean(1,keepdims=True)), -7, 7)
+    delta = np.clip(70*(folds-folds.mean(1,keepdims=True)), -3, 3)
     delta[:,-1] = delta[:,0]
-    xyz = np.stack([(w+delta)*np.sin(angle),y,(d+delta)*np.cos(angle)],2).reshape(-1,3)
+    xyz = np.stack([(w+delta)*np.sin(angle),y,center+(d+delta)*np.cos(angle)],2).reshape(-1,3)
     a = (j[:-1,:-1]*49+i[:-1,:-1]).ravel()
     faces = np.vstack([np.column_stack([a,a+49,a+1]),np.column_stack([a+1,a+49,a+50])])
     uv = np.column_stack([i.ravel()/48,j.ravel()/20])

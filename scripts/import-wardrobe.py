@@ -77,11 +77,51 @@ def reduce_mesh(points, faces, budget):
     return vertices / 1000, result
 
 
+# Blend toward the original Bloodlathe section instead of scaling a whole outfit.
+# Per design: torso attraction, sleeve reach cap (m), lower width and depth scales.
+CUTS = {
+    'outrun': (.56, .345, .94, .85),
+    'reissue': (.62, .354, .86, .80),
+    'gridlock': (.66, .360, .93, .88),
+    'downpour': (.38, .339, .89, .86),
+    'night_market': (.62, .345, .91, .79),
+    'sweetpea': (.58, None, .91, .80),
+    'edamame': (.52, .309, .89, .82),
+    'limonaia': (.47, None, .89, .92),
+    'fresco': (.51, None, .90, .78),
+    'wisteria': (.51, None, .88, .76),
+}
+
+
+def body_profile(actor):
+    rows = Path('brightwickcore/family_profiles.blood').read_text()
+    key = ['kevin', 'helen', 'filippe', 'harry'][actor]
+    data = rows.split('fn '+key+'_knit()', 1)[1].split('{', 1)[1].split('}', 1)[0]
+    return np.array(json.loads(data))[::-1]
+
+
+def tailor(name, actor, x, y, z):
+    attraction, reach, lower_x, lower_z = CUTS[name]
+    rows = body_profile(actor)/1000
+    center, width, depth = [np.interp(y, rows[:,0], column) for column in rows.T[1:]]
+    radius = np.hypot(x/width, (z-center)/depth)
+    # Ease the outer surface toward the knit. Keep inner linings and neckline open.
+    fade = np.clip((y-rows[0,0]+.075)/.11, 0, 1)*np.clip((rows[-1,0]+.045-y)/.09, 0, 1)
+    arm = np.clip((abs(x)-.196)/.065, 0, 1) if reach else 0
+    pull = np.clip(1.01/np.maximum(radius,.001)-1, -.38, .19)*attraction*fade*(1-arm)
+    x *= 1+pull
+    z += (z-center)*pull
+    if reach:
+        x = np.sign(x)*np.where(abs(x)>.265, .265+(reach-.265)*np.tanh((abs(x)-.265)/(reach-.265)), abs(x))
+    below = np.clip((rows[0,0]+.026-y)/.19,0,1)
+    return x*(1+(lower_x-1)*below), z*(1+(lower_z-1)*below)
+
+
 def fit(name, actor, points, faces):
     # Wardrobe uses the collar as origin and Z up. Brightwick uses feet and Y up.
     x, depth, height = points.T
     if name == 'tea_cosy':
-        x, y, z = x*1.36, .682 + height*.84, -depth*1.76
+        x, y, z = x*1.28, .676 + height*.84, -depth*1.42
         x += np.sign(x)*np.clip((.18-height)*1.6, 0, 1)*.142
         return np.rint(np.column_stack([x,y,z])*1000), np.ones(len(faces), dtype=int)
     y = (1.06 if actor == 0 else 1.01) + height*(.69 if actor == 0 else .66)
@@ -120,6 +160,7 @@ def fit(name, actor, points, faces):
     if name == 'fresco':
         x *= .8
         y -= .048*np.clip(-height, 0, 1)
+    x, z = tailor(name, actor, x, y, z)
     centers = points[faces].mean(1)
     side, _, h = centers.T
     joints = np.zeros(len(faces), dtype=int)
@@ -136,7 +177,7 @@ def bake(name, digest, actor, column):
     points, faces, colors = source(name, digest)
     shell = actor >= 2 and name != 'tea_cosy'
     if shell:
-        xyz, f, uv, tile = plush_shell(name, points, colors, actor == 2)
+        xyz, f, uv, tile = plush_shell(name, points, faces, colors, body_profile(actor))
         joints = np.zeros(len(f),dtype=int)
     else:
         # The game already supplies footwear and a collar. Do not keep
@@ -160,7 +201,7 @@ def bake(name, digest, actor, column):
         u, t = np.rint(uv*4095).astype('uint32').T
         packed = u | (t << 12) | 0xff000000
     else:
-        mapping, f, packed, tile = unwrap(v, f[valid], points, colors, faces)
+        mapping, f, packed, tile = unwrap(v, f[valid], points, colors, faces, name not in ('downpour','tea_cosy','gridlock'))
         xyz, smooth = xyz[mapping], smooth[mapping]
         joints = joints[valid]
         valid = np.ones(len(f), dtype=bool)

@@ -49,3 +49,4 @@
 - Check handheld props against the actual dressed hand centres in the moving vehicle's frame. Sampling blade height alone misses detached hands, reversed strokes and a wave assigned to the wrong actor.
 - Test foreground visibility with a clipped near-plane control, an opposite view and a real obstructed pose. Track repeated scenery by placement because the renderer compacts instance slots on camera moves.
 - Review imported garments at both profiles and from behind before accepting a fit. A front-only portrait hid excess hood depth, duplicate soles and hat intersections.
+- Match plush garments to the live knit radii at every ring. Shrinking an already undersized shell distorts the body. Verify Kevin’s head joint independently of the full outfit fingerprint.

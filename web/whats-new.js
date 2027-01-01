@@ -1,5 +1,6 @@
 // Newest first. Keep one playable suggestion per changelog entry.
 export const releases=[
+  ['3.11.1','A closer fit','Visit Snowdrop Tailors and turn looks 7–11 in the mirror. Look for the cassette on Reissue, the flowers on Wisteria and new sleeve stripes. Kevin keeps his hair and glasses in every look.'],
   ['3.11.0','The fitting room','Press T and search for Tailors. Preview all 14 outfits for each walker, turn the mirror and try the three Vegas looks at the end. Choose Wear to save.'],
   ['3.10.0','Twenty new outfits','Visit Snowdrop Tailors in town. Try swatches 7–11 for Kevin’s streetwear, Helen’s flowers, Filippe’s racing gear and Harry’s knits. Turn the mirror and choose Wear.'],
   ['3.9.0','Music and footsteps','Walk through the snow, then head south from town to the beach. Listen for sand giving way to wood on the pier. Adjust Music and Effects in Settings.'],

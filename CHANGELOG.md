@@ -2,6 +2,10 @@
 
 [Play Brightwick](https://bloodstack.dev/brightwick/) · [Tour Wisteria House](README.md#wisteria-house)
 
+## v3.11.1
+
+Refitted all twenty Wardrobe imports against the original family profiles. Restored small patterns, sleeve colors and trims. Removed Kevin’s caps from Bred Jordans, Strip Lights and Desert Rose. See the [fit measurements](plans/wardrobe-fidelity.md#fitting-record).
+
 ## v3.11.0
 
 Preview 14 outfits per walker at Snowdrop Tailors. The 20 imports have new fits and baked textures. The Vegas collection adds 12 looks. Open Teleport with T or the menu to search 20 destinations.

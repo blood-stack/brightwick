@@ -1,6 +1,6 @@
 # Brightwick
 
-[**Play Brightwick**](https://bloodstack.dev/brightwick/) · [Tour Wisteria House](#wisteria-house) · [What’s new in 3.11.0](CHANGELOG.md#v3110)
+[**Play Brightwick**](https://bloodstack.dev/brightwick/) · [Tour Wisteria House](#wisteria-house) · [What’s new in 3.11.1](CHANGELOG.md#v3111)
 
 [![Kevin, Helen, Filippe and Harry Pawter outside Wisteria House in Brightwick](assets/courtyard.jpg)](https://bloodstack.dev/brightwick/)
 
@@ -16,7 +16,7 @@ Tap your name to choose a family member. Walk with the stick or **WASD** and tap
 
 **Walk to the beach in 3.7.0.** Head south from town to pick up shells and fish from the pier. Through the bedroom’s east door, the family bath scene is ready to share.
 
-**Try the family wardrobe in 3.11.0.** Press **T** or open **Menu → Teleport**. Search for “tailors” or “tlrs” and pick Snowdrop Tailors. Select a portrait, drag the mirror to turn and choose **Wear** to save. Closing the fitting room cancels your preview. Slots **1–6** keep the classics, **7–11** hold the refitted imports and **12–14** are inspired by Las Vegas.
+**Try the family wardrobe in 3.11.1.** Press **T** or open **Menu → Teleport**. Search for “tailors” or “tlrs” and pick Snowdrop Tailors. Select a portrait, drag the mirror to turn and choose **Wear** to save. Closing the fitting room cancels your preview. Slots **1–6** keep the classics, **7–11** hold the refitted imports and **12–14** are inspired by Las Vegas.
 
 Teleport lists all 18 areas with three floors for Lantern Mine. Deeper floors still need unlocking. Entering the forest starts a trip with tofu if needed. Going straight to the tent pitches it at the hollow if you haven’t picked a site. Leaving the trail asks for confirmation.
 
@@ -28,7 +28,7 @@ Teleport lists all 18 areas with three floors for Lantern Mine. Deeper floors st
 | Harry Pawter | Tall Story | Apiary | Tea Cosy | Sunbreak | Fairlead | Sunshine | Little Ace | Blue Skies |
 
 
-![All 56 outfits, with Kevin, Helen, Filippe and Harry Pawter in rows from top to bottom](assets/wardrobe-3.11.png)
+![All 56 outfits, with Kevin, Helen, Filippe and Harry Pawter in rows from top to bottom](assets/wardrobe-3.11.1.png)
 
 **Share a feast in 3.4.0.** Take the left door in the entrance hall. Walk up to the big table and tap **Share a feast** or press **F**. Watch Harry and Filippe help each other to vegetables and mashed potatoes. Dinner ends after 14 seconds. Tap **×** to leave early. Anyone can lead, and replaying costs no ingredients.
 
@@ -61,7 +61,9 @@ For a piggyback ride, walk close to either boy outdoors as Kevin or Helen. Open 
 
 Slots 7–11 come from [Wardrobe](https://wardrobe-physika.floralbox256.chatgpt.site/). Blood uses reduced panels for Kevin and Helen, fitted torsos and jointed sleeves for the plush characters, and baked fabric textures for all imports. Fine embroidery, cloth motion and reflective effects differ from the source. Wide sleeves and hems can intersect during movement. No model service runs during play.
 
-To reproduce the checked-in pack from the repository root, run `uv run --python 3.12 --with pillow==10.2.0 --with xatlas==0.0.11 --with numpy==2.2.6 --with scipy==1.16.3 --with fast-simplification==0.1.12 python scripts/import-wardrobe.py`. The importer checks each source against `scripts/wardrobe.sha256`. With the local preview running, use `scripts/check-wardrobe` to refresh Wasm, check the budget and regenerate the portraits. It needs Chrome, playwright-core and ImageMagick. Set BRIGHTWICK_URL for a different port. For four-angle PNGs, run `node scripts/wardrobe-portraits.cjs http://127.0.0.1:3002/ kevin 0 views`. Use actor 0–3 in table order and a different output prefix for each.
+See the [fit measurements and source comparisons](plans/wardrobe-fidelity.md#fitting-record) for the per-look settings and replay commands.
+
+To reproduce the checked-in pack from the repository root, run `uv run --python 3.12 --with embreex==4.4.0.post1 --with pillow==10.2.0 --with xatlas==0.0.11 --with numpy==2.2.6 --with scipy==1.16.3 --with fast-simplification==0.1.12 python scripts/import-wardrobe.py`. The importer checks each source against `scripts/wardrobe.sha256`. With the local preview running, use `scripts/check-wardrobe` to refresh Wasm, check the budget and regenerate the portraits. It needs Chrome, playwright-core and ImageMagick. Set BRIGHTWICK_URL for a different port. For four-angle PNGs, run `node scripts/wardrobe-portraits.cjs http://127.0.0.1:3002/ kevin 0 views`. Use actor 0–3 in table order and a different output prefix for each.
 
 The estate and tailor shop use [Wood Table 001](https://polyhaven.com/a/wood_table_001) from Poly Haven, photographed by Dimitrios Savva and processed by Rico Cilliers, under [CC0](https://polyhaven.com/license). The game loads the local 1K diffuse JPEG on first entry to the house. Its red channel adds grain to the floorboards and cabinetry. A solid tint keeps the room playable if the file is unavailable.
 
@@ -310,7 +312,7 @@ Append `--mobile` to the Chrome check for the touch layouts. This exercises a de
 
 The Vercel project `brightwick-hp` publishes `web/` from `blood-stack/brightwick` on `main`. Run `pnpm refresh-wasm` after changing Blood sources, workspace files or package.json. Commit both files in `deploy/` with the change. The Vercel build verifies the source and module fingerprints before copying the module into the site.
 
-Run `node scripts/prepare.mjs --vercel --dry-run` to verify the release locally and `node tests/preview.mjs` to check for stale releases. After deployment, run `node scripts/verify-live.mjs v3.11.0` for this release. The [release handoff](docs/handoffs/brightwick-2.0.md) covers the acceptance and recovery steps. It compares the bytes served at both public addresses with the tagged files.
+Run `node scripts/prepare.mjs --vercel --dry-run` to verify the release locally and `node tests/preview.mjs` to check for stale releases. After deployment, run `node scripts/verify-live.mjs v3.11.1` for this release. The [release handoff](docs/handoffs/brightwick-2.0.md) covers the acceptance and recovery steps. It compares the bytes served at both public addresses with the tagged files.
 
 To refresh the public images, start the local game, then run `node scripts/social-preview.cjs http://127.0.0.1:3002/` with the printed port. It opens a clean Google Chrome profile, poses the family at the gates of Wisteria House and captures the README image and link preview. Review both images under `assets/`. The next build copies the card to the site. GitHub’s own social preview is a separate repository setting.
 

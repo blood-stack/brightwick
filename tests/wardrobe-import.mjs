@@ -24,6 +24,13 @@ function fingerprints({scene,indices,vertices}) {
     return hash.digest('hex')
   })
 }
+function kevinHead({scene,indices,vertices}){
+  const hash=createHash('sha256')
+  for(const n of indices.subarray(scene[36],scene[36]+scene[37]))
+    hash.update(vertices.subarray(n*36,n*36+36))
+  return hash.digest('hex')
+}
+const plainHead=kevinHead(frame())
 const original=fingerprints(frame())
 const worst=[],counts=[]
 for(let id=0;id<4;id++){
@@ -33,6 +40,7 @@ for(let id=0;id<4;id++){
     wear[id]=look
     game.arrange(0,[],wear)
     const data=frame(), hashes=fingerprints(data)
+    if(id===0)assert.equal(kevinHead(data),plainHead,'Kevin must be bareheaded in look '+(look+1))
     seen.add(hashes[id])
     hashes[id]=original[id]
     assert.deepEqual(hashes,original)

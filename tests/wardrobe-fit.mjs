@@ -24,3 +24,23 @@ for(const i of [10,11,12,13,14,15,16,18,19]){
   assert.ok(width<=(i<15?300:235),'Torso must fit inside the arm pivots plus sleeve clearance: '+i)
 }
 for(const i of [0,1,2,4]) assert.ok(vertices(i).every(v=>Math.abs(v.z)<=240),'Keep hoods and bags close to the spine: '+i)
+// The plush shells should meet the original knit at each of the 21 rings.
+for(const i of [10,11,12,13,14,15,16,18,19]){
+  const name=i<15?'filippe':'harry'
+  const profiles=readFileSync('brightwickcore/family_profiles.blood','utf8')
+  const rows=JSON.parse(profiles.split('fn '+name+'_knit()')[1].split('{')[1].split('}')[0])
+  const body=vertices(i)
+  assert.equal(Math.min(...body.map(v=>v.y)),rows.at(-1)[0],name+' hem')
+  for(const y of new Set(body.map(v=>v.y))){
+    const j=Math.max(1,rows.findIndex(r=>r[0]<=y))
+    const a=rows[j-1], b=rows[j], t=(a[0]-y)/(a[0]-b[0])
+    const section=body.filter(v=>v.y===y)
+    for(const [axis,col] of [['x',2],['z',3]]){
+      const radius=axis==='x'?Math.max(...section.map(v=>v.x)):
+        (Math.max(...section.map(v=>v.z))-Math.min(...section.map(v=>v.z)))/2
+      assert.ok(Math.abs(radius-(a[col]+(b[col]-a[col])*t))<=4,name+' '+axis+' at '+y)
+    }
+  }
+}
+for(const [i,width] of [[0,345],[1,354],[3,339],[4,345],[6,309]])
+  assert.ok(vertices(i).every(v=>v.x<=width),'Oversized sleeve or leg '+i)
