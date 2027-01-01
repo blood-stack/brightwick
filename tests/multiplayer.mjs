@@ -18,6 +18,12 @@ async function post(role,body={},status=200){
   return response.json()
 }
 try {
+  for(const [name,mime] of [['effects.js','javascript'],['outside.mp3','audio/mpeg'],['effects.wav','audio/wav']]){
+    const sound=await fetch('http://127.0.0.1:'+server.address().port+'/audio/'+name)
+    assert.equal(sound.status,200,name)
+    assert.ok(sound.headers.get('content-type').includes(mime))
+    assert.deepEqual(Buffer.from(await sound.arrayBuffer()),readFileSync(new URL('../web/audio/'+name,import.meta.url)))
+  }
   const detail=await fetch('http://127.0.0.1:'+server.address().port+'/camp-detail.bin')
   assert.equal(detail.status,200)
   assert.equal(detail.headers.get('content-type'),'application/octet-stream')

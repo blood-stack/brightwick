@@ -146,6 +146,7 @@ export function open(ctx){
       notice=lift?'Calling the lift…':jobs[leader]+'…'
       refresh()
       const ok=await ctx.send(ctx.action,lift?{to}:{seam,stage})
+      if(ok)ctx.cue?.(lift?'gear_ratchet':'metal_anvil',.6,stage===1?1.2:1)
       pending=false
       notice=!ok?'The mine changed. Check again.':lift?'':stage===0?'Vein revealed!':'+1 '+ore
       refresh()

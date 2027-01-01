@@ -10,6 +10,8 @@ Three-year-old Harry Pawter has invited a snowball to the Snow Ball. His big bro
 
 Tap your name to choose a family member. Walk with the stick or **WASD** and tap the glowing action when you get close. Everyone shares the garden, kitchen and bag, so you can pick a flower as Helen and put it in a vase as Kevin. Take your time. The village stays open at night. Harry and Filippe play their outdoor games during daylight.
 
+**Hear the village.** Tap or press a key to start the music. Walk from the snow into the greenhouse, water a seed, then try the dance menu with **B**. Each room has its own tune. Open **Menu → Settings** to adjust **Music** and **Effects** separately. Zero mutes either one. This browser remembers the mix for all four walkers.
+
 **Paddle the canoe in 3.8.0.** Walk to the post west of the Star Lake pier and choose **Paddle the canoe**. Harry and Filippe put on life jackets and paddle a loop while Kevin and Helen wave.
 
 **Walk to the beach in 3.7.0.** Head south from town to pick up shells and fish from the pier. Through the bedroom’s east door, the family bath scene is ready to share.
@@ -248,6 +250,12 @@ pnpm pns
 Open the printed URL in a browser with WebGL2 enabled. The launcher builds missing or stale WebAssembly, finds a free port and serves only `web/`. Reload after changing Blood sources. Run `pnpm build` after changing the compiler.
 
 The server listens on all interfaces by default. Use the Wi-Fi link on the same network or the Phone link with Tailscale connected. Restart after changing networks. For local access only, run `pnpm pns --host 127.0.0.1`. Both `pnpm dev` and `pnpm start` use the same launcher.
+
+### Rebuilding the soundtrack
+
+The game includes all 18 room loops, the dance tune and 29 effects. [Blood Sound](https://github.com/anomalyco/blood-sound/tree/bd2e177fd103bb23a67492e5a9b5c891e7acc610) renders the original [score](scripts/brightwick.blood) and seeded foley offline. To change them, run `python3 scripts/render-audio.py` with Blood **0.0.29** first on that process’s PATH, Clang 16+, LLD, Git, NumPy, SciPy and FFmpeg with libmp3lame. Keep the game compiler at 0.0.26.
+
+The script clones the pinned studio into temporary storage, folds the instrument tails into each loop and checks the decoded MP3s. It packs the effects into one WAV with offsets in `web/audio/effects.js`. Run `node tests/audio.mjs` and `node tests/multiplayer.mjs` to check playback logic and asset serving.
 
 ## Verification Commands
 

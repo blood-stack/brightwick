@@ -353,6 +353,7 @@ export function open(ctx) {
       say(`${amount(secondsLeft(state.pots[index]), 'second')} until harvest.`)
     }
     if (changed) {
+      ctx.cue?.({empty:'soft_thud',dry:'water_pour',ready:'pop_in'}[stage])
       persist()
       paintAll()
     }
@@ -379,6 +380,7 @@ export function open(ctx) {
         say(`${crop(state.pots[index])} ready in the ${NAMES[index].toLowerCase()} pot.`)
       }
       if (opened.length) {
+        ctx.cue?.('glass_tap',.5,1.18)
         if (turnipBonus(state,1) || turnipBonus(state,4)) say('Pick the middle turnip first for two!')
         paintAll()
         persist()

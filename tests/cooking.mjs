@@ -96,6 +96,8 @@ function host(options = {}) {
     actor: options.actor ?? 0,
     bag,
     state,
+    cues: [],
+    cue(name) { this.cues.push(name) },
     saves: 0,
     closes: 0,
     save() { this.saves++; return options.write === false ? false : true },
@@ -184,6 +186,7 @@ assert.equal(restore({meals: 50000}).meals, 9999)
   assert.equal(handle.key({code: 'Space', target: null}), true)
   const after = handle.frame(time.tick())
   assert.equal(after.phase, 'miss')
+  assert.deepEqual(ctx.cues,['bubbles','steam_hiss'])
   assert.equal(ctx.bag.meal, 0)
   assert.equal(ctx.state.meals, 0)
   assert.equal(ctx.state.recipes.length, 0)
@@ -202,6 +205,7 @@ assert.equal(restore({meals: 50000}).meals, 9999)
   find(root, 'cook-track').dispatch('click') // a repeated tap cannot double serve
   const done = handle.frame(time.tick())
   assert.equal(done.phase, 'done')
+  assert.deepEqual(ctx.cues,['bubbles','glass_tap'])
   assert.equal(ctx.bag.meal, 1)
   assert.equal(ctx.state.meals, 1)
   assert.equal(ctx.saves, 1)

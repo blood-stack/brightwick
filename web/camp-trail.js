@@ -55,7 +55,7 @@ export function campQuests(t){
   )
 }
 
-export function expedition({data,save,moveTo,open,close,root,photo}){
+export function expedition({data,cue,save,moveTo,open,close,root,photo}){
   const {camping:state,campJournal:book}=data
   const message=document.querySelector('#trail-note')
   const reduced=matchMedia('(prefers-reduced-motion:reduce)')
@@ -83,6 +83,7 @@ export function expedition({data,save,moveTo,open,close,root,photo}){
       note('Kevin splits the log. Filippe stacks the sticks.')
     } else if(action==='light') note('Helen lights the kindling. Harry counts four bowls.')
     else note(line??'Kevin and Harry brought enough wood for tonight.')
+    cue?.({pitch:'zipper',split:'wood_light',light:'steam_hiss',look:'page_turn',gather:'pop_in'}[action],.75)
     save()
   }
   function panel(mode){
@@ -113,6 +114,7 @@ export function expedition({data,save,moveTo,open,close,root,photo}){
     })
     else if(mode==='cook') cook(root,t,id=>{
       if(!act(state,'serve',id)) return
+      cue?.('bubbles')
       remember(book,'supper')
       save()
       close()

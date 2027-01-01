@@ -413,6 +413,9 @@ export function open(ctx) {
     const tensionClass = v.tension >= SNAP ? 'broken' : v.tension > 84 ? 'hot' : v.tension >= SLACK ? 'good' : 'slack'
     paintKey = key
     if (phaseChanged) {
+      const cue={cast:'swish',wait:'single_drip',bite:'pop_in',reel:'gear_ratchet',
+        landed:'splash_small',early:'pop_out',late:'pop_out',snapped:'wet_splat'}[v.phase]
+      if(cue)ctx.cue?.(cue)
       root.setAttribute('data-phase', v.phase)
       status.textContent = ({late:'Missed the bite',early:'Too soon',snapped:'Line broke'})[v.phase] ?? v.message
       main.textContent = ACTIONS[v.phase] ?? 'Cast again'

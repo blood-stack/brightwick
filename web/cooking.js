@@ -361,6 +361,7 @@ export function open(ctx) {
     if (!picks.size) picks.add('snowberry')
     round++
     target = ROUNDS[(state.meals + round) % ROUNDS.length]
+    ctx.cue?.('bubbles')
     phase = 'cooking'
     elapsed = 0
     last = undefined
@@ -374,6 +375,7 @@ export function open(ctx) {
     if (disposed || doc.hidden || phase !== 'cooking') return
     const pos = position()
     if (Math.abs(pos - target) > HALF) {
+      ctx.cue?.('steam_hiss',.5)
       phase = 'miss'
       if (state.streak) {
         state.streak = 0
@@ -424,6 +426,7 @@ export function open(ctx) {
         sides.push(models[side] ??= ctx.model('kitchen',side))
       }
     }
+    ctx.cue?.('glass_tap')
     phase = 'done'
     hot = false
     note = `${STARS[stars]} ${name} · ${thanks || (stars === 3 ? 'Perfect stir!' : 'Aim for gold.')}`

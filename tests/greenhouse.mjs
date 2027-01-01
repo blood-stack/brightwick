@@ -202,7 +202,8 @@ assert.equal(typeof harness(fresh()).ctl.frame, 'function')
 assert.equal(typeof harness(fresh()).ctl.dispose, 'function')
 
 // Empty-pot greeting, tap planting, hover selection and bag labels.
-const live = harness()
+const cues = []
+const live = harness(fresh(),0,{cue:name=>cues.push(name)})
 assert.equal(live.buttons[0].dataset.stage, 'empty')
 assert.equal(live.buttons[0].getAttribute('aria-label'), 'Back left pot, empty pot. Plant seed')
 assert.equal(live.buttons[1].dataset.stage, 'empty')
@@ -227,6 +228,7 @@ assert.match(live.buttons[0].getAttribute('aria-label'), /in bloom/i)
 // Harvest pays one flower, saves, and a double tap cannot pay twice.
 const beforeHarvest = live.ctx.saves
 assert.equal(live.ctl.point(-2, -2, true), true)
+assert.deepEqual(cues,['soft_thud','water_pour','glass_tap','pop_in'])
 assert.equal(live.bag.flower, 1)
 assert.equal(live.buttons[0].dataset.stage, 'empty')
 assert.equal(live.ctx.saves, beforeHarvest + 1, 'harvest saves once')

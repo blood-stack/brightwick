@@ -103,7 +103,7 @@ export function graphicsSettings(canvas, panel, label, dev=false, bench=false) {
       view.autoWidth=false
     }
   } catch {}
-  const ranges=panel.querySelectorAll('input[type=range]')
+  const ranges=panel.querySelectorAll('.tuning:not(#sound) input[type=range]')
   function resize(){
     const [w,h]=viewSize(innerWidth,innerHeight,+width.value,square.checked)
     view.width=w

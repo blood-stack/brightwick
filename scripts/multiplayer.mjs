@@ -12,7 +12,7 @@ import {migratePlace} from '../web/estate.js'
 import {migrateLayout,progress} from '../web/village-state.js'
 
 const roles=['/kevin','/helen']
-const types={bin:'application/octet-stream',txt:'text/plain',html:'text/html',js:'text/javascript',css:'text/css',svg:'image/svg+xml',jpg:'image/jpeg',png:'image/png',wasm:'application/wasm'}
+const types={mp3:'audio/mpeg',wav:'audio/wav',bin:'application/octet-stream',txt:'text/plain',html:'text/html',js:'text/javascript',css:'text/css',svg:'image/svg+xml',jpg:'image/jpeg',png:'image/png',wasm:'application/wasm'}
 function restore(raw,modules){
   const data=progress({getItem:()=>JSON.stringify(raw)},modules)
   if(data.newer()) throw Error('Unsupported village format')
@@ -59,7 +59,7 @@ export function host(dir,code,{features,daytime=village.daytime,now=Date.now}={}
       if(req.method==='GET'){
         const name=id>=0 || path==='/'?'index.html':req.url.split('?')[0].slice(1)
         const type=types[name.split('.').at(-1)]
-        if(!/^[\w.-]+$/.test(name)||!type) return send(404)
+        if(!/^(?:audio\/)?[\w.-]+$/.test(name)||!type) return send(404)
         const url=new URL('../web/'+name,import.meta.url)
         if(!existsSync(url)) return send(404)
         res.setHeader('Content-Type',type)

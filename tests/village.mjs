@@ -1,4 +1,5 @@
 import './inventory.mjs'
+import './audio.mjs'
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
 import {readFileSync} from 'node:fs'

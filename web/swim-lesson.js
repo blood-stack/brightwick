@@ -109,13 +109,16 @@ export function open(ctx){
   const canCheer=()=>cheeredAt===null&&elapsed>=4000&&elapsed<9500
   prompt.onclick=()=>{
     if(!canCheer())return
+    ctx.cue?.('pop_in',.6,1.2)
     cheeredAt=elapsed
     prompt.hidden=true
   }
   return {
     tableau:8,
     frame(){
+      const before=phase(elapsed)
       if(!finished)elapsed=Math.min(duration,ctx.elapsed())
+      if(phase(elapsed)!==before && elapsed<duration)ctx.cue?.('slosh',.42)
       // The host coalesces starts until the last participant leaves.
       const together=elapsed===duration && ctx.participants?.().length>1
       replay.disabled=together

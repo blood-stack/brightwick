@@ -100,6 +100,7 @@ export function open(ctx) {
   }
   function act(){
     if(resting) return ctx.close()
+    ctx.cue?.(seated?'fabric_rustle':round?'spring_boing':'wood_tap',.55)
     if(seated) {
       // Sattolo’s shuffle moves everyone on every tap.
       for(let i=order.length-1;i>0;i--) {

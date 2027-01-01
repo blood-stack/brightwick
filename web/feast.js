@@ -15,7 +15,7 @@ const servings=[
   [4900,2,3,1],[4900,1,1,2],[6800,3,2,2],[6800,0,0,1]
 ]
 
-export function open({root,actor,model,close,reducedMotion}){
+export function open({root,actor,model,close,reducedMotion,cue}){
   const spoon=model('kitchen',18)
   const food=dishes.map((_,i)=>model('kitchen',15+i))
   root.innerHTML='<strong role="status" style="position:absolute;bottom:max(14px,env(safe-area-inset-bottom));left:50%;translate:-50% 0;width:max-content;max-width:94%;text-align:center;background:#fff3d9;color:#593625;padding:8px 14px;border-radius:20px"></strong>'
@@ -32,7 +32,10 @@ export function open({root,actor,model,close,reducedMotion}){
         ms<4900?'Filippe and Harry take a slice each':
         ms<6800?'Filippe scoops mashed potatoes for Harry':
         ms<8700?'Harry serves Filippe vegetables':'Everyone digs in!'
-      if(caption.textContent!==line)caption.textContent=line
+      if(caption.textContent!==line){
+        if(ms>=1100)cue?.('glass_tap',.27,ms<4900?.9:1.13)
+        caption.textContent=line
+      }
     },
     view(frame,_w,h){
       frame.staged=true

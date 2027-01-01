@@ -199,8 +199,12 @@ export function open(ctx){
         {tilt:.63,top:66,bottom:86})
       stage(frame,ms,ctx,props)
       if(!finished){
-        const line=beats.find(([end])=>ms<end)[1]
-        if(caption.textContent!==line)caption.textContent=line
+        const beat=beats.findIndex(([end])=>ms<end)
+        const line=beats[beat][1]
+        if(caption.textContent!==line){
+          caption.textContent=line
+          ctx.cue?.(['water_pour','bubbles','single_drip','pop_in','fabric_rustle','swish','glass_tap'][beat],.55)
+        }
       }
     }
   }

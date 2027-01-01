@@ -102,10 +102,14 @@ export function open(ctx){
     if(shared){
       const visit=revision
       ctx.send('shell',{spot:target}).then(ok=>{
-        if(ok&&revision===visit)picked.add(target)
+        if(ok&&revision===visit){
+          picked.add(target)
+          ctx.cue?.('glass_tap',.65,1.2)
+        }
       })
     }else if(!picked.has(target)&&apply(state,{kind:'shell',spot:target})){
       picked.add(target)
+      ctx.cue?.('glass_tap',.65,1.2)
       ctx.save()
     }
     // Let village finish assigning its session before closing the one-press pickup.

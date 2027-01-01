@@ -1,3 +1,4 @@
+import {soundSettings} from './audio.js'
 import {showNews} from './whats-new.js'
 import {connect} from './multiplayer.js'
 import {thoughtUI} from './thoughts.js'
@@ -43,7 +44,8 @@ const graphics=graphicsSettings(canvas,panel,$('#fps'),!network && params.has('d
 const view=graphics.view
 const news=$('#release-notes')
 let newsReady=false
-const world = village(names,clear,(id,target,angle)=>gpu.portrait(id,target,angle),shot,network)
+const audio=soundSettings(panel)
+const world = village(names,clear,(id,target,angle)=>gpu.portrait(id,target,angle),shot,network,audio)
 let sceneTime=0
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
 let chatStart, target = -1, greeted = 0, orbitTimer
@@ -77,6 +79,7 @@ function interact() {
   }
   world.cancelView()
   world.interrupt()
+  audio.greet(target)
   chatStart = performance.now()
   greeting.hidden = false
   describeTalk()

@@ -42,7 +42,7 @@ const verbs = {
   feast:'Share a feast',library:'Read together',greenhouse:'Tend flowers', cooking:'Cook a meal', fishing:'Go fishing',exit:'Go outside'
 }
 
-export function village(names, pause, portrait, shutter, network) {
+export function village(names, pause, portrait, shutter, network, audio) {
   const $ = selector=>document.querySelector(selector)
   const dialog=$('#activity'), root=$('#activity-body'), act=$('#action')
   const switcher=$('#switch'), leave=$('#leave')
@@ -77,7 +77,7 @@ export function village(names, pause, portrait, shutter, network) {
     unsaved.hidden=false
   }
   const adventures=activities({network,data,names,save,moveTo,open,close,position:()=>game.position()})
-  const trip=expedition({data,save,moveTo,open,close,root,photo(view,stage){
+  const trip=expedition({data,cue:audio?.cue,save,moveTo,open,close,root,photo(view,stage){
     close()
     open('photo')
     heldScene={view,stage}
@@ -130,6 +130,7 @@ export function village(names, pause, portrait, shutter, network) {
   }
   function announce() {
     if(dialog.open || !pending.length) return
+    audio?.cue('glass_tap',.75,1.32)
     toast.textContent='★ '+pending[0].name+(pending.length>1?'  +'+(pending.length-1):'')
     pending.length=0
     toast.hidden=false
@@ -275,6 +276,11 @@ export function village(names, pause, portrait, shutter, network) {
     heading.textContent=titles[id]
     if(id!=='photo') dialog.append(unsaved)
     dialog.showModal()
+    const sound={inventory:'page_turn',library:'page_turn',story:'page_turn',boutique:'fabric_rustle',
+      feast:'glass_tap',characters:'pop_in',achievements:'glass_tap',bedtime:'fabric_rustle',
+      canoe:'zipper',swim:'splash_small',sit:'fabric_rustle'}
+    const arrival=sound[adventure?.action??id]
+    if(arrival)audio?.cue(arrival,.65)
     if(['fishing','library','greenhouse'].includes(id)) arrange()
     const actor=data.actor
     function groupPhoto(view,stage=adventure?8:10,finalePhoto=false){
@@ -283,9 +289,10 @@ export function village(names, pause, portrait, shutter, network) {
       heldScene={view,stage,finalePhoto,swim:id==='swim'}
     }
     session=feature.open({
-      ...adventure,tools,travel,root,state:data[id],bag:data.bag,actor,position:game.position(),save,close,
+      ...adventure,cue:audio?.cue,tools,travel,root,state:data[id],bag:data.bag,actor,position:game.position(),save,close,
       async capture(action){
         const first=heldScene?.finalePhoto && !session?.grouping && !data.story.photo && action==='save'
+        audio?.cue('shutter')
         const photo=await shutter.capture(action,first)
         if(photo && !data.story.photo){
           data.story.photo=photo
@@ -315,6 +322,7 @@ export function village(names, pause, portrait, shutter, network) {
         arrange()
       },
       choose(next) {
+        audio?.greet(next)
         game.select(next)
         data.actor=next
         identify()
@@ -555,6 +563,8 @@ export function village(names, pause, portrait, shutter, network) {
       input[10]/=sy
     },
     update(frame,now) {
+      audio?.scene(room,Boolean(dancing||session?.dancing||heldScene?.finalePhoto))
+      if(!session&&!dancing&&!frame.staged)audio?.walk(data.actor,frame.actors[data.actor*4],frame.actors[data.actor*4+1])
       const camera=frame.camera
       // Activity close-ups and the dance camera must frame the canvas that
       // actually renders them. The window may be wider (View width) or taller

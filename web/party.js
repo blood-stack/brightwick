@@ -114,6 +114,7 @@ export function open(ctx) {
     (ready(data)?scene(data,'party'):invite(request().actorId)))
   return {
     tableau:10,
+    get dancing(){return current.id==='party'&&!current.waiting},
     frame(now){
       if(last!=null) elapsed+=Math.max(0,Math.min(now-last,100))
       last=now

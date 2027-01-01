@@ -75,6 +75,7 @@ export function open(ctx) {
   const wear=add(rail,'button','boutique-wear','Wear')
   wear.onclick=()=>{
     state.wear[actor]=selected
+    ctx.cue?.('fabric_rustle')
     ctx.save()
     ctx.close()
   }

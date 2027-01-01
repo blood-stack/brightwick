@@ -1,0 +1,76 @@
+import assert from 'node:assert/strict'
+import {createHash} from 'node:crypto'
+import {readFileSync} from 'node:fs'
+import {tracks,effects,mixer} from '../web/audio.js'
+
+assert.equal(tracks.length,18)
+assert.equal(new Set(tracks).size,18)
+const recordings=new Set()
+for(const song of [...tracks,'dance']){
+  const file=readFileSync('web/audio/'+song+'.mp3')
+  assert.ok(file.length>100000)
+  recordings.add(createHash('sha256').update(file).digest('hex'))
+}
+assert.equal(recordings.size,19)
+assert.equal(Object.keys(effects).length,29)
+const wav=readFileSync('web/audio/effects.wav')
+assert.equal(wav.toString('ascii',0,4),'RIFF')
+for(const name of ['snow','wood_floor','water_pour','bubbles','shutter','glass_tap','splash_small','gear_ratchet','metal_anvil','page_turn','ui_click']){
+  assert.ok(effects[name])
+}
+for(const [start,length] of Object.values(effects)){
+  assert.ok(start>=0 && length>0 && (start+length)*48000<=wav.length)
+}
+
+const sources=[],loads=new Map()
+const param=()=>({value:1,cancelScheduledValues(){},setValueAtTime(v){this.value=v},linearRampToValueAtTime(v){this.value=v}})
+const ctx={
+  currentTime:1,state:'suspended',
+  createGain(){return {connect(){},gain:param()}},
+  createBufferSource(){
+    return {playbackRate:param(),connect(){},start(...args){this.args=args;sources.push(this)},stop(){this.stopped=true}}
+  },
+  resume(){this.state='running'},suspend(){this.state='suspended'}
+}
+const sound=mixer(()=>ctx,name=>new Promise(resolve=>loads.set(name,()=>resolve({name}))))
+const flush=()=>new Promise(resolve=>setImmediate(resolve))
+sound.scene(0)
+assert.equal(loads.size,0)
+sound.unlock()
+sound.scene(8)
+await flush()
+loads.get('lake.mp3')()
+loads.get('effects.wav')()
+await flush()
+loads.get('outside.mp3')()
+await flush()
+assert.deepEqual(sources.map(s=>s.buffer.name),['lake.mp3'])
+assert.ok(sources[0].loop)
+sound.scene(8)
+sound.cue('shutter')
+assert.equal(sources.length,2)
+assert.deepEqual(sources[1].args,[0,...effects.shutter])
+for(let id=0;id<4;id++){
+  const count=sources.length
+  sound.walk(id,1,0)
+  sound.walk(id,1,0)
+  assert.equal(sources.length,count)
+  sound.walk(id,2,0)
+  assert.deepEqual(sources.at(-1).args,[0,...effects.gravel])
+}
+sound.volume('effects',0)
+sound.cue('shutter')
+assert.equal(sources.length,6)
+sound.scene(8,true)
+await flush()
+loads.get('dance.mp3')()
+await flush()
+assert.ok(sources[0].stopped)
+assert.equal(sources.at(-1).buffer.name,'dance.mp3')
+sound.hidden(true)
+assert.equal(ctx.state,'suspended')
+sound.hidden(false)
+assert.equal(ctx.state,'running')
+const muted=mixer(()=>{throw Error('Audio unavailable')})
+assert.doesNotThrow(()=>{muted.unlock();muted.scene(7);muted.cue('snow')})
+console.log('Audio assets, unlock, transitions, independent mute and suspension passed')

@@ -1,0 +1,90 @@
+/// Brightwick suite, rendered in blood-sound's examples package.
+namespace sounds_examples.brightwick
+
+priv fn pitch(key: u8, degree: u8) -> u8 {
+    let scale = [0u8, 2u8, 4u8, 5u8, 7u8, 9u8, 11u8]
+    key + 12u8 * (degree / 7u8) + scale[(degree % 7u8).to_u64()]
+}
+
+// One root per bar. Each melody row holds two bars of eighth notes.
+// Dots leave space. Four phrases trade the tune, with a quieter return.
+priv fn suite(name: str, bpm: f32, key: u8, voice: str, backing: str, roots: str, call: str, reply: str, sway: f64) -> sounds.Piece {
+    let clock = sounds.BeatClock.new(bpm, 16)
+    let lead = sounds.PartBuilder.new("lanterns", voice)
+    let strings = sounds.PartBuilder.new("hearth", backing)
+    let bass = sounds.PartBuilder.new("footprints", "upright_bass")
+    strings.mix.pan.set(0.0, -0.22)
+    lead.mix.pan.set(0.0, 0.18)
+    bass.mix.gain_db.set(0.0, -3.5)
+    for bar in 0..16u64 {
+        let at = bar.to_f64() * 4.0
+        let root = roots.byte(bar) - '1'
+        let low = pitch(key, root)
+        bass.note(at, 2.35, low, 0.45)
+        if bar % 4 == 2 { bass.note(at + 3.0, 0.75, pitch(key, root + 4), 0.32) }
+        let upper = if root > 3 { root } else { root + 7u8 }
+        strings.note(at + 0.035, 1.85, pitch(key, upper), 0.42)
+        strings.note(at + 0.54 + sway, 1.25, pitch(key, upper + 4), 0.37)
+        strings.note(at + 1.52 + sway, 1.65, pitch(key, upper + 2), 0.41)
+        if bar % 4 != 3 {
+            strings.note(at + 2.51 + sway, 1.25, pitch(key, upper + 5), 0.31)
+            strings.note(at + 3.06, 0.74, pitch(key, upper + 4), 0.34)
+        }
+        for i in 0..8u64 {
+            let j = bar % 2 * 8 + i
+            let c = if bar % 4 < 2 { call.byte(j) } else { reply.byte(j) }
+            if c == '.' || (bar == 7 && i > 2) || (bar == 8 && i < 4) { continue }
+            let step = c - '1'
+            let lift: u8 = if bar >= 4 && bar < 8 { 2 } else if bar >= 12 && bar < 15 { 4 } else { 0 }
+            let delay = if i % 2 == 1 { sway } else { 0.0 }
+            let strength: f32 = if bar >= 8 && bar < 12 { 0.41 } else if i % 2 == 0 { 0.56 } else { 0.46 }
+            let dur: f64 = if i == 7 { 0.32 } else { 0.83 }
+            lead.note(at + i.to_f64() * 0.5 + delay, dur, pitch(key, 14 + step + lift), strength)
+        }
+    }
+    let song = sounds.Piece.new(name, move clock)
+    song.tail_s = 3.0
+    song.add_part(move lead)
+    song.add_part(move strings)
+    song.add_part(move bass)
+    song
+}
+
+priv fn score(room: str) -> sounds.Piece {
+    match room {
+        "outside" => suite(room, 88.0, 38, "celesta", "nylon_guitar", "1451642514614255", "3..56..2..5.3...", "6.5..2.31...2...", 0.06),
+        "greenhouse" => suite(room, 94.0, 41, "kalimba", "folk_harp", "1425364516254415", ".3.5.86.5...3.2.", "4..6.53..2.3.1..", 0.03),
+        "house" => suite(room, 78.0, 36, "felt_upright", "concert_harp", "1645142316454255", "5...3..2.1.3....", "4.3.2..65...2...", 0.05),
+        "boutique" => suite(room, 108.0, 39, "pizzicato_strings", "rhodes_mk1", "1251362514256255", ".5.3..6.5.2..3..", "1.3..4.62..5.3..", 0.13),
+        "forest" => suite(room, 72.0, 38, "marimba", "acoustic_guitar", "6415623564152645", "6...3..2..1.6...", "..5.4..31.....3.", 0.02),
+        "tent" => suite(room, 65.0, 36, "music_box", "folk_harp", "4615241546152415", "6..5....3.2..1..", "2...4..35.......", 0.04),
+        "backyard" => suite(room, 98.0, 40, "vibraphone", "nylon_guitar", "1526432515264255", "3..2.5.6..5..3..", ".4..3.2.5..6.5..", 0.10),
+        "bedroom" => suite(room, 60.0, 41, "celesta", "felt_upright", "1465143514654251", "3...5.6.3.......", "2..1..2.1.......", 0.0),
+        "lake" => suite(room, 74.0, 38, "vibraphone", "concert_harp", "4165241541652451", "6...8..5.2...3..", "5..6..3.2.....5.", 0.04),
+        "mine" => suite(room, 68.0, 36, "hand_chimes", "marimba", "6264362562634266", "6.....3..2..6...", "3...1..2..3.....", 0.0),
+        "dining" => suite(room, 96.0, 41, "mandolin", "jazz_grand", "1425362514256451", "1.3..5.4..3.6...", "2.3.5..62...1...", 0.12),
+        "drawing" => suite(room, 81.0, 39, "rhodes_mk1", "nylon_guitar", "1364251513642515", "..5.3..6.8..7...", "6..3..4.2.5.....", 0.12),
+        "landing" => suite(room, 84.0, 36, "folk_harp", "pizzicato_strings", "4516253145162545", "4..5..6.8..3....", ".2.4.5...3.2.1..", 0.05),
+        "reading" => suite(room, 70.0, 40, "felt_upright", "folk_harp", "1625432516254151", "3....2.3.5..1...", "6..5.4..3.....2.", 0.06),
+        "observatory" => suite(room, 66.0, 37, "music_box", "rhodes_mk1", "4265143542652451", "..6..8..9...5...", "3..6...5..2.....", 0.0),
+        "town" => suite(room, 105.0, 38, "marimba", "mandolin", "1251642512516455", "5.3..1.2.5.6..3.", ".2..3.5.8...5.2.", 0.11),
+        "beach" => suite(room, 90.0, 41, "kalimba", "nylon_guitar", "4156241541562451", ".6.5..3...5.1.2.", "4..3.2.65...3...", 0.09),
+        "bathroom" => suite(room, 82.0, 39, "vibraphone", "pizzicato_strings", "1425143514256251", "3..6.5...1..3...", ".4.2.6..5..2.1..", 0.11),
+        _ => suite(room, 120.0, 38, "celesta", "mandolin", "1451625514514251", "1.53.6.5.2.3.58.", ".6.4.35.2..5.1..", 0.07)
+    }
+}
+
+pub fn main() -> u8 {
+    provide { std.sys.Host } {
+        let room = sounds_examples.runner.resolve_out_path("outside")
+        let song = score(room)
+        let issues = song.lint()
+        for i in 0..issues.len() { std.sys.Stdio.eprintln(issues.view_of()[i].detail) }
+        if sounds.lint_has_errors(issues.view_of()) { return 1u8 }
+        let buf = song.render(sounds.SampleRate.studio()) catch {
+            e => { std.sys.Stdio.eprintln(e.detail); return 1u8 }
+        }
+        if !sounds.stage.io.write_wav_ok("target/${room}.wav", buf) { return 1u8 }
+        0u8
+    }
+}

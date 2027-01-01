@@ -254,7 +254,8 @@ for (const useModel of [true,false]) {
   saves = 0
   const root = fakeRoot()
   const portraits = []
-  const ctx = {root, state, bag, actor:2, position:{x:7,z:3}, catchPortrait(kind,canvas){ portraits.push([kind,canvas]) }, save(){ saves++; return saved.save() }, close(){}, preview(){}, choose(){}}
+  const cues=[]
+  const ctx = {root, state, bag, cue:name=>cues.push(name), actor:2, position:{x:7,z:3}, catchPortrait(kind,canvas){ portraits.push([kind,canvas]) }, save(){ saves++; return saved.save() }, close(){}, preview(){}, choose(){}}
   if (!useModel) delete ctx.catchPortrait
   const hook = open(ctx)
   assert.equal(root.querySelector('.fw-spot').selectedIndex,1)
@@ -310,6 +311,7 @@ for (const useModel of [true,false]) {
   }
   assert.equal(root.getAttribute('data-phase'), 'landed')
   hook.frame(t + 10)
+  assert.deepEqual(cues,['swish','single_drip','pop_in','gear_ratchet','splash_small'])
   const kind = state.catches.at(-1).kind
   if (useModel) assert.deepEqual(portraits,[[kind,root.querySelector('.fw-portrait')]])
   else assert.match(root.querySelector('.fw-status').innerHTML,/<svg/)

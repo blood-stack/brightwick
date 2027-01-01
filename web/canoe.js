@@ -197,6 +197,7 @@ export function open(ctx){
       reach(frame,id,1.1+.3*Math.sin(tau*cycle),arm)
       const index=side>0?1:0,below=gy-.9*Math.sin(dip)<-.06
       if(ms>=2500&&below&&!down[index]){
+        if(!finished)ctx.cue?.('slosh',.24,index?1.09:.94)
         const now=ctx.now??performance.now()
         splash(hits,{x:gx+.9*Math.cos(dip)*side,z:gz,at:now/1000,power:.5})
       }
