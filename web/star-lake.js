@@ -1,5 +1,6 @@
 import * as fishing from './fishing.js'
 import {sit} from './bench.js'
+import * as canoe from './canoe.js'
 import {frameActivity,modelAt} from './scene.js'
 
 export const enabled=true
@@ -35,6 +36,7 @@ const seatX=i=>(i-1.5)*.76
 export function nearby(x,z){
   if(banks.some(b=>Math.abs(x-b)<=.96)&&z>=-5.12&&z<=-3.22)return 'fish'
   if(Math.abs(x)<=1.52&&z>=-.35&&z<=.68)return 'sit'
+  if(canoe.nearby(x,z))return 'canoe'
   return null
 }
 export function target(x,z){
@@ -140,6 +142,7 @@ export function draw(frame,ctx){
   peerPhase=peer?.phase
   peerBank=peer?.bank
   water(frame,ctx,peerHits)
+  if(!frame.staged&&ctx.model)canoe.moor(frame,ctx)
   if(frame.staged||!peer)return
   const x=banks[peer.bank]
   if(peer.leader>=2){
@@ -162,6 +165,7 @@ function net(frame,ctx,x,y,z){
 }
 
 export function open(ctx){
+  if(ctx.action==='canoe')return canoe.open(ctx)
   if(ctx.action==='sit')return portrait(ctx)
   const x=banks[ctx.bank],z=-4.4
   const geometry={x:x+1.97,z:z+.04,water:-.06,deck:0}

@@ -447,9 +447,9 @@ command is the repo's own `scripts/serve.mjs` through `pnpm pns`.
 - [x] Plan and worker prompt written
 - [x] `docs(plan): add star-lake-canoe` committed and pushed (`d816190`, `origin/main`)
 - [x] Branch `feat/star-lake-canoe` created from `main`
-- [ ] `canoe-models`: done-check rerun by the orchestrator, diff read
-- [ ] `canoe-scene`: done-check rerun, stills reviewed
-- [ ] `canoe-release`: docs and Wasm release files committed
+- [x] `canoe-models`: done-check rerun by the orchestrator, diff read
+- [x] `canoe-scene`: done-check rerun, stills reviewed
+- [x] `canoe-release`: docs and Wasm release files committed
 - [ ] Kevin's go: merged, tagged `v3.8.0`, pushed
 - [ ] `node scripts/verify-live.mjs v3.8.0` passes on both hosts
 - [ ] Discord post with PC, Wi-Fi and Tailscale links
@@ -462,10 +462,10 @@ command is the repo's own `scripts/serve.mjs` through `pnpm pns`.
 | `node tests/swim-lesson.mjs` | exit 0 | Passed 2026-12-31 |
 | `node tests/adventure-rooms.mjs` | exit 0 | Passed 2026-12-31 |
 | `blood check && blood test --release && pnpm build` | exit 0 | Unverified until card 1 |
-| `node tests/canoe.mjs` | `🛶 Canoe models, loop, scene, shared paddle and host passed` | New in cards 1 and 2 |
+| `node tests/canoe.mjs` | `🛶 Canoe models, loop, scene, shared paddle and host passed` | Passed 2027-01-01 |
 | `node scripts/activity-view-chrome.cjs http://127.0.0.1:5345` | exit 0 | Unverified until card 2 |
-| `pnpm test` | exit 0 | Unverified until card 3 |
-| `node scripts/prepare.mjs --vercel --dry-run` | `🧱 web/brightwick.wasm verified` | Unverified until card 3 |
+| `pnpm test` | exit 0 | Passed 2027-01-01 |
+| `node scripts/prepare.mjs --vercel --dry-run` | `🧱 web/brightwick.wasm verified` | Passed 2027-01-01 |
 | `node scripts/verify-live.mjs v3.8.0` | `v3.8.0 <sha> <base> <count> matching files` | After the tag |
 | `git ls-files --error-unmatch plans/star-lake-canoe.md prompts/star-lake-canoe-worker.md` | exit 0 | Passed 2026-12-31 after `d816190` |
 

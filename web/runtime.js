@@ -33,7 +33,7 @@ export function cameraZoom() {
   }
 }
 
-const families = ['garden','kitchen','fish','tackle','guide','decor','festival','trinkets','rides','camp','daytime','lake','beach','bath']
+const families = ['garden','kitchen','fish','tackle','guide','decor','festival','trinkets','rides','camp','daytime','lake','beach','bath','canoe']
 const kinds = ['','path','sprout','bloom','vegetable','chair','table','lamp','vase',...yardKinds]
 
 export async function owner(bytes) {

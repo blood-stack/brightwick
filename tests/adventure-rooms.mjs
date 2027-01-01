@@ -117,7 +117,7 @@ for(let id=0;id<4;id++){
     assert.deepEqual(frame().actors,home)
   }
 }
-for(const [family,count] of [['daytime',2],['lake',6],['beach',11],['bath',5]]){
+for(const [family,count] of [['daytime',2],['lake',6],['beach',11],['bath',5],['canoe',5]]){
   for(let id=0;id<count;id++) assert.ok(game.model(family,id).indices.length)
   assert.throws(()=>game.model(family,count))
 }

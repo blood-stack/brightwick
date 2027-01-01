@@ -1,6 +1,6 @@
 # Brightwick
 
-[**Play Brightwick**](https://bloodstack.dev/brightwick/) · [Tour Wisteria House](#wisteria-house) · [What’s new in 3.7.0](CHANGELOG.md#v370)
+[**Play Brightwick**](https://bloodstack.dev/brightwick/) · [Tour Wisteria House](#wisteria-house) · [What’s new in 3.8.0](CHANGELOG.md#v380)
 
 [![Kevin, Helen, Filippe and Harry Pawter outside Wisteria House in Brightwick](assets/courtyard.jpg)](https://bloodstack.dev/brightwick/)
 
@@ -9,6 +9,8 @@ Brightwick is a cozy 3D winter village you can play on a phone or computer. Pick
 Three-year-old Harry Pawter has invited a snowball to the Snow Ball. His big brother Filippe, four, spots a problem. How do you dance without feet? Dad (Kevin) starts planning a path. Mom (Helen) picks out a flower. Filippe heads to the pond to ask an expert.
 
 Tap your name to choose a family member. Walk with the stick or **WASD** and tap the glowing action when you get close. Everyone shares the garden, kitchen and bag, so you can pick a flower as Helen and put it in a vase as Kevin. Take your time. The village stays open at night. Harry and Filippe play their outdoor games during daylight.
+
+**Paddle the canoe in 3.8.0.** Walk to the post west of the Star Lake pier and choose **Paddle the canoe**. Harry and Filippe put on life jackets and paddle a loop while Kevin and Helen wave.
 
 **Walk to the beach in 3.7.0.** Head south from town to pick up shells and fish from the pier. Through the bedroom’s east door, the family bath scene is ready to share.
 
@@ -93,6 +95,7 @@ For family activities, enter the estate or start a camping trip. Walk up to a do
 | Glass door at the back of the entrance hall | Filippe sweeps his tail to swim. Watch Harry’s blue polka-dot shorts as he kicks. Tap **Cheer Harry on** or press **F**. Harry grins if you catch his eye or nods if he’s already paddling. He learns the crawl even if you just watch. After the 15-second lap, take a family photo or try again. |
 | Up the stairs beside the glass door, then right on the landing | Choose **Tuck in** at the foot of the big bed. Kevin dims the lamp, Helen lifts the quilt and Harry snuggles up to Filippe. A second player upstairs can choose **Join bedtime**. The scene lasts ten seconds. Wake up upstairs with the village and camp clocks unchanged. |
 | Blue star sign on the right at camp | At Star Lake, cast from the dock and the reeds. Each bank has three fish. The lake has its own records and catches go into your bag. Sit under the lights for a portrait. |
+| Post west of the Star Lake pier | Choose **Paddle the canoe**. Harry and Filippe put on life jackets and paddle a loop past the string lights. Press **F** to wave hello. |
 | North of the tall forest fir | At Lantern Mine, strike a rock to reveal its seam and again to collect ore. Two copper unlock the silver floor. Two silver unlock crystal. Use the lift to change floors. |
 | Village paths from 6 AM to 6 PM | Watch Harry and Filippe water flowers, dance, pass a ball or shoot baskets. Step close and tap the pass prompt or press **F** to join in. |
 
@@ -276,7 +279,7 @@ Append `--mobile` to the Chrome check for the touch layouts. This exercises a de
 
 The Vercel project `brightwick-hp` publishes `web/` from `blood-stack/brightwick` on `main`. Run `pnpm refresh-wasm` after changing Blood sources, workspace files or package.json. Commit both files in `deploy/` with the change. The Vercel build verifies the source and module fingerprints before copying the module into the site.
 
-Run `node scripts/prepare.mjs --vercel --dry-run` to verify the release locally and `node tests/preview.mjs` to check for stale releases. After deployment, run `node scripts/verify-live.mjs v3.7.0` for this release. The [release handoff](docs/handoffs/brightwick-2.0.md) covers the acceptance and recovery steps. It compares the bytes served at both public addresses with the tagged files.
+Run `node scripts/prepare.mjs --vercel --dry-run` to verify the release locally and `node tests/preview.mjs` to check for stale releases. After deployment, run `node scripts/verify-live.mjs v3.8.0` for this release. The [release handoff](docs/handoffs/brightwick-2.0.md) covers the acceptance and recovery steps. It compares the bytes served at both public addresses with the tagged files.
 
 To refresh the public images, start the local game, then run `node scripts/social-preview.cjs http://127.0.0.1:3002/` with the printed port. It opens a clean Google Chrome profile, poses the family at the gates of Wisteria House and captures the README image and link preview. Review both images under `assets/`. The next build copies the card to the site. GitHub’s own social preview is a separate repository setting.
 

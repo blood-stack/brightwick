@@ -87,7 +87,7 @@ Layout 5 keeps the home checkpoint in `place` and solo expedition checkpoints in
 
 Only the last participant in a completed swim or bedtime can send `replay` with the current scene ID. The host checks the room and elapsed time, preserves the leader and starts a new clock with a new ID. A replay leaves walking coordinates and completion rewards alone. Starting a new scene still requires proximity.
 
-The host returns its clock, active scene, participants, casts, idle event and expedition ID. A role sends one action at a time. Its sequence, request digest and accepted result persist atomically with any reward. An identical retry returns the prior acknowledgment. Whole-feature edits cannot replace the adventure records. Timed scenes, casts and idle poses stay in memory. Stage poses on copies and keep the walking checkpoint separate.
+The host returns its clock, active scene, participants, casts, idle event and expedition ID. A role sends one action at a time. Its sequence, request digest and accepted result persist atomically with any reward. An identical retry returns the prior acknowledgment. Whole-feature edits cannot replace the adventure records. Timed scenes, casts and idle poses stay in memory. Stage poses on copies and keep the walking checkpoint separate. Family 14 provides the canoe hull (0), a paddle (1), Harry's life jacket (2), Filippe's life jacket (3) and the bow rope (4).
 
 ## Family ideas preview
 

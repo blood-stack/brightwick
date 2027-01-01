@@ -6,9 +6,10 @@ import * as mine from './lantern-mine.js'
 import * as town from './town.js'
 import * as beach from './beach.js'
 import * as bath from './bath-time.js'
+import * as canoe from './canoe.js'
 import * as daytime from './daytime-play.js'
 export {daytime}
-export const features={swim,bedtime,lake,mine,town,beach,bath}
+export const features={swim,bedtime,lake,mine,town,beach,bath,canoe}
 const gates=[
   [6,'swim',-.75,-3,'Backyard'],
   [8,'lake',10,0,'Star Lake'],
@@ -19,7 +20,7 @@ export const area=room=>room===7?'bedtime':room===17?'bath':gates.find(g=>g[0]==
 const back={...parents,5:4,6:2,8:4,9:4}
 export const parent=room=>back[room]??0
 export const onTrail=room=>[4,5,8,9].includes(room)
-const labels={bath:'Bath time',shell:'Pick up shell',swim:'Swim together',bedtime:'Tuck in',strike:'Mine ore',lift:'Use lift',fish:'Fish here',sit:'Sit together'}
+const labels={bath:'Bath time',shell:'Pick up shell',swim:'Swim together',bedtime:'Tuck in',strike:'Mine ore',lift:'Use lift',fish:'Fish here',sit:'Sit together',canoe:'Paddle the canoe'}
 
 export function route(room,x,z,floor,registry=features){
   const door=passage(room,x,z,registry.bedtime?.enabled,!!registry.bath?.enabled)
@@ -40,7 +41,7 @@ export function route(room,x,z,floor,registry=features){
   return action?{action,key,verb:labels[action]}:null
 }
 
-export const duration={swim:15000,bedtime:10000,bath:22000,sit:Infinity}
+export const duration={swim:15000,bedtime:10000,bath:22000,sit:Infinity,canoe:20000}
 export function invitation(scene,actor,room,floor,declined,elapsed=0){
   return scene && scene.id!==declined && scene.area===room && scene.floor===floor &&
     !scene.participants.includes(actor) && elapsed<duration[scene.kind]

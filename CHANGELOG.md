@@ -2,6 +2,10 @@
 
 [Play Brightwick](https://bloodstack.dev/brightwick/) · [Tour Wisteria House](README.md#wisteria-house)
 
+## v3.8.0
+
+- **Canoe on Star Lake.** A red canoe lies tethered at the post west of the pier. Choose Paddle the canoe: Harry Pawter and Filippe zip into orange and yellow life jackets and paddle a loop past the string lights. Press F to wave hello and Harry waves back. Another player can join the paddle.
+
 ## v3.7.0
 
 - **Beach.** Walk south from town. Eight shells wash in on every visit, in five kinds. Fish from the pier for six ocean species with their own records. Shells and catches go into the shared save.

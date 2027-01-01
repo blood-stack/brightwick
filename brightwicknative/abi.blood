@@ -69,6 +69,8 @@ priv fn ptr<T>(base: u32, offset: u32) -> std.ffi.MutPtr<T> needs { std.Unsafe }
         brightwickcore.ocean_fish(mut m,kind-5)
     } else if family == 13 && kind >= 0 && kind < 5 {
         brightwickcore.bath_prop(mut m,kind)
+    } else if family == 14 && kind >= 0 && kind < 5 {
+        brightwickcore.canoe_prop(mut m,kind)
     } else { return 0 }
     let nv = m.vertices.len().to_u32()
     let ni = m.indices.len().to_u32()
