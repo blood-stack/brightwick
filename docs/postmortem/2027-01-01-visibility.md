@@ -23,3 +23,9 @@ During play, project the final poses and check depth against individual objects.
 Run `node scripts/check-visibility.mjs` from the repository root. The checks cover all 12 greeting pairings, the two clear controls, co-op, carried companions, repeated trees, props and all 18 rooms. The desktop orbit test passed through the tree, cottage, rear wall and Camera reset. Chrome measured mean absolute channel errors below 0.26 out of 255 at 1280 × 720, 390 × 844 and 568 × 320 against a 20% blend. Reopening Camera reproduced the original sampled pixels exactly. All 166 native tests and the complete JavaScript suite passed, including bedtime and canoe coverage.
 
 Check new scenery for a missing object boundary if an adjacent prop ever fades with it. Small obstructions that miss all head and torso samples may stay solid. Production verification belongs in the [delivery record](../../plans/visibility.md).
+
+## Production comparison
+
+The production alias and all three preview addresses served byte-identical Wasm, page and nine JavaScript modules. On the first cold production comparison the two Camera reads differed by mean channel values of 6.79 and 5.89. The local comparisons had zero difference. The production framebuffer lookup encountered the ledger validation errors above. Check asynchronous assets and repeat with matched inputs before treating these samples as evidence of a rendering difference.
+
+The renderer starts with neutral surfaces and uploads the image on load. Independent browser calls allowed that upload between readings. The checker now awaits the shared texture resource and reads the four states in a single browser task. This only changes the checker. The same production deployment and local preview then returned identical results for all three sizes, with zero Camera restoration error and a maximum mean blend error of 0.260 out of 255.

@@ -34,6 +34,52 @@ Work in order in the current checkout. Only edit the named areas. Leave concurre
 - [x] Implemented whole-object fading, clip-depth tests, cast selection, instant photo and reduced-motion handling, and a release Wasm with additive ranges. Included the latest fishing and canoe changes from main when building.
 - [x] `blood check`, `blood test --release` (166 passed), `pnpm test`, `node scripts/check-visibility.mjs`, and `node scripts/prepare.mjs --vercel --dry-run` passed. Regression coverage includes all 18 rooms, all 12 ordered greeting pairs, changing instance slots, carried companions, a co-op lamp, grouped ore, quilts and held canoe photos.
 - [x] Blood Browser exercised the greeting and Camera controls but returned WebGL 1285. Chrome verified the desktop orbit and the 1280 × 720, 390 × 844 and single-sample 568 × 320 comparisons. Both heads matched a 20% blend within 0.26 mean absolute channel levels. Reopening Camera gave zero difference. Captures are local in `captures/visibility/`.
-- [ ] Verify the pushed implementation on the production alias, recheck the three preview links and post the playable build.
+- [x] Pushed 363edb1 to origin/main. Vercel reported Ready for that SHA on [the live game](https://brightwick-hp.vercel.app/). The page, Wasm and nine changed browser modules matched the checkout byte for byte on production, PC, Wi-Fi and Tailscale. Discord confirmed the playtest note with all four links.
+- [x] Stabilized the cold-load comparison by decoding the surface sheet and sampling all four frames together. Production and local results matched at all three sizes with no Camera differences. This follow-up changes the verification script and evidence only.
 
 Reviewed the additive ABI, legacy object users, instance compaction and render state. Only a head or torso sample can trigger fading. Small edge overlaps may remain solid. Revert the render change with its deployment files if necessary.
+
+## Changed files
+
+Line counts sum the planning, implementation and verification commits. The Wasm is a binary file.
+
+| Path | + lines | − lines |
+| --- | ---: | ---: |
+| `README.md` | 4 | 2 |
+| `brightwickcore/backyard.blood` | 2 | 0 |
+| `brightwickcore/bathroom.blood` | 2 | 0 |
+| `brightwickcore/beach.blood` | 2 | 0 |
+| `brightwickcore/estate_rooms.blood` | 6 | 0 |
+| `brightwickcore/forest.blood` | 11 | 0 |
+| `brightwickcore/lake.blood` | 2 | 0 |
+| `brightwickcore/library.blood` | 6 | 0 |
+| `brightwickcore/mesh.blood` | 8 | 0 |
+| `brightwickcore/mine.blood` | 3 | 0 |
+| `brightwickcore/tent.blood` | 3 | 0 |
+| `brightwickcore/town.blood` | 1 | 0 |
+| `brightwickcore/world.blood` | 3 | 0 |
+| `brightwicknative/abi.blood` | 12 | 1 |
+| `brightwicknative/wardrobe.blood` | 2 | 2 |
+| `deploy/brightwick.inputs` | 1 | 1 |
+| `deploy/brightwick.wasm` | — | — |
+| `docs/contract.md` | 3 | 1 |
+| `docs/postmortem/2027-01-01-visibility.md` | 33 | 2 |
+| `docs/smoke-tests.md` | 3 | 1 |
+| `plans/visibility.md` | 92 | 7 |
+| `prompts/visibility-worker.md` | 5 | 0 |
+| `scripts/check-visibility.mjs` | 131 | 9 |
+| `scripts/orbit-chrome.cjs` | 15 | 8 |
+| `tasks/lessons.md` | 1 | 0 |
+| `tests/canoe.mjs` | 5 | 0 |
+| `tests/family-bedtime.mjs` | 3 | 0 |
+| `tests/renderer.mjs` | 1 | 0 |
+| `tests/visibility.mjs` | 161 | 0 |
+| `web/camp-trail.js` | 2 | 1 |
+| `web/lantern-mine.js` | 4 | 2 |
+| `web/main.js` | 1 | 0 |
+| `web/playground.js` | 1 | 0 |
+| `web/renderer.js` | 37 | 12 |
+| `web/runtime.js` | 16 | 2 |
+| `web/village.js` | 12 | 1 |
+| `web/visibility-pass.js` | 36 | 0 |
+| `web/visibility.js` | 208 | 0 |

@@ -1,6 +1,6 @@
 // Reproduce the greeting on an isolated canvas without touching the player's save.
 import {execFileSync} from 'node:child_process'
-import {existsSync,mkdirSync,readFileSync} from 'node:fs'
+import {existsSync,mkdirSync,readFileSync,writeFileSync} from 'node:fs'
 import {createRequire} from 'node:module'
 import {fileURLToPath} from 'node:url'
 import {parseArgs} from 'node:util'
@@ -21,6 +21,13 @@ async function stage(antialias){
   const gl=canvas.getContext('webgl2',{antialias,alpha:false,preserveDrawingBuffer:true})
   if(!gl)throw Error('WebGL2 required for visibility checks')
   const gpu=renderer(gl,game.frame([0,0,0,0,w/h,1.27,5],0,1))
+  // The renderer uploads this surface sheet asynchronously. Wait for the
+  // shared image resource and compare every frame in one browser task so a
+  // cold network load cannot change the material between samples.
+  const sheet=new Image()
+  sheet.src='./world-textures.jpg'
+  await sheet.decode()
+  await new Promise(requestAnimationFrame)
   for(const [id,x] of [[0,-.56],[3,.56]]){
     game.select(id)
     if(!game.resume({room:0,x,z:8,yaw:0}))throw Error('Invalid greeting position')
@@ -29,7 +36,8 @@ async function stage(antialias){
   game.turn(0,.12)
   const frame=game.frame([0,0,0,0,w/h,1.27,5,-3],0,1)
   const results={}
-  window.paint=mode=>{
+  const captures={}
+  for(const mode of ['clear','photo','play','photoAgain']){
     const data={...frame,reducedMotion:true}
     if(mode==='photo'||mode==='photoAgain')data.photo={light:0,filter:0,exposure:1}
     if(mode==='clear'){
@@ -51,8 +59,9 @@ async function stage(antialias){
     })
     const err=gl.getError()
     if(err)throw Error('WebGL '+err+' on '+mode)
+    if(mode==='photo'||mode==='play')captures[mode]=canvas.toDataURL('image/png').split(',')[1]
   }
-  window.measure=()=>results.photo.map((photo,id)=>{
+  const values=results.photo.map((photo,id)=>{
     let gap=0,error=0,restore=0
     for(let i=0;i<photo.length;i++)if(i%4!==3){
       const clear=results.clear[id][i],play=results.play[id][i]
@@ -63,6 +72,7 @@ async function stage(antialias){
     const n=photo.length*.75
     return {gap:gap/n,error:error/n,restore:restore/n,samples:gl.getParameter(gl.SAMPLES)}
   })
+  return {values,captures}
 }
 
 async function inspect(){
@@ -81,12 +91,9 @@ async function inspect(){
         page.on('console',m=>{if(/cut draw|draw cut|OUT_OF_MEMORY/i.test(m.text()))errors.push(m.text())})
         await page.goto(new URL('runtime.js',flags.browser).href)
         await page.setContent('<style>body{margin:0}</style><canvas></canvas>')
-        await page.evaluate(stage,aa)
-        for(const mode of ['clear','photo','play','photoAgain']){
-          await page.evaluate(key=>window.paint(key),mode)
-          if(mode==='photo'||mode==='play')await page.screenshot({path:folder+'/'+width+'-'+mode+'.png'})
-        }
-        const values=await page.evaluate(()=>window.measure())
+        const {values,captures}=await page.evaluate(stage,aa)
+        for(const [mode,png] of Object.entries(captures))
+          writeFileSync(folder+'/'+width+'-'+mode+'.png',Buffer.from(png,'base64'))
         log('📷',width+'×'+height+' '+JSON.stringify(values))
         if(errors.length)throw Error(errors.join(', '))
         for(const v of values)if(v.gap<8 || v.error>3 || v.restore>1)
