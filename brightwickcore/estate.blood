@@ -97,6 +97,20 @@ priv fn floret(mut m: Mesh,x: f32,y: f32,z: f32,r: f32,rgb: u32) {
     }
 }
 
+// Wall-backed petals and leaves need only the front fan of a rounded form.
+priv fn cluster(mut m: Mesh,x: f32,y: f32,z: f32,w: f32,h: f32,d: f32,a: f32,rgb: u32) {
+    let base = m.vertices.len().to_u32()
+    let rgba = ((rgb & 255) << 16) | (rgb & 0xff00) | (rgb >> 16)
+    let (s,c) = std.f32.sin_cos(a)
+    m.vertices.push(Vertex { x,y,z:z+d*0.5,nx:0.0,ny:0.0,nz:1.0,u:0.5,v:0.5,rgba })
+    for i in 0..6 {
+        let (v,u) = std.f32.sin_cos(i.to_f32()*1.047198)
+        m.vertices.push(Vertex { x:x+0.5*(c*w*u-s*h*v),y:y+0.5*(s*w*u+c*h*v),z,
+            nx:0.8*(c*u-s*v),ny:0.8*(s*u+c*v),nz:0.6,u:0.5,v:0.5,rgba })
+        triangle(mut m,base,base+1+i.to_u32(),base+1+((i+1)%6).to_u32())
+    }
+}
+
 priv fn wisteria(mut m: Mesh,side: f32) {
     // From the fanlight out, let the longest bunches fall over the piers.
     let drops = [0.38f32,0.33,0.41,0.64,1.01,1.10,0.78,0.39,
@@ -104,15 +118,15 @@ priv fn wisteria(mut m: Mesh,side: f32) {
     // Five overlapping crowns per wing. Fan leaves out from the shaded wall.
     for j in 0..5 {
         let k = j.to_f32()
-        let x = side*(1.38+k*0.81)
+        let x = side*(1.45+k*0.79)
         let y = 2.56+0.10*std.f32.cos(k*2.7+side)
         part(mut m,5,x,y,-5.96,1.38,0.53,0.86,0.0,0.0,0.09*side,SAGE,0)
         for i in 0..5 {
             let t = i.to_f32()-2.0
             let lift = 0.20-0.042*t*t
-            part(mut m,5,x+t*0.21,y+lift,-5.71,0.53,0.31,0.49,0.0,0.0,-t*0.32,0x66974e,0)
-            part(mut m,5,x+t*0.25,y+lift+0.06,-5.53,0.34,0.14,0.21,0.0,0.0,0.38-t*0.53,
-                if i%2 == 0 { 0xa9ce68 } else { 0x88b854 },0)
+            cluster(mut m,x+t*0.21,y+lift,-5.77,0.59,0.37,0.58,-t*0.32,0x66974e)
+            cluster(mut m,x+t*0.25,y+lift+0.06,-5.53,0.34,0.16,0.21,0.38-t*0.53,
+                if i%2 == 0 { 0xa9ce68 } else { 0x88b854 })
         }
     }
     for i in 0..16 {
@@ -126,8 +140,8 @@ priv fn wisteria(mut m: Mesh,side: f32) {
         for j in 0..3 {
             let t = j.to_f32()
             let w = 0.37-0.08*t
-            part(mut m,5,x+0.047*std.f32.sin(n+t*3.0),y-h*(0.18+t*0.29),z+0.09,
-                w,h*0.44,w*0.8,0.0,n,0.0,if j == 0 { 0x9954c9 } else if j == 1 { 0xbc80e8 } else { 0xdaa0f6 },0)
+            cluster(mut m,x+0.047*std.f32.sin(n+t*3.0),y-h*(0.18+t*0.29),z+0.06,
+                w,h*0.49,w*0.95,0.15*std.f32.sin(n+t),if j == 0 { 0x9954c9 } else if j == 1 { 0xbc80e8 } else { 0xdaa0f6 })
         }
         floret(mut m,x,y-h,z+0.09,0.068,0xf3c8ff)
     }
