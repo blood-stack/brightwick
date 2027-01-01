@@ -4,11 +4,8 @@ export {effects}
 // Keep these in simulation room order. URLs must work under /brightwick/ too.
 export const tracks=['outside','greenhouse','house','boutique','forest','tent','backyard',
   'bedroom','lake','mine','dining','drawing','landing','reading','observatory','town','beach','bathroom']
-const surfaces=['snow','grass','wood_floor','wood_floor','grass','carpet','stone_tile',
-  'carpet','gravel','stone_tile','wood_floor','carpet','wood_floor','carpet','wood_floor',
-  'stone_tile','sand','stone_tile']
 const outdoor=new Set([0,4,6,8,9,15,16])
-const steps={snow:['snow','snow3','snow5','snow2','snow4'],sand:['sand','sand3','sand2']}
+const steps=['snow','snow3','snow5','snow2','snow4']
 
 async function decode(name,ctx,signal){
   const response=await fetch(new URL('./audio/'+name,import.meta.url),{signal})
@@ -117,12 +114,8 @@ export function mixer(create=()=>new AudioContext(),load=decode){
       if(!delta || distance<.85 || now-lastStep<265)return
       distance=0
       lastStep=now
-      const pier=room===16 && Math.abs(x+5)<=1.01 && z>3
-      const surface=pier?'wood_floor':surfaces[room]
-      const variants=steps[surface]
-      const sound=variants?variants[stride%variants.length]:surface
       const rate=(id<2?1:1.055)*(stride%2?.98:1.02)
-      cue(sound,variants?.32:.16,rate)
+      cue(steps[stride%steps.length],.32,rate)
       stride++
     }
   }

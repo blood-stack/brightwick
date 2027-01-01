@@ -236,6 +236,23 @@ for(let leader=0;leader<4;leader++){
     assert.equal(held.stage,8)
     const f=frame(8)
     held.view(f,844,390)
+    if(seated){
+      const xyz=new Float32Array(f.vertices.buffer,f.vertices.byteOffset,f.vertices.length/4)
+      for(let id=0;id<4;id++){
+        let gap=Infinity
+        for(const joint of [0,4,5]){
+          const k=(8+6*id+joint)*4,a=(f.scene[34]+6*id+joint)*16,m=f.instances
+          for(const v of f.indices.subarray(f.scene[k],f.scene[k]+f.scene[k+1])){
+            const i=v*9
+            const y=m[a+1]*xyz[i]+m[a+5]*xyz[i+1]+m[a+9]*xyz[i+2]+m[a+13]
+            const z=m[a+2]*xyz[i]+m[a+6]*xyz[i+1]+m[a+10]*xyz[i+2]+m[a+14]
+            // Top of the slats rises from .660 at the back to .764 at the front.
+            if(z>=-1.265 && z<=-.627)gap=Math.min(gap,y-(.66+(z+1.265)*.104/.638))
+          }
+        }
+        assert.ok(gap>=-.005 && gap<.035,`actor ${id} seat gap ${gap}`)
+      }
+    }
     assert.ok(Math.abs(f.actors[leader*4]-seat)<.001)
     assert.equal(f.actors[leader*4+1]<0,seated)
     assert.ok(f.instances.every(Number.isFinite))

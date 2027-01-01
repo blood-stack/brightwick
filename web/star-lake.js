@@ -70,6 +70,10 @@ function reach(frame,id,angle,arm=2){
   }
 }
 
+// Move boots past the raised front slat and rest each body on the incline.
+const chairDepth=[-1.08,-1.11,-1.21,-1.03]
+const chairRise=[.108,.08,.095,.112]
+
 function portrait(ctx){
   const {root,leader,target}=ctx
   root.innerHTML=`<div style="position:absolute;bottom:max(16px,env(safe-area-inset-bottom));inset-inline:0;display:flex;justify-content:center;gap:8px">
@@ -82,7 +86,7 @@ function portrait(ctx){
     for(let i=0;i<4;i++){
       const id=(leader+i-target+4)%4,x=seatX(i)
       stand(frame,id,x,seated?-.96:.16,0)
-      if(seated)sit(frame,id,x,-1.21,ms,ctx.reducedMotion,(i-1.5)*.13)
+      if(seated)sit(frame,id,x,chairDepth[id],ms,ctx.reducedMotion,(i-1.5)*.13,chairRise[id])
     }
     frame.photoCenter=[0,1.25,seated?-.96:.16]
     frameActivity(frame.camera,w,h,frame.photoCenter,[5.55,3.85],{tilt:.29,top:54,bottom:78})

@@ -6,8 +6,9 @@ const seats=[
   [.44,.18,.38,.097,.245,.752,.28]
 ]
 
-export function sit({instances,scene},id,x,z,ms,reduced=false,lean=0){
-  const [neck,shoulder,armY,hip,legY,height,depth]=seats[id]
+export function sit({instances,scene},id,x,z,ms,reduced=false,lean=0,rise=0){
+  const [neck,shoulder,armY,hip,legY,base,depth]=seats[id]
+  const height=base+rise
   const start=scene[34]*16+id*96
   const t=ms*.001+id*1.37
   const breath=reduced?0:Math.sin(t*1.7)

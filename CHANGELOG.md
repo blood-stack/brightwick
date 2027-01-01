@@ -2,6 +2,11 @@
 
 [Play Brightwick](https://bloodstack.dev/brightwick/) · [Tour Wisteria House](README.md#wisteria-house)
 
+## v3.15.1
+
+- Hear the neighbourhood’s five snow crunches wherever you walk, including indoors and on the pier.
+- Kevin, Helen, Filippe and Harry Pawter now sit on top of the sloping Star Lake chairs.
+
 ## v3.15.0
 
 - Take a family photo in four wooden Adirondack chairs on the shore of Star Lake.
