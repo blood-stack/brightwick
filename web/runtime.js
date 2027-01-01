@@ -111,8 +111,8 @@ export async function owner(bytes,pack,garments) {
       if (++n===184) break
     }
     if (wear) {
-      if (wear.length!==4 || !Array.from(wear).every(id=>Number.isInteger(id) && id>=0 && id<=(garments?10:5))) throw Error('Unknown outfit')
-      wardrobe=wear.reduce((code,id,i)=>code | (id<6 ? id << (i*3) : (id-5) << (14+i*3)),0)
+      if (wear.length!==4 || !Array.from(wear).every(id=>Number.isInteger(id) && id>=0 && id<=(garments?13:5))) throw Error('Unknown outfit')
+      wardrobe=wear.reduce((code,id,i)=>code | (id<6 ? id << (i*3) : (id-5) << (14+i*4)),0)
     }
     // The renderer caches joint ranges by wardrobe. Bits 12–13 override plush clothing. Imports start at bit 14.
     const plush=place===6 ? 4096 : place===17 ? 8192 : 0

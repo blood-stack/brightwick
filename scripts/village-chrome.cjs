@@ -870,20 +870,20 @@ async function play(page, name) {
         return b.width>=44 && b.height>=44 && b.x>=0 && b.y>=0 && b.bottom<=innerHeight && b.right<=innerWidth
       })),'all fitting controls fit on screen')
       const views=[base]
-      for(let n=1;n<=10;n++) {
+      for(let n=1;n<=13;n++) {
         await use('[data-look="'+n+'"]')
         views.push(await mirror())
         await checkGL('preview '+actor+' look '+n)
       }
-      assert.equal(new Set(views).size,11,'each walker can see all eleven outfits')
+      assert.equal(new Set(views).size,14,'each walker can see all fourteen outfits')
       await snap('fitting-'+actor)
       const fits=await dialog.evaluate(d=>[d.scrollWidth-d.clientWidth,d.scrollHeight-d.clientHeight])
       assert.ok(fits[0]<=1 && fits[1]<=1,name+' fitting room overflow '+fits)
       await key('e')
-      assert.ok(await mirror()!==views[10],'show a second angle')
+      assert.ok(await mirror()!==views[13],'show a second angle')
       assert.ok(Math.abs(Number((await position()).split(',')[2])-Math.PI/4)<.001,'the walker turns with the mirror')
       await key('q')
-      assert.ok(await mirror()===views[10],'return to front')
+      assert.ok(await mirror()===views[13],'return to front')
       if(actor===0) {
         const rect=await page.locator('.boutique-model').boundingBox()
         const x=rect.x+rect.width*.3,y=rect.y+rect.height*.5
@@ -892,7 +892,7 @@ async function play(page, name) {
         await page.mouse.move(x+rect.width*.4,y,{steps:4})
         await page.mouse.up()
         const angle=await mirror()
-        assert.ok(angle!==views[10],'drag to inspect clothes')
+        assert.ok(angle!==views[13],'drag to inspect clothes')
         const pose=await position()
         const stage=await page.locator('.boutique-stage').boundingBox()
         const sx=stage.width*.36,sy=stage.height*.36
@@ -921,8 +921,8 @@ async function play(page, name) {
       assert.ok(await photo(seat)===base,'cancel fits the previous outfit again')
       await key('Escape')
       await use('#action')
-      const n=10-actor
-      await key('1234567890-'[n])
+      const n=13-actor
+      await key('1234567890-=[]'[n])
       assert.ok(await mirror()===views[n],'keyboard and pointer agree')
       if(actor%2===0) await use('.boutique-wear')
       else await key('Enter')

@@ -21,6 +21,7 @@ import * as feast from './feast.js'
 import * as library from './library.js'
 import * as cooking from './cooking.js'
 import * as fishing from './fishing.js'
+import * as teleport from './teleport.js'
 import * as debug from './debug.js'
 import * as inventory from './inventory.js'
 import * as market from './market.js'
@@ -29,9 +30,9 @@ import * as boutique from './boutique.js'
 import * as characters from './characters.js'
 
 export const modules = {...archives,...features,camping,campJournal,playground,story,greenhouse,cooking,fishing,characters,boutique,achievements}
-const activityPanels = {story:party,photo,emotes,library,feast,inventory}
+const activityPanels = {teleport,story:party,photo,emotes,library,feast,inventory}
 const titles = {
-  town:'Town',beach:'Beach',bath:'Family bath',debug:'Developer tools',feast:'Family feast',
+  teleport:'Teleport',town:'Town',beach:'Beach',bath:'Family bath',debug:'Developer tools',feast:'Family feast',
   inventory:'Inventory',library:'Family library',swim:'Harry’s first swim',bedtime:'Family bedtime',lake:'Star Lake',mine:'Lantern Mine',
   camping:'Family campout',playground:'Winter play',story:'The Snow Ball',photo:'Camera',emotes:'Dance',achievements:'Village stars',boutique:'Snowdrop Tailors',greenhouse:'Winter blooms',cooking:'Hearth kitchen',fishing:'Lily pond',
   characters:'Choose a family member'
@@ -261,7 +262,7 @@ export function village(names, pause, portrait, shutter, network, audio) {
 
   function open(id,finale=false) {
     if(network && id==='characters') return
-    if((onTrail(room)||area(room)) && !['characters','photo','inventory','debug',area(room)].includes(id)
+    if((onTrail(room)||area(room)) && !['characters','photo','inventory','debug','teleport',area(room)].includes(id)
       && !(id==='camping' && [4,5].includes(room)))return
     if(room===5 && id==='photo') return
     const feature=id==='debug' && dev?debug:id==='camping'?{open:()=>trip.panel(finale)}:activityPanels[id]??modules[id]
@@ -330,7 +331,7 @@ export function village(names, pause, portrait, shutter, network, audio) {
         close()
       }
     })
-    root.focus({preventScroll:true})
+    if(id!=='teleport') root.focus({preventScroll:true})
   }
 
   function interact() {
@@ -384,9 +385,16 @@ export function village(names, pause, portrait, shutter, network, audio) {
     moveTo(from)
     if(from===2)game.resume({room:2,x:0,z:2.85,yaw:Math.PI})
   }
-  function travel(target){
+  async function travel(target,floor=0){
+    if(target===9 && !features.mine.unlocked(data.mine,floor))return
+    if(network && onTrail(target) && !onTrail(room) && data.camping.trip){
+      const pending=session
+      const joined=await network.send('joinTrip',{tripId:network.tripId})
+      if(!joined || session!==pending || network.stopped)return
+    }
     if(onTrail(room) && !onTrail(target) && !window.confirm('End this camping trip and return home?')){
-      $('#dev-area').value=room
+      const select=$('#dev-area')
+      if(select)select.value=room
       return
     }
     close()
@@ -396,15 +404,16 @@ export function village(names, pause, portrait, shutter, network, audio) {
       moveTo(4)
     }
     if(target===5 && !data.camping.trip.site) camping.act(data.camping,'pitch','hollow')
-    if(room!==target){
+    if(room!==target || (target===9 && variant!==floor)){
       enterParents(target)
-      moveTo(target)
+      moveTo(target,floor)
     }
   }
   if(dev){
     $('#debug').hidden=false
     $('#debug').onclick=()=>open('debug')
   }
+  $('#teleport').onclick=()=>open('teleport')
   $('#inventory').onclick=()=>open('inventory')
   stars.onclick=()=>open('achievements')
   switcher.onclick=()=>open('characters')
@@ -502,6 +511,7 @@ export function village(names, pause, portrait, shutter, network, audio) {
       else if (e.code==='KeyY') $('#story').click()
       else if (e.code==='KeyV') $('#camera').click()
       else if (e.code==='KeyB') $('#emote').click()
+      else if (e.code==='KeyT') { e.preventDefault();open('teleport') }
       else if (e.code==='KeyI') open('inventory')
       else if (e.code==='KeyJ') stars.click()
       else if (e.code==='KeyC') switcher.click()

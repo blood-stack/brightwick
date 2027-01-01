@@ -30,7 +30,11 @@ export function print(actor,look) {
     c.font='900 '+size+'px sans-serif'
     c.fillText(text,x,y,max)
   }
-  box(colors[actor][look-1],0,0,512,512)
+  const travel=[
+    ['#14151c','#19171b','#13131c'],['#1a2b50','#c81a39','#ffe5be'],
+    ['#102a4d','#b51336','#141421'],['#fff3dd','#d7263f','#e3f6ff']
+  ]
+  box(look>=6?travel[actor][look-6]:colors[actor][look-1],0,0,512,512)
   c.textAlign='center'
   c.lineCap='round'
   c.lineJoin='round'
@@ -47,6 +51,66 @@ export function print(actor,look) {
   }
   function stripes(color){
     for(let i=-1;i<=1;i++) box(color,-1200,143+i*28,2400,13)
+  }
+  if(look>=6){
+    if(actor===0){
+      if(look===6){
+        type(cream,'BRIGHTWICK',0,-5,65,413)
+        type('#d7b186','LAS VEGAS',0,51,34,215)
+      }else if(look===7){
+        path('#e75068','M-190 0L0 -118 190 0 0 118Z',11)
+        type(cream,'DESERT',0,12,57,259)
+        for(const x of [-205,205])dot(gold,x,0,12)
+      }else{
+        star(gold,0,-68)
+        for(const s of [-1,1])for(let j=0;j<3;j++)
+          path(gold,'M'+s*39+' '+(-60+j*25)+' l'+s*(144-22*j)+' -38',14)
+        type(gold,'Las Vegas',0,89,57,332)
+      }
+    }else if(actor===1){
+      if(look===6){
+        for(let y=-230;y<256;y+=55)for(let x=-700;x<700;x+=64)
+          dot('#f8ede0',x+(y%2?32:0),y,7)
+        path('#adc4da','M-125 -256L0 -104 125 -256',9)
+        for(const y of [-72,0,72,144])dot(gold,0,y,10)
+      }else if(look===7){
+        type(cream,'V E G A S',0,-11,60,353)
+        path('#ffb7bf','M-157 36 Q0 58 157 36',6)
+      }else{
+        for(let j=0;j<8;j++)for(let i=-6;i<7;i++){
+          const x=i*112+(j%2)*56,y=j*72-250
+          path('#548471','M'+x+' '+y+' q40 2 42 32 q-27 -1 -42 -32')
+          for(let k=0;k<6;k++)dot((i+j)%2?'#e58230':'#f7aa35',x+19*Math.cos(k*1.047),y+16*Math.sin(k*1.047),13)
+          dot('#8d4920',x,y,10)
+        }
+      }
+    }else if(actor===2){
+      if(look===6){
+        for(let i=0;i<4;i++)path(['#3ee6df','#3089df','#eaf3ff','#3ee6df'][i],
+          'M-540 '+(90+i*36)+' l420 -196 222 55 510 -210',24)
+      }else if(look===7){
+        stripes(cream)
+        type(cream,'04',0,76,266,464)
+      }else{
+        for(const x of [-190,0,190])star(gold,x,x===0?-87:-42)
+        type(gold,'NIGHT RUN',0,100,81,580)
+      }
+    }else if(look===6){
+      for(let i=0;i<12;i++){
+        c.rotate(Math.PI/6)
+        box('#f38d22',-10,-164,20,50)
+      }
+      dot(gold,0,0,100)
+      for(const x of [-38,38])dot(ink,x,-18,9)
+      path(ink,'M-36 23 Q0 61 36 23',9)
+    }else if(look===7){
+      stripes(cream)
+      type(cream,'03',0,74,272,440)
+    }else{
+      for(let i=0;i<3;i++)path('#68b4ef','M-700 '+(130+i*40)+' q125 -45 240 0 t240 0 t240 0 t240 0 t240 0 t240 0',17)
+      type('#234f90','BLUE SKY',0,19,86,550)
+    }
+    return canvas
   }
   if(actor===0){
     if(look===1){

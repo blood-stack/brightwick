@@ -6,7 +6,7 @@ import {greeting as familyGreeting} from './characters.js'
 import {menuTime} from './daylight.js'
 import {owner,clock,cameraZoom,stickVector,nearbySpeaker} from './runtime.js'
 import {graphicsSettings,qualityControl,renderRatio} from './graphics.js'
-import {renderer} from './renderer.js'
+import {renderer,wardrobeSheet} from './renderer.js'
 import {shutter} from './shutter.js'
 import {village} from './village.js'
 import {orbitInput} from './orbit.js'
@@ -460,7 +460,7 @@ async function boot(){
   const id=++generation
   try{
     if(!gl) throw Error('Brightwick needs WebGL2. Enable graphics acceleration and reload.')
-    const [response,pack,garments]=await Promise.all([
+    const [response,pack,garments,sheet]=await Promise.all([
       fetch('brightwick.wasm'),
       fetch('openvfx.bin',{signal:AbortSignal.timeout?.(5000)})
         .then(async r=>r.ok?new Uint8Array(await r.arrayBuffer()):null)
@@ -468,7 +468,8 @@ async function boot(){
       fetch('wardrobe.bin').then(async r=>{
         if(!r.ok) throw Error('Wardrobe download failed. Reload Brightwick.')
         return new Uint8Array(await r.arrayBuffer())
-      })
+      }),
+      wardrobeSheet()
     ])
     if(!response.ok) throw Error(response.status===503 ? 'Build failed. Check the Brightwick service log and reload.' : 'Build brightwick.wasm and reload.')
     const next=await owner(await response.arrayBuffer(),pack,garments)
@@ -477,7 +478,7 @@ async function boot(){
     world.attach(game)
     input[6]=0
     clear()
-    gpu=renderer(gl,game.frame(input,0,1),bench)
+    gpu=renderer(gl,game.frame(input,0,1),bench,sheet)
     world.resume()
     message.hidden=true
     const ready=performance.now()

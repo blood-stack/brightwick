@@ -5,25 +5,8 @@
   .boutique-model:active{cursor:grabbing}
   .boutique-look,.boutique-wear{min-height:46px;padding:5px 13px;border-radius:16px;box-shadow:0 3px #67412c}
   @media (prefers-reduced-motion:no-preference){.boutique-look,.boutique-wear{transition:background-color .14s}}
-  [data-walker="0"]{--original:#191921;--first:#98610a;--second:#191921;--third:#525654;--fourth:#434856;--fifth:#af1730}
-  [data-walker="1"]{--original:#242121;--first:#71449c;--second:#635950;--third:#ac2544;--fourth:#af4279;--fifth:#ae5263}
-  [data-walker="2"]{--original:#241f23;--first:#184891;--second:#266865;--third:#935900;--fourth:#aa3871;--fifth:#376291}
-  [data-walker="3"]{--original:#f9e6cb;--first:#994e26;--second:#216044;--third:#af1630;--fourth:#673729;--fifth:#a62a20}
-  [data-look="1"]{--original:var(--first)}
-  [data-look="2"]{--original:var(--second)}
-  [data-look="3"]{--original:var(--third)}
-  [data-look="4"]{--original:var(--fourth)}
-  [data-look="5"]{--original:var(--fifth)}
-  [data-look="6"]{--original:#304669}
-  [data-look="7"]{--original:#457043}
-  [data-look="8"]{--original:#714677}
-  [data-look="9"]{--original:#ac392f}
-  [data-look="10"]{--original:#1e6778}
-  .boutique-number{
-    border-radius:50%;background:var(--original);color:white;line-height:32px;width:32px;text-align:center;
-    box-shadow:0 0 0 1px #774633,inset 0 -3px #40181030
-  }
-  [data-walker="3"] [data-look="0"] .boutique-number{color:#41291d}
+  .boutique-preview{display:block;width:100%;height:100%;background:url(wardrobe-looks.webp) 0 0/1400% 400%;border-radius:10px}
+  .boutique-number{position:absolute;bottom:0;right:0;background:#463028e6;color:white;padding:0 3px;border-radius:6px;font:bold 10px/14px system-ui}
   .boutique-look,.boutique-angle{-webkit-tap-highlight-color:transparent}
   .boutique-angle{background:#fff1cd;color:#854054}
   .boutique-wear{background:#246654;color:#fff9ea;border-color:#194338;box-shadow:0 3px #173e32;font-weight:750}
@@ -31,25 +14,34 @@
   .boutique-dock{
     display:grid;gap:10px;
     position:absolute;bottom:max(14px,env(safe-area-inset-bottom));left:50%;translate:-50% 0;
-    width:min(316px,99vw);padding:9px;grid-template-columns:100px 1fr;align-items:center;
+    width:min(436px,99vw);padding:8px;grid-template-columns:clamp(88px,25vw,112px) 1fr;align-items:center;
     background:#fffaeb;border:2px solid #815138;border-radius:24px;box-shadow:0 4px #593324,0 9px 18px #43243040
   }
   .boutique-stage{position:absolute;inset:0;cursor:grab;touch-action:none}
   .boutique-stage:active{cursor:grabbing}
   .boutique-mirror{display:grid;justify-items:center;width:100%;gap:4px}
   .boutique-model{
-    position:static;height:auto;cursor:grab;width:90px;border:3px solid #f6c973;border-radius:50%;box-shadow:0 0 0 2px #83512e;
+    position:static;height:auto;cursor:grab;width:min(100%,110px);border:3px solid #f6c973;border-radius:50%;box-shadow:0 0 0 2px #83512e;
     touch-action:none;background:#fffae8
   }
   .boutique-turn{display:grid;align-items:center;width:100%;grid-template-columns:44px 44px;justify-content:space-between}
-  .boutique-rail{display:grid;grid-template-columns:repeat(4,1fr);gap:3px}
+  .boutique-rail{display:grid;grid-template-columns:repeat(5,1fr);gap:3px}
   .boutique-label,.boutique-wear{grid-column:1/-1;text-align:center}
   .boutique-label{font:bold 15px/18px Georgia}
-  .boutique-look{padding:0;grid-template-columns:1fr;border-radius:50%;height:44px;width:44px;min-height:44px;justify-self:center}
-  .boutique-look[aria-pressed=true]{outline:1px dashed #905832;outline-offset:-5px;background:#ffdb8c;border-color:#77401d}
+  .boutique-look{position:relative;display:block;padding:0;border-radius:12px;aspect-ratio:1;width:100%;min-height:44px;max-width:54px;justify-self:center}
+  .boutique-look[aria-pressed=true]{outline:3px solid #19765b;outline-offset:-2px;background:#ffdb8c;border-color:#77401d}
+  @media (max-width:362px){
+    .boutique-dock{grid-template-columns:56px 1fr;gap:4px;padding:4px}
+    .boutique-turn{grid-template-columns:44px;gap:4px;justify-content:center}
+    .boutique-look{max-width:44px}
+  }
+  @media (max-height:380px) and (orientation:landscape){
+    .boutique-dock{gap:2px;padding:5px}
+    .boutique-mirror .boutique-model{width:48px}
+  }
   @media (orientation:landscape) and (min-width:480px){
     .boutique-dock{
-      width:198px;grid-template-columns:1fr;left:auto;right:max(12px,env(safe-area-inset-right));
+      width:260px;grid-template-columns:1fr;left:auto;right:max(12px,env(safe-area-inset-right));
       bottom:calc(50% - 12px);translate:0 50%;gap:5px
     }
     .boutique-mirror{align-items:center}

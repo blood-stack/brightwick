@@ -1,0 +1,60 @@
+namespace brightwickcore
+
+// Cut the travel collection to the family profiles and keep accessories on their joints.
+pub fn vegas(mut m: Mesh, id: i32, joint: i32, style: i32) {
+    let i = (id*3+style).to_u64()
+    let fabric = [0x14151cu32,0x19171b,0x13131c,0x1a2b50,0xc81a39,0xffe5be,
+        0x102a4d,0xb51336,0x141421,0xfff3dd,0xd7263f,0xe3f6ff]
+    let edging = [0xf1d6adu32,0xe75068,0xe2aa44,0xeae6d8,0xf6bdc5,0xe7853b,
+        0x33cacf,0xffe5d0,0xf8bb52,0xd52439,0xffffff,0x4488cd]
+    let wool = fabric[i]
+    let trim = edging[i]
+    let side: f32 = if joint == 2 || joint == 4 { -1.0 } else { 1.0 }
+    let a = pivot(id,joint)
+    let x = a[0]*1000.0
+    let y = a[1]*1000.0
+    if joint == 1 {
+        character(mut m,id,joint)
+        if id == 0 && style < 2 {
+            band(mut m,0.0,1575.0,-6.0,378.0,157.0,376.0,0x191921)
+            oval(mut m,0.0,1507.0,186.0,391.0,34.0,252.0,0x151720)
+            oval(mut m,0.0,1570.0,183.0,69.0,72.0,21.0,0xe72e4b)
+        } else if id == 3 && style == 2 {
+            band(mut m,0.0,916.0,0.0,434.0,107.0,414.0,0x327ecc)
+            band(mut m,0.0,874.0,0.0,538.0,38.0,497.0,0x6bbaf5)
+            oval(mut m,0.0,920.0,208.0,59.0,56.0,18.0,0xfff7dd)
+        }
+    } else if joint == 0 {
+        if id < 2 {
+            if id == 0 { family_mesh(mut m,kevin_neck(),0xffc399,0) }
+            else { band(mut m,0.0,1035.0,0.0,153.0,180.0,153.0,0xffc399) }
+            let rows = if id == 0 { kevin_knit() } else { helen_knit() }
+            if id == 1 && style == 2 {
+                rows.push([518.0,0.0,226.0,177.0])
+                rows.push([382.0,0.0,271.0,212.0])
+            }
+            family_mesh(mut m,rows,0xffffff,id.to_u32()+1)
+            let hem = rows[rows.len()-1]
+            band(mut m,0.0,hem[0],0.0,hem[2]*2.04,19.0,hem[3]*2.04,trim)
+        } else { plush_top(mut m,id,1,wool,trim) }
+    } else if joint < 4 {
+        if id == 2 { seal_sleeve(mut m,side,wool,trim) }
+        else if id == 3 { bear(mut m,joint,side,wool,trim) }
+        else {
+            let arm: u32 = if id == 0 && style == 2 { wool } else { 0xffc399 }
+            sleeve(mut m,id,x,y,side,arm,arm)
+            if id == 0 && style < 2 {
+                oval(mut m,x,y,0.0,168.0,166.0,177.0,wool)
+                shape(mut m,2,x+side*32.0,y-80.0,0.0,161.0,187.0,172.0,0.0,side*0.37,wool,0)
+            }
+        }
+    } else if id == 2 { character(mut m,id,joint) }
+    else if id == 0 && style < 2 {
+        band(mut m,x,323.0,0.0,153.0,341.0,162.0,0xffc399)
+        band(mut m,x,507.0,0.0,211.0,263.0,244.0,0xd83b5e)
+        for j in 0..3 {
+            oval(mut m,x+side*42.0,443.0+j.to_f32()*63.0,118.0,52.0,47.0,15.0,0xffc0b2)
+        }
+        sneaker(mut m,x,side,false)
+    } else { street_shoes(mut m,id,1,x,y,side,trim) }
+}

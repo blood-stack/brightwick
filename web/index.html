@@ -2,13 +2,13 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Brightwick 3.10.0 · Wisteria House</title>
+<title>Brightwick 3.11.0 · Wisteria House</title>
 <meta name="description" content="Explore seven rooms across three floors, grow winter flowers and cook with the family in a cozy 3D browser game.">
 <link rel="canonical" href="https://bloodstack.dev/brightwick/">
 <meta property="og:site_name" content="Brightwick">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://bloodstack.dev/brightwick/">
-<meta property="og:title" content="Brightwick 3.10.0 · Wisteria House">
+<meta property="og:title" content="Brightwick 3.11.0 · Wisteria House">
 <meta property="og:description" content="Explore seven rooms across three floors, grow winter flowers and cook with the family in a cozy 3D browser game.">
 <meta property="og:image" content="https://bloodstack.dev/brightwick/social-preview.png">
 <meta property="og:image:width" content="1280">
@@ -26,6 +26,7 @@
 <link rel="stylesheet" href="emotes.css">
 <link rel="stylesheet" href="photo.css">
 <link rel="stylesheet" href="boutique.css">
+<link rel="stylesheet" href="teleport.css">
 <link rel="stylesheet" href="greenhouse.css">
 <link rel="stylesheet" href="fishing.css">
 <link rel="stylesheet" href="cooking.css">
@@ -75,6 +76,8 @@
     </div>
     <div class="activities">
       <button id="debug" hidden aria-haspopup="dialog"><em aria-hidden="true">⚙</em>Dev</button>
+      <button id="teleport" title="Teleport (T)" aria-keyshortcuts="T" aria-haspopup="dialog">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#ffca69" d="M16 30Q4 17 4 12a12 12 0 0 1 24 0Q28 17 16 30Z"/><circle cx="16" cy="12" r="5" fill="#fff5d9"/></svg>Teleport</button>
       <button id="inventory" title="Inventory (I)" aria-keyshortcuts="I" aria-haspopup="dialog">
         <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M12 9V4h8v5"/><rect x="5" y="8" width="22" height="21" rx="5" fill="#e8914f"/><path d="M5 12v4l11 4 11-4v-4" fill="#ffca69"/><path d="M14 17h4v6h-4z" fill="#fff2ab"/></svg>Inventory</button>
       <button id="stars" title="Achievements (J)" aria-label="Achievements" aria-haspopup="dialog" aria-keyshortcuts="J">
@@ -149,7 +152,7 @@
   <button id="keep-village" autofocus>Cancel — keep my village</button>
   <button id="start-fresh">Erase and start fresh</button>
 </dialog>
-<section id="controls" hidden><div class="touch"><b>Quest</b> Tap the arrow<br><b>Menu</b> Tap ☰<br><b>Walkers</b> Tap your name<br><b>Activity</b> Tap the prompt<br><b>Walk</b> Drag the pad<br><b>Jog</b> Push to the rim<br><b>Talk</b> Tap the chat button<br><b>Turn</b> Swipe or twist<br><b>Tilt</b> Slide two fingers<br><b>Zoom</b> Pinch</div><div class="keyboard"><b>Quest</b> N<br><b>Story</b> Y<br><b>Menu</b> M<br><b>Photo</b> V<br><b>Dance</b> B<br><b>Stars</b> J<br><b>Walkers</b> C<br><b>Activity</b> F<br><b>Exit</b> G<br><b>Walk</b> WASD or arrows<br><b>Jog</b> Shift<br><b>Talk</b> Tap E<br><b>Orbit</b> Q / E or drag<br><b>Tilt</b> Page Up / Down<br><b>Center</b> Home<br><b>Zoom</b> Wheel ↓ in, ↑ out or + / −<br><b>Names</b> L<br><b>Reset</b> R<br><b>Settings</b> Esc</div></section>
+<section id="controls" hidden><div class="touch"><b>Quest</b> Tap the arrow<br><b>Menu</b> Tap ☰<br><b>Walkers</b> Tap your name<br><b>Activity</b> Tap the prompt<br><b>Walk</b> Drag the pad<br><b>Jog</b> Push to the rim<br><b>Talk</b> Tap the chat button<br><b>Turn</b> Swipe or twist<br><b>Tilt</b> Slide two fingers<br><b>Zoom</b> Pinch</div><div class="keyboard"><b>Quest</b> N<br><b>Story</b> Y<br><b>Menu</b> M<br><b>Teleport</b> T<br><b>Photo</b> V<br><b>Dance</b> B<br><b>Stars</b> J<br><b>Walkers</b> C<br><b>Activity</b> F<br><b>Exit</b> G<br><b>Walk</b> WASD or arrows<br><b>Jog</b> Shift<br><b>Talk</b> Tap E<br><b>Orbit</b> Q / E or drag<br><b>Tilt</b> Page Up / Down<br><b>Center</b> Home<br><b>Zoom</b> Wheel ↓ in, ↑ out or + / −<br><b>Names</b> L<br><b>Reset</b> R<br><b>Settings</b> Esc</div></section>
 <div id="tools">
   <button id="switch" title="Choose a family member (C)" aria-haspopup="dialog" aria-keyshortcuts="C">
     <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="10" r="5"/><path d="M7 27v-3a9 8 0 0 1 18 0v3ZM5 8a4 4 0 0 0 0 8m22-8a4 4 0 0 1 0 8M2 24q0-5 5-5m23 5q0-5-5-5"/></svg>

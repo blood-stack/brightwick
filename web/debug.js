@@ -1,3 +1,4 @@
+import {rooms as areas} from './teleport.js'
 import {FISH} from './fishing.js'
 import {catalog as lake} from './star-lake.js'
 import {SEEDS} from './greenhouse.js'
@@ -70,8 +71,6 @@ export function spawn(village,name,n){
 }
 
 export function open({root,village,tools,travel,save,position}){
-  const areas=['Village','Greenhouse','Entrance hall','Tailors','Forest','Tent','Backyard','Bedroom','Star Lake','Lantern Mine',
-    'Dining room','Drawing room','Upper landing','Reading room','Observatory']
   root.className='dev-tools'
   root.innerHTML=`
     <label>Time <select id="dev-time"></select></label>

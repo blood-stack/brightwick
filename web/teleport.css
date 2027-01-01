@@ -1,0 +1,9 @@
+#activity[data-feature="teleport"]{width:min(94vw,430px)}
+#activity-body.teleport{display:flex;flex-direction:column;gap:8px;min-height:0}
+.teleport input{font:inherit;font-size:16px;border:2px solid #94684b;border-radius:16px;padding:12px;background:#fffef8;color:#482d21;width:100%}
+.teleport [role=status]{font-weight:650;color:#6c4a38;padding-left:6px}
+.teleport .destinations{display:grid;gap:7px;overflow:auto;overscroll-behavior:contain;max-height:52dvh;padding:4px 5px 8px}
+#activity .destinations button{display:flex;align-items:center;justify-content:space-between;text-align:left;min-height:46px;padding:8px 14px;background:#fff5d9;border:1px solid #c89760;border-radius:13px;color:#513728}
+#activity .destinations button:is(:hover,:focus-visible):enabled{background:#ffda87}
+#activity .destinations button:disabled{opacity:.65;box-shadow:none}
+.destinations small{font-weight:bold;color:#28604e}

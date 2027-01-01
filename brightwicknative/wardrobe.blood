@@ -2,7 +2,7 @@ namespace brightwicknative
 
 @export("wardrobe_buffer") pub fn wardrobe_buffer(base: u32) -> u32 { base + GARMENTS }
 
-// Each record contains millimetres, a signed unit normal and a packed RGB tint.
+// Each record contains millimetres, a signed unit normal and a packed UV pair or legacy RGB tint.
 // The browser validates the table and indices once before installing the pack.
 priv fn garment(base: u32, mut m: brightwickcore.Mesh, id: i32, joint: i32, slot: i32) needs { std.Unsafe } {
     let row = ((id*5+slot-1)*6+joint).to_u64()
@@ -20,10 +20,13 @@ priv fn garment(base: u32, mut m: brightwickcore.Mesh, id: i32, joint: i32, slot
     let records = ptr<[i16;8]>(base,GARMENTS+offset+8)
     for i in 0u64..nv.to_u64() {
         let v = records.read_at(i)
+        let packed = header.read_at(5+i*4)
+        let textured = packed >> 24 == 255
+        let color = if textured { ((id+1).to_u32() << 24) | 0xffffff } else { packed }
         m.vertices.push(brightwickcore.Vertex {
             x: v[0].to_f32()*0.001, y: v[1].to_f32()*0.001, z: v[2].to_f32()*0.001
             nx: v[3].to_f32()/32767.0, ny: v[4].to_f32()/32767.0, nz: v[5].to_f32()/32767.0
-            u: 0.0, v: 0.0, rgba: header.read_at(5+i*4) & 0xffffff
+            u: (packed & 4095).to_f32()/4095.0, v: ((packed >> 12) & 4095).to_f32()/4095.0, rgba: color
         })
     }
     let indices = ptr<u32>(base,GARMENTS+offset+8+nv*16)

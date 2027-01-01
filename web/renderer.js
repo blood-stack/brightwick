@@ -390,7 +390,14 @@ function program(gl, vs, fs) {
   return p
 }
 
-export function renderer(gl, data, profile = false) {
+export async function wardrobeSheet(){
+  const sheet=new Image()
+  sheet.src='wardrobe.webp'
+  await sheet.decode()
+  return sheet
+}
+
+export function renderer(gl, data, profile = false, garmentSheet) {
   const main = program(gl, vertex, fragment(false))
   const asleep=gl.getUniformLocation(main,'asleep')
   const smiling=gl.getUniformLocation(main,'smiling')
@@ -527,14 +534,23 @@ export function renderer(gl, data, profile = false) {
   const originals=atlas()
   gl.texImage2D(tex, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, originals)
   gl.texParameteri(tex, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR)
+  const patchCanvas=document.createElement('canvas')
+  patchCanvas.width=patchCanvas.height=512
   function fit(previous,next) {
     gl.activeTexture(gl.TEXTURE0)
     gl.bindTexture(tex,fabric)
     for(let id=0;id<4;id++){
       const look=(next>>(id*3))&7
-      if(look===((previous>>(id*3))&7)) continue
+      const shift=14+id*4
+      if(!((previous^next)&((7<<(id*3))|(15<<shift)))) continue
       const x=(id+1)%4*512, y=id===3?512:0
-      const patch=look ? print(id,look) : originals.getContext('2d').getImageData(x,y,512,512)
+      const column=((next>>shift)&15)-1
+      if(garmentSheet && column>=0 && column<5){
+        patchCanvas.getContext('2d').drawImage(garmentSheet,column*512,id*512,512,512,0,0,512,512)
+        gl.texSubImage2D(tex,0,x,y,gl.RGBA,gl.UNSIGNED_BYTE,patchCanvas)
+        continue
+      }
+      const patch=column>=5 ? print(id,column+1) : look ? print(id,look) : originals.getContext('2d').getImageData(x,y,512,512)
       gl.texSubImage2D(tex,0,x,y,gl.RGBA,gl.UNSIGNED_BYTE,patch)
     }
     gl.generateMipmap(tex)
@@ -606,7 +622,7 @@ export function renderer(gl, data, profile = false) {
   const scenery = { scene: data.scene.slice(0, 20), instances: data.instances.slice(0, data.scene[22]*16) }
   function refresh(data) {
     // An outfit can move all later ranges, including cached wheel portraits.
-    if(((wardrobe^data.wardrobe)&4095)!==0) fit(wardrobe,data.wardrobe)
+    if(((wardrobe^data.wardrobe)&~12288)!==0) fit(wardrobe,data.wardrobe)
     rig(data)
     gl.bindBuffer(gl.ARRAY_BUFFER,vertices)
     gl.bufferData(gl.ARRAY_BUFFER,data.vertices,gl.STATIC_DRAW)
