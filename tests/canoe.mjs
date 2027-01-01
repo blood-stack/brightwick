@@ -1,6 +1,12 @@
 import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 import {owner} from '../web/runtime.js'
+import {route,features} from '../web/adventures.js'
+import * as lake from '../web/star-lake.js'
+import * as canoe from '../web/canoe.js'
+import {sit} from '../web/bench.js'
+import {progress} from '../web/village-state.js'
+import {act,initAdventures} from '../scripts/adventure-host.mjs'
 
 const game=await owner(readFileSync(new URL('../web/brightwick.wasm',import.meta.url)))
 
@@ -39,3 +45,217 @@ for(const kind of [2,3]){
 }
 
 console.log('🛶 Canoe models passed')
+
+// Card canoe-scene: the loop, the staged paddle, the water and the host.
+assert.equal(route(8,-3,-1).action,'canoe')
+assert.equal(route(8,-3,-1).verb,'Paddle the canoe')
+assert.equal(lake.nearby(-6,-4.4),'fish')
+assert.equal(lake.nearby(0,0),'sit')
+assert.equal(lake.nearby(-1.6,-1),null)
+assert.equal(lake.nearby(-5,-1),null)
+
+const floats=[{x:[-7.25,-4.75],z:[-5.49,-1.65]},{x:[3.75,6.25],z:[-5.6,-1.5]}]
+const bobbers=[[-3.5,-4.4],[7.5,-4.4]]
+function corners(ms){
+  const [x,z]=canoe.position(ms),h=canoe.heading(ms)
+  const dx=Math.sin(h),dz=Math.cos(h),px=Math.cos(h),pz=-Math.sin(h)
+  const out=[]
+  for(const a of [-1,1])for(const b of [-.375,.375])out.push([x+dx*a+px*b,z+dz*a+pz*b])
+  return out
+}
+for(let ms=0;ms<=20000;ms+=100){
+  for(const [x,z] of corners(ms)){
+    assert.ok(z<=-1.9,'canoe corners stay south of the shore at '+ms)
+    assert.ok(Math.abs(x)<=9.5&&z>=-10.3,'canoe corners stay in the lake at '+ms)
+    for(const f of floats)
+      assert.ok(x<=f.x[0]||x>=f.x[1]||z<=f.z[0]||z>=f.z[1],'canoe clears the float at '+ms)
+    for(const [bx,bz] of bobbers)
+      assert.ok(Math.hypot(x-bx,z-bz)>0.3,'canoe clears the bobber at '+ms)
+  }
+}
+assert.deepEqual(canoe.position(0),canoe.mooring)
+assert.deepEqual(canoe.position(20000),canoe.mooring)
+assert.equal(canoe.heading(0),0)
+assert.ok(Math.abs(canoe.heading(20000))<1e-6)
+assert.equal(canoe.duration,20000)
+assert.deepEqual(canoe.restore({done:'yes'}),{version:1,done:false})
+assert.deepEqual(canoe.restore({version:1,future:3}),{version:1,future:3,done:false})
+assert.equal(canoe.nearby(-3.5,-1),'canoe')
+assert.equal(canoe.nearby(-1.6,-1),null)
+
+function panel(){
+  const nodes=new Map()
+  return {querySelector(selector){
+    if(!nodes.has(selector))nodes.set(selector,{getBoundingClientRect:()=>({top:500,height:100})})
+    return nodes.get(selector)
+  }}
+}
+const row=(f,id,joint=0)=>(f.scene[34]+id*6+joint)*16
+const tip=part=>part.matrix[13]+.9*part.matrix[9]
+
+for(let leader=0;leader<4;leader++){
+  game.select(leader)
+  game.arrange(4,[])
+  game.arrange(8,[])
+  let elapsed=0
+  const sends=[],counters={replays:0,closed:0},shot={}
+  function session(reducedMotion=false){
+    const root=panel()
+    const ctx={leader,actor:leader,root,model:game.model,reducedMotion,
+      elapsed:()=>elapsed,now:0,participants:()=>[0],
+      send(kind){sends.push(kind)},
+      groupPhoto(view,stage){shot.view=view;shot.stage=stage},
+      replay(){counters.replays++},close(){counters.closed++}}
+    const live=canoe.open(ctx)
+    const sample=(ms,width=390,height=844)=>{
+      elapsed=ms
+      ctx.now=ms
+      live.frame()
+      const f=game.frame([0,0,0,0,1.6,1.27,0,8],0,1)
+      live.view(f,width,height)
+      return f
+    }
+    return {ctx,root,live,sample}
+  }
+  const run=session()
+  run.sample(1000)
+  assert.ok(run.sample(1000).parts.some(part=>part.kind===4),'the rope holds the canoe at the post')
+  for(let ms=2500;ms<=6000;ms+=100)run.sample(ms)
+  const f=run.sample(6000)
+  assert.ok(!f.parts.some(part=>part.kind===4),'the rope is aboard after the push off')
+  const [cx,cz]=canoe.position(6000),h=canoe.heading(6000)
+  for(const id of [2,3]){
+    const ax=f.actors[id*4],az=f.actors[id*4+1]
+    const along=(ax-cx)*Math.sin(h)+(az-cz)*Math.cos(h)
+    const across=(ax-cx)*Math.cos(h)-(az-cz)*Math.sin(h)
+    assert.ok(Math.abs(along)<=.6&&Math.abs(across)<=.2,'paddler '+id+' sits in the hull')
+    assert.ok(f.instances[row(f,id)+13]>=.05&&f.instances[row(f,id)+13]<=.16,'paddler '+id+' rests on the thwart')
+    // The plan's walking root is 0, so the drop is measured against the seat pose before the lift.
+    const scratch=game.frame([0,0,0,0,1.6,1.27,0,8],0,1)
+    scratch.instances=scratch.instances.slice()
+    sit(scratch,id,0,-3,6000,false,0)
+    const drop=scratch.instances[row(scratch,id)+13]-f.instances[row(f,id)+13]
+    assert.ok(drop>=.3&&drop<=.6,'paddler '+id+' is lowered into the hull by '+drop)
+  }
+  for(const id of [0,1])assert.ok(f.actors[id*4+1]>=-1.26,'watcher '+id+' stands on the shore')
+  assert.ok(Math.abs(f.actors[1]+.95)<.001,'Kevin watches at -.95')
+  assert.ok(Math.abs(f.actors[5]+.8)<.001,'Helen watches at -.8')
+  assert.equal(f.parts.filter(part=>part.kind===0).length,1)
+  assert.equal(f.parts.filter(part=>part.kind===1).length,2)
+  assert.equal(f.parts.filter(part=>part.kind===2).length,1)
+  assert.equal(f.parts.filter(part=>part.kind===3).length,1)
+  for(const part of f.parts)assert.ok(part.matrix.every(Number.isFinite),'part matrices stay finite')
+  for(const [id,kind] of [[2,2],[3,3]]){
+    const jacket=f.parts.find(part=>part.kind===kind).matrix
+    assert.ok(Math.abs(jacket[12]-f.instances[row(f,id)+12])<=.02,'jacket '+kind+' covers the torso')
+    assert.ok(Math.abs(jacket[14]-f.instances[row(f,id)+14])<=.02,'jacket '+kind+' sits on the torso')
+  }
+  assert.ok(f.lakeWater.impacts.length>=2,'blades and bow stir the lake')
+  assert.equal(f.lakeWater.reduced,false)
+  let below=0,above=0
+  for(const k of [1,2,3,4,6,7,8,9]){
+    // Phase after the push off: 5700 plus the stroke fraction of a 1.6 s period.
+    const g=run.sample(5700+160*k)
+    for(const paddle of g.parts.filter(part=>part.kind===1)){
+      if(tip(paddle)<-.06)below++
+      else above++
+    }
+  }
+  assert.equal(below,8,'each blade dips on its power half')
+  assert.equal(above,8,'each blade lifts on its recovery half')
+
+  // One wave, 1800 ms long, and only after the push off.
+  elapsed=2000
+  const early=run.sample(2000)
+  assert.ok(!early.smiling,'no smile before the push off')
+  assert.equal(run.ctx.root.querySelector('.swim-cheer').hidden,true)
+  assert.equal(run.live.key({code:'KeyF'}),false)
+  elapsed=5000
+  run.sample(5000)
+  assert.equal(run.ctx.root.querySelector('.swim-cheer').hidden,false)
+  assert.equal(run.live.key({code:'KeyF'}),true)
+  assert.equal(run.ctx.root.querySelector('.swim-cheer').hidden,true)
+  assert.equal(run.live.key({code:'KeyF'}),false)
+  const responded=run.sample(5300)
+  const plain=session().sample(5300)
+  assert.match(run.ctx.root.querySelector('.ball-caption').textContent,
+    /^Kevin and Helen wave from the shore. Harry waves back, grinning.$/)
+  assert.ok(responded.smiling)
+  for(const at of [row(responded,0,2),row(responded,2,3)])
+    assert.notDeepEqual(responded.instances.slice(at,at+16),plain.instances.slice(at,at+16),
+      'the shore and Harry wave back')
+  assert.deepEqual(responded.actors.slice(0,8),plain.actors.slice(0,8),'a wave moves no one')
+  assert.equal(run.sample(6900).smiling,true)
+
+  // Finish once at 20 s, then Photo, Replay and Done.
+  assert.equal(run.sample(19999).parts.some(part=>part.kind===0),true)
+  assert.equal(sends.filter(kind=>kind==='finish').length,0)
+  run.sample(20000)
+  run.sample(20000)
+  assert.equal(sends.filter(kind=>kind==='finish').length,1)
+  assert.equal(run.live.key({code:'KeyV'}),true)
+  assert.equal(shot.stage,8)
+  assert.ok(shot.view)
+  const still=game.frame([0,0,0,0,1.6,1.27,0,8],0,1)
+  shot.view(still,1280,720)
+  assert.ok(still.parts.some(part=>part.kind===0),'the still keeps the hull')
+  assert.equal(run.live.key({code:'KeyR'}),true)
+  assert.equal(counters.replays,1)
+  assert.equal(run.live.key({code:'KeyF'}),true)
+  assert.equal(counters.closed,1)
+
+  // With two participants Done hands the replay to the other player.
+  const shared=session()
+  shared.ctx.participants=()=>[0,1]
+  shared.sample(20000)
+  assert.equal(shared.root.querySelector('.swim-end [aria-keyshortcuts="R"]').disabled,true)
+  assert.match(shared.root.querySelector('.ball-caption').textContent,
+    /^Harry and Filippe are back! Choose Done so the other player can replay.$/)
+
+  // Reduced motion holds one still per beat and stills the bob.
+  const calm=session(true)
+  const first=calm.sample(3000),second=calm.sample(6000)
+  assert.deepEqual(first.instances,second.instances)
+  assert.deepEqual(first.actors,second.actors)
+  const hull=first.parts.find(part=>part.kind===0).matrix
+  assert.ok(Math.abs(hull[13]+.02)<.001,'reduced motion stills the bob')
+}
+
+// The host starts, joins, finishes at 20 s, saves the canoe and leaves.
+let saved=JSON.stringify({version:1,layout:5})
+const load=()=>progress({getItem:()=>saved,setItem:(_,value)=>saved=value},{canoe})
+const data=load()
+assert.deepEqual(data.canoe,{version:1,done:false})
+const host={places:[{room:8,x:-3,z:-1},{room:8,x:-3.2,z:-1}],save:data}
+const live=initAdventures(host)
+let clock=0
+const send=(id,kind,payload={})=>act(host,live,id,features,null,clock,{kind,payload})
+assert.ok(send(0,'start',{kind:'canoe',leader:0}))
+assert.equal(live.scene.kind,'canoe')
+assert.equal(live.scene.area,8)
+assert.ok(send(1,'join',{sceneId:live.scene.id}))
+assert.deepEqual(live.scene.participants,[0,1])
+clock=19999
+assert.equal(send(0,'finish',{sceneId:live.scene.id}),false)
+clock=20000
+assert.ok(send(0,'finish',{sceneId:live.scene.id}))
+assert.equal(data.canoe.done,true)
+assert.ok(data.save())
+assert.deepEqual(load().canoe,data.canoe)
+assert.ok(send(0,'leave',{sceneId:live.scene.id}))
+assert.ok(send(1,'leave',{sceneId:live.scene.id}))
+assert.equal(live.scene,null)
+
+// A walking player sees the moored canoe; a staged frame never draws it.
+const idle=game.frame([0,0,0,0,1.6,1.27,0],0,1)
+assert.ok(!idle.staged)
+lake.draw(idle,{actor:0,casts:[],now:2000,model:game.model})
+assert.ok(idle.parts.some(part=>part.kind===0),'the moored hull is drawn')
+assert.ok(idle.parts.some(part=>part.kind===4),'the moored rope is drawn')
+const staged=game.frame([0,0,0,0,1.6,1.27,0,8],0,1)
+staged.staged=true
+lake.draw(staged,{actor:0,casts:[],now:2000,model:game.model})
+assert.ok(!staged.parts?.some(part=>part.kind===0),'a staged frame draws no moored canoe')
+assert.ok(!staged.parts?.some(part=>part.kind===4),'a staged frame draws no moored rope')
+
+console.log('🛶 Canoe models, loop, scene, shared paddle and host passed')

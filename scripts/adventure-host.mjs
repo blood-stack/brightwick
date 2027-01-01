@@ -6,7 +6,7 @@ const family=n=>[0,1,2,3].includes(n)
 const away=p=>[4,5,8,9].includes(p?.room)
 const inside=(scene,p)=>scene && scene.area===p?.room && scene.floor===(p.variant??0)
 const phases=['cast','wait','bite','reel','landed']
-const rooms={swim:6,bedtime:7,sit:8,bath:17}
+const rooms={swim:6,bedtime:7,sit:8,bath:17,canoe:8}
 
 export function validPlace(p){
   if(!p || ![0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17].includes(p.room) || ![p.x,p.z,p.yaw].every(Number.isFinite)

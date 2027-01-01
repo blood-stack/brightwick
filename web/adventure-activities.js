@@ -104,7 +104,7 @@ export function activities({network,data,names,save,moveTo,open,close,position})
       invite.hidden=busy||!canJoin(scene)
       if(invite.hidden)return
       const button=invite.querySelector('button')
-      const label='Join '+({swim:'swim',bedtime:'bedtime',bath:'bath time',sit:'lake seats'}[scene.kind])
+      const label='Join '+({swim:'swim',bedtime:'bedtime',bath:'bath time',sit:'lake seats',canoe:'the paddle'}[scene.kind])
       if(button.textContent!==label)button.textContent=label
     },
     dispose(){
