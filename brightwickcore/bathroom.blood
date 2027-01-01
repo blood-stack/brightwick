@@ -59,6 +59,7 @@ pub fn bathroom(mut m: Mesh, variant: i32) {
     board(mut m,0.0,1.56,-3.98,10.0,3.12,0.16,0x39777a)
     for s in [-1.0f32,1.0] {
         visibility_cut(mut m)
+        winter_sash(mut m,s*4.79,-2.51,-s*1.570796,1.52)
         board(mut m,s*4.94,1.55,-2.0,0.16,3.1,4.0,0x518d89)
         board(mut m,s*4.94,0.25,2.96,0.16,0.5,2.08,0x518d89)
     }

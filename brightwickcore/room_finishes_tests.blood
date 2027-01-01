@@ -23,3 +23,18 @@ test "cottage finishes frame the window with two glowing sconces inside the room
         assert m.indices.len() < 45000
     }
 }
+
+test "every furnished building interior has winter glass above eye level" {
+    for room in [1i32,2,3,7,10,11,12,13,14,17] {
+        let m = mesh()
+        if room <= 3 { interior(mut m,room) }
+        else if room == 17 { bathroom(mut m,0) }
+        else if room == 7 { bedroom(mut m,0) }
+        else { estate_room(mut m,room) }
+        let glass = false
+        for v in m.vertices {
+            if v.rgba >> 24 == 23 && v.y > 2.4 && v.z < -1.5 && v.z > -3.9 { glass = true }
+        }
+        assert glass
+    }
+}

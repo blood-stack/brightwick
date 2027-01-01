@@ -3,6 +3,7 @@
 Build the module, open the preview in Chrome and check the game before collecting performance traces. Use the printed phone URL on a separate device for touch checks.
 
 | Action | Expected |
+| Press **T** and visit the house rooms, greenhouse and Snowdrop Tailors. | Snowy windows follow the curved walls. The hall door, bedroom moon, landing stairs, mirrors and Big Dipper remain clear. |
 |---|---|
 | Water the six greenhouse pots, pitch a tent, sit at Star Lake and unlock the mine lift lamps. Repeat with openvfx.bin blocked. | The copper spout pours onto the soil in front of cedar benches. Check the terracotta rims, camp lights and lit brass lanterns. At the lake, eight tiny red, green, blue and gold LEDs alternate on a thin cable. At night, check the canoe return for glare. Photos and reduced motion keep the lights steady. Four wooden Adirondack chairs with slatted backs and wide arms stay in both modes. All four characters can sit for a photo. |
 | Stand by the gate in the morning. Return after dark and take a group photo. | Sunlit snow looks warmer than the shade and retains its grain. Moonlight outlines the family’s heads and shoulders without lighting their feet. |

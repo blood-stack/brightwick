@@ -29,6 +29,25 @@ priv fn side_portal(mut m: Mesh,side: f32,z: f32) {
     }
 }
 
+// Face into the room. Layer the snowy view behind narrow iron glazing bars.
+priv fn winter_sash(mut m: Mesh,x: f32,z: f32,a: f32,w: f32) {
+    let (s,c) = std.f32.sin_cos(a)
+    part(mut m,0,x,1.73,z,w,2.38,0.1,0.0,a,0.0,IRON,0)
+    estate_face(mut m,x+s*0.06,1.73,z+c*0.06,w-0.13,2.24,a,0x80b7d6,23)
+    estate_face(mut m,x+s*0.07,0.84,z+c*0.07,w-0.13,0.46,a,SLEET,0)
+    for side in [-1.0f32,1.0] {
+        let dx = side*w*0.22
+        let h = 0.94+side*0.31*std.f32.sin(x*2.2+0.8)
+        part(mut m,3,x+c*dx+s*0.09,1.03+h*0.5,z-s*dx+c*0.09,w*0.37,h,0.025,0.0,a,0.0,0x366578,0)
+        part(mut m,3,x+c*dx+s*0.11,1.065+h*0.715,z-s*dx+c*0.11,w*0.23,h*0.57,0.025,0.0,a,0.0,SLEET,0)
+    }
+    estate_face(mut m,x+s*0.13,1.73,z+c*0.13,0.048,2.26,a,IRON,0)
+    for y in [1.31f32,2.17] {
+        estate_face(mut m,x+s*0.14,y,z+c*0.14,w-0.1,0.052,a,IRON,0)
+    }
+    part(mut m,0,x+s*0.08,0.54,z+c*0.08,w+0.06,0.1,0.25,0.0,a,0.0,BATH_STONE,0)
+}
+
 priv fn round_salon(mut m: Mesh,room: i32,paint: u32) {
     let side: f32 = if room == 10 || room == 13 { 1.0 } else { -1.0 }
     part(mut m,2,0.0,-0.156,0.0,10.54,0.31,8.58,0.0,0.0,0.0,CEDAR,17)
@@ -48,12 +67,9 @@ priv fn round_salon(mut m: Mesh,room: i32,paint: u32) {
         for y in [0.12f32,h] {
             part(mut m,0,x,y,z,w+0.023,0.12,0.23,0.0,yaw,0.0,if y == h { BATH_STONE } else { TIMBER },17)
         }
-        if h > 2.0 && (i == 9 || i == 14) {
+        if i == 8 || i == 9 || i == 14 || i == 15 || (room == 10 && i >= 10 && i <= 13) {
             let (sx,sz) = std.f32.sin_cos(yaw)
-            part(mut m,0,x-sx*0.1,1.83,z-sz*0.1,0.93,1.95,0.08,0.0,yaw,0.0,BATH_STONE,0)
-            part(mut m,0,x-sx*0.16,1.83,z-sz*0.16,0.78,1.73,0.07,0.0,yaw,0.0,0xffcb8b,20)
-            part(mut m,0,x-sx*0.21,1.83,z-sz*0.21,0.055,1.73,0.05,0.0,yaw,0.0,SAGE,0)
-            part(mut m,0,x-sx*0.21,1.83,z-sz*0.21,0.78,0.067,0.05,0.0,yaw,0.0,SAGE,0)
+            winter_sash(mut m,x-sx*0.14,z-sz*0.14,yaw+3.141593,w-0.14)
         }
     }
     if room == 7 {
@@ -168,6 +184,7 @@ priv fn star_floor(mut m: Mesh,top: bool) {
     }
     visibility_cut(mut m)
     for side in [-1.0f32,1.0] {
+        winter_sash(mut m,side*(if top { 3.78f32 } else { 1.78 }),-3.83,0.0,1.46)
         let w: f32 = if top { 5.0 } else { 4.24 }
         block_world(mut m,side*(5.0-w*0.5),1.55,-3.98,w,3.1,0.15,if top { 0x283052 } else { 0x7b9486 })
         board(mut m,side*2.97,0.24,3.95,4.03,0.48,0.12,TIMBER)
@@ -207,7 +224,7 @@ priv fn star_scope(mut m: Mesh) {
     }
     // Leave a dark interval above the telescope and smaller stars on either side.
     for side in [-1.0f32,1.0] {
-        for i in 0..8 {
+        for i in [0i32,7] {
             let k = i.to_f32()
             let x = side*(2.82+0.265*k)
             let y = 1.64+0.98*std.f32.sin(k*2.71+side*0.63)
