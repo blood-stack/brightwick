@@ -2,6 +2,12 @@
 
 [Play Brightwick](https://bloodstack.dev/brightwick/) · [Tour Wisteria House](README.md#wisteria-house)
 
+## v3.19.0
+
+- Harry Pawter and Filippe now paddle across Star Lake with long, rounded wooden blades and palm grips.
+- Look through the windows in Wisteria House and the village shops to see the snow outside.
+- At the family feast, vegetables, mashed potatoes and cocoa are easier to tell apart.
+
 ## v3.18.0
 
 - Strike a rock in Lantern Mine to split it into uneven pieces. Strike again to see the ore rise. Reduced motion skips the flying chips and rising ore.

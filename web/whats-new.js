@@ -1,5 +1,6 @@
 // Newest first. Keep one playable suggestion per changelog entry.
 export const releases=[
+  ['3.19.0','Wooden paddles on Star Lake','Find the red canoe west of the pier. Watch Harry and Filippe dip their new wooden paddles into the lake, then raise the rounded blades for a photo.'],
   ['3.18.0','A swing of the pickaxe','Follow the crunch of snow into Lantern Mine and hear gravel underfoot. Strike a rock once to split it, then again to see the ore rise.'],
   ['3.17.0','Hits you can feel','Catch a snowball at the winter playground or strike a seam in the Lantern Mine. Each real hit moves the camera a little, and no two sounds repeat exactly. Uncheck Impact shake in Settings to keep the view still.'],
   ['3.16.0','A walk to Star Lake','Follow the crunch of snow to the chairs under the Christmas lights. Choose Sit together, then press V for a family photo.'],

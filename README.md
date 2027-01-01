@@ -1,6 +1,6 @@
 # Brightwick
 
-[**Play Brightwick**](https://bloodstack.dev/brightwick/) · [Tour Wisteria House](#wisteria-house) · [What’s new in 3.18.0](CHANGELOG.md#v3180)
+[**Play Brightwick**](https://bloodstack.dev/brightwick/) · [Tour Wisteria House](#wisteria-house) · [What’s new in 3.19.0](CHANGELOG.md#v3190)
 
 [![Kevin, Helen, Filippe and Harry Pawter outside Wisteria House in Brightwick](assets/courtyard.jpg)](https://bloodstack.dev/brightwick/)
 
@@ -10,7 +10,7 @@ Three-year-old Harry Pawter has invited a snowball to the Snow Ball. His big bro
 
 Tap your name to choose a family member. Walk with the stick or **WASD** and tap the glowing action when you get close. Everyone shares the garden, kitchen and bag, so you can pick a flower as Helen and put it in a vase as Kevin. Take your time. The village stays open at night. Harry and Filippe play their outdoor games during daylight.
 
-**Try 3.18.0.** Head north from the forest to Lantern Mine. Listen for the change from snow to gravel. Pick a family member to lead, then strike a rock twice. The first swing splits it and the second sends the ore up into view.
+**Try 3.19.0.** Walk west from the pier at Star Lake and choose **Paddle the canoe** beside the red canoe. Wave to Harry Pawter and Filippe as they pass. Watch for the new wooden blades when they lift their paddles for a photo.
 
 **Hear the village.** Tap or press a key to start the music. Walk from the snow into the greenhouse, water a seed, then try the dance menu with **B**. Each room has its own tune. Open **Menu → Settings** to adjust **Music** and **Effects** separately. Zero mutes either one. This browser remembers the mix for all four walkers.
 
