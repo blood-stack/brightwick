@@ -97,6 +97,36 @@ assert.equal(activityAt(11,0,1.3),null)
 const {owner}=await import('../web/runtime.js')
 const {readFileSync}=await import('node:fs')
 const game=await owner(readFileSync(new URL('../web/brightwick.wasm',import.meta.url)))
+// Petals replace snow in the same batch, only on the estate approach.
+const {winterParticles}=await import('../web/winter-light.js')
+const estate=game.frame([0,0,0,0,1.6,1.27,0,8],0,1)
+const draws=[]
+let petals
+const gl=new Proxy({
+  getUniformLocation:(_,name)=>name,
+  uniform1i(name,value){if(name==='petals') petals=value},
+  drawArraysInstanced(_,start,count,n){draws.push([petals,count,n])}
+},{get:(target,key)=>target[key]??(()=>{})})
+const settings={flakes:450,smoke:9}
+const weather=winterParticles(gl,()=>({}),{},settings)
+for(const mode of [{},{reducedMotion:true},{room:4},{library:{}}]){
+  weather.draw({...estate,...mode},1,settings,0)
+}
+assert.deepEqual(draws.map(d=>d[0]),[1,0,0,0])
+assert.ok(draws.every(([,count,n])=>count*n===450+9*n))
+
+// Both wings have projecting leaf tips and pendant blooms clear of the fanlight.
+const mesh=new DataView(estate.vertices.buffer,estate.vertices.byteOffset,estate.vertices.length)
+const wings=new Set()
+for(let i=0;i<mesh.byteLength;i+=36){
+  const rgb=mesh.getUint32(i+32,false)>>>8
+  if(rgb!==0xa9ce68 && rgb!==0xf3c8ff) continue
+  const x=mesh.getFloat32(i,true), y=mesh.getFloat32(i+4,true), z=mesh.getFloat32(i+8,true)
+  if(z < -5.6 || z > -5.1) continue
+  assert.ok(Math.abs(x)>.75)
+  if(rgb===0xa9ce68 ? y>2.67 : y<1.6) wings.add(Math.sign(x)*rgb)
+}
+assert.equal(wings.size,4)
 const {open}=await import('../web/feast.js')
 for(const actor of [0,1,2,3]){
   game.select(actor)
