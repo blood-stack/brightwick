@@ -16,12 +16,20 @@ pub struct Mesh {
     pub vertices: Vec<Vertex> = []
     pub indices: Vec<u32> = []
     pub objects: Vec<u32> = []
+    pub visibility: Vec<u32> = []
 }
 
 pub fn mesh() -> Mesh { Mesh {} }
 
 // Mark contiguous objects without splitting a draw or duplicating any vertices.
+pub fn visibility_cut(mut m: Mesh) {
+    let end = m.indices.len().to_u32()
+    let n = m.visibility.len()
+    if end > 0 && (n == 0 || m.visibility[n-1] != end) { m.visibility.push(end) }
+}
+
 pub fn end_object(mut m: Mesh) {
+    visibility_cut(mut m)
     m.objects.push(m.indices.len().to_u32())
 }
 

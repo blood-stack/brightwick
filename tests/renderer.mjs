@@ -1,3 +1,4 @@
+import './visibility.mjs'
 import assert from 'node:assert/strict'
 import {owner} from '../web/runtime.js'
 import {readFileSync} from 'node:fs'

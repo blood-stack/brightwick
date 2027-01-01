@@ -3,6 +3,7 @@ import {route,localActions,features} from '../web/adventures.js'
 import {act,initAdventures} from '../scripts/adventure-host.mjs'
 import {readFileSync} from 'node:fs'
 import {owner} from '../web/runtime.js'
+import {visibility} from '../web/visibility.js'
 import {progress} from '../web/village-state.js'
 
 const bed=features.bedtime
@@ -126,6 +127,8 @@ for(let leader=0;leader<4;leader++){
     assert.ok(lift.parts[0].matrix[13]>sleep.parts[0].matrix[13])
     assert.ok(sleep.asleep)
     checkCover(sleep)
+    const faded=visibility()({...sleep,activity:'bedtime',focusMask:15},5.5,true)
+    assert.ok(faded.every(item=>!item.part && item.object!==1),'quilt and bed stay solid')
     const late=bed.open(ctx)
     const joined={...walking,camera:walking.camera.slice()}
     late.view(joined,1280,720)

@@ -7,14 +7,14 @@ namespace brightwicknative
 priv fn garment(base: u32, mut m: brightwickcore.Mesh, id: i32, joint: i32, slot: i32) needs { std.Unsafe } {
     let row = ((id*5+slot-1)*6+joint).to_u64()
     let offset = ptr<u32>(base,GARMENTS).read_at(row)
-    if offset < 484 || offset > PROPS-GARMENTS-8 {
+    if offset < 484 || offset > VISIBILITY-GARMENTS-8 {
         brightwickcore.character(mut m,id,joint)
         return
     }
     let header = ptr<u32>(base,GARMENTS+offset)
     let nv = header.read()
     let ni = header.read_at(1)
-    if nv > 9000 || ni > 9000 || offset+8+nv*16+ni*4 > PROPS-GARMENTS { return }
+    if nv > 9000 || ni > 9000 || offset+8+nv*16+ni*4 > VISIBILITY-GARMENTS { return }
     brightwickcore.underlayer(mut m,id,joint,slot)
     let first = m.vertices.len().to_u32()
     let records = ptr<[i16;8]>(base,GARMENTS+offset+8)

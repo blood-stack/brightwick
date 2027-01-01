@@ -32,6 +32,7 @@ priv fn side_portal(mut m: Mesh,side: f32,z: f32) {
 priv fn round_salon(mut m: Mesh,room: i32,paint: u32) {
     let side: f32 = if room == 10 || room == 13 { 1.0 } else { -1.0 }
     part(mut m,2,0.0,-0.156,0.0,10.54,0.31,8.58,0.0,0.0,0.0,CEDAR,17)
+    visibility_cut(mut m)
     // Chords of an ellipse. Full-height rear arc, low dado on the near arc.
     for i in 0..24 {
         if (side > 0.0 && (i == 4 || i == 5)) || (side < 0.0 && (i == 18 || i == 19)) { continue }
@@ -67,6 +68,7 @@ priv fn tea_room(mut m: Mesh) {
     part(mut m,2,0.0,0.92,-0.85,2.64,0.16,2.64,0.0,0.0,0.0,BRASS,0)
     part(mut m,2,0.0,1.01,-0.85,2.59,0.065,2.59,0.0,0.0,0.0,0x9d455a,0)
     for i in 0..4 {
+        visibility_cut(mut m)
         let a = i.to_f32()*1.570796+0.785398
         let (s,c) = std.f32.sin_cos(a)
         let x = 1.55*s
@@ -81,6 +83,7 @@ priv fn tea_room(mut m: Mesh) {
             part(mut m,2,s*0.71+c*0.34,1.14,-0.85+c*0.71-s*0.34,0.17,0.19,0.17,0.0,a,0.0,0xfed4ad,0)
         }
     }
+    visibility_cut(mut m)
     // Harry Pawter's cocoa sits on the near edge, between the two plates.
     part(mut m,2,0.18,1.172,0.12,0.34,0.26,0.34,0.0,0.0,0.0,0xf4b359,0)
     part(mut m,2,0.18,1.303,0.12,0.262,0.014,0.262,0.0,0.0,0.0,0x583526,0)
@@ -110,6 +113,7 @@ priv fn rose_parlour(mut m: Mesh) {
     for side in [-1.0f32,1.0] {
         part(mut m,5,1.075+side*0.118,1.275,-1.995,0.198,0.407,0.142,-0.28,0.0,-side*0.54,0xfff1d4,0)
     }
+    visibility_cut(mut m)
     part(mut m,4,0.0,0.32,0.15,0.62,0.64,0.62,0.0,0.0,0.0,0x734935,17)
     part(mut m,2,0.0,0.68,0.15,1.23,0.11,1.23,0.0,0.0,0.0,BATH_STONE,0)
     for i in 0..2 { library_cocoa(mut m,(i.to_f32()-0.5)*0.58,0.743,0.15,1.0,SAGE) }
@@ -160,6 +164,7 @@ priv fn star_floor(mut m: Mesh,top: bool) {
         let x = i.to_f32()*0.5-4.75
         board(mut m,x,0.002,0.0,0.489,0.011,7.99,if top { 0x494b78 } else { 0xd59f75 })
     }
+    visibility_cut(mut m)
     for side in [-1.0f32,1.0] {
         let w: f32 = if top { 5.0 } else { 4.24 }
         block_world(mut m,side*(5.0-w*0.5),1.55,-3.98,w,3.1,0.15,if top { 0x283052 } else { 0x7b9486 })
@@ -233,6 +238,7 @@ pub fn estate_room(mut m: Mesh,room: i32) {
         let a = i.to_f32()*0.523599
         part(mut m,9,2.53*std.f32.sin(a),0.027,1.83*std.f32.cos(a),0.17,0.005,0.17,0.0,a+0.7854,0.0,BUTTER,0)
     }
+    visibility_cut(mut m)
     if room == 10 { tea_room(mut m) }
     else if room == 11 { rose_parlour(mut m) }
     else if room == 13 { reading_desk(mut m) }

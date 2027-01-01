@@ -1,6 +1,7 @@
 import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 import {owner} from '../web/runtime.js'
+import {visibility} from '../web/visibility.js'
 import {route,features} from '../web/adventures.js'
 import * as lake from '../web/star-lake.js'
 import * as canoe from '../web/canoe.js'
@@ -216,6 +217,9 @@ for(let leader=0;leader<4;leader++){
   assert.ok(run.sample(1000).parts.some(part=>part.kind===4),'the rope holds the canoe at the post')
   for(let ms=2500;ms<=6000;ms+=100)run.sample(ms)
   const f=run.sample(6000)
+  const sightlines=visibility()
+  const faded=sightlines({...f,activity:'canoe',focusMask:15},6,true)
+  assert.ok(faded.every(item=>!item.part),'the hull, jackets and paddles stay solid')
   assert.ok(!f.parts.some(part=>part.kind===4),'the rope is aboard after the push off')
   const [cx,cz]=canoe.position(6000),h=canoe.heading(6000)
   for(const id of [2,3]){
@@ -293,6 +297,7 @@ for(let leader=0;leader<4;leader++){
   assert.ok(shot.view)
   const still=game.frame([0,0,0,0,1.6,1.27,0,8],0,1)
   shot.view(still,1280,720)
+  assert.deepEqual(sightlines({...still,photo:{},focusMask:15},20,true),[],'held canoe photo')
   assert.ok(still.parts.some(part=>part.kind===0),'the still keeps the hull')
   assert.equal(run.live.key({code:'KeyR'}),true)
   assert.equal(counters.replays,1)

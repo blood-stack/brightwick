@@ -575,7 +575,8 @@ export function village(names, pause, portrait, shutter, network, audio) {
       if(dancing || (heldDance && !session?.grouping)) {
         const {index,elapsed,reduced}=dancing??heldDance
         emotes.dance(frame,index,elapsed,reduced)
-        if(!respond(frame,index,elapsed,reduced,viewWidth,viewHeight)){
+        if(respond(frame,index,elapsed,reduced,viewWidth,viewHeight))frame.focusMask=15
+        else {
           emotes.focus(frame,viewWidth,viewHeight,elapsed,reduced)
         }
         danceCamera.view(frame,viewWidth,viewHeight)
@@ -593,6 +594,16 @@ export function village(names, pause, portrait, shutter, network, audio) {
       }
       if(!session?.grouping) heldScene?.view(frame,viewWidth,viewHeight)
       session?.view?.(frame,viewWidth,viewHeight)
+      // A tableau can stage all four locally even when just one person
+      // joined the shared scene. A photo of that tableau stays fully solid.
+      if(session && !this.photo){
+        const feature=dialog.dataset.feature
+        if((session.tableau && feature!=='playground') ||
+          (feature==='fishing' && (room===8 || room===16)) ||
+          (feature==='camping' && session.view))frame.focusMask=15
+        frame.activity=feature
+      }
+      if(idle.event?.pass!=null)for(const id of idle.event.eligible)frame.focusMask|=1<<id
       if(room===5){
         if(!session?.view) trip.inside(frame,bags.children)
         const id=nearestBag(frame.actors[data.actor*4])

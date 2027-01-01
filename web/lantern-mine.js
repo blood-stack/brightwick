@@ -73,8 +73,8 @@ export function draw(frame,{state,variant}){
   const parts=frame.parts??=[]
   seams.forEach(([x,z],i)=>{
     const stage=state.stages[variant*4+i]
-    if(stage!==2)parts.push(modelAt(rock,x,0,z))
-    if(stage===1)parts.push(modelAt(vein,x,0,z))
+    if(stage!==2)parts.push({...modelAt(rock,x,0,z),obstacle:'rock'+i})
+    if(stage===1)parts.push({...modelAt(vein,x,0,z),obstacle:'rock'+i})
   })
   ores.forEach((_,i)=>{
     if(unlocked(state,i))parts.push(modelAt(light,(i-1)*.7,2.14,-5.1))
@@ -191,6 +191,8 @@ export function open(ctx){
       if(lift)return
       const t=ctx.elapsed()-start
       const impact=ctx.reducedMotion||t>=450?0:Math.sin(Math.PI*t/450)
+      frame.focusMask=15
+      frame.miningSeam=seam
       crew(frame,ctx,impact,water)
     }
   }

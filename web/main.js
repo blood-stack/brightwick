@@ -409,6 +409,7 @@ function loop(now) {
       }
     }
     network?.draw(data)
+    data.reducedMotion=reducedMotion.matches
     const stats=gpu.draw(data,sceneTime,level,canScale && adapt.probeGPU,forced || world.photo ? undefined : view)
     if(!newsReady){
       showNews(network?.actor,review)

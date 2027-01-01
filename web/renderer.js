@@ -1,3 +1,5 @@
+import {visibility} from './visibility.js'
+import {solidRanges,blendFront} from './visibility-pass.js'
 import {lakeShader,lakeWater} from './lake-water.js'
 import {poolShader,poolWater} from './pool-water.js'
 import {winterLight,winterParticles} from './winter-light.js'
@@ -620,14 +622,30 @@ export function renderer(gl, data, profile = false) {
   }
   let shadowSize = 0
   const stats = { calls: 0, triangles: 0, gpuMs: null }
-  function batch(scene, group) {
-    const row = group * 4
-    const count = scene[row + 1], amount = scene[row + 3]
+  const sightlines=visibility()
+  function range(start,count,instance,amount) {
     if (!count || !amount) return
-    offset(scene[row + 2])
-    gl.drawElementsInstanced(gl.TRIANGLES, count, gl.UNSIGNED_INT, scene[row] * 4, amount)
+    offset(instance)
+    gl.drawElementsInstanced(gl.TRIANGLES, count, gl.UNSIGNED_INT, start * 4, amount)
     stats.calls++
     stats.triangles += count / 3 * amount
+  }
+
+  function batch(scene,group,faded){
+    if(faded?.length)return solidRanges(scene,group,faded,range)
+    const r=group*4
+    range(scene[r],scene[r+1],scene[r+2],scene[r+3])
+  }
+
+  function drawFront(item){
+    if(item.part){
+      gl.useProgram(main)
+      drawModels([item.part])
+      return
+    }
+    const {group,start,count,instance}=item
+    gl.useProgram(group===5?ball:group===1||group===4?pines:main)
+    range(start,count,instance,1)
   }
 
   function bake(size, indoor) {
@@ -776,16 +794,17 @@ export function renderer(gl, data, profile = false) {
     gl.uniform1i(asleep,Number(!!data.asleep))
     gl.uniform1i(smiling,Number(!!data.smiling))
     gl.uniform2f(bounce,29+(data.snowBounce?.index??0),data.snowBounce?.amount??0)
-    batch(scene,0)
-    batch(scene,2)
-    batch(scene,3)
+    const faded=sightlines(data,seconds)
+    batch(scene,0,faded)
+    batch(scene,2,faded)
+    batch(scene,3,faded)
     if (scene[23]) {
       gl.useProgram(ball)
       gl.uniformMatrix4fv(ballCamera, false, m)
       gl.uniform3f(ballEye, x/length, y/length, z/length)
       gl.uniform1f(ballTime, seconds)
       gl.uniform2f(ballDay,sunset,night)
-      batch(scene,5)
+      batch(scene,5,faded)
       gl.useProgram(main)
     }
     if (scene[7] || scene[19]) {
@@ -793,8 +812,8 @@ export function renderer(gl, data, profile = false) {
       gl.uniformMatrix4fv(pineCamera, false, m)
       gl.uniform2f(pineDay,sunset,night)
       gl.uniform3f(pineEye, x/length, y/length, z/length)
-      batch(scene,1)
-      batch(scene,4)
+      batch(scene,1,faded)
+      batch(scene,4,faded)
       gl.useProgram(main)
     }
     gl.uniformMatrix4fv(joints, false, data.instances, jointOffset, 24*16)
@@ -810,7 +829,9 @@ export function renderer(gl, data, profile = false) {
     }
     stats.calls++
     stats.triangles += count/3
-    if(data.parts?.length) drawModels(data.parts)
+    if(data.parts?.length) drawModels(faded.length
+      ? data.parts.filter(part=>!part.obstacle||!faded.some(item=>item.part===part))
+      : data.parts)
     else if(!data.parts && models.size) releaseModels()
     gl.depthMask(false)
     gl.enable(gl.BLEND)
@@ -834,6 +855,10 @@ export function renderer(gl, data, profile = false) {
       gl.useProgram(main)
     }
     batch(scene, 6)
+    if(faded.length){
+      blendFront(gl,faded,drawFront)
+      gl.useProgram(main)
+    }
     if(data.library?.glass){
       const count=data.objects[3]-data.objects[2]
       offset(scene[2])

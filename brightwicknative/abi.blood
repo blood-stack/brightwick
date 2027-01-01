@@ -17,7 +17,12 @@ priv const INDICES: u32 = VERTICES + 250000 * 36
 priv const MODEL: u32 = INDICES + 600000 * 4
 priv const ASSETS: u32 = MODEL + 512 * 1024
 priv const GARMENTS: u32 = ASSETS + 320 * 1024
-priv const PROPS: u32 = GARMENTS + 2 * 1024 * 1024
+priv const VISIBILITY: u32 = GARMENTS + 2 * 1024 * 1024
+priv const PROPS: u32 = VISIBILITY + 512 * 4
+
+// Count followed by relative index ends. Keep the original object IDs for
+// the mine and library, even when a room contains hundreds of separate firs.
+@export("visibility_ranges") pub fn visibility_ranges(base: u32) -> u32 { base + VISIBILITY }
 
 @export("asset_buffer") pub fn asset_buffer(base: u32) -> u32 { base + ASSETS }
 
@@ -211,6 +216,10 @@ priv fn wardrobe(base: u32, looks: i32) needs { std.Unsafe } {
 
 priv fn write_objects(base: u32, m: brightwickcore.Mesh) needs { std.Unsafe } {
     assert m.objects.len() <= ((STATE-OBJECTS)/4).to_u64()
+    assert m.visibility.len() < ((PROPS-VISIBILITY)/4).to_u64()
+    let cuts = ptr<u32>(base,VISIBILITY)
+    cuts.write(m.visibility.len().to_u32())
+    for i in 0u64..m.visibility.len() { cuts.write_at(i+1,m.visibility[i]) }
     let ends = ptr<u32>(base,OBJECTS)
     for i in 0u64..40u64 {
         ends.write_at(i,if i < m.objects.len() { m.objects[i] } else { 0 })
@@ -301,6 +310,7 @@ priv fn write_objects(base: u32, m: brightwickcore.Mesh) needs { std.Unsafe } {
                 if room == 0 {
                     if k >= 9 && k <= 21 && plots < 24 {
                         if m.indices.len() == 0 { brightwickcore.world(mut m,0) }
+                        brightwickcore.visibility_cut(mut m)
                         brightwickcore.stock(mut g,k,x,z,item[3])
                         brightwickcore.yard_mesh(mut m,k,x.to_f32(),z.to_f32(),item[3],item[4].to_u32() & 0xffffff)
                         brightwickcore.end_object(mut m)
@@ -318,6 +328,7 @@ priv fn write_objects(base: u32, m: brightwickcore.Mesh) needs { std.Unsafe } {
             brightwickcore.furniture(mut m,k,x.to_f32(),z.to_f32(),item[3]%4,item[4].to_u32() & 0xffffff)
             if room != 0 { brightwickcore.end_object(mut m) }
         }
+        brightwickcore.visibility_cut(mut m)
         write_objects(base,m)
         state.write(g)
         let nv = ptr<u32>(base,232).read()

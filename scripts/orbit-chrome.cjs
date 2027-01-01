@@ -118,7 +118,7 @@ module.exports=async function orbitChecks({page,name,key,use,frame,snap,walk,doo
   await key('Home')
   assert.deepEqual(await camera(),shot)
   await key('Escape')
-  async function checkWalker(label,clear=false){
+  async function checkWalker(label,clear=true){
     // Sample Kevin’s trousers in the resolved framebuffer.
     const patch=await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>{
       const {actors:a,camera:m,player:id}=brightwick
@@ -139,7 +139,7 @@ module.exports=async function orbitChecks({page,name,key,use,frame,snap,walk,doo
     if(patch) {
       console.log(name,label,patch)
       // The rear wall is warm wood throughout, including the gaps between legs.
-      if(label==='wall') assert.ok(patch.ratio>.95,'solid wood covers the walker')
+      if(label==='wall') assert.ok(patch.ratio>.09 && patch.ratio<.95,'trousers show through faded wood')
       else assert.equal(patch.ratio>.09,clear,'walker visibility at '+label)
     }
     await snap('behind-'+label)
@@ -162,7 +162,7 @@ module.exports=async function orbitChecks({page,name,key,use,frame,snap,walk,doo
   await key('v')
   await key('h')
   await frame()
-  await checkWalker('tree-photo')
+  await checkWalker('tree-photo',false)
   await key('Escape')
   await key('Home')
   for(let i=0;i<9;i++) await key('PageUp')
@@ -196,13 +196,20 @@ module.exports=async function orbitChecks({page,name,key,use,frame,snap,walk,doo
   // Reset and open before the renderer has a chance to replace the door pose.
   await page.evaluate(()=>{
     document.querySelector('#reset').click()
-    document.querySelector('#edit').click()
+    document.querySelector('#camera').click()
   })
   await frame()
-  await key('Enter')
-  const first=JSON.parse(await saved()).paving.tiles.at(-1)
-  assert.deepEqual([first.x,first.z],(await pos()).map(Math.round),'start at the reset walker')
-  await key('z')
+  assert.equal(await page.locator('#activity[open]').getAttribute('data-feature'),'photo')
+  assert.deepEqual(await pos(),before,'Camera opens at the reset walker')
+  const instant=await camera()
+  assert.ok(Math.abs(pitch(instant)-pitch(shot))<.001)
+  assert.ok(Math.abs(yaw(instant)-yaw(shot))<.001)
+  await key('Escape')
+  await frame()
+  assert.equal(await page.evaluate(()=>brightwick.room),0)
+  assert.deepEqual(await pos(),before)
+  await key('v')
+  assert.deepEqual(await camera(),instant,'same view as opening Camera after the reset settles')
   await key('Escape')
   await cd.detach()
   console.log(name,'3D camera orbit, pinch, pitch, Home, indoor reset and clean return')

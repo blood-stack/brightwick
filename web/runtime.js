@@ -76,6 +76,17 @@ export async function owner(bytes,pack,garments) {
   // The original courtyard stays resident when an interior replaces group zero.
   const objects = scene+groups*16
   const original = new Uint32Array(e.memory.buffer,objects,40).slice()
+  // The renderer may split merged scenery more finely than the public
+  // object table used to extract models and the library's roof and glass.
+  function readVisibility() {
+    if(!e.visibility_ranges)return null
+    const at=e.visibility_ranges(base)
+    const count=new Uint32Array(e.memory.buffer,at,1)[0]
+    if(count>=512)throw Error('Invalid visibility range count')
+    return new Uint32Array(e.memory.buffer,at+4,count).slice()
+  }
+  const courtyardEnds=readVisibility()
+  let visibilityEnds=courtyardEnds
   const props = base + e.capacity() - 184*20
   function allowed(place,x,z) {
     return Number.isInteger(x) && Number.isInteger(z) && Math.abs(x)<edge && Math.abs(z)<edge &&
@@ -107,6 +118,7 @@ export async function owner(bytes,pack,garments) {
     const plush=place===6 ? 4096 : place===17 ? 8192 : 0
     wardrobe=(wardrobe & ~12288) | (variant===1 ? plush : 0)
     e.arrange(base,place,n,wardrobe,stars & 0x1fffff,variant)
+    visibilityEnds=new Uint32Array(e.memory.buffer,scene,1)[0]?readVisibility():courtyardEnds
     if (room!==place) tracks=undefined
     floor=place===9 ? variant : 0
     room=place
@@ -121,7 +133,7 @@ export async function owner(bytes,pack,garments) {
     const ranges = new Uint32Array(b,scene,groups*4)
     return {room,variant:floor,player,revision,wardrobe,riders:new Int32Array(b,path-8,2),thoughts:new Uint8Array(b,base+252,4),snowTrail:new Float32Array(b,path,count*3), actors:new Float32Array(b,actor,16), camera:new Float32Array(b,camera,16),
       vertices:new Uint8Array(b,vertex,counts[0]*36), indices:new Uint32Array(b,index,counts[2]),
-      scene:ranges, objects:ranges[0]?new Uint32Array(b,objects,40):original, instances:new Float32Array(b,instances,used*16)}
+      scene:ranges, visibilityEnds, objects:ranges[0]?new Uint32Array(b,objects,40):original, instances:new Float32Array(b,instances,used*16)}
   }
   return {
     arrange, allowed,
@@ -180,7 +192,9 @@ export async function owner(bytes,pack,garments) {
       new Int32Array(e.memory.buffer,base+60,1)[0] = values[8] ?? 0
       e.frame(base,ticks,alpha)
       const data = views()
-      data.ensemble=values[7]===10
+      const stage=values[7]??0
+      data.focusMask=stage<0 ? (1<<player)|(1<<(-stage%4)) : stage===10 ? 15 : 1<<player
+      data.ensemble=stage===10
       data.staged=data.ensemble || (values[7]>0 && values[7]<=6)
       if(!room && !data.staged && ![7,9].includes(values[7]) && !values[9]) {
         const {instances,scene,riders}=data

@@ -32,6 +32,7 @@ pub fn town(mut m: Mesh, variant: i32) {
         closed_plot(mut m,s*7.0,-6.0)
         let x = s*3.0
         snow_bench(mut m,x,3.0)
+        visibility_cut(mut m)
         board(mut m,x,1.0,-3.0,0.14,2.0,0.14,MOSS)
         board(mut m,x,0.17,-3.0,0.36,0.34,0.36,TIMBER)
         lamp(mut m,x,2.14,-3.0)

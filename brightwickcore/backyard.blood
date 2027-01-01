@@ -31,7 +31,9 @@ pub fn backyard(mut m: Mesh, variant: i32) {
         for i in 0..20 {
             let t = i.to_f32()-9.5
             let h = if i%3 == 0 { 1.7 } else { 1.45 }
+            visibility_cut(mut m)
             part(mut m,1,t,0.42,side*10.75,1.65,h,1.0,0.0,0.0,0.0,0x488564,0)
+            visibility_cut(mut m)
             part(mut m,1,side*10.75,0.42,t,1.0,h,1.65,0.0,0.0,0.0,0x579769,0)
         }
         end_object(mut m)

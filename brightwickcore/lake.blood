@@ -29,6 +29,7 @@ pub fn lake(mut m: Mesh, variant: i32) {
         part(mut m,0,-6.0,-0.065,-1.65-i.to_f32()*0.32,2.5,0.13,0.31,0.0,0.0,0.0,color,17)
     }
     for x in [-7.1f32,-4.9] {
+        visibility_cut(mut m)
         let first = m.vertices.len()
         garden_lantern(mut m,0x12669e)
         place_foliage(mut m,first,x,-5.48,0.74)
@@ -47,6 +48,7 @@ pub fn lake(mut m: Mesh, variant: i32) {
             part(mut m,5,x,0.05,z,0.53,0.24,0.86,0.0,0.14*side,0.0,0xe9f3fa,19)
         }
     }
+    visibility_cut(mut m)
     for i in 0..16 {
         let x = 3.69+i.to_f32()*0.14
         let z = -5.61+0.12*std.f32.sin(i.to_f32()*2.15)

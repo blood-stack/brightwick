@@ -162,7 +162,8 @@ export function expedition({data,cue,save,moveTo,open,close,root,photo}){
     }
     if(!t.site) return
     const x=campX(t)
-    add(4,x+2.5,.02,-8.4,1,-.45)
+    frame.parts??=[]
+    frame.parts.push({...modelAt(models[4],x+2.5,.02,-8.4,1,-.45),obstacle:'tent'})
     add(20,x,.02,-8.05)
     add(13,x,.02,-7.24)
     frame.parts.push(...hearth(models[5],models[26],models.detail,x))

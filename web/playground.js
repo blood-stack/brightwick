@@ -21,6 +21,7 @@ function moveShadow(frame,id) {
 }
 
 export function rest(frame,w,h,order,ms,reduced) {
+  frame.focusMask=15
   // This fixed view looks straight at the seat. The foot ray starts inside it.
   frame.staged=true
   frame.instances=frame.instances.slice()

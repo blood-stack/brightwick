@@ -47,3 +47,4 @@
 - Verify distinct rendered music bytes and fetch the effects map through the shared server. A successful audio batch can reuse the default room, and the multiplayer host restricts nested asset paths.
 - Preserve clothing panels before simplifying disconnected trim. Welding across nearby cloth layers can leave holes or put a single outfit over its budget.
 - Check handheld props against the actual dressed hand centres in the moving vehicle's frame. Sampling blade height alone misses detached hands, reversed strokes and a wave assigned to the wrong actor.
+- Test foreground visibility with a clipped near-plane control, an opposite view and a real obstructed pose. Track repeated scenery by placement because the renderer compacts instance slots on camera moves.
