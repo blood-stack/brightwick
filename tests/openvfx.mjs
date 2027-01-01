@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
+import {bulbs} from '../web/daylight.js'
 import {owner} from '../web/runtime.js'
 
 const wasm=readFileSync('web/brightwick.wasm')
@@ -35,7 +36,8 @@ for(const room of [1,4,8,4,9]){
   for(const engine of [base,game])engine.arrange(room,[])
   if(room===4)continue
   const a=base.frame(input,0,1),b=game.frame(input,0,1)
-  assert.notEqual(a.scene[1],b.scene[1])
+  if(room===8)assert.equal(a.scene[1],b.scene[1],'lake uses the same tiny LEDs with either pack')
+  else assert.notEqual(a.scene[1],b.scene[1])
   assert.equal(a.objects.filter(Boolean).length,b.objects.filter(Boolean).length)
   assert.ok(b.indices.every(i=>i<b.vertices.length/36))
   if(room===1){
@@ -59,11 +61,19 @@ for(const room of [1,4,8,4,9]){
   if(room===8)for(const frame of [a,b]){
     const v=new Float32Array(frame.vertices.buffer,frame.vertices.byteOffset,frame.vertices.length/4)
     const strand=frame.indices.subarray(frame.scene[0]+frame.objects[8],frame.scene[0]+frame.objects[9])
+    const halos=bulbs(frame)
+    for(let j=0;j<halos.length;j+=7)
+      assert.ok(halos[j+1]<2 || Math.abs(halos[j+2]+1.31)>.2,'no oversized night glow on the strand')
+    const colors=new Uint32Array(v.buffer,v.byteOffset,v.length)
+    const leds=strand.filter(j=>frame.vertices[j*36+35]===35)
+    assert.equal(new Set(Array.from(leds,j=>colors[j*9+8])).size,4,'four LED colors')
     const points=Array.from(strand,j=>[v[j*9],2.44+.077*v[j*9]**2-v[j*9+1]])
     for(let i=0;i<8;i++){
       const x=i*.6-2.1
       const drop=points.filter(([px])=>Math.abs(px-x)<.1).map(([,d])=>d)
-      assert.ok(Math.max(...drop)>.25,'bulb hangs below cable '+i)
+      const bulb=leds.filter(j=>Math.abs(v[j*9]-x)<.3)
+      assert.ok(bulb.length && bulb.every(j=>Math.abs(v[j*9]-x)<.04),'tiny LED '+i)
+      assert.ok(Math.max(...drop)>.12 && Math.max(...drop)<.18,'short hanging LED '+i)
       assert.ok(drop.some(d=>d>.04&&d<.13),'socket '+i)
       if(i<7)assert.ok(!points.some(([px,d])=>Math.abs(px-x-.3)<.14 && d>.05),'clear gap '+i)
     }

@@ -237,6 +237,12 @@ void main() {
     color = vec4(mix(shade*vec3(1.,.76,.55)+glow*vec3(.12,.25,.22)+daylight.y*vec3(.2,.164,.041),haze,mist),1.);
     return;
   }
+  if(tile==35) {
+    float bulb = floor(world.x/.6);
+    float flash = smoothstep(-.45,.45,cos((lakeTime+bulb)*3.141593));
+    color = vec4(mix(shade*(.42+.58*flash),haze,mist),1.);
+    return;
+  }
   if(tile==6) {
     color = vec4(mix(shade*(1.08+daylight.y*.25) + vec3(.14,.065,.025)+vec3(.17,.13,.055)*daylight.y,haze,mist),1.);
     return;

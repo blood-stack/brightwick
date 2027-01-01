@@ -83,11 +83,11 @@ pub fn lake(mut m: Mesh, variant: i32) {
     for i in 0..8 {
         let x = i.to_f32()*0.6-2.1
         let y = 2.44+0.077*x*x
-        let light = if i%3 == 0 { 0xff9386u32 } else { 0xffdc79u32 }
-        part(mut m,0,x,y,-1.31,0.61+0.007*x*x,0.03,0.03,0.0,0.0,0.15*x,0x413441,0)
-        part(mut m,2,x,y-0.06,-1.31,0.054,0.12,0.054,0.0,0.0,0.0,0x413441,0)
-        if open_prop(mut m,2,x,y-0.20,-1.31,1.0) { continue }
-        part(mut m,5,x,y-0.20,-1.31,0.14,0.18,0.14,0.0,0.0,0.0,light,6)
+        let light = [0xff384au32,0x34ef85,0x53afff,0xffce46][i%4]
+        part(mut m,0,x,y,-1.31,0.61+0.007*x*x,0.018,0.018,0.0,0.0,0.15*x,0x413441,0)
+        part(mut m,2,x,y-0.035,-1.31,0.035,0.07,0.035,0.0,0.0,0.0,0x413441,0)
+        // Self-lit LEDs skip the large halo generated for each emissive color strip.
+        part(mut m,5,x,y-0.105,-1.31,0.065,0.085,0.065,0.0,0.0,0.0,light,35)
     }
     end_object(mut m)
     for i in 0..13 {
