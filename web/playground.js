@@ -3,6 +3,7 @@ import {modelAt,frameActivity} from './scene.js'
 import {bench} from './landmarks.js'
 import {sit} from './bench.js'
 import {volley,snowball} from './snowplay.js'
+import {hit as impact} from './feel.js'
 
 export {nearby} from './landmarks.js'
 
@@ -76,7 +77,7 @@ export function open(ctx) {
   const makeRound=()=>volley(index,x,z,still)
   let round=tossing?makeRound():null
   const order=[2,0,1,3]
-  let last,ms=0,flake
+  let last,ms=0,flake,thud=false
   root.innerHTML='<button id="play-photo" aria-label="Take a photo (V)" title="Photo (V)"></button><button id="play-next"></button>'
   const photo=root.querySelector('#play-photo'), button=root.querySelector('#play-next')
   photo.append(document.querySelector('#camera svg').cloneNode(true))
@@ -109,10 +110,13 @@ export function open(ctx) {
         ;[order[i],order[j]]=[order[j],order[i]]
       }
     } else if(round) {
-      if(round.finished) round=makeRound()
-      else if(round.hit() && round.score>state.scores[index]) {
-        state.scores[index]=round.score
-        ctx.save()
+      if(round.finished) { round=makeRound(); thud=false }
+      else if(round.hit()) {
+        impact(round.score===3?.85:.55)
+        if(round.score>state.scores[index]) {
+          state.scores[index]=round.score
+          ctx.save()
+        }
       }
     }
     ms=0
@@ -150,6 +154,8 @@ export function open(ctx) {
         const text=round.label
         round.step(dt)
         if(text!==round.label || round.finished) label()
+        // A dropped catch lands with a dull thud, not a celebration.
+        if(round.finished && round.score<3 && !thud) { thud=true; impact(.35) }
       }
     },
     key(e) {

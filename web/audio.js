@@ -72,7 +72,9 @@ export function mixer(create=()=>new AudioContext(),load=decode){
     if(!bank||hidden||!levels.effects||!effects[name]||ctx.state!=='running')return
     const voice=ctx.createBufferSource()
     voice.buffer=bank
-    voice.playbackRate.value=rate
+    // Five percent of drift per play keeps a repeated one-shot from sounding
+    // like the same sample twice.
+    voice.playbackRate.value=rate*(.95+Math.random()*.1)
     voice.connect(gain(buses.effects,level))
     voice.start(0,...effects[name])
   }

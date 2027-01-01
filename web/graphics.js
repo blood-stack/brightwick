@@ -90,7 +90,7 @@ export function graphicsSettings(canvas, panel, label, dev=false, bench=false) {
   const scale=find('render-scale'), zoom=find('view-zoom')
   const shadow=find('shadow-size'), particles=find('particles')
   find('dev-graphics').hidden=!dev
-  const view={scale:1,zoom:1,shadow:0,particles:1,autoWidth:!bench}
+  const view={scale:1,zoom:1,shadow:0,particles:1,autoWidth:!bench,shake:true}
   if(bench){
     width.value=100
     square.checked=false
@@ -146,6 +146,7 @@ export function graphicsSettings(canvas, panel, label, dev=false, bench=false) {
   tune()
   const radios=panel.querySelectorAll('[name=quality]')
   const toggle=panel.querySelector('#show-fps')
+  const shake=panel.querySelector('#shake')
   const active=panel.querySelector('#active')
   let mode='auto', elapsed=0, frames=0, lastLevel
   try {
@@ -155,7 +156,10 @@ export function graphicsSettings(canvas, panel, label, dev=false, bench=false) {
       mode=saved
     }
     toggle.checked=localStorage.getItem('brightwick.fps')==='1'
+    shake.checked=localStorage.getItem('brightwick.shake')!=='0'
   } catch {}
+  if(bench) shake.checked=false
+  view.shake=shake.checked && !bench
   if(dev) toggle.checked=true
   label.hidden=!toggle.checked
   active.hidden=mode!=='auto'
@@ -165,6 +169,9 @@ export function graphicsSettings(canvas, panel, label, dev=false, bench=false) {
       elapsed=frames=0
       label.textContent=''
       if(!dev) try { localStorage.setItem('brightwick.fps',toggle.checked ? '1' : '0') } catch {}
+    } else if(event.target===shake) {
+      view.shake=shake.checked
+      try { localStorage.setItem('brightwick.shake',shake.checked ? '1' : '0') } catch {}
     } else if(event.target===width || event.target===square) {
       try {
         localStorage.setItem('brightwick.width',width.value)

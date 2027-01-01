@@ -6,6 +6,7 @@ import {greeting as familyGreeting} from './characters.js'
 import {menuTime} from './daylight.js'
 import {owner,clock,cameraZoom,stickVector,nearbySpeaker} from './runtime.js'
 import {graphicsSettings,qualityControl,renderRatio} from './graphics.js'
+import {configure as configureFeel,frame as shakeFrame,shiftCamera} from './feel.js'
 import {renderer,wardrobeSheet} from './renderer.js'
 import {shutter} from './shutter.js'
 import {village} from './village.js'
@@ -410,7 +411,15 @@ function loop(now) {
     }
     network?.draw(data)
     data.reducedMotion=reducedMotion.matches
+    configureFeel({off:!graphics.view.shake,reduced:data.reducedMotion})
+    // Impact shake moves only the camera the renderer sees this frame. Labels
+    // and picking keep the steady matrix.
+    const steadyCamera=data.camera
+    const shake=world.photo ? undefined : shakeFrame(ms)
+    if(shake && (shake[0] || shake[1]))
+      data.camera=shiftCamera(new Float32Array(steadyCamera),shake,view.width,view.height)
     const stats=gpu.draw(data,sceneTime,level,canScale && adapt.probeGPU,forced || world.photo ? undefined : view)
+    if(data.camera!==steadyCamera) data.camera=steadyCamera
     if(!newsReady){
       showNews(network?.actor,review)
       newsReady=true

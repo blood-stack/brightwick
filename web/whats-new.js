@@ -1,5 +1,6 @@
 // Newest first. Keep one playable suggestion per changelog entry.
 export const releases=[
+  ['3.17.0','Hits you can feel','Catch a snowball at the winter playground or strike a seam in the Lantern Mine. Each real hit moves the camera a little, and no two sounds repeat exactly. Uncheck Impact shake in Settings to keep the view still.'],
   ['3.16.0','A walk to Star Lake','Follow the crunch of snow to the chairs under the Christmas lights. Choose Sit together, then press V for a family photo.'],
   ['3.15.1','Snowy footsteps','Listen for the neighbourhood snow crunch everywhere you walk. At Star Lake, choose Sit together to see everyone seated on top of the wooden slats.'],
   ['3.15.0','Christmas lights at Star Lake','Choose Paddle the canoe west of the pier. Listen for the water dripping from each blade, then settle into the Adirondack chairs under the blinking lights.'],

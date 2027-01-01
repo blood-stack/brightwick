@@ -1,4 +1,5 @@
 import {frameActivity,modelAt} from './scene.js'
+import {hit as impact} from './feel.js'
 
 export const enabled=true
 const ores=['Copper','Silver','Crystal']
@@ -146,7 +147,11 @@ export function open(ctx){
       notice=lift?'Calling the lift…':jobs[leader]+'…'
       refresh()
       const ok=await ctx.send(ctx.action,lift?{to}:{seam,stage})
-      if(ok)ctx.cue?.(lift?'gear_ratchet':'metal_anvil',.6,stage===1?1.2:1)
+      if(ok){
+        ctx.cue?.(lift?'gear_ratchet':'metal_anvil',.6,stage===1?1.2:1)
+        // The hammer landing is the hit; the lift is a slow rumble.
+        impact(lift?.35:.9)
+      }
       pending=false
       notice=!ok?'The mine changed. Check again.':lift?'':stage===0?'Vein revealed!':'+1 '+ore
       refresh()

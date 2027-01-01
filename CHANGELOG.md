@@ -2,6 +2,12 @@
 
 [Play Brightwick](https://bloodstack.dev/brightwick/) · [Tour Wisteria House](README.md#wisteria-house)
 
+## v3.17.0
+
+- Real hits nudge the camera. Catching or dropping a snowball at the winter playground, striking a seam in the Lantern Mine, hooking a fish and snapping a line each shake by their own force and stop inside a quarter second.
+- Impact shake is a setting. Uncheck it in Menu → Settings, and reduced motion turns it off too; the choice is remembered.
+- One-shot sounds drift a few percent each play, so footsteps, clicks and impacts stop sounding frozen.
+
 ## v3.16.0
 
 - This release carries forward the snow footsteps and Star Lake seating fixes from 3.15.1. Gameplay and saves are unchanged.

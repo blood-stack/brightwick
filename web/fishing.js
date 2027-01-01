@@ -1,5 +1,6 @@
 import {pond} from './pond.js'
 import {portrait} from './fish-portraits.js'
+import {hit as impact} from './feel.js'
 
 const POND = {x:6,z:3,r:2.5}
 const ACTOR_LINES = [
@@ -399,6 +400,9 @@ export function open(ctx) {
       const cue={cast:'swish',wait:'single_drip',bite:'pop_in',reel:'gear_ratchet',
         landed:'splash_small',early:'pop_out',late:'pop_out',snapped:'wet_splat'}[v.phase]
       if(cue)ctx.cue?.(cue)
+      // Hooking a fish is a light tug; a snapped line is the hard one.
+      const kick={bite:.25,landed:.5,early:.15,late:.15,snapped:.8}[v.phase]
+      if(kick)impact(kick)
       root.setAttribute('data-phase', v.phase)
       status.textContent = ({late:'Missed the bite',early:'Too soon',snapped:'Line broke'})[v.phase] ?? v.message
       main.textContent = ACTIONS[v.phase] ?? 'Cast again'
