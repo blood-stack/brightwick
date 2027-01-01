@@ -77,3 +77,12 @@ The first draft decayed at 0.86, which kept a full-force shake alive for
 297 ms, past the 100–300 ms comfort range; 0.82 brings it to 233 ms. The
 screen offset is applied to a copy of the camera matrix so the HTML labels do
 not jitter, and the copy only exists on shaking frames.
+
+## Delivery
+
+- [x] Commit `6b83fff` on `main` with tag `v3.17.0` pushed to `origin`.
+- [x] `node scripts/verify-live.mjs v3.17.0` matched 143 files byte for byte at
+  both `https://brightwick-hp.vercel.app/` and
+  `https://bloodstack.dev/brightwick/`.
+- [ ] Discord update-channel post for 3.17.0: the channel is not in
+  `~/.config/jarvis/webhooks.env`, so the captain posts with their bot.
