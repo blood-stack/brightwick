@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Brightwick · Listening room</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#102e32;color:#fff5db;font:17px/1.5 system-ui,sans-serif}
+main{max-width:550px;margin:auto;padding:clamp(24px,7vh,80px) 22px}
+header{color:#f2c982;text-transform:uppercase;letter-spacing:.18em;font-size:12px;font-weight:bold}
+h1{font:normal clamp(34px,7vw,46px)/1.08 Georgia,serif;margin:24px 0 14px}
+p{color:#d0e0dc;margin:0 0 22px}
+section{display:flex;gap:10px;margin:12px 0 18px}
+button{flex:1;border:1px solid #73a49d;border-radius:14px;background:#1d484a;color:inherit;font:inherit;font-weight:600;padding:14px 5px;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+button:hover:enabled,button.on{background:#f2c982;color:#102e32}
+progress{width:100%;height:9px;accent-color:#f2c982}
+small{display:block;color:#a9c9c1}
+#hint{min-height:3em}
+#status{margin:7px 0 28px}
+#result{white-space:pre-line}
+</style>
+<main>
+<header>✦ Brightwick &nbsp; / &nbsp; Listening room</header>
+<div id="trial">
+<h1 id="title"></h1>
+<p id="hint"></p>
+<small id="count"></small>
+<section id="players"><button>▶ Play A</button><button>▶ Play B</button></section>
+<progress value="0" max="1" aria-label="Playback"></progress>
+<small id="status" aria-live="polite"></small>
+<strong>Which sounded better?</strong>
+<section id="votes"><button>A</button><button>Tie</button><button>B</button></section>
+<small>Keep your volume steady. Listen to both clips all the way through. Choose Tie if you hear no clear winner. The order changes independently for each pair.</small>
+</div>
+<div id="summary" hidden>
+<h1>Your listening notes</h1>
+<p id="result"></p>
+<small>Two wins and no losses are required in each group. Send these results back in chat. Your votes stay on this device.</small>
+</div>
+</main>
+<script>
+const el=id=>document.getElementById(id)
+const pairs=[
+ ['Dining room','Which loop has a less noticeable tick or pause at the halfway point?'],
+ ['Forest to beach','Which change of scene keeps the music steadier, without a dip or swell?'],
+ ['Lake to greenhouse','Which change of scene keeps the music steadier, without a dip or swell?'],
+ ['Kevin on snow','Which crunch pattern sounds less repetitive without distracting changes in pitch or rhythm?'],
+ ['Helen on sand','Which walk sounds less repetitive without distracting changes in pitch or rhythm?'],
+ ['Harry Pawter & Filippe','Listen to both walkers, first on snow and then on sand. Which pair sounds less mechanical?']
+]
+const players=[...el('players').children],votes=[...el('votes').children]
+const meter=document.querySelector('progress')
+const key='brightwick-listening-v1'
+const state=JSON.parse(localStorage.getItem(key)||'null')||
+ {order:Array.from(crypto.getRandomValues(new Uint8Array(6)),x=>x%2),votes:[]}
+let index,heard,active
+function render(){
+  localStorage.setItem(key,JSON.stringify(state))
+  index=state.votes.length
+  if(index===pairs.length){
+    el('trial').hidden=true
+    el('summary').hidden=false
+    const scores=['Music','Footsteps'].map((name,i)=>{
+      const group=state.votes.slice(i*3,i*3+3)
+      const wins=group.filter(x=>x===1).length,losses=group.filter(x=>x===0).length
+      return name+' — '+(wins>=2&&!losses?'Candidate wins':'Keep original')+'\n'+wins+' wins · '+losses+' losses · '+(3-wins-losses)+' ties'
+    })
+    el('result').textContent=scores.join('\n\n')+'\n\n'+state.votes.map((x,i)=>pairs[i][0]+' — '+['original','candidate','tie'][x]).join('\n')
+    return
+  }
+  heard=new Set()
+  el('title').textContent=pairs[index][0]
+  el('hint').textContent=pairs[index][1]
+  el('count').textContent=(index<3?'Music':'Footsteps')+'   ·   Pair '+(index+1)+' of 6'
+  el('status').textContent='Play either clip first.'
+  meter.value=0
+  votes.forEach(b=>b.disabled=true)
+}
+function stop(){
+  if(active)active.pause()
+  active=null
+  players.forEach((b,i)=>{b.className='';b.textContent='▶ Play '+('AB'[i])})
+}
+players.forEach((button,i)=>button.onclick=()=>{
+  const wasPlaying=button.className==='on'
+  stop()
+  if(wasPlaying){el('status').textContent='Stopped.';return}
+  const audio=active=new Audio(index+'-'+(i^state.order[index])+'.wav')
+  button.className='on'
+  button.textContent='■ Stop '+('AB'[i])
+  meter.value=0
+  el('status').textContent='Playing '+('AB'[i])
+  audio.ontimeupdate=()=>{if(active===audio&&audio.duration)meter.value=audio.currentTime/audio.duration}
+  audio.onended=()=>{
+    if(active!==audio)return
+    heard.add(i)
+    stop()
+    meter.value=1
+    el('status').textContent=heard.size===2?'Both heard. Vote or replay.':'Now listen to '+('BA'[i])+'.'
+    votes.forEach(b=>b.disabled=heard.size!==2)
+  }
+  audio.play().catch(()=>{if(active===audio){stop();el('status').textContent='Playback failed. Check your connection and retry.'}})
+})
+votes.forEach((b,i)=>b.onclick=()=>{
+  if(heard.size!==2)return
+  stop()
+  state.votes.push(i===1?2:(i/2)^state.order[index])
+  render()
+})
+render()
+</script>
+</html>
