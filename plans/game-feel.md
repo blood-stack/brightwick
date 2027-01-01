@@ -85,6 +85,6 @@ not jitter, and the copy only exists on shaking frames.
   both `https://brightwick-hp.vercel.app/` and
   `https://bloodstack.dev/brightwick/`.
 - [x] Posted the 3.17.0 update to `#brightwick` with what to try and verified
-  PC, Wi-Fi and Tailscale links (local server on port 3004, all returning
-  200). Confirmed at
+  PC, Wi-Fi and Tailscale links from the always-on `brightwick.service` on
+  port 3002 (all returning 200). Confirmed at
   `https://discord.com/channels/1582831201968980202/1586919848754028694/1588628962077319221`.
