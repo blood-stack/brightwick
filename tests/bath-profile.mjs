@@ -27,18 +27,25 @@ function transform(m,x,y,z){
   return [0,1,2].map(i=>m[i]*x+m[i+4]*y+m[i+8]*z+m[i+12])
 }
 
-// Measure the same vertices in pixels. The bucket hat extends the town mesh.
+// Compare the bare crown to the height of the town hat, keeping cheeks and eyes intact.
 const face=vertices(base,2,1),dressed=vertices(reference,2,1)
 assert.ok(dressed.length>face.length)
-assert.deepEqual(dressed.subarray(0,face.length),face)
+const top=mesh=>Math.max(...mesh.filter((_,i)=>i%9===1))
+assert.ok(top(face)>top(dressed)-.055 && top(face)<top(dressed),'Round crown fills the space under the hat')
+function profileMesh(f){return f===reference?dressed.subarray(0,face.length):face}
 function profile(f,aspect){
-  const m=joint(f,2,1)
+  const m=joint(f,2,1),mesh=profileMesh(f)
   let x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity
   for(let i=0;i<face.length;i+=9){
-    const world=transform(m,face[i],face[i+1],face[i+2])
+    const world=transform(m,mesh[i],mesh[i+1],mesh[i+2])
     const [x,y]=transform(f.camera,...world)
     x0=Math.min(x0,x); x1=Math.max(x1,x)
     y0=Math.min(y0,y); y1=Math.max(y1,y)
+  }
+  if(f!==reference){
+    const eye=transform(f.camera,...transform(m,.101,.564,.270))[1]
+    const height=(eye-y0)/(y1-y0)
+    assert.ok(height>.25 && height<.55,'Eyes clear the chin: '+height)
   }
   return (y1-y0)/((x1-x0)*aspect)
 }

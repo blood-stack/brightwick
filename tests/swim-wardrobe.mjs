@@ -81,7 +81,16 @@ const bath=frame(8)
 assert.notEqual(bath.wardrobe,normal.wardrobe,'bath changes the renderer wardrobe key')
 assert.notEqual(bath.wardrobe,normal.wardrobe+4096,'bath cannot reuse pool shorts')
 for(const id of [0,1])assert.deepEqual(joints(bath,id),dressed[id])
-assert.deepEqual(joints(bath,2),plush[0])
+for(const [joint,mesh] of joints(bath,2).entries()){
+  const pool=plush[0][joint]
+  if(joint!==1)assert.deepEqual(mesh,pool)
+  else {
+    // Eight crown rings change, and the next ring shares their normals.
+    assert.equal(mesh.length,pool.length)
+    const firstUnchanged=9*21*36
+    assert.deepEqual(mesh.subarray(firstUnchanged),pool.subarray(firstUnchanged),'Town cheeks, eyes and nose')
+  }
+}
 for(const [joint,mesh] of joints(bath,3).entries()){
   if(joint>=4 || joint===0){
     const bytes=new DataView(mesh.buffer,mesh.byteOffset,mesh.byteLength)

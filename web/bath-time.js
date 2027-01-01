@@ -106,7 +106,7 @@ function stage(frame,ms,{leader,reducedMotion},props){
         pitch=-.43
         if(id===2){
           // Preserve the seal's town silhouette without stretching the mesh.
-          pitch=.02-.29*reach+.012*ripple
+          pitch=-.43-.08*reach+.012*ripple
           yaw=.34*reach
           roll=-.12*reach-.055*fluff+.025*ripple
         }else if(harry){

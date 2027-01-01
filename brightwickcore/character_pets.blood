@@ -10,7 +10,7 @@ priv fn pet_eye(mut m: Mesh, x: f32, y: f32, z: f32) {
 pub fn swim_plush(mut m: Mesh, id: i32, joint: i32, shorts: bool) {
     let s: f32 = if joint == 2 || joint == 4 { -1.0 } else { 1.0 }
     if id == 2 {
-        if joint < 2 { seal_body(mut m,joint,true) }
+        if joint < 2 { seal_body(mut m,joint,true,!shorts) }
         else if joint < 4 { oval(mut m,s*180.0,240.0,0.0,168.0,360.0,112.0,0xe8f8f0) }
         else { oval(mut m,s*55.0,-52.0,0.0,136.0,326.0,89.0,0xe8f8f0) }
     } else if joint == 0 {
@@ -41,7 +41,7 @@ pub fn swim_plush(mut m: Mesh, id: i32, joint: i32, shorts: bool) {
     }
 }
 
-priv fn seal_body(mut m: Mesh, joint: i32, swimming: bool) {
+priv fn seal_body(mut m: Mesh, joint: i32, swimming: bool, bath: bool) {
     if joint == 0 {
         if !swimming { oval(mut m, 0.0, 85.0, -173.0, 245.0, 160.0, 264.0, 0xe8f8f0) }
         shape(mut m, 7, 0.0, 193.0, 0.0, 430.0, 386.0, 378.0, 0.0, 0.0, 0xe8f8f0, 0)
@@ -49,7 +49,20 @@ priv fn seal_body(mut m: Mesh, joint: i32, swimming: bool) {
         family_mesh(mut m,filippe_knit(),0xffffff,3)
         band(mut m, 0.0, 176.0, 0.0, 520.0, 19.0, 444.0, 0x1c1b1d)
     } else if joint == 1 {
-        family_mesh(mut m,filippe_face(),0xffffff,10)
+        let face = filippe_face()
+        if bath {
+            // Round the part normally hidden under the brim. Keep the eye
+            // band and cheek rings in place so the atlas stays registered.
+            face[0] = [846.0, 7.0, 3.0, 3.0]
+            face[1] = [839.0, 7.0, 62.0, 59.0]
+            face[2] = [818.0, 8.0, 119.0, 115.0]
+            face[3] = [784.0, 10.0, 169.0, 163.0]
+            face[4] = [742.0, 14.0, 207.0, 202.0]
+            face[5] = [698.0, 21.0, 231.0, 231.0]
+            face[6] = [656.0, 27.0, 245.0, 248.0]
+            face[7] = [613.8, 31.6, 250.0, 258.4]
+        }
+        family_mesh(mut m,face,0xffffff,10)
         for side in [-1.0f32, 1.0] {
             oval(mut m, side * 101.0, 564.0, 270.0, 65.0, 85.0, 49.0, 0x09090b)
             oval(mut m, side * 101.0 - 8.0, 579.0, 292.0, 19.0, 22.0, 9.0, 0xffffff)
@@ -69,7 +82,7 @@ priv fn seal_body(mut m: Mesh, joint: i32, swimming: bool) {
 }
 
 priv fn seal(mut m: Mesh, joint: i32, s: f32) {
-    if joint < 2 { seal_body(mut m,joint,false) }
+    if joint < 2 { seal_body(mut m,joint,false,false) }
     else if joint < 4 {
         seal_sleeve(mut m, s, 0x202022, 0x171719)
         // Lay each stripe along a face of the twelve-sided sleeve.
