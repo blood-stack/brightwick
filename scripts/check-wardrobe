@@ -7,7 +7,7 @@ case "${1:-}" in
   "") ;;
   *) echo "Usage: scripts/check-wardrobe [--dry-run]" >&2; exit 2 ;;
 esac
-for tool in blood pnpm node curl convert; do
+for tool in blood pnpm node curl convert git; do
   command -v "$tool" >/dev/null || { echo "Install $tool first" >&2; exit 1; }
 done
 export NODE_PATH="${NODE_PATH:-$HOME/.local/share/brightwick/browser/node_modules}"
@@ -23,5 +23,9 @@ for asset in brightwick.wasm wardrobe.bin wardrobe.webp renderer.js; do
 done
 node scripts/wardrobe-portraits.cjs "${url%/}/" gallery 0 all
 cp captures/wardrobe/gallery.png assets/wardrobe-3.11.png
-convert captures/wardrobe/gallery.png -resize 50% -quality 94 web/wardrobe-looks.webp
+# Re-encoding the whole rail with lossy WebP changes even the untouched looks.
+git show 039d2d0:web/wardrobe-looks.webp > captures/wardrobe/original-rail.webp
+convert captures/wardrobe/original-rail.webp \
+  \( captures/wardrobe/gallery.png -crop 1280x1024+1536+0 +repage -resize 50% \) \
+  -geometry +768+0 -composite -define webp:lossless=true web/wardrobe-looks.webp
 echo "Updated the 56-look gallery and boutique previews."

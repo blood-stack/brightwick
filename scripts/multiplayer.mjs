@@ -12,7 +12,7 @@ import {migratePlace} from '../web/estate.js'
 import {migrateLayout,progress} from '../web/village-state.js'
 
 const roles=['/kevin','/helen']
-const types={mp3:'audio/mpeg',wav:'audio/wav',bin:'application/octet-stream',txt:'text/plain',html:'text/html',js:'text/javascript',css:'text/css',svg:'image/svg+xml',jpg:'image/jpeg',png:'image/png',wasm:'application/wasm'}
+const types={mp3:'audio/mpeg',wav:'audio/wav',bin:'application/octet-stream',txt:'text/plain',html:'text/html',js:'text/javascript',css:'text/css',svg:'image/svg+xml',webp:'image/webp',jpg:'image/jpeg',png:'image/png',wasm:'application/wasm'}
 function restore(raw,modules){
   const data=progress({getItem:()=>JSON.stringify(raw)},modules)
   if(data.newer()) throw Error('Unsupported village format')

@@ -18,6 +18,8 @@ Tap your name to choose a family member. Walk with the stick or **WASD** and tap
 
 **Try the family wardrobe in 3.11.0.** Press **T** or open **Menu → Teleport**. Search for “tailors” or “tlrs” and pick Snowdrop Tailors. Select a portrait, drag the mirror to turn and choose **Wear** to save. Closing the fitting room cancels your preview. Slots **1–6** keep the classics, **7–11** hold the refitted imports and **12–14** are inspired by Las Vegas.
 
+**Preview the fabric update.** On this branch, try slots **7–11** in Snowdrop Tailors. Turn Kevin’s Downpour jacket, look for the folds in Helen’s Wisteria skirt, and compare Filippe’s Cold Front with Harry’s Sunbreak vest. Choose **Camera → Group Photo** for a close-up together. The other 36 looks keep their original materials. [View the matched comparison and timings](docs/performance.md#fitted-outfits).
+
 Teleport lists all 18 areas with three floors for Lantern Mine. Deeper floors still need unlocking. Entering the forest starts a trip with tofu if needed. Going straight to the tent pitches it at the hollow if you haven’t picked a site. Leaving the trail asks for confirmation.
 
 | Walker | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 |
@@ -60,6 +62,8 @@ For a piggyback ride, walk close to either boy outdoors as Kevin or Helen. Open 
 - [WebGL2](web/renderer.js) draws repeated geometry in batches. [JavaScript](web/main.js) handles input, camera controls and frame timing independently of the simulation.
 
 Slots 7–11 come from [Wardrobe](https://wardrobe-physika.floralbox256.chatgpt.site/). Blood uses reduced panels for Kevin and Helen, fitted torsos and jointed sleeves for the plush characters, and baked fabric textures for all imports. Fine embroidery, cloth motion and reflective effects differ from the source. Wide sleeves and hems can intersect during movement. No model service runs during play.
+
+To reshape the pinned 3.11.0 pack offline, run `python3 scripts/garment_profiles.py` with NumPy installed. Use `--check` to verify it without writing. The [material contract](docs/contract.md#fitted-cloth) covers the optional 4K source data, compression and fallback.
 
 To reproduce the checked-in pack from the repository root, run `uv run --python 3.12 --with pillow==10.2.0 --with xatlas==0.0.11 --with numpy==2.2.6 --with scipy==1.16.3 --with fast-simplification==0.1.12 python scripts/import-wardrobe.py`. The importer checks each source against `scripts/wardrobe.sha256`. With the local preview running, use `scripts/check-wardrobe` to refresh Wasm, check the budget and regenerate the portraits. It needs Chrome, playwright-core and ImageMagick. Set BRIGHTWICK_URL for a different port. For four-angle PNGs, run `node scripts/wardrobe-portraits.cjs http://127.0.0.1:3002/ kevin 0 views`. Use actor 0–3 in table order and a different output prefix for each.
 

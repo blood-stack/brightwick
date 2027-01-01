@@ -8,6 +8,8 @@ import {photoPass} from './photo-renderer.js'
 import {preset} from './graphics.js'
 import {printVertex, printFragment} from './footprints.js'
 import { print } from './prints.js'
+import {clothStream} from './pbr-stream.js'
+import {clothVertex,clothFragment} from './pbr-cloth.js'
 import { atlas } from './atlas.js'
 
 const attributes = `#version 300 es
@@ -24,6 +26,7 @@ vec3 lightSpace(vec3 p) {
 
 const vertex = attributes + `
 layout(location=8) in uint joint;
+${clothVertex}
 uniform mat4 joints[24];
 uniform vec2 snowBounce;
 uniform bool smiling, asleep;
@@ -61,6 +64,9 @@ void main() {
     world.y+=snowBounce.y*(.16-world.y*.065);
   vec3 surface = normalize(mat3(transform)*normal);
   tile = int(tint.a * 255. + .5);
+  textile = finishFor(tile,joint);
+  clothNormal = surface;
+  restPoint = position;
   shade = tint.rgb;
   localXZ = position.xz;
   bool face = tile>=8 && tile<=10;
@@ -118,6 +124,7 @@ uniform float campFire;
 uniform vec3 eyeDir;
 out vec4 color;
 
+${clothFragment}
 ${poolShader}
 ${lakeShader}
 float noiseAt(vec2 p) {
@@ -261,14 +268,16 @@ void main() {
     }
     albedo *= sampleColor.rgb;
     if(tile==15) albedo *= relief(2.,(cloth*vec2(16.,8.)),.94);
-    if(tile<=4) albedo *= relief(9.,cloth*vec2(6.,3.),.54);
+    if(tile<=4 && textile<0) albedo *= relief(9.,cloth*vec2(6.,3.),.54);
   }
   float lit = 1.;
   if(room>=0 && max(abs(lightUV.x-.5),abs(lightUV.y-.5)) < .499) {
     lit = texture(depthMap,lightUV - vec3(0.,0.,.0018));
   }
   vec3 rgb;
-  if(tile==5 || (tile>=11 && tile<=14)) {
+  if(textile>=0) {
+    rgb = clothLight(albedo,fill,eyeDir,lit);
+  } else if(tile==5 || (tile>=11 && tile<=14)) {
     vec3 n = lighting;
     if(tile==5 && room==6) n=poolNormal(world.xz,albedo);
     else if(tile==5 && room==8) n=lakeNormal(world.xz,albedo);
@@ -399,6 +408,7 @@ export async function wardrobeSheet(){
 
 export function renderer(gl, data, profile = false, garmentSheet) {
   const main = program(gl, vertex, fragment(false))
+  const fittedLooks=gl.getUniformLocation(main,'fittedLooks')
   const asleep=gl.getUniformLocation(main,'asleep')
   const smiling=gl.getUniformLocation(main,'smiling')
   const bounce=gl.getUniformLocation(main,'snowBounce')
@@ -608,7 +618,10 @@ export function renderer(gl, data, profile = false, garmentSheet) {
     gl.uniform1i(gl.getUniformLocation(surface, 'grainMap'), 2)
     gl.uniform1i(gl.getUniformLocation(surface, 'woodMap'), 3)
     gl.uniform1i(gl.getUniformLocation(surface, 'surfaces'), 6)
+    gl.uniform1i(gl.getUniformLocation(surface, 'yarnColor'), 7)
+    gl.uniform1i(gl.getUniformLocation(surface, 'yarnData'), 8)
   }
+  const stream=clothStream(gl,main,program,vertex)
   const framebuffer = gl.createFramebuffer()
   const depth = gl.createTexture()
   gl.activeTexture(gl.TEXTURE1)
@@ -778,6 +791,11 @@ export function renderer(gl, data, profile = false, garmentSheet) {
     const {scene, camera: m} = data
     const jointOffset = scene[34]*16
     gl.bufferSubData(gl.ARRAY_BUFFER, 0, data.instances, 0, jointOffset)
+    gl.useProgram(main)
+    const selected=garmentSheet ? data.wardrobe : 0
+    gl.uniform1i(fittedLooks,selected)
+    gl.uniform1i(quality,level)
+    if(stream.begin(selected,level,seconds,m,portraits.size>0))for(const actor of cast)actor.image=null
     if(portraits.size) drawPortraits(data)
     gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight)
     const {sunset,night}=data.library ? daylight(data.library.evening?126:0) :
@@ -794,7 +812,6 @@ export function renderer(gl, data, profile = false, garmentSheet) {
     const length = Math.hypot(x,y,z) || 1
     gl.uniform3f(eye, x/length, y/length, z/length)
     gl.uniform1f(time, seconds)
-    gl.uniform1i(quality, level)
     gl.uniform1i(room, data.room)
     gl.uniform1i(library,Number(!!data.library))
     if(data.room===6){
@@ -836,6 +853,11 @@ export function renderer(gl, data, profile = false, garmentSheet) {
     const solo = [1,2,3].includes(data.room) && !data.ensemble
     const first = solo ? cast[data.player].start : actorStart
     const count = solo ? cast[data.player].count : actorCount
+    const feedback=stream.visibility(data,jointOffset,first,count,seconds,indices)
+    if(feedback){
+      stats.calls++
+      stats.triangles+=feedback
+    }
     gl.drawElements(gl.TRIANGLES,count,gl.UNSIGNED_INT,first*4)
     if(solo && data.peer!=null){
       const peer=cast[data.peer]
@@ -903,6 +925,7 @@ export function renderer(gl, data, profile = false, garmentSheet) {
   }
 
   function dispose() {
+    stream.dispose()
     pool?.dispose()
     lake?.dispose()
     lens?.dispose()
@@ -921,5 +944,5 @@ export function renderer(gl, data, profile = false, garmentSheet) {
     sheet.onload=sheet.onerror=null
     gl.deleteTexture(surfaces)
   }
-  return {draw, portrait, dispose}
+  return {draw, portrait, dispose,prepareCloth:stream.preload,clothStats:stream.stats}
 }

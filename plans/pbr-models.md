@@ -1,5 +1,46 @@
 # Brightwick · Handcrafted PBR models
 
+## Active scope · five outfits per family member
+
+Improve only the 20 fitted outfits in slots 7–11 on the v3.11.0 branch. The wider queue below is paused. The imported models have individually mapped surfaces and the most varied profiles, including draped skirts, fitted jackets and a sculpted bonnet. Use these as the five strongest candidates for each walker. The other 36 outfits, bodies, rooms, gameplay, saves and newer main-branch wardrobe are outside this pass.
+
+- [x] Confirm clean feature checkout at 7a727db, baseline 039d2d0, existing pack and preview isolation. Preserve all files in the separate main checkout.
+- [x] Test every fitted mesh against the tagged pack and prove shared hosting serves the clothing. Verify unchanged topology, joint ownership, UVs and clearance.
+- [x] Shape the garments offline, preserve the baked motifs and shade only fitted cloth with a filtered weave and dielectric highlights. Keep one family draw and cap new texture arrays at 24 MiB. No world materials. The follow-up below adds optional micro-depth on the selected fabric only.
+- [x] Compare matched real mirror frames at multiple angles, including unchanged controls and material isolation. Refresh the selected portraits and run the fit, wardrobe, host, rendering and release checks.
+- [x] Record evidence, gaps and local preview results. Keep the branch isolated. Restore the previous branch preview or revert this change with its matching assets to roll back.
+
+Watch for lost trim, seam splits, highlights on faces, incorrect mixed selections or swim overrides, and clipping near hands and paws. At Snowdrop Tailors rotate slots 7–11 for each walker, compare slots 6 and 12, and change outfits individually. Check the same group in daylight and at dusk.
+
+### Follow-up · measured detail and scaling
+
+Keep the 20-outfit boundary. The request for the full rendering stack supersedes the former exclusion of fabric parallax for this pilot. Keep the light path available while scan data loads and on lower settings. Use Poly Haven's CC0 Knitted Fleece at 4K for the thread detail, with neutral metalness for cloth and no replacement of the existing motifs. No paid inputs or external runtime downloads. WebGL2 has no native RTXNTC, indirect compute dispatch or hardware sampler feedback. Use a trained random-access block decoder, paged storage and a GPU visibility pass with software feedback. Preserve one family draw during regular play.
+
+- [x] Validate source hashes, decoder errors, missing-page behavior, visibility and memory bounds. Add filtered depth, self-shadowing, stable stochastic sampling and quality tiers.
+- [x] Compare fixed camera and time images and report measured load, FPS, 1% lows, frame times, draw counts and resource costs using the same hardware. Record fallback paths, any regression and missing tests explicitly.
+
+### Progress and evidence
+
+- RED on the unchanged build. `node tests/pbr-outfits.mjs` exited 1 on Outrun's unmodified profile. `node tests/multiplayer.mjs` exited 1 on HTTP 404 for wardrobe.webp.
+- Chrome generated a byte-identical baseline gallery and a 135° control. See [gallery diagnostics](../docs/postmortem/2027-01-01-pbr-gallery.md) for the Blood Browser GL error and test routing.
+- The postmortem lookups for “Blood Browser WebGL portrait failed” and “Enter from the hall” were blocked by unrelated invalid ledger records. Local evidence was the reported GL code and the room guards in web/runtime.js.
+
+- The material control initially detected zero changed pixels on Filippe's Counterlight. With the first implementation 112 front and 135° probes passed, minimum 4,578 changed pixels per fitted view. The 36 unchanged front cells matched the tagged PNG exactly. All 20 meshes changed, with 23,959 moved vertices. `pnpm test`, fit, import, multiplayer, profile reproducibility and release dry-run passed. The fully stocked market reached 97,304 triangles.
+
+- `node tests/pbr-stream.mjs` exited 1 on the missing pack. The compiled table and 64 pages passed the same checks, including both wrapped borders. `python3 scripts/pbr-fleece.py --check` reproduced each binary. Full-resolution channel PSNR was 28.27 dB. The 512² fallback measured 26.82 dB. These are compression errors measured against the packed eight-channel source.
+- The first wide-view trial fetched every page and repeated the entire family draw for feedback. Culling the distant scan, sampling every sixth garment triangle, keeping visible pages and limiting updates reduced transfer and work. Use [the matched group views](../docs/performance.md#fitted-outfits) for the final measurements. Desktop graphics were tested in Chrome after Blood Browser reported GL 1285. No real phone, integrated GPU, hardware NTC or full-scene temporal AA was tested.
+- The separate incident index received the new capture report hash. Its targeted validation still reports pre-existing invalid reference and reciprocal links for unrelated records. The associated [incident](../docs/postmortem/2027-01-01-pbr-gallery.md) is in this change.
+
+### Final local review · feat(render): fit and light five outfits per family member
+
+- `pnpm build`, `cmp web/brightwick.wasm deploy/brightwick.wasm`, `pnpm test`, `blood check`, `blood test --release` (166/166) and `node scripts/prepare.mjs --vercel --dry-run` exited 0. The new renderer did not change the release binary.
+- `node tests/pbr-outfits.mjs`, `node tests/pbr-stream.mjs`, `node tests/pbr-preview.mjs`, `node tests/wardrobe-fit.mjs`, `node tests/wardrobe-import.mjs` and `node tests/multiplayer.mjs` exited 0. No zero-area triangles among the 45,174 fitted faces. Marked the compressed indices as binary so Git cannot change line endings.
+- `node tests/pbr-mirror.cjs <current-url>` exited 0. All 112 matched views passed, with at least 4,738 changed pixels per fitted view. Low, wide, Medium, missing and truncated data passed. The gallery and the lossless thumbnail update changed only cells 7–11 in all four rows. Reviewed the front, 135° and group views. The source motifs remain recognizable. Wide sleeves and skirts can still overlap during motion.
+- `node scripts/benchmark-outfits.cjs <original-url> <current-url> 60 3` exited 0. See the matched comparisons and measurements in [performance](../docs/performance.md#fitted-outfits). Median p95 remained 16.80 ms. The 1% low fell from 27.32 to 25.40 FPS and median first draw increased by 194 ms. The three paired sheets reproduce the captured pixels losslessly. Local PC, Wi-Fi and tailnet requests each returned 26 byte-identical files.
+- Delivery is preview-only. Check the resulting commit with `node scripts/check-pbr-preview.mjs <deployment-url>` after the push. A real phone, integrated GPU and long interactive playthrough remain unverified. This scoped pilot does not approve the deferred queue or a production release.
+
+## Deferred full-world plan
+
 Rework every model and 3D surface in the pinned game. Start with a repeatable courtyard comparison. Prove that shapes, materials and lighting work together before applying them to the rest of the world. Run [one worker prompt](../prompts/pbr-models.md) per approved card.
 
 ## Isolation and progress

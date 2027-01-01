@@ -24,7 +24,7 @@ function check(){
     stdio:['ignore','pipe',values.details?'inherit':'ignore']})
   const {hostname,origin}=new URL(positionals[0])
   const head=run('git','rev-parse','HEAD').toString().trim()
-  const files=['index.html','renderer.js','brightwick.wasm','openvfx.bin','wardrobe.bin']
+  const files=['index.html','renderer.js','brightwick.wasm','openvfx.bin','wardrobe.bin','wardrobe.webp','wardrobe-looks.webp']
   const web=run('git','ls-tree','--name-only','HEAD:web').toString().split('\n')
   files.push(...web.filter(name=>name==='materials.js'||name.startsWith('pbr-')))
   log('🔎',head.slice(0,7)+' · '+hostname)

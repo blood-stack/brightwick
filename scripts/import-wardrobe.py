@@ -9,6 +9,7 @@ import urllib.request
 import fast_simplification
 from PIL import Image
 from garment_atlas import plush_shell, unwrap
+from garment_profiles import tailor
 import numpy as np
 from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
@@ -181,5 +182,5 @@ for i, line in enumerate(sources):
     chunks.extend(bake(key, sha, i//5, i%5))
 assert len(chunks) == 120
 offsets = np.cumsum([484, *map(len, chunks)], dtype='<u4')
-Path('web/wardrobe.bin').write_bytes(offsets.tobytes() + b''.join(chunks))
+Path('web/wardrobe.bin').write_bytes(tailor(offsets.tobytes() + b''.join(chunks)))
 sheet.save('web/wardrobe.webp', quality=92, method=5)

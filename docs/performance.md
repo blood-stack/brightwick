@@ -2,6 +2,41 @@
 
 The release gate is open. These runs measure Chrome on the available GTX 1070. They do not qualify the integrated GPU, mobile or high-refresh targets.
 
+## Fitted outfits
+
+The comparison uses the same camera, light, positions and outfits. The original is on top in each pair. Look for the folds in Kevin’s red jacket, the hem of Helen’s purple skirt, the weave on Filippe’s pullover and the padded seams on Harry’s vest. Zoom in to see the difference.
+
+[9 AM](images/outfits-0.webp) · [5 PM](images/outfits-100.webp) · [11 PM](images/outfits-175.webp)
+
+![Original group photo above the updated fitted outfits at 9 AM](images/outfits-0.webp)
+
+### Measured performance
+
+Matched Chrome 159 runs used a GTX 1070, WebGL2, 4× MSAA, Epic at 1280 × 720 and the in-game Group Photo camera. Each build had three 60-second runs with five seconds of warm-up per run. The order alternated between pairs. The scene followed the same orbit with the simulation frozen. The table shows the median of the three runs. The 1% low is 1,000 divided by the mean of the slowest 1% of callback intervals in milliseconds.
+
+| Metric | Original | Fitted |
+|---|---:|---:|
+| FPS | 59.29 | 59.17 |
+| 1% low FPS | 27.32 | 25.40 |
+| Median frame time (ms) | 16.70 | 16.70 |
+| p95 frame time (ms) | 16.80 | 16.80 |
+| p95 CPU submission (ms) | 0.40 | 0.40 |
+| p95 GPU timer (ms) | 15.92 | 16.22 |
+| First synchronized draw (ms) | 546.7 | 740.3 |
+| Encoded resources (MiB) | 3.81 | 5.23 |
+| JS heap (MiB) | 4.24 | 6.48 |
+| Peak draws | 9 | 10 |
+| Peak triangles including feedback | 81,894 | 83,404 |
+| Added cloth arrays (MiB) | 0 | 22.69 |
+
+The fitted version kept the same p95 frame time. Its median FPS dropped by 0.12 and the 1% low dropped by 1.92 FPS. First draw took 194 ms longer by the median. Startup ranged from 520 to 1,597 ms on the original and 629 to 747 ms on the candidate. The candidate fetched 1,471,808 fabric bytes across the fallback and five of 16 page bundles. Its 96² feedback pass added one draw on sampling frames. The full market geometry test still measured 97,304 triangles before auxiliary passes.
+
+Loading covers module import, model and sheet transfer, decode, renderer creation and a synchronized first draw. Each context disables HTTP caching. Later detail pages stream as needed. Browser and GPU process caches can still affect startup. Transfer counts are encoded resource body sizes. The JS heap sample is taken at the end of each run. The cloth allocation describes the two texture arrays including mipmaps. Neither measure is whole-process memory. Browser GPU queries include scheduling effects. These results do not establish phone performance.
+
+### Reproduce
+
+Archive `web/` and `deploy/brightwick.wasm` at `039d2d0` with `git archive` into `captures/pbr/original`. Copy that archived Wasm into its own web directory. Use the project’s static server for each web directory on separate ports. With playwright-core available to Node, Chrome and ImageMagick installed, run `node scripts/benchmark-outfits.cjs <original-url> <current-url> 60 3`. Use URLs ending in a slash. The runner checks the served build, writes the paired images and timing JSON to `captures/pbr/`, and rejects WebGL errors or an empty detail cache. Only the three lossless comparison sheets are included here. For the selection and visual checks see the [plan](../plans/pbr-models.md) and [smoke tests](smoke-tests.md).
+
 ## Auto graphics v1.1.5
 
 Chrome on the GTX 1070 at 2560 × 1440, default spawn view. Sample animation callback timestamps for ten seconds after five seconds of warm-up. One matched headless run per mode used the same release module. The previous build (e4d959d) averaged 49.4 FPS with 16 intervals above 33.4 ms. Auto averaged 48.8 FPS with 12 such intervals, including a 433 ms gap. It started on High, reached Low around five seconds, tried Medium again and returned to Low.

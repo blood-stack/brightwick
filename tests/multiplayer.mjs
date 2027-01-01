@@ -24,6 +24,12 @@ try {
     assert.ok(sound.headers.get('content-type').includes(mime))
     assert.deepEqual(Buffer.from(await sound.arrayBuffer()),readFileSync(new URL('../web/audio/'+name,import.meta.url)))
   }
+  for(const name of ['wardrobe.webp','wardrobe-looks.webp','pbr-fleece.bin','pbr-yarn-15.bin','pbr-cloth.js','pbr-stream.js']){
+    const asset=await fetch('http://127.0.0.1:'+server.address().port+'/'+name)
+    assert.equal(asset.status,200,name)
+    assert.equal(asset.headers.get('content-type'),{webp:'image/webp',bin:'application/octet-stream',js:'text/javascript'}[name.split('.').pop()])
+    assert.deepEqual(Buffer.from(await asset.arrayBuffer()),readFileSync(new URL('../web/'+name,import.meta.url)))
+  }
   const detail=await fetch('http://127.0.0.1:'+server.address().port+'/camp-detail.bin')
   assert.equal(detail.status,200)
   assert.equal(detail.headers.get('content-type'),'application/octet-stream')

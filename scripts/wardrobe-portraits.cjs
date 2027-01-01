@@ -6,7 +6,9 @@ const folder='captures/wardrobe'
 mkdirSync(folder,{recursive:true})
 
 async function capture(){
-  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  const browser=process.env.PBR_CDP
+    ?await chromium.connectOverCDP(process.env.PBR_CDP)
+    :await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
   try {
     const page=await browser.newPage()
     if(pack==='views'){
@@ -27,6 +29,7 @@ async function capture(){
       const canvas=document.querySelector('canvas')
       canvas.width=canvas.height=views?640:384
       const gl=canvas.getContext('webgl2'),gpu=renderer(gl,frame(),false,await wardrobeSheet())
+      await gpu.prepareCloth?.()
       const image=new Image()
       image.src='world-textures.jpg'
       await image.decode()
@@ -68,11 +71,13 @@ async function capture(){
         engine.arrange(0,[],Array(4).fill(i+(all?0:6)))
         targets.forEach((t,id)=>gpu.portrait(id,t,degrees*Math.PI/180))
         gpu.draw(frame(),0,0)
-        if(gl.getError())throw Error('WebGL portrait failed')
+        const error=gl.getError()
+        if(error)throw Error('WebGL portrait failed at slot '+(i+(all?1:7))+' with GL '+error)
         targets.forEach((t,id)=>sheet.getContext('2d').drawImage(t,256*i,256*id,256,256))
       }
       return sheet.toDataURL().split(',')[1]
     },[Number(angle),pack==='all',pack==='views'])
+    await page.close()
     if(Array.isArray(png))return png.forEach((data,i)=>writeFileSync(folder+'/'+label+i+'.png',Buffer.from(data,'base64')))
     writeFileSync(folder+'/'+label+'.png',Buffer.from(png,'base64'))
   } finally {await browser.close()}
