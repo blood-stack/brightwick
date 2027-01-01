@@ -5,7 +5,7 @@ export const memories=[
   {id:'tent',title:'Room for four',hint:'Follow either side trail to a clearing at the far end. Pitch the tent there.',author:'Kevin',role:'Camp map',note:'I put an X where we pitched the tent. Filippe added a dot for the lump under my pillow.'},
   {id:'supper',title:'Four warm bowls',hint:'Gather wood on either side trail. Split it at camp, light the fire and serve a meal.',author:'Harry',role:'Crayon drawing',note:'I drew our bowls. Those squiggles are the soup saying hello to my nose.'},
   {id:'stars',title:'A tent in the sky',hint:'Go stargazing at the campfire. Light one star for each of you.',author:'Harry',role:'Crayon drawing',note:'I drew a tent for the moon. See the little gap? That’s how she peeks out.'},
-  {id:'sunrise',title:'The first pink stripe',hint:'After supper, tuck everyone into the tent and wake up together.',author:'Helen',role:'Pressed flowers',note:'I pressed this pink petal beside the sunrise. Filippe says the sky copied my flower.'}
+  {id:'sunrise',title:'The first pink stripe',hint:'Pick any sleeping bag at night. Wake up together at sunrise.',author:'Helen',role:'Pressed flowers',note:'I pressed this pink petal beside the sunrise. Filippe says the sky copied my flower.'}
 ]
 
 export function restore(raw){
@@ -70,8 +70,28 @@ function picture(id,author){
   </svg>`
 }
 
-export function journal(root,state){
+function campMap(trip,[action,label]){
+  const site=trip.site==='ridge'?'Starlight Ridge':'Lantern Hollow'
+  const sleep=!trip.site?'After pitching':trip.phase?'Pick a bag again':'Ready · Pick a bag'
+  const supper=trip.dish?'Served ✓':!trip.site && action==='split'?'Wood gathered ✓':label
+  return `<div class="camp-map" role="group" aria-label="This trip">
+    <div><svg viewBox="40 30 250 110" aria-hidden="true">${drawings.tent}</svg>
+      ${trip.site?site:'Pitch tent'}</div>
+    <svg viewBox="0 0 36 100" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 50H16M36 25H23Q16 25 16 32V68Q16 75 23 75H36" fill="none" stroke="#ffda87" stroke-width="2.5" stroke-dasharray="4 3"/>
+    </svg>
+    <div><svg viewBox="0 0 40 40" aria-hidden="true">
+      <path fill="#ffda87" d="M22 3A17 17 0 1 0 37 24A15 15 0 0 1 22 3Z"/>
+      <path fill="#fff5d9" d="M30 4l2 6 6 2-6 2-2 6-2-6-6-2 6-2Z"/>
+    </svg><div><strong>Sleep</strong>${sleep}</div></div>
+    <div><svg viewBox="46 46 60 76" aria-hidden="true">${drawings.supper}</svg>
+      <div><strong>Supper</strong>${supper}</div></div>
+  </div>`
+}
+
+export function journal(root,state,trip,action){
   root.innerHTML=`<div class="camp-book">
+    ${trip?campMap(trip,action):''}
     <div class="camp-page" aria-live="polite"></div>
     <div class="camp-tabs" role="group" aria-label="Trail journal pages">
       ${memories.map(({id,title},i)=>`<button data-page="${id}" aria-label="${title}, ${state.seen.includes(id)?'found':'hint'}">${i+1}${state.seen.includes(id)?'✓':''}</button>`).join('')}

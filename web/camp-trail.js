@@ -110,7 +110,7 @@ export function expedition({data,cue,save,moveTo,open,close,root,photo}){
         tentView(frame,covers,null,meter.value,reduced.matches)
       }}
     }
-    if(mode==='journal') journal(root,book)
+    if(mode==='journal') journal(root,book,t,t && atCamp(t))
     else if(!t) pack(root,protein=>{
       if(start(state,protein)) moveTo(4)
     })

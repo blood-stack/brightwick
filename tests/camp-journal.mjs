@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import {restore,remember,memories,journal} from '../web/camp-journal.js'
 import {sitTogether,conversation,eatTogether} from '../web/camp-family.js'
+import {expedition} from '../web/camp-trail.js'
+import {start,act} from '../web/camping.js'
 
 const ids=['tracks','ice','pine','tent','supper','stars','sunrise']
 assert.deepEqual(memories.map(m=>m.id),ids)
@@ -42,6 +44,43 @@ for(const [i,button] of book.buttons.entries()){
   assert.ok(book.page.innerHTML.includes(memories[i].hint))
   assert.ok(!book.page.innerHTML.includes(memories[i].note))
 }
+// Old memories must never mark a fresh trip as pitched or fed.
+globalThis.document={querySelector:()=>({})}
+globalThis.matchMedia=()=>({matches:true})
+const camping={trip:null}
+const trail=expedition({data:{camping,campJournal:state},root:book.root})
+function checkMap(tent,sleep,supper){
+  const before=structuredClone(camping)
+  trail.panel('journal')
+  assert.deepEqual(camping,before)
+  const map=book.root.innerHTML.split('class="camp-page"')[0]
+  for(const label of [tent,sleep,supper]) assert.ok(map.includes(label),label)
+}
+trail.panel('journal')
+assert.doesNotMatch(book.root.innerHTML,/camp-map/)
+assert.ok(start(camping,'tofu'))
+checkMap('Pitch tent','After pitching','Find firewood')
+assert.ok(act(camping,'pitch','ridge'))
+checkMap('Starlight Ridge','Ready · Pick a bag','Find firewood')
+assert.ok(act(camping,'gather','wood-east'))
+checkMap('Starlight Ridge','Ready · Pick a bag','Chop firewood')
+assert.ok(act(camping,'split'))
+checkMap('Starlight Ridge','Ready · Pick a bag','Light the fire')
+assert.ok(act(camping,'light'))
+checkMap('Starlight Ridge','Ready · Pick a bag','Cook supper')
+assert.ok(act(camping,'serve','skewers'))
+checkMap('Starlight Ridge','Ready · Pick a bag','Served')
+assert.ok(act(camping,'sleep'))
+checkMap('Starlight Ridge','Pick a bag again','Served')
+assert.ok(act(camping,'leave'))
+assert.ok(start(camping,'sausage'))
+assert.ok(act(camping,'gather','wood-west'))
+checkMap('Pitch tent','After pitching','Wood gathered')
+assert.ok(act(camping,'pitch','hollow'))
+assert.ok(act(camping,'sleep'))
+checkMap('Lantern Hollow','Pick a bag again','Chop firewood')
+assert.doesNotMatch(memories.find(m=>m.id==='sunrise').hint,/supper|fire/i)
+
 let calls=0
 for(let run=0;run<2;run++){
   const {buttons,root}=panel(4)
