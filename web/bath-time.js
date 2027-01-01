@@ -2,6 +2,13 @@ import {frameActivity,joint,modelAt} from './scene.js'
 
 export const enabled=true
 const duration=22000
+// Neck height and limb pivots in the bath wardrobe, in walker order.
+const rigs=[
+  {neck:1.11,shoulder:[.19,1],hip:[0,0]},
+  {neck:1.06,shoulder:[.17,.94],hip:[0,0]},
+  {neck:.44,shoulder:[.18,.38],hip:[.055,.055]},
+  {neck:.44,shoulder:[.18,.38],hip:[.097,.245]}
+]
 const beats=[
   [3000,'Kevin runs the tap. Helen adds foam. Filippe and Harry climb in!'],
   [8000,'A sea of bubbles'],
@@ -29,16 +36,19 @@ export function nearby(x,z){
 
 export function draw(){}
 
+function ease(t){
+  t=Math.min(1,Math.max(0,t))
+  return t*t*(3-2*t)
+}
+
 // Timed poses are absolute so a late join sees the same crown and towel handoff.
 function stage(frame,ms,{leader,reducedMotion},props){
-  const step=(start,length)=>{
-    if(reducedMotion)return Number(ms>=start)
-    const t=Math.min(1,Math.max(0,(ms-start)/length))
-    return t*t*(3-2*t)
-  }
-  const wave=reducedMotion?0:Math.sin(ms*.006)
+  const step=(start,length)=>reducedMotion?Number(ms>=start):ease((ms-start)/length)
+  const wave=reducedMotion?0:Math.sin(ms*.0036)
   const laugh=ms>=10000 && ms<13000
   const dry=ms>=16000 && ms<21000
+  const joy=reducedMotion?0:step(10000,350)-step(12650,350)
+  const breeze=reducedMotion?0:step(16000,350)-step(20650,350)
   const fluff=step(20500,500)
   const reach=step(8000,800)-step(9700,600)
   const wrap=step(14100,700)-step(15300,700)
@@ -54,15 +64,19 @@ function stage(frame,ms,{leader,reducedMotion},props){
   const add=(kind,...args)=>frame.parts.push(modelAt(props[kind],...args))
   const {actors,instances,scene}=frame
   for(let id=0;id<4;id++){
-    const plush=id>=2,side=id%2?1:-1
-    const enter=step(1420+(id-2)*260,980),leave=step(13000+(id-2)*320,1150)
+    const plush=id>=2,harry=id===3,side=id%2?1:-1
+    const {neck,shoulder,hip}=rigs[id]
+    const enter=step(harry?1330:1000,1550),leave=step(harry?13200:13000,1400)
     const inside=plush?enter-leave:0
-    const hop=reducedMotion?0:Math.sin(Math.PI*inside)*.68
-    const bounce=laugh && id===3 && !reducedMotion ? .14*Math.abs(Math.sin(ms*.012)):0
-    const ripple=dry && !reducedMotion ? .06*Math.sin(ms*.049+id):0
+    // Keep enough lift for the rolled rim. Phase the stride by distance,
+    // as in town, with a shorter leg arc than the swing of the paws.
+    const lift=reducedMotion?0:Math.sin(Math.PI*inside)
+    const swing=harry ? .48*lift*Math.sin(8*1.75*(enter+leave)):0
+    const chuckle=harry?joy*(.5-.5*Math.cos((ms-10000)*.013)):0
+    const ripple=breeze?breeze*Math.sin(ms*.017+id):0
     const x=plush?side*(.53-.07*inside)+(id===2 ? .23*reach:0):
       side*(2.32-.82*approach-.36*wrap-.26*blow)
-    const y=plush ? .04+.52*inside+hop+bounce+.025*inside*wave:0
+    const y=plush ? .04+.52*inside+.60*lift+.09*swing*swing+.034*chuckle+.014*inside*wave:0
     const z=plush?1.12-1.75*inside:-.41+1.42*approach
     actors.set([x,z,0,0],id*4)
     const shadow=(scene[26]+scene[27]-4+id)*16
@@ -70,32 +84,55 @@ function stage(frame,ms,{leader,reducedMotion},props){
     instances[shadow+14]=z
     const hello=id===leader?step(0,240)-step(520,300):0
     for(let j=0;j<6;j++){
-      const arm=j===2||j===3,sign=j===2?-1:1
-      const px=arm?sign*[.19,.17,.18,.18][id]:0
-      const py=j===1?[1.11,1.06,.44,.44][id]:arm?[1,.94,.38,.38][id]:0
-      let roll=0
+      const arm=j===2||j===3,leg=j>=4,sign=j%2?1:-1
+      const limb=arm?shoulder:leg?hip:null
+      const px=limb?sign*limb[0]:0
+      const py=limb?limb[1]:j===1?neck:0
+      let pitch=0,roll=0,yaw=0
       if(arm){
         roll=sign*(fluff*.66+(sign===side?hello*1.65:0))
         if(id===0 && j===3)roll+=1.68*tap+1.03*wrap
         if(id===1 && j===2)roll-=1.14*pour+1.71*blow
         if(id===2 && j===3)roll+=1.63*reach
-        if(plush)roll+=sign*(hop+.27*wave*inside+ripple)
+        if(plush){
+          roll+=sign*(.44*lift+(.24+.12*wave)*inside+.09*ripple)
+          pitch=-sign*swing-.36*lift
+          if(harry){
+            roll+=sign*(.58*joy+.15*chuckle)
+            pitch-=.52*joy
+          }
+        }
+      }else if(j===1){
+        pitch=-.43
+        if(id===2){
+          // Preserve the seal's town silhouette without stretching the mesh.
+          pitch=.02-.29*reach+.012*ripple
+          yaw=.34*reach
+          roll=-.12*reach-.055*fluff+.025*ripple
+        }else if(harry){
+          pitch+=.08*swing-.09*chuckle+.03*ripple
+          yaw=-.28*reach
+          roll=.07*fluff+.045*ripple+.045*chuckle
+        }
+      }else if(leg&&plush){
+        // The pool rig has hanging flukes. Fold them behind Filippe on land
+        // and over the rim, then let them trail in the water.
+        pitch=harry ? sign*.5*swing : Math.PI/2-.48*inside
       }
-      if(j===1 && plush)roll=ripple+side*.12*fluff+(id===2?-.22*reach:bounce)
       const k=scene[34]*16+id*96+j*16
-      joint(instances,k,px,py,0,x+px,y+py,z,j===1?-.31-bounce:0,roll,0)
-      if(plush && j===1){
-        // Expand the cheeks about the neck as the air passes through the fur.
-        for(let i=0;i<3;i++)instances[k+i]*=1+.13*fluff+ripple
-      }
+      joint(instances,k,px,py,0,x+px,y+py,z,pitch,roll,yaw)
     }
     if(plush && ms>=14300 && ms<21000){
       const pass=step(id===2?14300:14900,520)
       if(pass)add(2,x-(1-pass)*.8,y+.23,z,pass)
     }
-    if(id===3 && ms>=8000 && ms<13000){
+    if(harry && ms>=8000 && ms<13000){
       const toss=step(8000,1700)
-      add(1,-.16+.62*toss,y+.5+.37*toss+.25*Math.sin(Math.PI*toss),z-.14*toss,.78)
+      // End the arc on Harry's head, including his turn and laughing nod.
+      const head=(scene[34]+id*6+1)*16
+      const crown=i=>instances[head+12+i]+.91*instances[head+4+i]
+      add(1,-.16+(crown(0)+.16)*toss,y+.5+(crown(1)-y-.5)*toss+.25*Math.sin(Math.PI*toss),
+        z+(crown(2)-z)*toss,.78)
     }
   }
   if(tap){
@@ -156,9 +193,10 @@ export function open(ctx){
     view(frame,w,h){
       const ms=finished?duration:ctx.elapsed()
       props??=[0,1,2,3,4].map(kind=>model('bath',kind))
-      const close=ms>=8000 && ms<13000
-      frameActivity(frame.camera,w,h,[0,.95,ms<13000?-.52:.81],[close?3.6:6,close?2.62:3.75],
-        {tilt:.42,top:66,bottom:86})
+      const pan=ctx.reducedMotion?Number(ms>=13000):ease((ms-13000)/450)
+      const close=ctx.reducedMotion?0:ease((ms-8000)/450)-pan
+      frameActivity(frame.camera,w,h,[0,.95,-.52+1.33*pan],[6-2.4*close,3.75-1.13*close],
+        {tilt:.63,top:66,bottom:86})
       stage(frame,ms,ctx,props)
       if(!finished){
         const line=beats.find(([end])=>ms<end)[1]

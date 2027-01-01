@@ -38,6 +38,8 @@ opencode run -m opendesign/deepseek-v4.1-flash-eco 'Read prompts/bath-motion-wor
 ## Progress, evidence and review
 
 - [x] Existing bath, wardrobe, swim motion, town and bench tests passed on the unchanged checkout. Both defects were measurable.
-- [ ] Confirm both new regression failures.
-- [ ] Integrate the staged pose and framing changes, verify focused and complete checks.
-- [ ] Inspect browser results, publish and verify live assets.
+- [x] Confirm both new regression failures. The original scene failed at the camera cut at 8,000 ms and the 0.716 face ratio at 5,000 ms. The motion probe also found a 0.124-unit step at 13,000 ms.
+- [x] Integrate the staged pose and framing changes. Both writers reached their time limits after drafting tests. The lead corrected the profile fixture to select actor 2 and the bath wardrobe, simplified the motion sweep and reran both on the original build before integrating the tests.
+- [x] `node scripts/check-bath.mjs`, `pnpm test` (59 scripts) and `node scripts/prepare.mjs --vercel --dry-run` exited 0. The package change needed a new input fingerprint. The Wasm bytes stayed identical.
+- [x] Blood Browser exercised captions and controls. Its 1.2-second WebGL limit cut off room geometry. Chrome rendered all seven beats and replay at all three sizes without GL errors. Reduced motion and Done passed in portrait. Host tests covered joins and replay.
+- [ ] Publish and verify live assets on the existing production branch. This is a scene fix without a version change.

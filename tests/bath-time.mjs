@@ -68,6 +68,50 @@ for(let leader=0;leader<4;leader++){
     assert.ok(view.staged && view.instances.every(Number.isFinite))
     return view
   }
+  // Sample the real shared clock, including the frames on either side of
+  // the laugh and dryer. A late join must need no previous motion history.
+  const motion=bath.open({...ctx,reducedMotion:false})
+  const slot=(f,j)=>{const k=(f.scene[34]+18+j)*16;return f.instances.subarray(k,k+16)}
+  const pivot=(m,x,y)=>[0,1,2].map(i=>m[i]*x+m[i+4]*y+m[i+12])
+  let previous,forward=0,back=0,low=Infinity,high=-Infinity
+  for(let t=0;t<22000;t+=10){
+    ms=t
+    const f={...frame,camera:frame.camera.slice()}
+    motion.view(f,390,844)
+    const body=slot(f,0)
+    if(previous){
+      const last=slot(previous,0)
+      assert.ok(Math.hypot(body[13]-last[13],body[14]-last[14])<.04,'Harry jumps at '+t)
+      for(const i of [0,5,13])assert.ok(Math.abs(f.camera[i]-previous.camera[i])<.03,'Camera cuts at '+t)
+      for(const i of [1,5,6,8,9])assert.ok(Math.abs(slot(f,1)[i]-slot(previous,1)[i])<.02,'Head snaps at '+t)
+    }
+    for(const j of [2,3,4,5]){
+      const x=(j%2?1:-1)*(j<4 ? .18 : .097),y=j<4 ? .38 : .245
+      const anchor=pivot(body,x,y),limb=pivot(slot(f,j),x,y)
+      assert.ok(anchor.every((v,i)=>Math.abs(v-limb[i])<1e-5),'Detached shoulder or hip at '+t)
+    }
+    if(t<3000){
+      const stride=slot(f,4)[6]-slot(f,5)[6]
+      forward=Math.max(forward,stride)
+      back=Math.min(back,stride)
+    }
+    if(t>=10000 && t<13000){
+      low=Math.min(low,body[13])
+      high=Math.max(high,body[13])
+      const crown=f.parts.find(p=>kinds.get(p.mesh)===1)
+      const top=pivot(slot(f,1),0,.91)
+      assert.ok(top.every((v,i)=>Math.abs(v-crown.matrix[12+i])<.015),'Crown slipped at '+t)
+    }
+    previous=f
+  }
+  assert.ok(forward>.2 && back<-.2,'Harry alternates his feet while climbing')
+  assert.ok(high-low>.03 && high-low<.075,'Harry laughs with a gentle bounce')
+  const quiet=bath.open({...ctx,reducedMotion:true})
+  for(const [a,b] of [[4500,7000],[10500,12000],[16500,17800]]){
+    const first=sample(a,quiet),last=sample(b,quiet)
+    assert.deepEqual(first.instances,last.instances)
+    assert.deepEqual(first.camera,last.camera)
+  }
   for(const [i,[time,line]] of beats.entries()){
     if(i){sample(time-1);assert.match(caption.textContent,beats[i-1][1])}
     sample(time)
@@ -87,7 +131,10 @@ for(let leader=0;leader<4;leader++){
   for(const k of [3,4])assert.ok(props(18000).includes(k))
   ms=11000
   assert.ok(send(1,'join'))
-  assert.deepEqual(sample(ms,bath.open(ctx)).instances,sample(ms).instances)
+  const joined=sample(ms,bath.open(ctx)),playing=sample(ms)
+  assert.deepEqual(joined.instances,playing.instances)
+  assert.deepEqual(joined.camera,playing.camera)
+  assert.deepEqual(joined.parts,playing.parts)
   sample(21999)
   assert.equal(requests,0)
   assert.equal(session.key({code:'KeyF'}),false)
@@ -113,4 +160,4 @@ for(let leader=0;leader<4;leader++){
   game.arrange(7,[])
   assert.equal(game.position().x,3)
 }
-console.log('Bath timeline, shared replay and walking positions passed for four leaders')
+console.log('Bath motion, shared replay and walking positions passed for four leaders')

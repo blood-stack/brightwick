@@ -1,5 +1,7 @@
 # Brightwick engineering notes
 
+- Check staged character proportions by projecting the same bare vertices in both views. Matching mesh bytes alone misses head tilt, camera angle and nonuniform joint scaling. Sample motion across beat boundaries to catch jumps that stills miss.
+
 - Exercise native tests as well as the freestanding build. Common Blood linker flags reach Clang too. Verify the exported memory from Node before adding any target flags.
 - Check each positioned name in Chrome. Fixed children give the labels wrapper no layout height.
 - Preserve timestamps and drawing-buffer dimensions with every hardware run. Chrome trace events can repeat a timestamp or stop before the callback sample ends.
