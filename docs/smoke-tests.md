@@ -154,7 +154,7 @@ Stand near a friend and tap Talk. The speaker nods and lifts one arm. Let the gr
 
 ### In-store fitting
 
-Walk into the southern shop. Choose Try on outfits. Drag on the stitched carpet, then on the small mirror. Both should turn the same dressed walker. Turn with Q and E, change swatches and check the outfit name. Escape returns the walker to their previous angle and position. Wear changes that walker alone. Repeat with both short walkers, who get a closer view.
+Walk into the southern shop. Choose Try on outfits. Drag on the stitched carpet, then on the small mirror. Both should turn the same dressed walker. Turn with Q and E, change swatches and check the outfit name. Escape returns the walker to their previous angle and position. Wear changes that walker alone. Repeat with both short walkers, who get a closer view. Press Archive on a selected look: its tile leaves the rail, the button becomes Unarchive and the label still shows the thumbnail. Press `Archived (1)`: the tile returns with its number and thumbnail, and a retired look adds a greyed Deleted badge. Reload and confirm the archive survived; press Unarchive to restore the tile. With nothing archived the filter says `Archived (0)` and reports that nothing is archived yet.
 
 ### Cooking at the stove
 

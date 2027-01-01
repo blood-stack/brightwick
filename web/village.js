@@ -152,7 +152,7 @@ export function village(names, pause, portrait, shutter, network, audio) {
     const reading=(room===2||room===13) && dialog.open && dialog.dataset.feature==='library'
     const next=room===0 ? courtyard : room===2 && !reading ? home.living :
       room===1 ? greenhouse.scenery(data.greenhouse,dialog.open && dialog.dataset.feature==='greenhouse') : []
-    const wear=fitting??data.boutique.wear
+    const wear=boutique.resolveWear(fitting??data.boutique.wear)
     const awards=room?0:achievements.mask(data)
     const style=room===6 || room===17 ? Number(plushOnly) : room===9 ? variant :
       room===4 ? (data.camping.trip.site?campX(data.camping.trip)/7:0) :

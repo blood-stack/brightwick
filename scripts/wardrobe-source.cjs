@@ -5,7 +5,7 @@ const fs=require('node:fs')
 const {createHash}=require('node:crypto')
 const root='https://wardrobe-physika.floralbox256.chatgpt.site/'
 const dir='captures/tailor'
-const rows=fs.readFileSync('scripts/wardrobe.sha256','utf8').trim().split('\n').map(line=>line.split(/\s+/))
+const rows=fs.readFileSync('scripts/wardrobe.sha256','utf8').trim().split('\n').map(line=>line.split(/\s+/)).filter(([sha])=>sha!=='retired')
 async function run(){
   fs.mkdirSync(dir,{recursive:true})
   const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})

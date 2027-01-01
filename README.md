@@ -1,6 +1,6 @@
 # Brightwick
 
-[**Play Brightwick**](https://bloodstack.dev/brightwick/) · [Tour Wisteria House](#wisteria-house) · [What’s new in 3.12.0](CHANGELOG.md#v3120)
+[**Play Brightwick**](https://bloodstack.dev/brightwick/) · [Tour Wisteria House](#wisteria-house) · [What’s new in 3.13.0](CHANGELOG.md#v3130)
 
 [![Kevin, Helen, Filippe and Harry Pawter outside Wisteria House in Brightwick](assets/courtyard.jpg)](https://bloodstack.dev/brightwick/)
 
@@ -16,7 +16,7 @@ Tap your name to choose a family member. Walk with the stick or **WASD** and tap
 
 **Walk to the beach in 3.7.0.** Head south from town to pick up shells and fish from the pier. Through the bedroom’s east door, the family bath scene is ready to share.
 
-**Try the family wardrobe in 3.12.0.** Press **T** or open **Menu → Teleport**. Search for “tailors” or “tlrs” and pick Snowdrop Tailors. Select a portrait, drag the mirror to turn and choose **Wear** to save. Closing the fitting room cancels your preview. Slots **1–6** keep the classics, **7–11** hold the refitted imports, **12–14** are inspired by Las Vegas and **15–19** are the close-cut collection.
+**Try the family wardrobe in 3.13.0.** Press **T** or open **Menu → Teleport**. Search for “tailors” or “tlrs” and pick Snowdrop Tailors. Select a portrait, drag the mirror to turn and choose **Wear** to save. **Archive** hides a look from the rail without deleting it; the Archived shelf keeps its thumbnail, marks retired looks **Deleted** and copies the list for a later model cleanup. Closing the fitting room cancels your preview. Slots **1–6** keep the classics, **7–11** hold the refitted imports, **12–14** are inspired by Las Vegas and **15–19** are the close-cut collection.
 
 Teleport lists all 18 areas with three floors for Lantern Mine. Deeper floors still need unlocking. Entering the forest starts a trip with tofu if needed. Going straight to the tent pitches it at the hollow if you haven’t picked a site. Leaving the trail asks for confirmation.
 
@@ -319,7 +319,7 @@ Append `--mobile` to the Chrome check for the touch layouts. This exercises a de
 
 The Vercel project `brightwick-hp` publishes `web/` from `blood-stack/brightwick` on `main`. Run `pnpm refresh-wasm` after changing Blood sources, workspace files or package.json. Commit both files in `deploy/` with the change. The Vercel build verifies the source and module fingerprints before copying the module into the site.
 
-Run `node scripts/prepare.mjs --vercel --dry-run` to verify the release locally and `node tests/preview.mjs` to check for stale releases. After deployment, run `node scripts/verify-live.mjs v3.12.0` for this release. The [release handoff](docs/handoffs/brightwick-2.0.md) covers the acceptance and recovery steps. It compares the bytes served at both public addresses with the tagged files.
+Run `node scripts/prepare.mjs --vercel --dry-run` to verify the release locally and `node tests/preview.mjs` to check for stale releases. After deployment, run `node scripts/verify-live.mjs v3.13.0` for this release. The [release handoff](docs/handoffs/brightwick-2.0.md) covers the acceptance and recovery steps. It compares the bytes served at both public addresses with the tagged files.
 
 To refresh the public images, start the local game, then run `node scripts/social-preview.cjs http://127.0.0.1:3002/` with the printed port. It opens a clean Google Chrome profile, poses the family at the gates of Wisteria House and captures the README image and link preview. Review both images under `assets/`. The next build copies the card to the site. GitHub’s own social preview is a separate repository setting.
 

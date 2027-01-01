@@ -241,6 +241,13 @@ sheet = Image.new('RGB', (2560, 4096))
 chunks = []
 for i, line in enumerate(sources):
     sha, key = line.split()
+    if sha == 'retired':
+        # A retired look keeps its six empty wardrobe rows so later slot
+        # offsets, thumbnails and saves never move. It stays a tombstone in
+        # web/looks-retired.js and is never baked again.
+        chunks.extend(struct.pack('<II', 0, 0) for _ in range(6))
+        print('🧵', key, 'retired', flush=True)
+        continue
     chunks.extend(bake(key, sha, i//5, i%5))
 assert len(chunks) == 240
 offsets = np.cumsum([964, *map(len, chunks)], dtype='<u4')

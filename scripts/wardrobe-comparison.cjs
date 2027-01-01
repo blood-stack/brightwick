@@ -1,7 +1,8 @@
 // Render one print-size sheet per look. The two cameras use opposite yaw signs.
 const {execFileSync}=require('node:child_process')
 const fs=require('node:fs')
-const names=fs.readFileSync('scripts/wardrobe.sha256','utf8').trim().split('\n').map(line=>line.split(/\s+/)[1])
+const names=fs.readFileSync('scripts/wardrobe.sha256','utf8').trim().split('\n')
+  .map(line=>line.split(/\s+/)).filter(([sha])=>sha!=='retired').map(([,key])=>key)
 const dir='captures/tailor/'
 const [before,after]=process.argv.slice(2)
 const collection=before==='collection'

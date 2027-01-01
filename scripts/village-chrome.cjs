@@ -912,6 +912,24 @@ async function play(page, name) {
         }
         assert.ok(await mirror()!==angle && await position()!==pose,'drag on the shop floor also turns the mirror')
       }
+      if(actor===0){
+        // Archive leaves the live rail, keeps the thumbnail and reverses.
+        await use('[data-look="2"]')
+        await use('.boutique-archive')
+        assert.ok(await page.locator('[data-look="2"]').isHidden(),'archive hides the selected look')
+        assert.deepEqual((await save()).boutique.archived[0],[2],'archive is saved')
+        assert.equal(await page.locator('.boutique-filter').textContent(),'Archived (1)')
+        await use('.boutique-filter')
+        assert.equal(await page.locator('.boutique-filter').textContent(),'Back to wardrobe')
+        assert.ok(await page.locator('[data-look="2"]').isVisible(),'archived shelf keeps the thumbnail')
+        await use('[data-look="2"]')
+        assert.equal(await page.locator('[data-look="2"] .boutique-badge').textContent(),'Archived')
+        assert.equal(await page.locator('.boutique-archive').textContent(),'Unarchive')
+        await use('.boutique-archive')
+        assert.deepEqual((await save()).boutique.archived[0],[],'unarchive is saved')
+        assert.ok(await page.locator('[data-look="2"]').isVisible(),'unarchive restores the look')
+        assert.equal(await page.locator('.boutique-filter').textContent(),'Archived (0)')
+      }
       await key('Escape')
       await frame()
       assert.equal(await position(),original,'cancel restores the same spot and angle')

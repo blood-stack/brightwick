@@ -2,6 +2,14 @@
 
 [Play Brightwick](https://bloodstack.dev/brightwick/) · [Tour Wisteria House](README.md#wisteria-house)
 
+## v3.13.0
+
+Archive an outfit from the fitting room to hide it from the live rail without
+deleting it. The Archived shelf keeps every thumbnail: pending looks show an
+Archived badge and Unarchive returns them, retired models show a Deleted
+tombstone. Copy prints the archived list for the model cleanup, which removes
+the meshes while slots and saves stay put.
+
 ## v3.12.0
 
 Added five close-cut Wardrobe outfits per walker in slots 15–19. The original slots stay in place. Smaller mesh indices keep all 40 imported looks inside the same 2 MiB buffer.

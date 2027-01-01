@@ -1,11 +1,14 @@
 import assert from 'node:assert/strict'
-import {open,restore} from '../web/boutique.js'
+import {isRetired,looks,open,resolveWear,restore} from '../web/boutique.js'
+import {retired} from '../web/looks-retired.js'
 
 for (const wear of [null,{},'012',[2.1,-1,19,'1']]) assert.deepEqual(restore({wear}).wear,[0,0,0,0])
-assert.deepEqual(restore({wear:[1,2,0,2,1]}),{wear:[1,2,0,2]})
+assert.deepEqual(restore({wear:[1,2,0,2,1]}),{wear:[1,2,0,2],archived:[[],[],[],[]]})
 assert.deepEqual(restore({wear:[1]}).wear,[1,0,0,0])
 
 assert.deepEqual(restore({wear:[5,4,3,2]}).wear,[5,4,3,2])
+assert.deepEqual(restore({archived:[[1,-1,1,2.2,'3'],[19],null,[0]]}).archived,[[1],[],[],[0]])
+assert.deepEqual(restore().archived,[[],[],[],[]])
 
 class Element {
   ownerDocument={createElement:()=>new Element()}
@@ -64,6 +67,70 @@ for (let actor=0;actor<4;actor++) {
   next.key({code:'Digit1'})
   assert.equal(state.wear[actor],2)
 }
+
+
+// Archiving hides a look from the live rail while its slot and thumbnail stay.
+const archiveState=restore({wear:[1,1,1,1],archived:[[1,2]]})
+const archiveEvents=[]
+let saves=0
+const archiveRoot=new Element()
+const archiveSession=open({
+  root:archiveRoot,actor:0,state:archiveState,
+  tryOn(id){archiveEvents.push(id)},portrait(){},
+  save(){saves++},close(){archiveEvents.push('close')}
+})
+const tile=id=>all(archiveRoot).filter(el=>el.dataset.look!==undefined)[id]
+const archiveButton=()=>all(archiveRoot).find(el=>el.className==='boutique-archive')
+const wearButton=()=>all(archiveRoot).find(el=>el.className==='boutique-wear')
+const filterButton=()=>all(archiveRoot).find(el=>el.className==='boutique-filter')
+assert.equal(tile(0).hidden,true)
+assert.equal(tile(1).hidden,false)
+assert.equal(tile(2).hidden,false)
+assert.equal(tile(3).hidden,true)
+assert.equal(filterButton().textContent,'Back to wardrobe')
+assert.equal(archiveButton().textContent,'Unarchive')
+tile(2).onclick()
+assert.equal(archiveButton().textContent,'Unarchive')
+archiveButton().onclick()
+assert.deepEqual(archiveState.archived[0],[1])
+assert.equal(saves,1)
+assert.equal(tile(2).hidden,true)
+assert.equal(archiveEvents.at(-1),1)
+assert.equal(archiveButton().textContent,'Unarchive')
+filterButton().onclick()
+assert.equal(filterButton().textContent,'Archived (1)')
+assert.equal(tile(1).hidden,true)
+assert.equal(tile(0).hidden,false)
+tile(3).onclick()
+archiveButton().onclick()
+assert.deepEqual(archiveState.archived[0],[1,3])
+assert.equal(saves,2)
+assert.equal(tile(3).hidden,true)
+assert.equal(tile(0)['aria-pressed'],'true')
+// Keyboard navigation skips archived slots.
+archiveSession.key({code:'ArrowRight'})
+assert.equal(tile(2)['aria-pressed'],'true')
+archiveSession.key({code:'ArrowLeft'})
+assert.equal(tile(0)['aria-pressed'],'true')
+// A cleanup pass retires the model but keeps its slot, thumbnail and tombstone.
+retired[0].push(looks[0][4])
+assert.equal(isRetired(0,4),true)
+assert.deepEqual(resolveWear([4,0,0,0]),[0,0,0,0])
+const goneRoot=new Element(), goneEvents=[]
+const goneSession=open({
+  root:goneRoot,actor:0,state:restore({wear:[4,0,0,0],archived:[[0]]}),
+  tryOn(id){goneEvents.push(id)},portrait(){},save(){},close(){}
+})
+const goneTile=id=>all(goneRoot).filter(el=>el.dataset.look!==undefined)[id]
+assert.equal(goneTile(4).hidden,false)
+assert.equal(goneTile(4).dataset.deleted,'true')
+assert.equal(all(goneRoot).find(el=>el.className==='boutique-badge'&&el.textContent==='Deleted').textContent,'Deleted')
+assert.equal(all(goneRoot).find(el=>el.className==='boutique-wear').disabled,true)
+assert.equal(all(goneRoot).find(el=>el.className==='boutique-archive').disabled,true)
+assert.equal(goneEvents.length,0)
+goneSession.key({code:'ArrowRight'})
+assert.deepEqual(goneEvents,[0])
+retired[0].pop()
 
 const stageRoot=new Element(), camera=new Float32Array(16)
 let mirrorYaw
