@@ -128,12 +128,28 @@ for(let i=0;i<mesh.byteLength;i+=36){
 }
 assert.equal(wings.size,4)
 const {open}=await import('../web/feast.js')
+// The same garnished mash and stemmed broccoli reach the spoon and the table.
+function foodColors({vertices},inside=()=>true){
+  const data=new DataView(vertices.buffer,vertices.byteOffset,vertices.byteLength)
+  const colors=new Set()
+  for(let i=0;i<data.byteLength;i+=36){
+    if(inside(data.getFloat32(i,true),data.getFloat32(i+4,true),data.getFloat32(i+8,true)))
+      colors.add(data.getUint32(i+32,false)>>>8)
+  }
+  return colors
+}
+const mash=foodColors(game.model('kitchen',16))
+const veg=foodColors(game.model('kitchen',17))
+assert.ok(mash.has(0xffc447) && mash.has(0xfff2ce),'Butter on creamy mash')
+assert.ok(veg.has(0xa6cf55) && veg.has(0x287632) && veg.has(0xff791d),'Broccoli stem, crown and carrot')
 for(const actor of [0,1,2,3]){
   game.select(actor)
   game.arrange(2,[])
   game.arrange(10,[])
   const base=game.frame([0,0,0,0,1.6,1.27,0,8],0,1)
   const before=base.instances.slice()
+  const table=foodColors(base,(x,y,z)=>Math.abs(x)<1.1 && y>1.18 && y<1.4 && z> -1.1 && z<.23)
+  for(const rgb of [0xffc447,0xa6cf55,0x287632,0xff791d,0xfffaf0])assert.ok(table.has(rgb),rgb.toString(16))
   for(const reducedMotion of [false,true]){
     const root={firstElementChild:{}}
     let closed=false

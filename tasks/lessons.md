@@ -52,3 +52,4 @@
 - Match plush garments to the live knit radii at every ring. Shrinking an already undersized shell distorts the body. Verify Kevin’s head joint independently of the full outfit fingerprint.
 - For a short sleeve on the waving arm, replace the upper segment and reuse the native forearm. Duplicate caps can exceed the courtyard triangle budget.
 - Check the packed nighttime canoe return as well as daytime geometry. Color strips inside one detailed bulb can create hundreds of additive glows.
+- Reuse the same food geometry at serving and plate scales. Check both in the feast camera because round pieces alone can make different dishes look alike.

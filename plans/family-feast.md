@@ -17,3 +17,11 @@ Checked the [Kenney Food Kit](https://kenney.nl/assets/food-kit) and [Megascans]
 Use the dining-room check in docs/smoke-tests.md after changes. Release 3.4.0 from main and compare both public sites with the tag using scripts/verify-live.mjs. The cutscene plays locally like reading together. It gives no cooking rewards.
 
 Blood check, 163 native release tests, the full pnpm suite and the Vercel fingerprint passed. PC, Wi-Fi and Tailscale served the tested HTML, scene module and Wasm.
+
+## Dinner side dishes
+
+- [x] Reproduce indistinct portions and check the mug in the dining room.
+- [x] Share the vegetable and mash shapes between the bowls and servings. Keep the roast and cocoa.
+- [x] Verify geometry, play through the meal and check the deployed build. Revert the source and matching Wasm together if necessary.
+
+The old Wasm failed the butter check. The rebuilt estate test passed for each leader in both motion modes. Chrome showed the complete table at 8.66 seconds. Verify production by comparing the deployed Wasm byte for byte with deploy/brightwick.wasm.
