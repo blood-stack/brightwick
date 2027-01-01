@@ -1,0 +1,13 @@
+source: https://x.com/Kong_Hank/status/2138581990542868943
+author: KyLove (@Kong_Hank)
+discord_message: 1588417522611257459
+
+Most indie 3D scenes don't look "low-budget" because of the models.
+
+They look like plastic toys because of the lighting and shaders.
+
+Stylized games don't need 4K photorealistic textures. They rely on deliberate visual cues—cool-tinted shadows, crisp rim separation, grounded prop gradients, shoreline foam, and readable values.
+
+I put together 10 visual cheat sheets (tested on my red-hat sheep) with before/after breakdowns, 3-step logic, and shader specs.
+
+Bookmark this for your next 3D or indie game scene. Which one are you trying first?

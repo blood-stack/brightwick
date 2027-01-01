@@ -1,0 +1,24 @@
+source: https://x.com/Kong_Hank/status/2138970278717804911
+author: KyLove (@Kong_Hank)
+discord_message: 1588554590490591410
+
+Most stylized grass looks like green plastic spikes—not because of the mesh, but because of normals, lighting, and motion.
+
+Visual Cheat Sheets Vol. 4:
+10 stylized foliage, grass & wind tricks that make indie worlds feel alive (tested by one tiny sheep in a red beanie):
+
+\> 01. Normal transfer: sphere normals erase paper leaf seams
+\> 02. Terrain blending: match grass roots to the ground albedo
+\> 03. World-space wind: scroll global noise for rolling waves
+\> 04. Grass bending: push blades radially away from the player
+\> 05. Backlighting: warm lime translucency against the sun
+\> 06. Canopy clusters: chunky painted clumps beat tiny leaves
+\> 07. Root contact AO: free depth gradient via uv.y
+\> 08. Layered tree sway: slow trunk bend + fast leaf flutter
+\> 09. Invisible LOD fade: shrink distant grass into the hill
+\> 10. Ambient petals: 35 wind-synced motes beat empty air
+
+Every card packs the exact shader math and the trap to avoid.
+Tune them by hand—or drop 1–2 cards at a time into your coding assistant as a hard foliage spec.
+
+Bookmark all 10 before your next environment pass.
