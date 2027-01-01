@@ -4,16 +4,20 @@ import {cast} from './characters.js'
 export const looks=[
   ['Heart knit','OVO Canada','Tokyo Originals','Crooks & Castles','Hoodrich','Bred Jordans',
     'Outrun','Reissue','Gridlock','Downpour','Night Market',
-    'Strip Lights','Desert Rose','Golden Hour'],
+    'Strip Lights','Desert Rose','Golden Hour',
+    'Apex','Pace Note','Feint','Moray','Drafting'],
   ['Snowflake knit','Speak Now cardigan','Folklore cardigan','Red cardigan','Lover sweater','Rose Air',
     'Sweetpea','Edamame','Limonaia','Fresco','Wisteria',
-    'Midnight Dots','Cherry Soda','Marigold'],
+    'Midnight Dots','Cherry Soda','Marigold',
+    'Last Light','Torch Ginger','Taffy','Soubrette','Mignonette'],
   ['Dock scarf','Adidas Triple Stripe','Nike Baby Air','Mustard Club','Bubblegum','Snow Day',
     'Counterlight','Thermocline','Faceoff','Cold Front','Swerve',
-    'Neon Tide','Redline','Gold Rush'],
+    'Neon Tide','Redline','Gold Rush',
+    'Hydrofoil','Lapwing','Thermals','Chicane','Mainspring'],
   ['Cream hoodie','Gingerbread','Little Elf','Christmas Jordans','Hot Cocoa','Santa’s Helper',
     'Tall Story','Apiary','Tea Cosy','Sunbreak','Fairlead',
-    'Sunshine','Little Ace','Blue Skies']
+    'Sunshine','Little Ace','Blue Skies',
+    'Gondola','Dovetail','Canelé','Gouache','Amaro']
 ]
 
 export function restore(raw) {
@@ -76,7 +80,7 @@ export function open(ctx) {
     button.dataset.look=String(id)
     const thumb=add(button,'i','boutique-preview')
     thumb.setAttribute('aria-hidden','true')
-    thumb.setAttribute('style','background-position:'+id*100/13+'% '+actor*100/3+'%')
+    thumb.setAttribute('style','background-position:'+id*100/(names.length-1)+'% '+actor*100/3+'%')
     add(button,'small','boutique-number',String(id+1))
     button.title=name
     button.setAttribute('aria-label',name+(id===selected?', worn':''))
@@ -104,7 +108,7 @@ export function open(ctx) {
   function view(frame,width,height) {
     const side=width>height && width>=480
     frameActivity(frame.camera,width,height,[0,actor<2?.82:.5,0],actor<2?[2.18,2.40]:[1.82,1.77],
-      side ? {right:270,tilt:.48} : {top:34,bottom:245,tilt:.48})
+      side ? {right:270,tilt:.48} : {top:34,bottom:299,tilt:.48})
   }
   return {
     view,
@@ -121,6 +125,7 @@ export function open(ctx) {
       else if (code==='Equal') preview(11)
       else if (code==='BracketLeft') preview(12)
       else if (code==='BracketRight') preview(13)
+      else if (['KeyA','KeyS','KeyD','KeyF','KeyG'].includes(code)) preview(14+'ASDFG'.indexOf(code.at(-1)))
       else return false
       wear.focus()
       return true

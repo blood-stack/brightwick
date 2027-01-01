@@ -50,3 +50,4 @@
 - Test foreground visibility with a clipped near-plane control, an opposite view and a real obstructed pose. Track repeated scenery by placement because the renderer compacts instance slots on camera moves.
 - Review imported garments at both profiles and from behind before accepting a fit. A front-only portrait hid excess hood depth, duplicate soles and hat intersections.
 - Match plush garments to the live knit radii at every ring. Shrinking an already undersized shell distorts the body. Verify Kevin’s head joint independently of the full outfit fingerprint.
+- For a short sleeve on the waving arm, replace the upper segment and reuse the native forearm. Duplicate caps can exceed the courtyard triangle budget.

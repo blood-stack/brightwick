@@ -176,6 +176,10 @@ priv fn street_shoes(mut m: Mesh,id: i32,look: i32,x: f32,y: f32,s: f32,trim: u3
 // Rest-pose imports supply the outer garment. Keep moving hands, paws and shoes
 // on their original pivots and fill open collars and short hems underneath.
 pub fn underlayer(mut m: Mesh, id: i32, joint: i32, slot: i32) {
+    if slot >= 9 {
+        close_cut(mut m,id,joint,slot-9)
+        return
+    }
     if joint == 1 {
         character(mut m,id,joint)
         if id == 3 && slot == 2 {

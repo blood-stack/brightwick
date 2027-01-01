@@ -4,7 +4,7 @@ import {createHash} from 'node:crypto'
 import {looks,restore} from '../web/boutique.js'
 import {owner} from '../web/runtime.js'
 
-assert.deepEqual(looks.map(row=>row.length),[14,14,14,14])
+assert.deepEqual(looks.map(row=>row.length),[19,19,19,19])
 assert.deepEqual(restore({wear:[6,7,8,10]}).wear,[6,7,8,10])
 const bytes=readFileSync('web/brightwick.wasm')
 const pack=readFileSync('web/wardrobe.bin')
@@ -35,7 +35,7 @@ const original=fingerprints(frame())
 const worst=[],counts=[]
 for(let id=0;id<4;id++){
   const seen=new Set([original[id]])
-  for(let look=0;look<=13;look++){
+  for(let look=0;look<=18;look++){
     const wear=[0,0,0,0]
     wear[id]=look
     game.arrange(0,[],wear)
@@ -47,7 +47,7 @@ for(let id=0;id<4;id++){
     const row=32+id*24, n=data.scene[row+20]+data.scene[row+21]-data.scene[row]
     if(n>(counts[id]??0)){counts[id]=n;worst[id]=look}
   }
-  assert.equal(seen.size,14)
+  assert.equal(seen.size,19)
 }
 assert.equal(paths.length,160)
 const props=[]
@@ -58,7 +58,7 @@ game.arrange(0,props.concat(paths),worst,(1<<21)-1)
 const {scene}=frame()
 const total=scene.reduce((t,n,i)=>i%4===1?t+n*scene[i+2]/3:t,0)
 assert.ok(total<=99796,String(total))
-const mixed=[8,9,10,6]
+const mixed=[15,16,17,18]
 game.arrange(2,[])
 game.arrange(6,[],mixed)
 const before=fingerprints(frame())
@@ -76,4 +76,4 @@ assert.deepEqual(ordinary.slice(0,2),bath.slice(0,2))
 for(const i of [2,3]) assert.notEqual(ordinary[i],bath[i])
 game.arrange(17,[],mixed)
 assert.deepEqual(fingerprints(frame()),ordinary)
-console.log('20 imported outfits, independent joints, swim restoration, worst courtyard',total)
+console.log('40 imported outfits, independent joints, swim restoration, worst courtyard',total)

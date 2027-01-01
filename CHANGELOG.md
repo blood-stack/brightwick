@@ -2,6 +2,10 @@
 
 [Play Brightwick](https://bloodstack.dev/brightwick/) · [Tour Wisteria House](README.md#wisteria-house)
 
+## v3.12.0
+
+Added five close-cut Wardrobe outfits per walker in slots 15–19. The original slots stay in place. Smaller mesh indices keep all 40 imported looks inside the same 2 MiB buffer.
+
 ## v3.11.1
 
 Refitted all twenty Wardrobe imports against the original family profiles. Restored small patterns, sleeve colors and trims. Removed Kevin’s caps from Bred Jordans, Strip Lights and Desert Rose. See the [fit measurements](plans/wardrobe-fidelity.md#fitting-record).

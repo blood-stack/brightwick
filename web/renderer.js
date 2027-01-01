@@ -545,8 +545,9 @@ export function renderer(gl, data, profile = false, garmentSheet) {
       if(!((previous^next)&((7<<(id*3))|(15<<shift)))) continue
       const x=(id+1)%4*512, y=id===3?512:0
       const column=((next>>shift)&15)-1
-      if(garmentSheet && column>=0 && column<5){
-        patchCanvas.getContext('2d').drawImage(garmentSheet,column*512,id*512,512,512,0,0,512,512)
+      if(garmentSheet && column>=0 && (column<5 || column>=8)){
+        const row=column>=8?id+4:id
+        patchCanvas.getContext('2d').drawImage(garmentSheet,(column>=8?column-8:column)*512,row*512,512,512,0,0,512,512)
         gl.texSubImage2D(tex,0,x,y,gl.RGBA,gl.UNSIGNED_BYTE,patchCanvas)
         continue
       }

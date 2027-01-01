@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 case "${1:-}" in
-  --dry-run) echo "Would refresh Wasm, check fit, saves and budget, and render all 56 looks."; exit 0 ;;
+  --dry-run) echo "Would refresh Wasm, check fit, saves and budget, and render all 76 looks."; exit 0 ;;
   "") ;;
   *) echo "Usage: scripts/check-wardrobe [--dry-run]" >&2; exit 2 ;;
 esac
@@ -22,6 +22,6 @@ for asset in brightwick.wasm wardrobe.bin wardrobe.webp renderer.js; do
   curl -fsS "${url%/}/$asset" | cmp - "web/$asset" || { echo "Set BRIGHTWICK_URL to a running preview of this checkout." >&2; exit 1; }
 done
 node scripts/wardrobe-portraits.cjs "${url%/}/" gallery 0 all
-cp captures/wardrobe/gallery.png assets/wardrobe-3.11.1.png
+cp captures/wardrobe/gallery.png assets/wardrobe-3.12.png
 convert captures/wardrobe/gallery.png -resize 50% -quality 94 web/wardrobe-looks.webp
-echo "Updated the 56-look gallery and boutique previews."
+echo "Updated the 76-look gallery and boutique previews."

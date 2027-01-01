@@ -82,7 +82,10 @@ def plush_shell(name, points, faces, colors, profile):
     """Resample the imported torso on closed rings sized to the plush rig."""
     length = {'counterlight':.53, 'thermocline':.62, 'faceoff':.8,
               'cold_front':.51, 'swerve':.46, 'tall_story':.69,
-              'apiary':.83, 'sunbreak':.68, 'fairlead':.66}[name]
+              'apiary':.83, 'sunbreak':.68, 'fairlead':.66,
+              'hydrofoil':.54, 'lapwing':.55, 'thermals_vest':.85,
+              'chicane_jacket':.79, 'mainspring':.66, 'gondola':.68,
+              'dovetail':.58, 'canele':.55, 'gouache':.70, 'amaro':.62}[name]
     # Unroll the source from the spine. Exclude outstretched human arms.
     x, depth, height = points.T
     radius = np.hypot(x, depth)

@@ -15,3 +15,11 @@ Run `scripts/check-wardrobe` against the local preview to verify the installed p
 The 3.11 cap regression test fails for Kevin’s sixth outfit. Three looks append a cap to his head joint. Verify that all 14 have the base head fingerprint. The first ray bake dependency install selected Python 3.13 while the importer uses 3.12. Pin the interpreter and use a separate import path.
 
 The old seal hem ended at 170 mm instead of 176 mm. Compare all 21 rings to the original family cross sections. The new tests pass under `scripts/check-wardrobe`. Use the source comparison plan for the camera and texture settings.
+
+## Close-cut collection
+
+The first four-angle renders exposed Kevin’s shoulder through Moray and left a detached cuff below Helen’s raised elbow on Mignonette. Use an inset torso for crops and fit the short sleeves to the arm pivots. Compare new side and rear renders before accepting.
+
+Adding puffs above existing sleeves reached 100,054 courtyard triangles, over the 99,796 limit. Replace the native upper sleeve instead of layering duplicate shoulder geometry.
+
+The preview test started while the new gallery was still rendering. Run the suite after scripts/check-wardrobe has written the README image. The profile sheet also showed exposed lining below the Feint belt and Last Light leg overlap. Stop cropped shirt lining at the waistband and inset leggings under the close dress.

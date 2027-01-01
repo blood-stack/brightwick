@@ -37,20 +37,21 @@ const families = ['garden','kitchen','fish','tackle','guide','decor','festival',
 const kinds = ['','path','sprout','bloom','vegetable','chair','table','lamp','vase',...yardKinds]
 
 function installWardrobe(e,base,bytes) {
-  if(!e.wardrobe_buffer || bytes.length<484 || bytes.length>2097152 || bytes.length%4)
+  if(!e.wardrobe_buffer || bytes.length<964 || bytes.length>2097152 || bytes.length%4)
     throw Error('Invalid wardrobe size')
   const words=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength)
   const read=offset=>words.getUint32(offset,true)
-  let offset=484, count=0
-  for(let row=0;row<120;row++){
+  let offset=964, count=0
+  for(let row=0;row<240;row++){
     if(read(row*4)!==offset || offset+8>bytes.length) throw Error('Invalid wardrobe offset')
     const nv=read(offset), ni=read(offset+4)
     offset+=8+nv*16
     count=(row%6 ? count : 0)+ni
-    if(nv>ni || count>9000 || ni%3 || offset+ni*4>bytes.length) throw Error('Invalid wardrobe mesh')
-    for(let i=0;i<ni;i++,offset+=4) if(read(offset)>=nv) throw Error('Invalid wardrobe index')
+    if(nv>ni || count>9000 || ni%3 || offset+ni*2>bytes.length) throw Error('Invalid wardrobe mesh')
+    for(let i=0;i<ni;i++,offset+=2) if(words.getUint16(offset,true)>=nv) throw Error('Invalid wardrobe index')
+    if(ni%2)offset+=2
   }
-  if(offset!==bytes.length || read(480)!==offset) throw Error('Incomplete wardrobe')
+  if(offset!==bytes.length || read(960)!==offset) throw Error('Incomplete wardrobe')
   new Uint8Array(e.memory.buffer,e.wardrobe_buffer(base),bytes.length).set(bytes)
 }
 
@@ -111,7 +112,7 @@ export async function owner(bytes,pack,garments) {
       if (++n===184) break
     }
     if (wear) {
-      if (wear.length!==4 || !Array.from(wear).every(id=>Number.isInteger(id) && id>=0 && id<=(garments?13:5))) throw Error('Unknown outfit')
+      if (wear.length!==4 || !Array.from(wear).every(id=>Number.isInteger(id) && id>=0 && id<=(garments?18:5))) throw Error('Unknown outfit')
       wardrobe=wear.reduce((code,id,i)=>code | (id<6 ? id << (i*3) : (id-5) << (14+i*4)),0)
     }
     // The renderer caches joint ranges by wardrobe. Bits 12–13 override plush clothing. Imports start at bit 14.

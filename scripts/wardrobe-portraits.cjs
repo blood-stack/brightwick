@@ -11,23 +11,23 @@ async function capture(){
     const page=await browser.newPage()
     if(release){
       if(!/^v[0-9]+\.[0-9]+\.[0-9]+$/.test(release))throw Error('Expected a release tag')
-      for(const file of ['wardrobe.bin','wardrobe.webp','brightwick.wasm']){
+      for(const file of ['wardrobe.bin','wardrobe.webp','brightwick.wasm','runtime.js']){
         const path=(file.endsWith('wasm')?'deploy/':'web/')+file
         const body=require('node:child_process').execFileSync('git',['show',release+':'+path],{maxBuffer:4<<20})
         await page.route('**/'+file,route=>route.fulfill({body}))
       }
     }
-    if(pack==='views'){
+    if(pack==='views'||pack==='collection'){
       // Raise only the portrait buffer cap for high-resolution exports.
       await page.route('**/renderer.js',async route=>{
         const response=await route.fetch()
         const body=(await response.text()).replace('Math.min(384,gl.drawingBufferWidth','Math.min(640,gl.drawingBufferWidth')
         await route.fulfill({response,body})
       })
-    }else if(pack && pack!=='all' && pack!=='imports')await page.route('**/wardrobe.bin',route=>route.fulfill({body:readFileSync(pack)}))
+    }else if(pack && pack!=='all' && pack!=='imports' && pack!=='latest')await page.route('**/wardrobe.bin',route=>route.fulfill({body:readFileSync(pack)}))
     await page.goto(new URL('runtime.js',url).href)
     await page.setContent('<canvas></canvas>')
-    const png=await page.evaluate(async ([degrees,all,views])=>{
+    const png=await page.evaluate(async ([degrees,all,views,latest])=>{
       const {owner}=await import('./runtime.js'),{renderer,wardrobeSheet}=await import('./renderer.js')
       const get=async name=>new Uint8Array(await (await fetch(name)).arrayBuffer())
       const engine=await owner(await get('brightwick.wasm'),null,await get('wardrobe.bin'))
@@ -45,7 +45,7 @@ async function capture(){
         const actor=degrees
         const result=[]
         const targets=Array.from({length:4},()=>document.body.appendChild(document.createElement('canvas')))
-        for(const slots of [[6,7,8],[9,10],[11,12,13],[0,1,2],[3,4,5]]){
+        for(const slots of latest?[[14,15,16],[17,18]]:[[6,7,8],[9,10],[11,12,13],[0,1,2],[3,4,5]]){
           sheet.width=2560
           sheet.height=96+slots.length*700
           const ctx=sheet.getContext('2d')
@@ -68,19 +68,19 @@ async function capture(){
         }
         return result
       }
-      const count=all?14:5
+      const count=all?(await import('./boutique.js')).looks[0].length:5
       sheet.width=256*count
       sheet.height=1024
       const targets=Array.from({length:4},()=>document.body.appendChild(document.createElement('canvas')))
       for(let i=0;i<count;i++){
-        engine.arrange(0,[],Array(4).fill(i+(all?0:6)))
+        engine.arrange(0,[],Array(4).fill(i+(all?0:latest?14:6)))
         targets.forEach((t,id)=>gpu.portrait(id,t,degrees*Math.PI/180))
         gpu.draw(frame(),0,0)
         if(gl.getError())throw Error('WebGL portrait failed')
         targets.forEach((t,id)=>sheet.getContext('2d').drawImage(t,256*i,256*id,256,256))
       }
       return sheet.toDataURL().split(',')[1]
-    },[Number(angle),pack==='all',pack==='views'])
+    },[Number(angle),pack==='all',pack==='views'||pack==='collection',pack==='collection'||pack==='latest'])
     if(Array.isArray(png))return png.forEach((data,i)=>writeFileSync(folder+'/'+label+i+'.png',Buffer.from(data,'base64')))
     writeFileSync(folder+'/'+label+'.png',Buffer.from(png,'base64'))
   } finally {await browser.close()}

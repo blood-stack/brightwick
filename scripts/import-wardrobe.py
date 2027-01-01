@@ -93,6 +93,15 @@ CUTS = {
 }
 
 
+# Reuse the measured fit of the closest existing cut. Keep the source panels.
+MATCH = {
+    'apex':'outrun', 'pace_note':'downpour', 'feint':'reissue',
+    'moray':'night_market', 'drafting':'gridlock',
+    'last_light':'limonaia', 'torch_ginger':'sweetpea', 'taffy':'fresco',
+    'soubrette':'sweetpea', 'mignonette':'edamame',
+}
+
+
 def body_profile(actor):
     rows = Path('brightwickcore/family_profiles.blood').read_text()
     key = ['kevin', 'helen', 'filippe', 'harry'][actor]
@@ -101,7 +110,7 @@ def body_profile(actor):
 
 
 def tailor(name, actor, x, y, z):
-    attraction, reach, lower_x, lower_z = CUTS[name]
+    attraction, reach, lower_x, lower_z = CUTS[MATCH.get(name, name)]
     rows = body_profile(actor)/1000
     center, width, depth = [np.interp(y, rows[:,0], column) for column in rows.T[1:]]
     radius = np.hypot(x/width, (z-center)/depth)
@@ -160,20 +169,27 @@ def fit(name, actor, points, faces):
     if name == 'fresco':
         x *= .8
         y -= .048*np.clip(-height, 0, 1)
+    if name in ('apex', 'pace_note', 'last_light'):
+        y += .145*np.clip((-height-.72)/.78, 0, 1)
+    if name in ('taffy','mignonette','soubrette'):
+        x = np.sign(x)*np.where(abs(x)>.20, .20+(abs(x)-.20)*.47, abs(x))
+    if name in ('drafting','moray','mignonette'):
+        y += .05*np.clip(-height/.68,0,1)
     x, z = tailor(name, actor, x, y, z)
     centers = points[faces].mean(1)
     side, _, h = centers.T
     joints = np.zeros(len(faces), dtype=int)
     arms = (abs(side) > .215) & (h > -.66) & (h < -.035)
-    if name not in ('sweetpea', 'wisteria', 'limonaia', 'fresco'):
+    if name not in ('last_light','torch_ginger','sweetpea', 'wisteria', 'limonaia', 'fresco'):
         joints[arms] = 2 + (side[arms] > 0)
-    if name in ('edamame', 'outrun', 'reissue', 'downpour', 'night_market'):
+    if name in ('apex', 'pace_note', 'edamame', 'outrun', 'reissue', 'downpour', 'night_market'):
         legs = h < -.73
         joints[legs] = 4 + (side[legs] > 0)
     return np.rint(np.column_stack([x, y, z])*1000), joints
 
 
-def bake(name, digest, actor, column):
+def bake(name, digest, row, column):
+    actor = row%4
     points, faces, colors = source(name, digest)
     shell = actor >= 2 and name != 'tea_cosy'
     if shell:
@@ -184,6 +200,12 @@ def bake(name, digest, actor, column):
         # detached imported soles or the bottom of the bonnet's human cape.
         if name in ('edamame','night_market','outrun'):
             faces = faces[points[faces,2].mean(1) > -1.285]
+        if name == 'mignonette':
+            # Both puffs are rebuilt on the native arms so the raised cuff travels with Helen.
+            faces = faces[np.max(abs(points[faces,0]),axis=1)<.216]
+        if name == 'soubrette':
+            # Keep the fitted bodice and pastel skirt above the source stockings.
+            faces = faces[points[faces,2].mean(1) > -.91]
         if name == 'tea_cosy':
             faces = faces[points[faces,2].mean(1) > .164]
         v, f = reduce_mesh(points, faces, [2900, 2500, 2100, 2100][actor])
@@ -205,22 +227,23 @@ def bake(name, digest, actor, column):
         xyz, smooth = xyz[mapping], smooth[mapping]
         joints = joints[valid]
         valid = np.ones(len(f), dtype=bool)
-    sheet.paste(tile, (column*512, actor*512))
+    sheet.paste(tile, (column*512, row*512))
     print('🧵' , name, len(faces), '→', valid.sum(), flush=True)
     for joint in range(6):
         ids, indices = np.unique(f[valid & (joints == joint)], return_inverse=True)
         records = np.column_stack((xyz[ids], smooth[ids], packed[ids] & 65535, packed[ids] >> 16))
         yield (struct.pack('<II', len(ids), indices.size) + records.astype('<i2').tobytes()
-               + indices.astype('<u4').tobytes())
+               + indices.astype('<u2').tobytes() + bytes(2*(indices.size%2)))
 
 
 sources = Path('scripts/wardrobe.sha256').read_text().splitlines()
-sheet = Image.new('RGB', (2560, 2048))
+sheet = Image.new('RGB', (2560, 4096))
 chunks = []
 for i, line in enumerate(sources):
     sha, key = line.split()
     chunks.extend(bake(key, sha, i//5, i%5))
-assert len(chunks) == 120
-offsets = np.cumsum([484, *map(len, chunks)], dtype='<u4')
+assert len(chunks) == 240
+offsets = np.cumsum([964, *map(len, chunks)], dtype='<u4')
+assert offsets[-1] <= 2*1024*1024, offsets[-1]
 Path('web/wardrobe.bin').write_bytes(offsets.tobytes() + b''.join(chunks))
 sheet.save('web/wardrobe.webp', quality=92, method=5)

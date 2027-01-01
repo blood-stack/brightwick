@@ -5,7 +5,7 @@
   .boutique-model:active{cursor:grabbing}
   .boutique-look,.boutique-wear{min-height:46px;padding:5px 13px;border-radius:16px;box-shadow:0 3px #67412c}
   @media (prefers-reduced-motion:no-preference){.boutique-look,.boutique-wear{transition:background-color .14s}}
-  .boutique-preview{display:block;width:100%;height:100%;background:url(wardrobe-looks.webp) 0 0/1400% 400%;border-radius:10px}
+  .boutique-preview{display:block;width:100%;height:100%;background:url(wardrobe-looks.webp) 0 0/1900% 400%;border-radius:10px}
   .boutique-number{position:absolute;bottom:0;right:0;background:#463028e6;color:white;padding:0 3px;border-radius:6px;font:bold 10px/14px system-ui}
   .boutique-look,.boutique-angle{-webkit-tap-highlight-color:transparent}
   .boutique-angle{background:#fff1cd;color:#854054}
@@ -42,11 +42,18 @@
   @media (orientation:landscape) and (min-width:480px){
     .boutique-dock{
       width:260px;grid-template-columns:1fr;left:auto;right:max(12px,env(safe-area-inset-right));
-      bottom:calc(50% - 12px);translate:0 50%;gap:5px
+      bottom:50%;translate:0 50%;gap:5px
     }
     .boutique-mirror{align-items:center}
     .boutique-model{width:min(80px,20vh);grid-area:1/1}
     .boutique-turn{grid-area:1/1;pointer-events:none}
     .boutique-angle{pointer-events:auto}
+  }
+  @media (orientation:landscape) and (max-height:350px){
+    .boutique-dock{gap:2px;padding:4px}
+    .boutique-look{max-width:44px}
+    .boutique-mirror .boutique-model{width:44px}
+    .boutique-rail{gap:2px}
+    .boutique-wear{min-height:44px}
   }
 }

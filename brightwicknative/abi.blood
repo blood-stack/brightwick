@@ -196,7 +196,7 @@ priv fn wardrobe(base: u32, looks: i32) needs { std.Unsafe } {
             let first = m.indices.len()
             let slot = (looks >> (14+id*4)) & 15
             if id >= 2 && (looks & 12288) != 0 { brightwickcore.swim_plush(mut m,id,joint,(looks & 4096) != 0) }
-            else if slot >= 1 && slot <= 5 { garment(base,mut m,id,joint,slot) }
+            else if (slot >= 1 && slot <= 5) || (slot >= 9 && slot <= 13) { garment(base,mut m,id,joint,slot) }
             else if slot >= 6 && slot <= 8 { brightwickcore.vegas(mut m,id,joint,slot-6) }
             else { brightwickcore.dressed(mut m,id,joint,packed%8) }
             let row = (8+id*6+joint).to_u64()*4
@@ -230,7 +230,7 @@ priv fn write_objects(base: u32, m: brightwickcore.Mesh) needs { std.Unsafe } {
 @export("init") pub fn init(base: u32) -> u32 {
     provide { std.Unsafe } {
         ptr<u32>(base,ASSETS+24).write(0)
-        for i in 0u64..121u64 { ptr<u32>(base,GARMENTS).write_at(i,0) }
+        for i in 0u64..241u64 { ptr<u32>(base,GARMENTS).write_at(i,0) }
         assert std.mem.size_of<brightwickcore.Game>() <= (TRAIL-8-STATE).to_u64()
         let m = brightwickcore.mesh()
         let scene = ptr<u32>(base, SCENE)

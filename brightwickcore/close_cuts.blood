@@ -1,0 +1,67 @@
+namespace brightwickcore
+
+// The import supplies the outer panels. Match the base, cuffs and shoes to the source.
+priv fn close_cut(mut m: Mesh, id: i32, joint: i32, style: i32) {
+    let i = (id*5+style).to_u64()
+    let cloth = [0x15171cu32,0x1748b4,0xeeeada,0x201f24,0x242936,
+        0x302345,0xa61742,0xf690ae,0xffc8cb,0x631b31,
+        0x0e4257,0xe4f2fe,0x3b2550,0xd88620,0x202b38,
+        0xd3e5f1,0xf39472,0xf1dfbd,0xeee2cd,0x503035]
+    let trim = [0xd72725u32,0x60a2ff,0xc2e535,0xece3cb,0x488292,
+        0xf29848,0xf36d80,0xa02d5b,0x94c869,0xf5deb3,
+        0x13d9fb,0x2253b9,0x49e0bf,0x9c2422,0xd9f208,
+        0xb73341,0x952940,0x9f6938,0x284cba,0xe06b34]
+    let side: f32 = if joint == 2 || joint == 4 { -1.0 } else { 1.0 }
+    let anchor = pivot(id,joint)
+    let x = anchor[0]*1000.0
+    let y = anchor[1]*1000.0
+    if joint == 1 {
+        character(mut m,id,joint)
+    } else if joint == 0 {
+        if id < 2 {
+            let top: f32 = if id == 0 { 1060.0 } else { 1010.0 }
+            band(mut m,0.0,top,0.0,145.0,205.0,142.0,0xffc399)
+            // Close cropped waists without covering the exterior print.
+            let width: f32 = if id == 0 && style >= 2 { 359.0 } else if id == 1 { 313.0 } else { 253.0 }
+            let cropped = (id == 0 && style >= 2) || (id == 1 && style == 4)
+            let hem: f32 = if cropped { 656.0 } else { top-503.0 }
+            band(mut m,0.0,(top-9.0+hem)*0.5,0.0,width,top-9.0-hem,width*0.64,cloth[i])
+            oval(mut m,0.0,top-61.0,0.0,371.0,156.0,160.0,cloth[i])
+            if cropped {
+                band(mut m,0.0,610.0,0.0,344.0,130.0,238.0,0x232331)
+                band(mut m,0.0,656.0,0.0,349.0,22.0,244.0,trim[i])
+            }
+        } else if id == 2 {
+            oval(mut m,0.0,85.0,-173.0,245.0,160.0,264.0,0xe8f8f0)
+            shape(mut m,7,0.0,193.0,0.0,430.0,386.0,378.0,0.0,0.0,0xe8f8f0,0)
+            band(mut m,0.0,176.0,0.0,533.0,21.0,451.0,trim[i])
+        } else {
+            band(mut m,0.0,241.0,0.0,397.0,29.0,354.0,trim[i])
+            oval(mut m,0.0,214.0,-155.0,108.0,102.0,102.0,0xd49b60)
+        }
+    } else if joint >= 4 {
+        if id >= 2 { character(mut m,id,joint) }
+        else {
+            let width: f32 = if id == 1 && style == 0 { 101.0 } else if id == 0 && style < 2 { 116.0 } else { 148.0 }
+            band(mut m,x,(y+126.0)*0.5,0.0,width,y-96.0,width+6.0,0x232331)
+            sneaker(mut m,x,side,id == 1)
+        }
+    } else if id == 2 {
+        let wool = if style == 1 && side > 0.0 { 0x224892u32 } else { cloth[i] }
+        seal_sleeve(mut m,side,wool,trim[i])
+    } else if id == 3 {
+        let wool = if style == 1 && side > 0.0 { 0x5883bdu32 } else { cloth[i] }
+        bear(mut m,joint,side,wool,trim[i])
+    } else {
+        let color = if id == 1 || style == 3 { 0xffc399u32 } else { cloth[i] }
+        if (id == 0 && style == 3) || (id == 1 && style == 4) {
+            forearm(mut m,id,x,y,side,color,color)
+            let puff: u32 = if id == 0 { cloth[i] } else { 0xffead6 }
+            oval(mut m,x,y,0.0,159.0,158.0,171.0,puff)
+            shape(mut m,2,x+side*34.0,y-84.0,0.0,166.0,186.0,176.0,0.0,side*0.37,puff,0)
+            if id == 1 {
+                shape(mut m,2,x+side*66.0,y-174.0,0.0,157.0,21.0,165.0,0.0,side*0.37,cloth[i],0)
+            }
+        } else { sleeve(mut m,id,x,y,side,color,color) }
+    }
+}

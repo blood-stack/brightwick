@@ -83,10 +83,14 @@ priv fn sweater(mut m: Mesh, id: i32) {
 }
 
 priv fn sleeve(mut m: Mesh, id: i32, x: f32, y: f32, s: f32, wool: u32, trim: u32) {
-    let helen = id == 1
-    let wave = helen && s > 0.0
     oval(mut m, x, y, 0.0, 148.0, 143.0, 158.0, wool)
     shape(mut m, 2, x + s * 38.0, y - 89.0, 0.0, 142.0, 196.0, 153.0, 0.0, s * 0.37, wool, 0)
+    forearm(mut m,id,x,y,s,wool,trim)
+}
+
+priv fn forearm(mut m: Mesh, id: i32, x: f32, y: f32, s: f32, wool: u32, trim: u32) {
+    let helen = id == 1
+    let wave = helen && s > 0.0
     let elbow = x + s * 76.0
     oval(mut m, elbow, y - 182.0, 0.0, 141.0, 140.0, 152.0, wool)
     let angle: f32 = if wave { 2.72 } else { s * 0.22 }
