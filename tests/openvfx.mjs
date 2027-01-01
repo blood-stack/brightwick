@@ -54,7 +54,8 @@ for(const room of [1,4,8,4,9]){
       assert.ok(found,'workbench '+i)
     }
   }
-  if(room===8) for(let i=5;i<9;i++)assert.equal(b.objects[i]-b.objects[i-1],2376)
+  if(room===8) for(let i=5;i<9;i++)assert.equal(b.objects[i]-b.objects[i-1],
+    a.objects[i]-a.objects[i-1],'Adirondack chairs stay in place with the prop pack')
   if(room===9) assert.equal(b.objects[2]-b.objects[1],2478)
 }
 console.log('OpenVFX tools, greenhouse, lake, camp and mine passed')

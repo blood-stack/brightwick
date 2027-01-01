@@ -150,17 +150,23 @@ for(let leader=0;leader<4;leader++){
   if(leader===0){
     const {scene,vertices,indices}=frame()
     const data=new DataView(vertices.buffer,vertices.byteOffset,vertices.length)
-    const shore=new Set(),paths=new Set(),chairs=new Set()
+    const shore=new Set(),paths=new Set(),chairs=Array.from({length:4},()=>({slats:new Set(),arms:new Set()}))
     for(let j=scene[0];j<scene[0]+scene[1];j++){
       const i=indices[j]*36
       const x=data.getFloat32(i,true),y=data.getFloat32(i+4,true),z=data.getFloat32(i+8,true)
       if(y>0&&y<.03&&z>0&&Math.abs(x)>3&&vertices[i+32]===181)paths.add(Math.sign(x))
-      if(y>1.3&&y<1.5&&z< -1&&z> -1.6&&Math.abs(x)<1.6&&vertices[i+32]===255)
-        chairs.add(Math.floor(x/.76+2))
+      const seat=Math.floor(x/.76+2),dx=x-(seat-1.5)*.76
+      if(chairs[seat]&&vertices[i+35]===17){
+        if(y>1.3&&z< -1.36&&z> -1.65)chairs[seat].slats.add(Math.round(dx/.14))
+        if(y>.87&&y<1&&z>-.7&&z<-.5&&Math.abs(dx)>.2)chairs[seat].arms.add(Math.sign(dx))
+      }
       if(vertices[i+35]===15&&z< -9&&y>1)shore.add(Math.sign(x))
     }
     assert.deepEqual(paths,new Set([-1,1]),'Packed paths lead to both banks')
-    assert.equal(chairs.size,4,'All four seats have a contrasting top rail')
+    for(const {slats,arms} of chairs){
+      assert.equal(slats.size,5,'Five reclined back slats per Adirondack chair')
+      assert.equal(arms.size,2,'Two projecting armrests per chair')
+    }
     assert.deepEqual(shore,new Set([-1,1]),'Snowy forest firs continue across the far shore')
   }
   const entry=game.position()

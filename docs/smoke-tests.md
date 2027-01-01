@@ -4,7 +4,7 @@ Build the module, open the preview in Chrome and check the game before collectin
 
 | Action | Expected |
 |---|---|
-| Water the six greenhouse pots, pitch a tent, sit at Star Lake and unlock the mine lift lamps. Repeat with openvfx.bin blocked. | The copper spout pours onto the soil in front of cedar benches. Check the terracotta rims, both light strands, four bentwood seats and lit brass lanterns. Blocking the pack restores the original props and keeps each interaction working. |
+| Water the six greenhouse pots, pitch a tent, sit at Star Lake and unlock the mine lift lamps. Repeat with openvfx.bin blocked. | The copper spout pours onto the soil in front of cedar benches. Check the terracotta rims, both light strands and lit brass lanterns. Four wooden Adirondack chairs with slatted backs and wide arms stay in both modes. All four characters can sit for a photo. |
 | Stand by the gate in the morning. Return after dark and take a group photo. | Sunlit snow looks warmer than the shade and retains its grain. Moonlight outlines the family’s heads and shoulders without lighting their feet. |
 | At sunset, take Kevin, Helen, Harry Pawter and Filippe through town to the beach. After dark, go to the forest and Star Lake. Sleep in the tent and return home. | Sunset and moonlight follow the menu clock across paths. A campfire lights only the campsite. Morning follows the family home. |
 | Walk across the snowy plaza, stop, then cross the beach and step onto the pier. | Crunches vary, stop with the walker and give way to sand and then wood. No latch plays on an open path. |
