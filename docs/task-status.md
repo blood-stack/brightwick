@@ -13,3 +13,7 @@ Prepared the [decoration brief](wisteria-interiors-chatgpt-diagnostic.md) with s
 ## Drawing room mockup handoff
 
 Prepared the [Astra brief](living-room-astra-diagnostic.md). Checked the prompt copy and five local images. The room capture predates 3.18.0. Review the full view and hearth detail before modelling.
+
+## Drawing room Blood modelling handoff
+
+Prepared the [room 11 implementation brief](drawing-room-blood-web-diagnostic.md). Verified both PNGs, seven source attachments and the copied prompt. The current Wasm reports 3,260 scenery triangles. The proposed fireplace still needs a patch and a portrait playtest. The [editor check](postmortem/2027-01-01-drawing-room-prompt-check.md) passed after simplifying the command.
