@@ -425,11 +425,7 @@ export function village(names, pause, portrait, shutter, network, audio) {
     },
     get room(){return room},
     get light(){return tools.light},
-    get daySeconds(){
-      if(tools.clock)return data.daySeconds
-      const t=data.camping.trip
-      return !onTrail(room)?data.daySeconds:camping.night(t)?151:t.phase==='day'?290:t.site?90:47
-    },
+    get daySeconds(){return data.daySeconds},
     get active(){return Boolean(session) || directions.active || adventures.waiting},
     interrupt(){idle?.stop()},
     get portraits(){return portraits},

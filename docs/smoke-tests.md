@@ -4,6 +4,7 @@ Build the module, open the preview in Chrome and check the game before collectin
 
 | Action | Expected |
 |---|---|
+| At sunset, take Kevin, Helen, Harry Pawter and Filippe through town to the beach. After dark, go to the forest and Star Lake. Sleep in the tent and return home. | Sunset and moonlight follow the menu clock across paths. A campfire lights only the campsite. Morning follows the family home. |
 | Walk across the snowy plaza, stop, then cross the beach and step onto the pier. | Crunches vary, stop with the walker and give way to sand and then wood. No latch plays on an open path. |
 | Before interacting, check for silence. Walk as Kevin, water a pot as Helen, cast as Filippe and cook as Harry Pawter. Start a dance and walk away. | Footsteps follow movement, room music crossfades, each action has its own cue and the room theme returns after the dance. |
 | Set Music to zero in Settings, reset the view, reload and walk. Swap the two volume levels. Hide and restore the tab. | Only footsteps play at first. Then only music plays. The hidden tab is silent. View settings leave audio alone. |

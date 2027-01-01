@@ -30,7 +30,7 @@ export function act(state,action,value) {
   else if(action==='split' && t.site && !t.split && t.gathered.some(id=>id.startsWith('wood-'))) t.split=true
   else if(action==='light' && t.split && !t.lit) t.lit=true
   else if(action==='serve' && recipes.some(r=>r.id===value && available(t,r))) t.dish=value
-  else if(action==='sleep' && t.site) t.phase=night(t)?'day':'night'
+  else if(action==='sleep' && t.site) t.phase=value==='day'||value==='night'?value:night(t)?'day':'night'
   else return false
   return true
 }

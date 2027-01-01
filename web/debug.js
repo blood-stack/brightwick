@@ -92,7 +92,7 @@ export function open({root,village,tools,travel,save,position}){
     time.add(new Option(menuTime(seconds),seconds))
   }
   time.selectedIndex=Math.floor((36+village.daySeconds*96/300)%96)
-  time.onchange=()=>{village.daySeconds=Number(time.value);tools.clock=true}
+  time.onchange=()=>{village.daySeconds=Number(time.value)}
   pause.checked=tools.paused
   pause.onchange=()=>{tools.paused=pause.checked}
   light.value=tools.light??''

@@ -1,7 +1,8 @@
 import {campDetail,hearth} from './camp-detail.js'
 import {modelAt} from './scene.js'
 import {tentView} from './camp-sleep.js'
-import {act,start,recipes,night} from './camping.js'
+import {daylight} from './daylight.js'
+import {act,start,recipes} from './camping.js'
 import {pack,cook} from './camp-kitchen.js'
 import {remember,memories,journal} from './camp-journal.js'
 import {conversation,sitTogether,eatTogether} from './camp-family.js'
@@ -89,7 +90,7 @@ export function expedition({data,cue,save,moveTo,open,close,root,photo}){
   function panel(mode){
     const t=state.trip
     if(mode==='sleep'){
-      const start=performance.now(), dawn=night(t)
+      const start=performance.now(), dawn=daylight(data.daySeconds).night>=.5
       root.innerHTML='<div class="deep-sleep"><div role="status"></div><progress max="15000" value="0" aria-label="Family sleep"></progress></div>'
       const meter=root.querySelector('progress'), words=root.querySelector('[role=status]')
       let last
@@ -98,7 +99,8 @@ export function expedition({data,cue,save,moveTo,open,close,root,photo}){
         meter.value=ms
         const line=ms<3100?'Four sleepy heads…':ms<12000?(dawn?'Sleeping until sunrise':'Sleeping until moonrise'):(dawn?'Good morning, campers!':'The stars are out!')
         if(last!==line) words.textContent=last=line
-        if(ms>=15000 && act(state,'sleep')){
+        if(ms>=15000 && act(state,'sleep',dawn?'day':'night')){
+          data.daySeconds=dawn?290:151
           moveTo(4)
           if(dawn) found('sunrise')
           else note('Filippe · Look, Harry! Our tent is full of starlight.')

@@ -128,7 +128,7 @@ The house and courtyard come furnished, so there is nothing to place. Three look
 
 ## A day in Brightwick
 
-A day lasts five minutes. Open **Menu** to see the village clock. Try the pond in the morning, the snowy paths in the golden afternoon and the lit tree at night. Shops stay open, your family stays nearby and every favor can wait.
+A day lasts five minutes. The neighborhood, town, beach, forest, Star Lake and backyard share one clock. Sleep in the tent to change the time everywhere. Open **Menu** to see the village clock. Try the pond in the morning, the snowy paths in the golden afternoon and the lit tree at night. Shops stay open, your family stays nearby and every favor can wait.
 
 **Menu → Photo** holds the light while you frame the shot. Keep **Village** for the current sky or pick **Daylight**, **Sunset** or **Moonlight**. Save a picture even if the sun has already set outside.
 

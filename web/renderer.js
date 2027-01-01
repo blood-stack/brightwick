@@ -92,6 +92,9 @@ void main() {
 }
 `
 
+// Keep sky, surface lighting and weather on the same list of outdoor rooms.
+const outdoors=[0,4,6,8,15,16]
+
 // Only the two woodland groups need cutouts. Keep early depth testing available elsewhere.
 const fragment = cutout => `#version 300 es
 precision highp float;
@@ -293,7 +296,7 @@ void main() {
     vec3 snow=winter(rgb,world,lit*lighting.x);
     snow+=daylight.y*vec3(.38,.18,.05)*pool((world.xz-vec2(0.,4.))*.45);
     rgb=mix(warm,snow,max(smoothstep(0.,.55,outside),step(4.01,world.y)));
-  } else if(room==0 || room==4 || room==6 || room==8) {
+  } else if(${outdoors.map(id=>'room=='+id).join(' || ')}) {
     float sun=tile==5 || (tile>=11 && tile<=14) ? .48 : max(lighting.x,0.);
     rgb=winter(rgb,world,sun*lit);
     if(tile>=1 && tile<=4 || tile>=8 && tile<=10)
@@ -745,7 +748,7 @@ export function renderer(gl, data, profile = false) {
     gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight)
     const {sunset,night}=data.library ? daylight(data.library.evening?126:0) :
       daylight(data.photo?.light?0:data.lightSeconds??data.daySeconds??0)
-    const outdoor = [0,4,6,8].includes(data.room)
+    const outdoor = outdoors.includes(data.room)
     if (data.room===5 || data.room===9) gl.clearColor(.14,.096,.16,1)
     else if (!outdoor && !data.library) gl.clearColor(.12,.22,.25,1)
     else gl.clearColor(.69+sunset*.23-night*.622,.83-sunset*.18-night*.709,.95-sunset*.42-night*.686,1)

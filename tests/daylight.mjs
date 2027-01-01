@@ -37,3 +37,19 @@ const near=(x,y,z,r)=>Array.from({length:points.length/7},(_,i)=>points.slice(i*
 assert.ok(near(0,2.6,10,3)>=49,'tree lights and star')
 assert.ok(near(0,4,-5.72,5)>=20,'lights on the estate')
 console.log('Five-minute sun, dusk, night, menu clock and actual light sources passed')
+
+// A saved trip or a burning fire must not decide which sky follows a nap.
+const {expedition}=await import('../web/camp-trail.js')
+globalThis.document={querySelector:()=>({})}
+globalThis.matchMedia=()=>({matches:false})
+for(const [time,phase,wake] of [[0,'night',151],[160,'day',290]]){
+  const data={daySeconds:time,camping:{trip:{site:'ridge',phase,lit:true}},campJournal:{seen:[]}}
+  const root={querySelector:()=>({})}
+  const trail=expedition({data,root,save(){},moveTo(room){assert.equal(room,4)}})
+  const nap=trail.panel('sleep')
+  nap.frame(performance.now()+5000)
+  assert.equal(data.daySeconds,time)
+  nap.frame(performance.now()+15001)
+  trail.leave()
+  assert.equal(data.daySeconds,wake,'waking changes the clock even after leaving camp')
+}
