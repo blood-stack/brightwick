@@ -1,4 +1,4 @@
-import {frameActivity,modelAt} from './scene.js'
+import {frameActivity,joint,modelAt} from './scene.js'
 import {hit as impact} from './feel.js'
 
 export const enabled=true
@@ -69,14 +69,18 @@ function sample({indices,vertices,scene,objects},id){
   return {vertices:bytes,indices:ids.map(i=>i-first)}
 }
 
+function outcrop(parts,rock,i,stage){
+  const [x,z]=seams[i],obstacle='rock'+i
+  if(stage===0)parts.push({...modelAt(rock,x,0,z),obstacle})
+  if(stage===1)parts.push(
+    {...modelAt(rock,x-.36,.04,z+.12,.46,-.64,.32),obstacle},
+    {...modelAt(rock,x+.3,.02,z-.06,.64,.81,-.23),obstacle})
+}
+
 export function draw(frame,{state,variant}){
-  const [rock,vein,light]=models[variant]??=[0,1,2,3,4].map(i=>sample(frame,i))
+  const [rock,,light]=models[variant]??=[0,1,2,3,4].map(i=>sample(frame,i))
   const parts=frame.parts??=[]
-  seams.forEach(([x,z],i)=>{
-    const stage=state.stages[variant*4+i]
-    if(stage!==2)parts.push({...modelAt(rock,x,0,z),obstacle:'rock'+i})
-    if(stage===1)parts.push({...modelAt(vein,x,0,z),obstacle:'rock'+i})
-  })
+  seams.forEach((_,i)=>outcrop(parts,rock,i,state.stages[variant*4+i]))
   ores.forEach((_,i)=>{
     if(unlocked(state,i))parts.push(modelAt(light,(i-1)*.7,2.14,-5.1))
   })
@@ -95,24 +99,27 @@ function crew(frame,ctx,impact,water){
   // Trade places with the striker, leaving the centre clear for the pickaxe arc.
   const sides=[-1.18,1.18,1.98,-1.98]
   sides[0]=sides[leader]
-  sides[leader]=-1.18
+  sides[leader]=leader===3?-1.1:-1.18
   for(let id=0;id<4;id++){
     const lead=id===leader, adult=id<2
-    const dx=sides[id], a=x+dx, b=z+(lead?-.32:adult?-.62:.33)
-    const yaw=-Math.sign(dx)*.78
+    const bear=lead&&id===3
+    const dx=sides[id], a=x+dx, b=z+(bear?-.23:lead?-.32:adult?-.62:.33)
+    const yaw=bear?.35:-Math.sign(dx)*.78
     actors.set([a,b,yaw,0],4*id)
     const shadow=(scene[26]+id)*16
     instances[shadow+12]=a
     instances[shadow+14]=b
     const height=heights[id]
-    for(let joint=0;joint<6;joint++){
-      const facing=joint===1?yaw*.55:yaw
-      const c=Math.cos(facing),s=Math.sin(facing)
-      const arm=joint===2||joint===3
-      const angle=arm?(poses[id]+(lead?(.62-poses[id])*impact:0)):0
-      const u=Math.cos(angle),v=Math.sin(angle),pivot=arm?height:0
-      instances.set([c,0,-s,0, -s*v,u,-c*v,0, s*u,v,c*u,0,
-        a+s*v*pivot,(1-u)*pivot,b+c*v*pivot,1],(scene[34]+id*6+joint)*16)
+    const reach=poses[id]+(lead?(.62-poses[id])*impact:0)
+    for(let j=0;j<6;j++){
+      const arm=j===2||j===3
+      // Helen and Harry already have a raised right arm in the standing mesh.
+      const bent=id===1&&j===3
+      const grip=bear&&j===3
+      const px=bent?.17:0,py=arm?height:0
+      joint(instances,(scene[34]+id*6+j)*16,px,py,0,
+        a+px*Math.cos(yaw),py,b-px*Math.sin(yaw),
+        grip?1.28:bent?.95:arm?-reach:0,bent?-.38:0,j===1?yaw*.55:yaw)
     }
     const toward=-Math.sign(dx)
     if(id===1)parts.push(modelAt(lamp,a+toward*(lead?.13:.49),lead?.83:1,b+.43,.84))
@@ -138,7 +145,7 @@ export function open(ctx){
     team.textContent=jobs.filter((_,id)=>id!==leader).join(' · ')
     root.append(team)
   }
-  let pending=false,notice='',start=-Infinity,shown,displayedStage
+  let pending=false,notice='',start=-Infinity,struck,shown,displayedStage
   const buttons=(lift?ores:[ores[variant]]).map((ore,to)=>{
     const button=document.createElement('button')
     button.style.cssText='min-height:44px;margin:6px 2px 0;padding:5px 10px'
@@ -146,11 +153,13 @@ export function open(ctx){
       if(pending||button.disabled)return
       pending=true
       const stage=displayedStage
+      struck=undefined
       start=ctx.elapsed()
       notice=lift?'Calling the lift…':jobs[leader]+'…'
       refresh()
       const ok=await ctx.send(ctx.action,lift?{to}:{seam,stage})
       if(ok){
+        struck=stage
         ctx.cue?.(lift?'gear_ratchet':'pickaxe',.6,stage===1?1.2:1)
         // The pickaxe landing is the hit; the lift is a slow rumble.
         impact(lift?.35:.9)
@@ -198,7 +207,24 @@ export function open(ctx){
         {tilt:lift?.34:.49,top:!lift&&h<=400?24:60,bottom:root.offsetHeight+30})
       if(lift)return
       const t=ctx.elapsed()-start
-      const impact=ctx.reducedMotion||t>=450?0:Math.sin(Math.PI*t/450)
+      const contact=225,fall=640
+      const impact=ctx.reducedMotion||t>=2*contact?0:Math.sin(Math.PI*t/(2*contact))
+      if(!ctx.reducedMotion && struck!==undefined && state.stages[i]===struck+1 && t<contact+fall){
+        const rock=models[variant][0],obstacle='rock'+seam
+        if(t<contact){
+          frame.parts=frame.parts.filter(p=>p.obstacle!==obstacle)
+          outcrop(frame.parts,rock,seam,struck)
+        }else{
+          const u=(t-contact)/fall
+          for(let n=0;n<6;n++){
+            const angle=n*2.4,r=.18+u*(.55+.06*n)
+            const y=.38*(1-u)+(1.6+n*.28)*u*(1-u)
+            frame.parts.push({...modelAt(rock,x+r*Math.cos(angle),y,z+r*Math.sin(angle),
+              (.12+.025*(n%3))*(1-u),angle,angle+4*u),obstacle})
+          }
+          if(struck===1)frame.parts.push({...modelAt(rock,x,.48+u,z,.4*(1-u**4),u*4),obstacle})
+        }
+      }
       frame.focusMask=15
       frame.miningSeam=seam
       crew(frame,ctx,impact,water)

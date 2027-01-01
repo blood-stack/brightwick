@@ -121,6 +121,12 @@ for(let leader=0;leader<4;leader++){
       state.stages[floor*4]=stage
       const f=frame()
       mine.draw(f,{state,variant:floor})
+      if(stage===1){
+        const halves=f.parts.filter(p=>p.obstacle==='rock0')
+        assert.equal(halves.length,2)
+        assert.ok(halves.every(p=>p.matrix[5]<.7),'first strike crushes the silhouette')
+        assert.ok(halves[1].matrix[12]-halves[0].matrix[12]>.5,'fracture opens')
+      }
       counts.push(f.parts.length)
       if(!stage&&!leader)shapes.push(f.parts[0].mesh.indices.length)
       assert.ok(f.parts.every(p=>p.mesh.indices.length&&p.matrix.every(Number.isFinite)))
@@ -202,6 +208,9 @@ for(let id=0;id<4;id++){
   const points=new Float32Array(pick.mesh.vertices.buffer)
   assert.ok(points.some((x,i)=>i%9===0&&Math.abs(x)>.35&&points[i+1]<.7),'curved pick tips')
   assert.ok(tools.some(p=>p.matrix[13]===0&&Math.abs(p.matrix[12]-f.actors[8])<.65),'bucket at Filippe’s feet')
+  const arm=(f.scene[34]+9)*16,m=f.instances
+  const palmY=m[arm+1]*.366+m[arm+5]*1.026+m[arm+9]*.13+m[arm+13]
+  assert.ok(palmY<.84,'Helen rests her raised hand below the shoulder')
   assert.deepEqual(game.position(),original)
   assert.ok(button.textContent.includes(names[id]))
   if(id%2)await button.click()
@@ -212,12 +221,30 @@ for(let id=0;id<4;id++){
   for(const [w,h] of [[320,568],[568,320]]){
     for(const t of [0,112,225]){
       ms=t
-      f.parts.length=base
-      panel.view(f,w,h)
-      checkCrew(f,w,h,id,t===225,f.parts.slice(base))
+      const pose=frame()
+      mine.draw(pose,{state:data.mine,variant:0})
+      panel.view(pose,w,h)
+      if(id===3){
+        const paw=(pose.scene[34]+21)*16,m=pose.instances
+        const grip=pose.parts.find(p=>p.mesh===pick.mesh).matrix
+        const gap=[0,1,2].map(k=>m[paw+k]*.301+m[paw+4+k]*.553+m[paw+12+k]-grip[12+k])
+        assert.ok(Math.hypot(...gap)<.07,'Harry’s paw holds the pick')
+      }
+      checkCrew(pose,w,h,id,t===225,pose.parts.slice(-tools.length))
     }
   }
+  function rockAt(t){
+    ms=t
+    const fresh=frame()
+    mine.draw(fresh,{state:data.mine,variant:0})
+    panel.view(fresh,360,640)
+    return fresh.parts.filter(p=>p.obstacle==='rock'+(id<2?2:3))
+  }
+  assert.equal(rockAt(100).length,id%2?2:1,'hold until contact')
+  assert.equal(rockAt(310).length,id%2?7:8,'six chips plus the ore or fractured rock')
+  assert.equal(rockAt(950).length,id%2?0:2,'debris clears')
   reducedMotion=true
+  assert.equal(rockAt(310).length,id%2?0:2,'no flying chips with reduced motion')
   f.parts.length=base
   panel.view(f,320,568)
   const held=f.parts.slice(base).map(p=>p.matrix)
