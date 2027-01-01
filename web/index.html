@@ -16,7 +16,7 @@
 <meta property="og:image:alt" content="Kevin, Helen, Filippe and Harry Pawter in front of the flower-covered gates of Wisteria House.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://bloodstack.dev/brightwick/social-preview.png">
-<link rel="icon" href="data:,">
+<link rel="icon" href="favicon.svg" type="image/svg+xml" sizes="any">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="village.css">
 <link rel="stylesheet" href="inventory.css">
@@ -36,13 +36,18 @@
 <canvas aria-label="Brightwick winter village" tabindex="0"></canvas>
 <div id="dance-view" tabindex="-1"></div>
 <header>
-  <div id="guide" hidden>
-    <button id="quest" aria-keyshortcuts="N" aria-controls="quest-tip">
-      <svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#ffc94f" d="M16 2 27 28l-11-6-11 6z"/><path fill="#ec852a" d="M16 2v20l11 6z"/></svg>
-      <strong></strong>
+  <div id="brand-head">
+    <button id="brand" popovertarget="pack" aria-label="Brightwick menu" aria-controls="pack" aria-keyshortcuts="M">
+      <img src="brightwick.svg" alt="Brightwick" width="330" height="96">
     </button>
-    <button id="another" aria-label="Next quest" title="Next quest" hidden>›</button>
-    <div id="quest-tip" role="status" hidden></div>
+    <div id="guide" hidden>
+      <button id="quest" aria-keyshortcuts="N" aria-controls="quest-tip">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#ffc94f" d="M16 2 27 28l-11-6-11 6z"/><path fill="#ec852a" d="M16 2v20l11 6z"/></svg>
+        <strong></strong>
+      </button>
+      <button id="another" aria-label="Next quest" title="Next quest" hidden>›</button>
+      <div id="quest-tip" role="status" hidden></div>
+    </div>
   </div>
   <nav aria-label="Village">
     <button id="stop-dance" title="Stop dancing (Esc)" aria-label="Stop dancing" aria-keyshortcuts="Escape">

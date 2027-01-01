@@ -88,6 +88,10 @@ Use the hardware matrix and thresholds in the plan. Keep benchmark quality at ze
 
 ## Touch and branding
 
+**Action** — Open the game at 320 × 568, 390 × 844, 844 × 390, 1440 × 900 and 1920 × 1080. Check both the top-left sign and the top-right hamburger. Open the camp page and check its tab icon.
+
+**Expected** — The full cottage-and-sign wordmark stays at the top left on every viewport with the quest pill exactly beneath it. Neither clips, and the sign keeps a 44 px tap target without overlapping the hamburger. Both the sign and hamburger open the same Menu, and the Menu keeps its own wordmark. The red snowy B favicon appears on the game and camp tabs. The square B never appears inside the game.
+
 **Action** — Run the browser script with --mobile. Inspect the 390 × 844 portrait and 844 × 390 landscape captures. Check the narrow layout at 320 × 568. Use --headless for automated layout checks when desktop windows are throttled.
 
 **Expected** — The snow-covered sign spells Brightwick. The cottage, warm window and holly remain distinct. The sign clears the controls. A translucent ring and four direction marks surround the thumbstick below the party. Movement and orbit work simultaneously. Releasing the pad recenters it. The scene buffer stays within about 1.4 million pixels. Headless and desktop-emulated results cannot qualify physical display performance.

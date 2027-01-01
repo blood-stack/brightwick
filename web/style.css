@@ -12,6 +12,17 @@ nav{margin-left:auto;display:flex;position:relative;gap:7px}
 }
 header,section,output,#stick,span{position:fixed}
 header{top:max(env(safe-area-inset-top),20px);left:20px;right:20px;align-items:flex-start;justify-content:space-between;pointer-events:none}
+#brand-head{display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-width:0}
+#brand{
+  display:block;position:relative;width:auto;height:auto;min-width:0;min-height:0;padding:3px 0;
+  background:none;border:0;box-shadow:none;border-radius:0;-webkit-tap-highlight-color:transparent
+}
+#brand img{display:block;width:clamp(132px,40vw,155px);height:auto;aspect-ratio:330/96;filter:drop-shadow(0 2px 3px #41291d59)}
+#brand:hover,#brand:active{background:none;transform:none}
+#brand:hover img{filter:drop-shadow(0 2px 3px #41291d59) brightness(1.04)}
+#brand:focus-visible{outline:3px solid #236451;outline-offset:4px;border-radius:10px}
+@media(min-width:620px){#brand img{width:clamp(165px,13vw,180px)}}
+@media(max-height:440px){#brand img{width:clamp(130px,17vw,150px)}}
 button,section,span,output{background:#fff7e4;border:2px solid #815138;box-shadow:0 3px #613625,0 6px 12px #3a304838,inset 0 -3px #efd3a8;border-radius:24px}
 h1{margin:0;min-width:0}
 h1 img{width:164px;height:auto;max-width:100%;filter:drop-shadow(0 3px 3px #46202738)}
@@ -113,7 +124,8 @@ output{top:50%;left:50%;transform:translate(-50%,-50%);padding:14px 20px}
   #greeting strong{left:50%;translate:-50% 0}
 }
 @media(any-pointer:coarse) and (max-width:480px){
-  body:has(#greeting:not([hidden])) :is(header,section,#labels,#stick,#talk){display:none}
+  body:has(#greeting:not([hidden])) :is(section,#labels,#stick,#talk){display:none}
+  body:has(#greeting:not([hidden])) :is(#guide,nav){display:none}
   #greeting{
     inset:auto 0 calc(18px + env(safe-area-inset-bottom));margin-inline:auto;translate:none;transform:none;
     --width:min(320px,calc(100vw - 32px))
@@ -231,7 +243,8 @@ body:has(#graphics:not([hidden]),#controls:not([hidden]),#pack:popover-open) #th
   padding:4px;height:66px;font:700 clamp(13px,2vw,16px)/1.12 system-ui;border-radius:19px
 }
 #replies button:is(:hover,:focus-visible){background:#934021}
-body:has(#replies:not([hidden])) :is(#stick,#talk,header,#labels){display:none}
+body:has(#replies:not([hidden])) :is(#stick,#talk,#labels){display:none}
+body:has(#replies:not([hidden])) :is(#guide,nav){display:none}
 body:has(#replies:not([hidden])) #greeting{
   top:auto;bottom:calc(94px + env(safe-area-inset-bottom));height:auto;min-height:74px;
   padding:17px 16px 11px;width:min(460px,94vw);font:700 clamp(16px,3vw,21px)/1.18 system-ui
