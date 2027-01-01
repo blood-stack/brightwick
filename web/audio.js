@@ -5,7 +5,13 @@ export {effects}
 export const tracks=['outside','greenhouse','house','boutique','forest','tent','backyard',
   'bedroom','lake','mine','dining','drawing','landing','reading','observatory','town','beach','bathroom']
 const outdoor=new Set([0,4,6,8,9,15,16])
-const steps=['snow','snow3','snow5','snow2','snow4']
+const snow=['snow','snow3','snow5','snow2','snow4']
+const floors={
+  outside:snow,forest:snow,backyard:snow,lake:snow,town:snow,
+  mine:['gravel'],beach:['sand','sand2','sand3'],tent:['carpet'],
+  greenhouse:['stone_tile'],bathroom:['stone_tile']
+}
+const wood=['wood_floor']
 
 async function decode(name,ctx,signal){
   const response=await fetch(new URL('./audio/'+name,import.meta.url),{signal})
@@ -117,6 +123,7 @@ export function mixer(create=()=>new AudioContext(),load=decode){
       distance=0
       lastStep=now
       const rate=(id<2?1:1.055)*(stride%2?.98:1.02)
+      const steps=floors[tracks[room]]??wood
       cue(steps[stride%steps.length],.32,rate)
       stride++
     }

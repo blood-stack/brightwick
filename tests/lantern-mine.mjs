@@ -142,7 +142,7 @@ globalThis.document={querySelector:()=>picker,createElement:()=>({
 })}
 game.arrange(4,[])
 game.arrange(9,[])
-const controls=[]
+const controls=[],cues=[]
 const root={style:{},offsetHeight:128,append:el=>controls.push(el)}
 // Project the face centres and tool silhouettes into the usable phone viewport.
 function checkCrew(f,w,h,id,impact,tools){
@@ -181,7 +181,7 @@ const controller=activities({data,names,save(){},position:()=>place,
   open(key,ctx){
     assert.equal(key,'mine')
     controls.length=0
-    panel=mine.open({...ctx,root,state:data.mine,model:game.model,elapsed:()=>ms,get reducedMotion(){return reducedMotion}})
+    panel=mine.open({...ctx,root,state:data.mine,model:game.model,elapsed:()=>ms,cue:name=>cues.push(name),get reducedMotion(){return reducedMotion}})
   }})
 for(let id=0;id<4;id++){
   data.actor=id
@@ -197,10 +197,17 @@ for(let id=0;id<4;id++){
   const base=f.parts.length
   panel.view(f,360,640)
   assert.ok(f.camera.every(Number.isFinite)&&f.instances.every(Number.isFinite))
+  const tools=f.parts.slice(base)
+  const pick=tools.find(p=>Math.abs(p.matrix[12]-place.x+.77)<.01)
+  const points=new Float32Array(pick.mesh.vertices.buffer)
+  assert.ok(points.some((x,i)=>i%9===0&&Math.abs(x)>.35&&points[i+1]<.7),'curved pick tips')
+  assert.ok(tools.some(p=>p.matrix[13]===0&&Math.abs(p.matrix[12]-f.actors[8])<.65),'bucket at Filippe’s feet')
   assert.deepEqual(game.position(),original)
   assert.ok(button.textContent.includes(names[id]))
   if(id%2)await button.click()
   else assert.ok(panel.key({code:'KeyF',target:{closest:()=>null}}))
+  await new Promise(resolve=>setImmediate(resolve))
+  assert.deepEqual(cues,Array(id+1).fill('pickaxe'))
   assert.equal(data.mine.stages[id<2?2:3],id%2+1)
   for(const [w,h] of [[320,568],[568,320]]){
     for(const t of [0,112,225]){
@@ -217,7 +224,7 @@ for(let id=0;id<4;id++){
   ms=0
   f.parts.length=base
   panel.view(f,320,568)
-  assert.deepEqual(f.parts.slice(base).map(p=>p.matrix),held,'reduced motion holds the hammer still')
+  assert.deepEqual(f.parts.slice(base).map(p=>p.matrix),held,'reduced motion holds the pickaxe still')
   reducedMotion=false
   controller.dispose()
 }

@@ -12,10 +12,10 @@ for(const song of [...tracks,'dance']){
   recordings.add(createHash('sha256').update(file).digest('hex'))
 }
 assert.equal(recordings.size,19)
-assert.equal(Object.keys(effects).length,39)
+assert.equal(Object.keys(effects).length,40)
 const wav=readFileSync('web/audio/effects.wav')
 assert.equal(wav.toString('ascii',0,4),'RIFF')
-for(const name of ['paddle1','paddle2','paddle3','snow','wood_floor','water_pour','bubbles','shutter','glass_tap','splash_small','gear_ratchet','metal_anvil','page_turn','ui_click']){
+for(const name of ['pickaxe','paddle1','paddle2','paddle3','snow','wood_floor','water_pour','bubbles','shutter','glass_tap','splash_small','gear_ratchet','metal_anvil','page_turn','ui_click']){
   assert.ok(effects[name])
 }
 for(const [start,length] of Object.values(effects)){
@@ -65,11 +65,16 @@ for(let i=0;i<=60;i++)sound.walk(0,i*.52,0,i*100)
 const steps=sources.slice(start)
 assert.ok(steps.length>=12 && steps.length<=21)
 assert.equal(new Set(steps.map(s=>s.args[1])).size,5)
+const floors=['snow','stone_tile','wood_floor','wood_floor','snow','carpet','snow',
+  'wood_floor','snow','gravel','wood_floor','wood_floor','wood_floor','wood_floor',
+  'wood_floor','snow','sand','stone_tile']
 for(const room of tracks.keys()){
   sound.scene(room)
   const before=sources.length
   for(let i=0;i<=5;i++)sound.walk(1,-5,4+i,7000+i*400)
-  assert.deepEqual(sources.slice(before).map(s=>s.args),snow.map((_,i)=>snow[(4+steps.length+i)%5]),tracks[room])
+  const surface=floors[room]
+  const sounds=surface==='snow'?snow:surface==='sand'?['sand','sand2','sand3'].map(n=>[0,...effects[n]]):[[0,...effects[surface]]]
+  assert.deepEqual(sources.slice(before).map(s=>s.args),snow.map((_,i)=>sounds[(4+steps.length+room*5+i)%sounds.length]),tracks[room])
 }
 const count=sources.length
 sound.volume('effects',0)

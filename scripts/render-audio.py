@@ -64,14 +64,28 @@ def recording(name):
     return np.frombuffer(audio.stdout, dtype='<f4').copy()
 
 
+def pickaxe():
+    # A hard stone attack, ringing steel and two loose chips.
+    t = np.arange(12000) / 24000
+    grit = np.random.default_rng(73).normal(size=t.size)
+    clip = grit * np.exp(-t * 125) + 0.8 * np.sin(2 * np.pi * 205 * t) * np.exp(-t * 54)
+    for hz, level, decay in [(1370, .38, 19), (2180, .21, 28), (3640, .12, 51)]:
+        clip += level * np.sin(2 * np.pi * hz * t) * np.exp(-t * decay)
+    for delay in [.052, .092]:
+        clip += .18 * grit * (t >= delay) * np.exp(-95 * np.maximum(t - delay, 0))
+    return clip
+
+
 def effects():
     clips, offsets, start = [], {}, 0
     rate, strokes = wavfile.read(ROOT / 'assets/paddles.wav')
     assert rate == 24000 and strokes.shape == (3 * rate,) and strokes.dtype == np.int16
     paddles = {f'paddle{i+1}': clip / 32768 for i, clip in enumerate(np.split(strokes, 3))}
-    names = CUES + [key for key in STEPS if key not in CUES] + list(paddles)
+    names = CUES + [key for key in STEPS if key not in CUES] + list(paddles) + ['pickaxe']
     for index, name in enumerate(names):
-        if name in paddles:
+        if name == 'pickaxe':
+            clip = pickaxe()
+        elif name in paddles:
             clip = paddles[name]
         elif name in STEPS:
             clip = recording(name)

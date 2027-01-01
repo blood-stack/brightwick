@@ -1,7 +1,7 @@
 namespace brightwickcore
 
 // The rear outcrop and its lamp double as reusable models for the draw hook.
-// Keep these four object ranges first, relative to (0,0,-10.5).
+// Keep these five object ranges first, relative to (0,0,-10.5).
 pub fn mine(mut m: Mesh, variant: i32) {
     let ore: [u32;3] = [0xec854d,0xc4eafa,0xb08aff]
     let tint = ore[variant.to_u64()]
@@ -26,7 +26,22 @@ pub fn mine(mut m: Mesh, variant: i32) {
     end_object(mut m)
 
     part(mut m,2,0.0,0.4,-10.5,0.085,0.8,0.085,0.0,0.0,0.0,0xbd743e,0)
-    part(mut m,0,0.0,0.77,-10.5,0.46,0.18,0.21,0.0,0.0,0.0,0xbecad7,0)
+    part(mut m,0,0.0,0.77,-10.5,0.2,0.15,0.16,0.0,0.0,0.0,0x53657b,0)
+    for side in [-1.0f32,1.0] {
+        part(mut m,0,side*0.15,0.75,-10.5,0.2,0.11,0.12,0.0,0.0,-side*0.22,0x9fade0,0)
+        part(mut m,6,side*0.32,0.665,-10.5,0.15,0.27,0.15,0.0,0.0,-side*2.18,0xe0efff,0)
+    }
+    end_object(mut m)
+
+    // Oak rinse pail with iron hoops and a water surface inside the rim.
+    part(mut m,2,0.0,0.15,-10.5,0.49,0.3,0.49,0.0,0.0,0.0,0xaf6639,0)
+    for y in [0.05f32,0.29] {
+        part(mut m,2,0.0,y,-10.5,0.51,0.04,0.51,0.0,0.0,0.0,0x53657b,0)
+    }
+    part(mut m,2,0.0,0.313,-10.5,0.43,0.012,0.43,0.0,0.0,0.0,0x58c8ef,0)
+    for side in [-1.0f32,1.0] {
+        part(mut m,0,side*0.25,0.32,-10.5,0.04,0.2,0.06,0.0,0.0,0.0,0x874c29,0)
+    }
     end_object(mut m)
 
     part(mut m,0,0.0,-0.12,0.0,22.0,0.24,22.0,0.0,0.0,0.0,0x706777,32)

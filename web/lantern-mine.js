@@ -70,7 +70,7 @@ function sample({indices,vertices,scene,objects},id){
 }
 
 export function draw(frame,{state,variant}){
-  const [rock,vein,light]=models[variant]??=[0,1,2,3].map(i=>sample(frame,i))
+  const [rock,vein,light]=models[variant]??=[0,1,2,3,4].map(i=>sample(frame,i))
   const parts=frame.parts??=[]
   seams.forEach(([x,z],i)=>{
     const stage=state.stages[variant*4+i]
@@ -90,9 +90,9 @@ const poses=[1.25,1.8,1.35,.92]
 function crew(frame,ctx,impact,water){
   const {leader,variant,target}=ctx
   const [x,z]=seams[target]
-  const [,,lamp,hammer]=models[variant]
+  const [,,lamp,pickaxe,bucket]=models[variant]
   const {actors,instances,scene,parts}=frame
-  // Trade places with the striker, leaving the centre clear for the hammer arc.
+  // Trade places with the striker, leaving the centre clear for the pickaxe arc.
   const sides=[-1.18,1.18,1.98,-1.98]
   sides[0]=sides[leader]
   sides[leader]=-1.18
@@ -116,8 +116,11 @@ function crew(frame,ctx,impact,water){
     }
     const toward=-Math.sign(dx)
     if(id===1)parts.push(modelAt(lamp,a+toward*(lead?.13:.49),lead?.83:1,b+.43,.84))
-    if(id===2)parts.push(modelAt(water,a+toward*(lead?.12:.37),.38,b+.27,1.25))
-    if(lead)parts.push(modelAt(hammer,x-.77,adult?.94:.43,z-.18,1.05,-.38,-.55-impact*(adult?1.13:.57)))
+    if(id===2){
+      const rinse=a+toward*(lead?.12:.37)
+      parts.push(modelAt(bucket,rinse,0,b+.53),modelAt(water,rinse,.36,b+.53,.85))
+    }
+    if(lead)parts.push(modelAt(pickaxe,x-.77,adult?.94:.43,z-.18,1.05,-.38,-.55-impact*(adult?1.13:.57)))
   }
 }
 
@@ -148,8 +151,8 @@ export function open(ctx){
       refresh()
       const ok=await ctx.send(ctx.action,lift?{to}:{seam,stage})
       if(ok){
-        ctx.cue?.(lift?'gear_ratchet':'metal_anvil',.6,stage===1?1.2:1)
-        // The hammer landing is the hit; the lift is a slow rumble.
+        ctx.cue?.(lift?'gear_ratchet':'pickaxe',.6,stage===1?1.2:1)
+        // The pickaxe landing is the hit; the lift is a slow rumble.
         impact(lift?.35:.9)
       }
       pending=false
