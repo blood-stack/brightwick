@@ -283,7 +283,7 @@ The server listens on all interfaces by default. Use the Wi-Fi link on the same 
 
 ### Rebuilding the soundtrack
 
-The game includes all 18 room loops, the dance tune and 36 effect clips. [Blood Sound](https://github.com/anomalyco/blood-sound/tree/bd2e177fd103bb23a67492e5a9b5c891e7acc610) renders the original [score](scripts/brightwick.blood) and seeded foley offline. To change them, run `python3 scripts/render-audio.py` with Blood **0.0.29** first on that process’s PATH, Clang 16+, LLD, Git, NumPy, SciPy and FFmpeg with libmp3lame. Keep the game compiler at 0.0.26.
+The game includes all 18 room loops, the dance tune and 39 effect clips. The canoe cycles through three one-second water strokes generated with Sound and trimmed into [paddles.wav](assets/paddles.wav). [Blood Sound](https://github.com/anomalyco/blood-sound/tree/bd2e177fd103bb23a67492e5a9b5c891e7acc610) renders the original [score](scripts/brightwick.blood) and seeded foley offline. To change them, run `python3 scripts/render-audio.py` with Blood **0.0.29** first on that process’s PATH, Clang 16+, LLD, Git, NumPy, SciPy and FFmpeg with libmp3lame. Keep the game compiler at 0.0.26.
 
 The script clones the pinned studio into temporary storage, folds the instrument tails into each loop and checks the decoded MP3s. Use `--effects-only` to keep all music intact. It packs the effects into one WAV with offsets in `web/audio/effects.js`. Run `node tests/audio.mjs` and `node tests/multiplayer.mjs` to check playback logic and asset serving.
 

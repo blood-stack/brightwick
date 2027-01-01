@@ -66,8 +66,14 @@ def recording(name):
 
 def effects():
     clips, offsets, start = [], {}, 0
-    for index, name in enumerate(CUES + [key for key in STEPS if key not in CUES]):
-        if name in STEPS:
+    rate, strokes = wavfile.read(ROOT / 'assets/paddles.wav')
+    assert rate == 24000 and strokes.shape == (3 * rate,) and strokes.dtype == np.int16
+    paddles = {f'paddle{i+1}': clip / 32768 for i, clip in enumerate(np.split(strokes, 3))}
+    names = CUES + [key for key in STEPS if key not in CUES] + list(paddles)
+    for index, name in enumerate(names):
+        if name in paddles:
+            clip = paddles[name]
+        elif name in STEPS:
             clip = recording(name)
         else:
             path = 'target/' + name + '.wav'

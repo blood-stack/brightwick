@@ -148,6 +148,7 @@ export function open(ctx){
   const replay=root.querySelector('.swim-end [aria-keyshortcuts="R"]')
   let elapsed=0,finished=false,wavedAt=null,reaction=0
   const hits=[],previous=[]
+  let strokeIndex=0
   let lastBow=null
   const canWave=()=>wavedAt===null&&elapsed>=3000&&elapsed<14000
   prompt.onclick=()=>{
@@ -185,7 +186,7 @@ export function open(ctx){
       const last=previous[id]
       if(!reducedMotion && !finished && last && last.ms<ms && last.y>=-.06 && y<-.06){
         const u=(last.y+.06)/(last.y-y)
-        ctx.cue?.('slosh',.24,id===3?1.09:.94)
+        ctx.cue?.('paddle'+(strokeIndex++%3+1),.62,id===3?1.02:.98)
         splash(hits,{x:last.x+u*(x-last.x),z:last.z+u*(z-last.z),at:time,power:.5})
       }
       previous[id]={x,y,z,ms}

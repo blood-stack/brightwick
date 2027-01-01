@@ -175,7 +175,7 @@ function checkStroke(session,leader){
   assert.ok(previous.every(v=>v[1]>.25),'both blades raised for the photo')
   for(const pull of pulls)assert.ok(pull[0]-pull.at(-1)>.2,'blade draws aft through the water')
   assert.ok(entries>=16 && entries<=19,'alternating strokes')
-  assert.deepEqual(run.sounds,Array(entries).fill('slosh'),'one slosh per entry')
+  assert.deepEqual(run.sounds,Array.from({length:entries},(_,i)=>'paddle'+(i%3+1)),'one varied water stroke per entry')
 }
 
 for(let leader=0;leader<4;leader++){

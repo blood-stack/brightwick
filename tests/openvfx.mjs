@@ -56,6 +56,18 @@ for(const room of [1,4,8,4,9]){
   }
   if(room===8) for(let i=5;i<9;i++)assert.equal(b.objects[i]-b.objects[i-1],
     a.objects[i]-a.objects[i-1],'Adirondack chairs stay in place with the prop pack')
+  if(room===8)for(const frame of [a,b]){
+    const v=new Float32Array(frame.vertices.buffer,frame.vertices.byteOffset,frame.vertices.length/4)
+    const strand=frame.indices.subarray(frame.scene[0]+frame.objects[8],frame.scene[0]+frame.objects[9])
+    const points=Array.from(strand,j=>[v[j*9],2.44+.077*v[j*9]**2-v[j*9+1]])
+    for(let i=0;i<8;i++){
+      const x=i*.6-2.1
+      const drop=points.filter(([px])=>Math.abs(px-x)<.1).map(([,d])=>d)
+      assert.ok(Math.max(...drop)>.25,'bulb hangs below cable '+i)
+      assert.ok(drop.some(d=>d>.04&&d<.13),'socket '+i)
+      if(i<7)assert.ok(!points.some(([px,d])=>Math.abs(px-x-.3)<.14 && d>.05),'clear gap '+i)
+    }
+  }
   if(room===9) assert.equal(b.objects[2]-b.objects[1],2478)
 }
 console.log('OpenVFX tools, greenhouse, lake, camp and mine passed')

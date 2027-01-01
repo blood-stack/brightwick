@@ -12,10 +12,10 @@ for(const song of [...tracks,'dance']){
   recordings.add(createHash('sha256').update(file).digest('hex'))
 }
 assert.equal(recordings.size,19)
-assert.equal(Object.keys(effects).length,36)
+assert.equal(Object.keys(effects).length,39)
 const wav=readFileSync('web/audio/effects.wav')
 assert.equal(wav.toString('ascii',0,4),'RIFF')
-for(const name of ['snow','wood_floor','water_pour','bubbles','shutter','glass_tap','splash_small','gear_ratchet','metal_anvil','page_turn','ui_click']){
+for(const name of ['paddle1','paddle2','paddle3','snow','wood_floor','water_pour','bubbles','shutter','glass_tap','splash_small','gear_ratchet','metal_anvil','page_turn','ui_click']){
   assert.ok(effects[name])
 }
 for(const [start,length] of Object.values(effects)){

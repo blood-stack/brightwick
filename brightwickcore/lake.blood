@@ -80,13 +80,14 @@ pub fn lake(mut m: Mesh, variant: i32) {
     for x in [-2.4f32,2.4] {
         part(mut m,2,x,1.48,-1.31,0.14,2.96,0.14,0.0,0.0,0.0,0x734638,21)
     }
-    for i in 0..12 {
-        let x = i.to_f32()*0.4-2.2
+    for i in 0..8 {
+        let x = i.to_f32()*0.6-2.1
         let y = 2.44+0.077*x*x
         let light = if i%3 == 0 { 0xff9386u32 } else { 0xffdc79u32 }
-        part(mut m,0,x,y,-1.31,0.44,0.03,0.03,0.0,0.0,0.148*x,0x413441,0)
-        if open_prop(mut m,2,x,y-0.11,-1.31,1.2) { continue }
-        part(mut m,5,x,y-0.11,-1.31,0.15,0.21,0.15,0.0,0.0,0.0,light,6)
+        part(mut m,0,x,y,-1.31,0.61+0.007*x*x,0.03,0.03,0.0,0.0,0.15*x,0x413441,0)
+        part(mut m,2,x,y-0.06,-1.31,0.054,0.12,0.054,0.0,0.0,0.0,0x413441,0)
+        if open_prop(mut m,2,x,y-0.20,-1.31,1.0) { continue }
+        part(mut m,5,x,y-0.20,-1.31,0.14,0.18,0.14,0.0,0.0,0.0,light,6)
     }
     end_object(mut m)
     for i in 0..13 {

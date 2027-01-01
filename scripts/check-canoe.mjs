@@ -13,7 +13,7 @@ const {values:flags}=parseArgs({options:{
   cdp:{type:'string',default:'http://127.0.0.1:9222'}
 }})
 const log=(icon,message)=>console.log(flags.plain?message:icon+' '+message)
-const tests=['canoe','star-lake','wardrobe-import','audio','adventure-network']
+const tests=['canoe','star-lake','openvfx','wardrobe-import','audio','adventure-network']
 
 async function stage(){
   const {owner}=await import('./runtime.js')
