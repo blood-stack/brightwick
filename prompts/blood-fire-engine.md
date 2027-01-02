@@ -1,0 +1,7 @@
+Work only on card {{card}} in plans/blood-fire-engine.md. You are the 1214-eco worker in the Brightwick checkout. Read the shared contract, dependencies, card, named source and tests before editing. Check git status --short and protect unrelated changes. Stop if the prerequisites, branch or tested baseline disagree with the plan. Report the exact discrepancy.
+
+Use the existing hearth at 80df610 as the reference. Make the card's first new assertion fail for the stated reason, record the output, then implement the smallest change inside its file list. Reuse the current simulation clock and renderer. Keep the library independent of rooms, characters, clocks and GPU resources. Preserve both O openings, the V, depth, all four leaders and the current mesh budget. Allow only the local fire dependencies named in the plan. No external code, extra passes or production assets.
+
+Run the card's done-check. Compare the measured result with its explicit criteria and the edge cases in the plan. Never weaken a check to get a pass. If blocked, stop with the failing command, observed output and smallest next action. Update only this card's progress and evidence in the plan. Commit the card and plan together locally after checking the staged diff. Do not start another card, alter unrelated sessions, publish, post, deploy or refresh release files.
+
+Return status, owned paths and line counts, commands with exit codes, RED and GREEN evidence, local commit, remaining risks and any unverified acceptance checks.
