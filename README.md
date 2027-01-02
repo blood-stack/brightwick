@@ -1,6 +1,6 @@
 # Brightwick
 
-[**Play Brightwick**](https://bloodstack.dev/brightwick/) · [Tour Wisteria House](#wisteria-house) · [What’s new in 4.3.0](CHANGELOG.md#v430)
+[**Play Brightwick**](https://bloodstack.dev/brightwick/) · [Tour Wisteria House](#wisteria-house) · [What’s new in 4.3.1](CHANGELOG.md#v431)
 
 [![Kevin and Helen hold a one-handed balance beside Harry Pawter and Filippe by the OVO fireplace](assets/breakdance.jpg)](https://bloodstack.dev/brightwick/)
 
@@ -10,9 +10,9 @@ Three-year-old Harry Pawter has invited a snowball to the Snow Ball. His big bro
 
 Tap your name to choose a family member. Walk with the stick or **WASD** and tap the glowing action when you get close. Everyone shares the garden, kitchen and bag, so you can pick a flower as Helen and put it in a vase as Kevin. Take your time. The village stays open at night. Harry and Filippe play their outdoor games during daylight.
 
-**New in 4.3 · Whisper My Name in the living room.** Press **T** and choose **Living room** to hear the instrumental. Press **B** then **7** to breakdance to the beat. Tap the two-person button to bring the family onto the rug in front of the OVO fireplace.
+**New in 4.3.1 · The OVO fireplace flickers.** Turn right in the entrance hall at Wisteria House or press **T** and choose **Living room**. Walk across the star rug to watch three fires flicker beneath the carved owl. Press **V** to catch a spark in a photo.
 
-**Visit the living room.** Turn right in the entrance hall at Wisteria House or press **T** and choose **Living room**. Walk across the star rug to watch three fires spell OVO. Can you spot the tiny owl carved into the marble?
+**Whisper My Name in the living room.** Press **T** and choose **Living room** to hear the instrumental. Press **B** then **7** to breakdance to the beat. Tap the two-person button to bring the family onto the rug in front of the OVO fireplace.
 
 **Hear the village.** Tap or press a key to start the music. Walk from the snow into the greenhouse, water a seed, then try the dance menu with **B**. Each room has its own tune. Open **Menu → Settings** to adjust **Music** and **Effects** separately. Zero mutes either one. This browser remembers the mix for all four walkers.
 
@@ -335,7 +335,7 @@ Append `--mobile` to the Chrome check for the touch layouts. This exercises a de
 
 The Vercel project `brightwick-hp` publishes `web/` from `blood-stack/brightwick` on `main`. Run `pnpm refresh-wasm` after changing Blood sources, workspace files or package.json. Commit both files in `deploy/` with the change. The Vercel build verifies the source and module fingerprints before copying the module into the site.
 
-Run `node scripts/prepare.mjs --vercel --dry-run` to verify the release locally and `node tests/preview.mjs` to check for stale releases. After deployment, run `node scripts/verify-live.mjs v4.3.0` for this release. The [release handoff](docs/handoffs/brightwick-2.0.md) covers the acceptance and recovery steps. It compares the bytes served at both public addresses with the tagged files.
+Run `node scripts/prepare.mjs --vercel --dry-run` to verify the release locally and `node tests/preview.mjs` to check for stale releases. After deployment, run `node scripts/verify-live.mjs v4.3.1` for this release. The [release handoff](docs/handoffs/brightwick-2.0.md) covers the acceptance and recovery steps. It compares the bytes served at both public addresses with the tagged files.
 
 To refresh the public images, start the local game, then run `node scripts/social-preview.cjs http://127.0.0.1:3002/` with the printed port. It opens a clean Google Chrome profile, captures the family dancing in the living room and saves `assets/breakdance.jpg` for the guide and `assets/social-preview.png` for shared links. Check that all four dancers and the version remain clear at 400 px wide. The generator adds a fingerprint of the PNG to both social image URLs in `web/index.html`. If the artwork already exists, run `node scripts/social-preview.cjs --sync` to update only those links. Add `--dry-run` to inspect the change first. The next build copies the card to the site. GitHub’s own social preview is a separate repository setting.
 

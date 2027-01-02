@@ -34,3 +34,10 @@ Check stationary roots, visibility, open centres, sparkling and spill across fra
 - Reran all seven regression commands, all supplied modes, controls and the complete visual matrix on the final code. All passed. The 180 cases gave 540 successful measurements. Captured a 12.137 s real-time close-up and 17.187 s hall round trip, separate from timing.
 - The final GTX 1070 run covered 37 groups of five alternating pairs and 228,549 asynchronous GPU samples. Replaced six clock mismatches, two stalls and one pair with incomplete timer results. The largest Low and Medium median paired GPU p95 increases were +0.038 and +0.221 ms respectively. The original Medium misses fell to +0.221 ms close up and +0.009 ms facing away with 20.1-second samples.
 - Both builds showed uneven delivery under Chrome. All Auto runs ended on Low. Epic close-up at 1440p added +0.349 ms median paired p95. Treat the result as ship with caveats. Keep deployed Wasm unchanged until release is authorized. For a future release, rebuild the Wasm and ship it with the matching renderer.
+
+## Local version 4.3.1
+
+- [x] Use a patch release for the visual refinement to the existing room. Keep the fireplace implementation at 80df610 and the subsequent library plan intact.
+- [x] Check the browser title, preview title, guide, changelog and in-game history. A 4.3.0 visit shows one new item and the next visit shows none.
+- [x] Verify the renderer and local Wasm still match the benchmarked build. The production dry run reports stale Wasm as expected. Keep release assets, the public hosts and remote refs unchanged. The local tag records source only.
+- [x] Run node tests/whats-new.mjs, node tests/preview.mjs and pnpm test. All exited 0.

@@ -1,5 +1,6 @@
 // Newest first. Keep one playable suggestion per changelog entry.
 export const releases=[
+  ['4.3.1','The OVO fireplace flickers','Press T and choose Living room. Watch sparks rise from three log fires, then press V to freeze the flames for a photo. Press Esc to resume.'],
   ['4.3.0','Whisper My Name in the living room','Press T and choose Living room to hear the instrumental. Press B then 7 to catch the beat. Tap the two-person button to dance with the family by the OVO fireplace.'],
   ['4.2.0','Breakdance in the plaza','Open Menu → Dance → Break or press B then 7. Lead the family in the plaza or try a greenhouse solo. Watch Filippe spin on his belly while Harry Pawter balances on one paw!'],
   ['4.0.0','By the fire at Wisteria House','Take the right door in the entrance hall to the new drawing room. Cross the star rug to see three fires spell OVO. Can you find the little owl above them?'],

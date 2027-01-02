@@ -2,6 +2,11 @@
 
 [Play Brightwick](https://bloodstack.dev/brightwick/) · [Tour Wisteria House](README.md#wisteria-house)
 
+## v4.3.1
+
+- **The OVO fireplace flickers.** In Wisteria House’s living room, each log fire burns at its own pace. Watch sparks rise and the firelight shift across the marble and floor.
+- Press **V** to hold the flames for a photo and **Esc** to resume. With reduced motion enabled on your device, the fire stays still.
+
 ## v4.3.0
 
 - **Whisper My Name in the living room.** Press **T** and choose **Living room** to hear the instrumental. The music keeps playing when you stop dancing.
