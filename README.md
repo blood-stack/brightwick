@@ -173,7 +173,9 @@ A day lasts five minutes. The neighborhood, town, beach, forest, Star Lake and b
 | Bench on the left | Choose **Sit together**. All four lean in together. Tap **Shuffle** to switch seats. Use the camera for a portrait. |
 | Snowy firs | Shake the branches for a shower of snow. Visit the big tree to make a wish. |
 
-Press **B** and hover, drag or use the arrow keys to try a dance on your walker. Choose a move, then press **V** to freeze the pose for a photo. On a phone, both actions live in **Menu**. Hide the controls and save a postcard.
+Press **B** and hover, drag or use the arrow keys to try a dance on your walker. Choose **7** for **Break**. Kevin kicks into a one-handed split, Helen adds a travelling turn, Harry Pawter rocks back from a paw balance and Filippe spins on his belly. Take the lead outside to see all four together or try a solo in the greenhouse. Each round lasts 20 seconds. Reduced motion turns Break into a gentle wave.
+
+Press **V** to freeze the pose for a photo. On a phone, both Dance and Photo live in **Menu**. Hide the controls and save a postcard.
 
 ## Play together
 
@@ -214,7 +216,7 @@ The game saves automatically in this browser on this web address. **Menu → Set
 | Move | WASD or arrows | Drag the stick |
 | Run at twice walking speed | Hold Shift | Push to the outer edge |
 | Swap walker | C | Tap your name |
-| Dance | B, then 1–6 or arrows and Enter | Open Menu → Dance and choose a gesture, or drag from the center |
+| Dance | B, then 1–7 or arrows and Enter | Open Menu → Dance and choose a gesture, or drag from the center |
 | Camera | V, arrow keys to pan, Q / E to turn, W / S to tilt, + / − to zoom | Menu → Photo. Drag to pan, pinch to zoom, twist to turn and double tap to reset |
 | Frame a photo | Right drag or Shift + drag to orbit, Home to reset | Tap Rotate for one-finger orbit |
 | Photo | G for grid, H hides controls, Space saves a PNG | Tap the eye to hide the controls, tap the scene to bring them back |

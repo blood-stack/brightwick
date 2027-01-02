@@ -58,7 +58,7 @@ for(let player=0;player<4;player++){
     assert.deepEqual(f.instances,before)
   }
 }
-console.log('All four leaders gather friends for six synchronized dances and frozen photos')
+console.log('All four leaders gather friends for seven synchronized dances and frozen photos')
 
 // Check the actual plaza geometry with every leader at their starting spot.
 const {sightlines}=await import('./sightlines.js')
@@ -66,9 +66,23 @@ const {gather}=await import('../web/emote-friends.js')
 for(let id=0;id<4;id++){
   game.select(id)
   game.reset()
-  for(const index of [undefined,0]){
+  for(const index of [undefined,0,6]){
     const shot=fresh(9)
     gather(shot,3000,960,640,index)
     assert.deepEqual(sightlines(shot)(shot),[],'default group view clears the solid scenery')
+  }
+}
+
+// The pier starts at x=3.445. Leave room for the widest turn on the bank.
+for(let lead=0;lead<4;lead++){
+  game.select(lead)
+  game.reset()
+  const f=fresh()
+  dance(f,6,12825)
+  respond(f,6,12825,false,800,390)
+  for(let id=0;id<4;id++){
+    const [x,z]=shadow(f,id)
+    assert.ok(x+1.2<3.445,'Break near the pier with lead '+lead)
+    assert.ok(Math.abs(f.camera[0]*x+f.camera[8]*z+f.camera[12])<.8)
   }
 }

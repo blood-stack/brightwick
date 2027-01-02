@@ -4,12 +4,16 @@ import {readFileSync} from 'node:fs'
 import {owner} from '../web/runtime.js'
 import {open,dance,emotes,focus} from '../web/emotes.js'
 
-assert.equal(emotes.length,6)
-assert.equal(new Set(emotes.map(e=>e.name)).size,6)
+assert.equal(emotes.length,7)
+assert.equal(emotes[6].name,'Break')
+assert.equal(emotes[6].duration,20000)
+assert.equal(emotes[6].cue,14350)
+assert.equal(new Set(emotes.map(e=>e.name)).size,7)
 
 class Element {
   children=[]
   dataset={}
+  style={}
   ownerDocument={createElement:()=>new Element()}
   append(...nodes){this.children.push(...nodes)}
   replaceChildren(...nodes){this.children=nodes}
@@ -22,10 +26,10 @@ function wheel(reducedMotion=false){
   const root=new Element(), picks=[]
   const session=open({root,reducedMotion,perform:i=>picks.push(i)})
   const [ring]=root.children
-  assert.deepEqual(ring.children.map(e=>e.dataset.emote),['0','1','2','3','4','5'])
+  assert.deepEqual(ring.children.map(e=>e.dataset.emote),['0','1','2','3','4','5','6'])
   return {session,ring,picks}
 }
-for(let i=0;i<6;i++){
+for(let i=0;i<emotes.length;i++){
   const {session,ring,picks}=wheel()
   assert.ok(ring.children[i]['aria-label'].includes(emotes[i].name))
   session.key({code:'Digit'+(i+1)})
@@ -35,7 +39,7 @@ for(let i=0;i<6;i++){
   const {session,picks}=wheel()
   session.key({code:'ArrowLeft'})
   session.key({code:'Enter'})
-  assert.deepEqual(picks,[5])
+  assert.deepEqual(picks,[6])
 }
 {
   const {ring,picks}=wheel()
@@ -44,8 +48,8 @@ for(let i=0;i<6;i++){
   ring.onpointerup(pointer(150,150))
   assert.deepEqual(picks,[])
   ring.onpointerdown(pointer(150,45))
-  ring.onpointermove(pointer(150,255))
-  ring.onpointerup(pointer(150,255))
+  ring.onpointermove(pointer(198,248))
+  ring.onpointerup(pointer(198,248))
   assert.deepEqual(picks,[3])
 }
 
@@ -85,11 +89,11 @@ for(const reduced of [false,true]){
   if(reduced)assert.deepEqual(preview(750),a,'still preview with reduced motion')
   else assert.notDeepEqual(preview(750),a,'animate the real walker inside the wheel')
   const poses=new Set([a.join()])
-  for(let i=1;i<6;i++) {
+  for(let i=1;i<emotes.length;i++) {
     session.key({code:'ArrowRight'})
     poses.add(preview(750+i*100).join())
   }
-  assert.equal(poses.size,6,'each highlighted dance has its own preview')
+  assert.equal(poses.size,7,'each highlighted dance has its own preview')
   assert.deepEqual(picks,[],'looking at moves never commits one')
   session.dispose()
 }
@@ -180,4 +184,84 @@ for(let look=0;look<6;look++){
     assert.equal(poses.size,6)
   }
 }
-console.log('🌟 Six emotes passed across four walkers and six outfits')
+console.log('🌟 Seven wheel entries and six original routines passed')
+
+const {breakKeys,breakdance}=await import('../web/emotes.js')
+const {looks}=await import('../web/boutique.js')
+assert.equal(breakKeys.length,107)
+for(const [i,move] of emotes.entries()){
+  const {ring,session,picks}=wheel()
+  assert.equal(session.key({code:'Digit8'}),false)
+  const a=i*2*Math.PI/emotes.length
+  const p={pointerId:1,button:0,clientX:150+110*Math.sin(a),clientY:150-110*Math.cos(a)}
+  ring.onpointerdown(p)
+  ring.onpointercancel(p)
+  ring.onpointerup(p)
+  assert.deepEqual(picks,[])
+  ring.onpointerdown(p)
+  ring.onpointerup(p)
+  assert.deepEqual(picks,[i],move.name)
+}
+{
+  const {session,picks}=wheel()
+  session.key({code:'ArrowUp'})
+  session.key({code:'ArrowRight'})
+  session.key({code:'Enter'})
+  assert.deepEqual(picks,[0])
+}
+
+// Read the indexed Wasm meshes independently of the dance's cache.
+const dressed=await owner(...['brightwick.wasm','openvfx.bin','wardrobe.bin'].map(name=>
+  readFileSync(new URL('../web/'+name,import.meta.url))))
+const frame=()=>dressed.frame(intro,0,1)
+for(const [id,names] of looks.entries()){
+  dressed.select(id)
+  dressed.reset()
+  for(const outfit of names.keys()){
+    dressed.arrange(0,[],Array(4).fill(outfit))
+    const f=frame(),start=f.scene[34]*16+id*96
+    const xyz=new Float32Array(f.vertices.buffer,f.vertices.byteOffset,f.vertices.length/4)
+    for(const t of [0,1130,5500,6230,8270,9800,11430,11920,12430,13260,13940,14350,14600,15690,16570,17030,18340,19410,19760,20000]){
+      const {measured,contact}=breakdance(f,t)
+      assert.ok(measured,names[outfit])
+      if(t===14350)assert.equal(contact,id===2?0:2,names[outfit])
+      const m=f.instances
+      let min=Infinity
+      for(let j=0;j<6;j++){
+        const r=32+id*24+j*4,k=start+j*16
+        for(let i=f.scene[r],end=i+f.scene[r+1];i<end;i++){
+          const v=f.indices[i]*9
+          min=Math.min(min,xyz[v]*m[k+1]+xyz[v+1]*m[k+5]+xyz[v+2]*m[k+9]+m[k+13])
+        }
+      }
+      assert.ok(min>.0155 && min<.16,names[outfit]+' '+t+' '+min)
+    }
+  }
+}
+console.log('🪩 Break clears the plaza in all 76 outfits')
+{
+  const {session}=wheel()
+  session.key({code:'ArrowLeft'})
+  const f=frame()
+  session.view(f,390,844)
+  assert.equal(f.soloPreview,true,'keep the inverted silhouette clear of nearby walkers')
+}
+dressed.select(1)
+dressed.arrange(1,[],[0,6,0,0])
+assert.ok(dressed.resume({room:1,x:4.3,z:1.7,yaw:0}))
+for(const ms of [12430,14350,16570]){
+  const f=frame()
+  const xyz=new Float32Array(f.vertices.buffer,f.vertices.byteOffset,f.vertices.length/4)
+  dance(f,6,ms)
+  const m=f.instances,k=f.scene[34]*16+96
+  let right=-Infinity
+  for(let j=0;j<6;j++){
+    const row=56+4*j,a=k+16*j
+    for(let i=f.scene[row],end=i+f.scene[row+1];i<end;i++){
+      const v=f.indices[i]*9
+      right=Math.max(right,m[a]*xyz[v]+m[a+4]*xyz[v+1]+m[a+8]*xyz[v+2]+m[a+12])
+    }
+  }
+  assert.ok(right<4.88,'clear the greenhouse wall')
+  assert.ok(Math.abs(dressed.position().x-4.3)<1e-5)
+}

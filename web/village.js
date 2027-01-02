@@ -309,11 +309,11 @@ export function village(names, pause, portrait, shutter, network, audio) {
       },
       photo:groupPhoto,groupPhoto,
       portrait(...args) { portraits=true; portrait(...args) },
-      model:game.model, reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches,
+      model:game.model, get reducedMotion(){return reduced.matches},
       perform(index) {
         close()
         danceCamera.reset()
-        dancing={index,elapsed:0,reduced:matchMedia('(prefers-reduced-motion: reduce)').matches}
+        dancing={index,elapsed:0}
         document.body.setAttribute('data-dancing','')
       },
       journal:()=>achievements.book(data),
@@ -583,11 +583,12 @@ export function village(names, pause, portrait, shutter, network, audio) {
         camera[13]+=1-sy
       }
       if(dancing || (heldDance && !session?.grouping)) {
-        const {index,elapsed,reduced}=dancing??heldDance
-        emotes.dance(frame,index,elapsed,reduced)
-        if(respond(frame,index,elapsed,reduced,viewWidth,viewHeight))frame.focusMask=15
+        const {index,elapsed}=dancing??heldDance
+        const still=reduced.matches
+        emotes.dance(frame,index,elapsed,still)
+        if(respond(frame,index,elapsed,still,viewWidth,viewHeight))frame.focusMask=15
         else {
-          emotes.focus(frame,viewWidth,viewHeight,elapsed,reduced)
+          emotes.focus(frame,viewWidth,viewHeight,elapsed,still,index)
         }
         danceCamera.view(frame,viewWidth,viewHeight)
       }

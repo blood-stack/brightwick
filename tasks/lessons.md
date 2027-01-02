@@ -58,3 +58,4 @@
 - Exercise both network roles on both sides of an interior door. A negative shadow offset can silently give one player a short pose packet.
 - For a repository card, confirm Settings is available in the selected Chrome tab. Verify the saved image against GitHub’s public image bytes before reporting it live.
 - Check social artwork in an already-open Blink preview after changing the PNG. A new tab and a CLI byte check can both pass while a tab still displays the old picture at the same URL.
+- Verify a group dance with each leader against actual ground and obstacle triangles. A clear solo floor and four visible faces can still hide a swept limb under the dock.

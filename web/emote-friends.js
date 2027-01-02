@@ -18,12 +18,17 @@ export function gather(frame,elapsed,width,height,index,heading=0){
   const {player,scene,instances,camera}=frame
   const actors=frame.actors.slice(), p=player*4
   const x=actors[p],z=actors[p+1],yaw=portrait?heading:actors[p+2]
-  const side=x>0?-1:1
+  const breaking=index===6
+  const gap=portrait?1.04:breaking?1.8:1.38
+  // The dock begins at x=3.445. Leave room for a full kick before its edge.
+  const shore=breaking && Math.abs(z-3)<2 && x<3.5 && x+2*gap>2.2
+  const endSpot=shore && x+gap>2.2
+  const side=x>0 || shore ? -1 : 1
   const c=Math.cos(heading),s=Math.sin(heading)
   const friends=[0,1,2,3].filter(id=>id!==player)
   // Keep left-to-right order on the way in. Give the lead an inside spot.
   friends.sort((a,b)=>side*(actors[a*4]-actors[b*4]))
-  const slots=[-1,1,2], gap=portrait?1.04:1.38
+  const slots=endSpot?[1,2,3]:[-1,1,2]
   function pose(id){
     if(portrait) dance({...frame,actors,player:id},5,240,false,0)
     else dance({...frame,actors,player:id},index,elapsed)
@@ -35,13 +40,19 @@ export function gather(frame,elapsed,width,height,index,heading=0){
     frame.smiling=true
   }
   for(const [i,id] of friends.entries()){
-    const k=id*4, slot=side*slots[i]*gap
+    const k=id*4
+    let slot=side*slots[i]*gap
     // Indoor frames only store the leader's shadow. Enter from the sides.
     if(frame.room){
       actors[k]=x+Math.sign(slot)*(3+i)
       actors[k+1]=z
     }
-    const depth=portrait?(id<2?-.22:.2):(i===2?-.18:-.65)
+    let depth=portrait?(id<2?-.22:.2):(i===2?-.18:-.65)
+    // Bend the line around the little fir across from the dock.
+    if(shore && x+slot< -4){
+      slot+=.7
+      depth=.7
+    }
     const dx=x+c*slot+s*depth-actors[k], dz=z-s*slot+c*depth-actors[k+1]
     const distance=Math.hypot(dx,dz)
     const duration=Math.min(2020,560+distance*145)
@@ -69,7 +80,13 @@ export function gather(frame,elapsed,width,height,index,heading=0){
     }
   }
   frame.groupActors=actors
-  const offset=side*gap*.5*ease(Math.min(1,elapsed/800))
+  const offset=side*gap*(endSpot?1.5:.5)*ease(Math.min(1,elapsed/800))
+  if(breaking){
+    // A foot or the back of a head can travel a metre beyond either end.
+    frame.photoCenter=[x+offset,.78,z-.24]
+    frameActivity(camera,width,height,frame.photoCenter,[8.45,3.55],{tilt:.74,yaw:-side*.12})
+    return
+  }
   frame.photoCenter=portrait?[x+c*offset,.85,z-s*offset]:[x,player<2?.875:.52,z]
   frameActivity(camera,width,height,frame.photoCenter,portrait?[4.8,3.05]:[7.3,3.6],
     {tilt:frame.room?.26:portrait?.57:.8,yaw:portrait?heading:-side*.18})

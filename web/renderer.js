@@ -892,11 +892,11 @@ export function renderer(gl, data, profile = false, garmentSheet) {
       gl.useProgram(main)
     }
     gl.uniformMatrix4fv(joints, false, data.instances, jointOffset, 24*16)
-    const solo = [1,2,3].includes(data.room) && !data.ensemble
+    const solo = data.soloPreview || ([1,2,3].includes(data.room) && !data.ensemble)
     const first = solo ? cast[data.player].start : actorStart
     const count = solo ? cast[data.player].count : actorCount
     gl.drawElements(gl.TRIANGLES,count,gl.UNSIGNED_INT,first*4)
-    if(solo && data.peer!=null){
+    if(solo && !data.soloPreview && data.peer!=null){
       const peer=cast[data.peer]
       gl.drawElements(gl.TRIANGLES,peer.count,gl.UNSIGNED_INT,peer.start*4)
       stats.calls++
@@ -929,7 +929,13 @@ export function renderer(gl, data, profile = false, garmentSheet) {
       if (rolling) gl.blendEquation(gl.FUNC_ADD)
       gl.useProgram(main)
     }
-    batch(scene, 6)
+    if(data.soloPreview && !data.room){
+      // The last five shadows are the four walkers and the snowball.
+      const first=scene[26]+scene[27]-5
+      range(scene[24],scene[25],scene[26],scene[27]-5)
+      range(scene[24],scene[25],first+data.player,1)
+      range(scene[24],scene[25],first+4,1)
+    }else batch(scene, 6)
     if(faded.length){
       blendFront(gl,faded,drawFront)
       gl.useProgram(main)
