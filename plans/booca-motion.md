@@ -38,3 +38,8 @@ For replay, extract the original with `git show 0a5f47f:deploy/brightwick.wasm >
 - Blood Browser exposed WebGL 2 but returned 1285 on the full-scene capture probe. Chrome on a GTX 1070 rendered the paired game frames. The emotes check in scripts/village-chrome.cjs passed at 1366×768, 390×844 and 844×390. Check the side views and the sloping seat as described in docs/smoke-tests.md.
 - The silent comparison in ignored captures/rig/brightwick-motion.mp4 decodes to 360 frames at 24 fps. It pairs the same poses and camera at each time for walking, Shuffle, Bounce, Snow hop and Break. The opening walk is slowed for inspection. Physical phone performance, every prop interaction and continuous cloth clearance remain unverified.
 - Delivery milestone `feat: articulate Brightwick family limbs across activities` uses the isolated branch without a version bump. Verify the live JavaScript and Wasm against the pushed commit. Keep the recording out of the web bundle.
+
+## Delivery record
+
+- [x] Pushed aacdc7b on feat/booca-motion. The Git preview reached Ready and authenticated downloads matched all changed game modules and the Wasm release. The PC, Wi-Fi and Tailscale hosts returned 200 and served the new limb module. Verified the sent Discord attachment by reading its message, name, byte count and dimensions.
+- [ ] Production remains at 969b976. The [Vercel quota report](../docs/postmortem/2027-01-01-motion-vercel-quota.md) records the HTTP 402 response. Recheck the current production branch before a later promotion. This documentation update does not change any deployed files.
