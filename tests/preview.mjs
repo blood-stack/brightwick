@@ -21,9 +21,9 @@ const image=readFileSync('assets/social-preview.png')
 const cardURL=bytes=>homepage+'social-preview.png?v='+createHash('sha256').update(bytes).digest('hex').slice(0,12)
 for(const tag of ['property="og:image"','name="twitter:image"'])
   assert.ok(page.includes(tag+' content="'+cardURL(image)+'"'),tag+' must change with the PNG')
-assert.match(page, /og:title.*[Bb]reakdanc/)
+assert.match(page, /og:title.*Whisper My Name.*living room/)
 assert.match(page, /og:image:alt.*Kevin.*Helen.*Harry Pawter.*Filippe/)
-assert.match(page, /og:image:alt.*plaza/)
+assert.match(page, /og:image:alt.*OVO/)
 const title=page.match(/<title>([^<]+)<\/title>/)[1]
 assert.ok(page.includes('property="og:title" content="'+title+'"'))
 const alt=page.match(/property="og:image:alt" content="([^"]+)"/)[1]

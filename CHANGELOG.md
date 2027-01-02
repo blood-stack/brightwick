@@ -2,6 +2,12 @@
 
 [Play Brightwick](https://bloodstack.dev/brightwick/) · [Tour Wisteria House](README.md#wisteria-house)
 
+## v4.3.0
+
+- **Whisper My Name in the living room.** Press **T** and choose **Living room** to hear the instrumental. The music keeps playing when you stop dancing.
+- Press **B** then **7** to join the beat. Break now lasts 48 beats, about 23 seconds at 124 BPM.
+- Tap **Dance with family** to bring Kevin, Helen, Harry Pawter and Filippe together or switch back to a solo. Anyone can lead. The camera starts with the OVO fireplace behind the dancers.
+
 ## v4.2.0
 
 - **Breakdance in the plaza.** Press **B** then **7**, or open **Menu → Dance → Break**. Pick any family member to lead the 20-second dance outside or try a solo in the greenhouse.

@@ -1,4 +1,4 @@
-// Capture the family during the one-hand balance in the plaza.
+// Capture the family during the one-hand balance in the living room.
 const {createHash}=require('node:crypto')
 const assert=require('node:assert/strict')
 const {readFileSync,writeFileSync}=require('node:fs')
@@ -24,21 +24,20 @@ function syncCard(image,dryRun=false){
 async function portrait(){
   const {owner}=await import('./runtime.js')
   const {renderer}=await import('./renderer.js')
-  const {gather}=await import('./emote-friends.js')
+  const {respond}=await import('./emote-friends.js')
   const game=await owner(await (await fetch('./brightwick.wasm')).arrayBuffer())
   const canvas=document.querySelector('canvas')
   const gl=canvas.getContext('webgl2',{alpha:false,antialias:true,preserveDrawingBuffer:true})
   const {frameActivity}=await import('./scene.js')
-  const {dance,emotes}=await import('./emotes.js')
+  const {emotes}=await import('./emotes.js')
   const index=emotes.findIndex(move=>move.name==='Break')
-  if(!game.resume({room:0,x:0,z:1.65,yaw:0})) throw Error("Cannot stand on the plaza path")
+  game.arrange(2,[])
+  game.arrange(11,[])
   const data=game.frame([0,0,0,0,2,1.27,0,7],0,1)
   const {cue}=emotes[index]
-  dance(data,index,cue)
-  gather(data,cue,1280,640,index)
-  data.focusMask=15
+  respond(data,index,cue,false,1280,640,true)
   data.lightSeconds=125
-  frameActivity(data.camera,1280,640,[-.9,1.12,1.4],[7.55,3.775],{tilt:.64,yaw:.06})
+  frameActivity(data.camera,1280,640,[0,1.12,-.85],[9.6,4.8],{tilt:.55})
   const gpu=renderer(gl,data)
   gpu.draw(data,12,0)
   await new Promise(resolve=>setTimeout(resolve,1200))

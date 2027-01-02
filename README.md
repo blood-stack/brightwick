@@ -1,8 +1,8 @@
 # Brightwick
 
-[**Play Brightwick**](https://bloodstack.dev/brightwick/) · [Tour Wisteria House](#wisteria-house) · [What’s new in 4.2.0](CHANGELOG.md#v420)
+[**Play Brightwick**](https://bloodstack.dev/brightwick/) · [Tour Wisteria House](#wisteria-house) · [What’s new in 4.3.0](CHANGELOG.md#v430)
 
-[![Kevin and Helen hold a one-handed balance beside Harry Pawter and Filippe in the snowy plaza](assets/breakdance.jpg)](https://bloodstack.dev/brightwick/)
+[![Kevin and Helen hold a one-handed balance beside Harry Pawter and Filippe by the OVO fireplace](assets/breakdance.jpg)](https://bloodstack.dev/brightwick/)
 
 Brightwick is a cozy 3D winter village you can play on a phone or computer. Pick any of four family members to lead the way from the greenhouse to the kitchen, then climb to the third floor of Wisteria House to find the telescope.
 
@@ -10,9 +10,9 @@ Three-year-old Harry Pawter has invited a snowball to the Snow Ball. His big bro
 
 Tap your name to choose a family member. Walk with the stick or **WASD** and tap the glowing action when you get close. Everyone shares the garden, kitchen and bag, so you can pick a flower as Helen and put it in a vase as Kevin. Take your time. The village stays open at night. Harry and Filippe play their outdoor games during daylight.
 
-**New in 4.2 · Breakdance in the plaza.** Give Filippe the lead and watch him spin on his belly. Open **Menu → Dance → Break** or press **B** then **7**. Watch for Harry Pawter’s paw balance and press **V** to catch it on a postcard.
+**New in 4.3 · Whisper My Name in the living room.** Press **T** and choose **Living room** to hear the instrumental. Press **B** then **7** to breakdance to the beat. Tap the two-person button to bring the family onto the rug in front of the OVO fireplace.
 
-**Visit the drawing room.** Turn right in the entrance hall at Wisteria House or press **T** and choose **Drawing room**. Walk across the star rug to watch three fires spell OVO. Can you spot the tiny owl carved into the marble?
+**Visit the living room.** Turn right in the entrance hall at Wisteria House or press **T** and choose **Living room**. Walk across the star rug to watch three fires spell OVO. Can you spot the tiny owl carved into the marble?
 
 **Hear the village.** Tap or press a key to start the music. Walk from the snow into the greenhouse, water a seed, then try the dance menu with **B**. Each room has its own tune. Open **Menu → Settings** to adjust **Music** and **Effects** separately. Zero mutes either one. This browser remembers the mix for all four walkers.
 
@@ -106,10 +106,10 @@ From the plaza, follow the pale gravel north. Pass between the open iron gates a
 
 | From | Left | Straight ahead | Right |
 | --- | --- | --- | --- |
-| Entrance hall | Round dining room | Backyard through the glass door or stairs up to the landing | Round drawing room |
+| Entrance hall | Round dining room | Backyard through the glass door or stairs up to the landing | Round living room |
 | Upper landing | Round reading room | Stairs up to the observatory | Round family bedroom |
 
-Turn right from the entrance hall and choose **Drawing room**. Walk across the blue star rug to see three fires spell OVO under a tiny carved owl. Look for the two mugs by the lamp and the open book beside the tree. The door on the left takes you back to the hall. If new furniture covers your old save spot, you’ll start on the drawing-room mat.
+Turn right from the entrance hall and choose **Living room**. Walk across the blue star rug to see three fires spell OVO under a tiny carved owl. Look for the two mugs by the lamp and the open book beside the tree. The door on the left takes you back to the hall. If new furniture covers your old save spot, you’ll start on the drawing-room mat.
 
 ![The family on the star rug in front of the OVO fireplace at Wisteria House](assets/drawing-room.jpg)
 
@@ -263,7 +263,7 @@ The compass points to a suggested activity. Tap it to see the location for a mom
 
 While dancing, drag or use the arrow keys to pan. Pinch or scroll to zoom. Twist, right-drag or use **Q / E** to turn around your walker. Double-tap or press **Home** to recenter. Tap **×**, press **Escape** or walk with **WASD** to stop.
 
-In the **Drawing room**, the 124 BPM instrumental starts when you enter with sound enabled. Choose **Break** to join the current beat. The camera faces the rug with OVO centered behind you. Tap the two-person **Dance with family** button beside Stop to bring everyone in or return to a solo. The track keeps playing either way.
+In the **Living room**, the 124 BPM instrumental starts when you enter with sound enabled. Choose **Break** to join the current beat. The camera faces the rug with OVO centered behind you. Tap the two-person **Dance with family** button beside Stop to bring everyone in or return to a solo. The track keeps playing either way.
 
 Dances loop until you stop or interact. Outdoors, the rest of the family hurries over, faces your way and joins the same beat. Stop dancing to return everyone to their previous spots. With reduced motion on, the walker holds a gentle pose. Open Menu → Photo or press V during a dance to freeze the pose. Choose **Group Photo** in Camera to call everyone over for a smile. Rotate to choose the background. Tap **Group Photo** again to restore your framing. With reduced motion on, everyone poses immediately. Try Sunset or Moonlight, adjust the sun slider and choose a filter. **Save** starts a PNG download in your browser. **Copy** writes an image to the clipboard on [supported secure pages](https://developer.mozilla.org/en-US/docs/Web/API/Clipboard/write), including localhost and HTTPS. Use Save on an HTTP phone link. Controls, names and framing lines stay out of the image. The game never uploads pictures.
 
@@ -293,7 +293,7 @@ The server listens on all interfaces by default. Use the Wi-Fi link on the same 
 
 ### Rebuilding the soundtrack
 
-The drawing room and Break share the supplied [Whisper My Name instrumental](web/audio/break.mp3). The MP3 runs for 106 bars at 124 BPM. The game skips the 27 ms lead-in and lowers the recording by 7 dB. The 48-beat routine continues across repeats. The earlier [Blood Sound MIDI score](assets/break.mid) remains available separately.
+The living room and Break share the supplied [Whisper My Name instrumental](web/audio/break.mp3). The MP3 runs for 106 bars at 124 BPM. The game skips the 27 ms lead-in and lowers the recording by 7 dB. The 48-beat routine continues across repeats. The earlier [Blood Sound MIDI score](assets/break.mid) remains available separately.
 
 The original audio bank includes 18 room loops, the dance tune and 40 effect clips. The canoe cycles through three one-second water strokes generated with Sound and trimmed into [paddles.wav](assets/paddles.wav). [Blood Sound](https://github.com/anomalyco/blood-sound/tree/bd2e177fd103bb23a67492e5a9b5c891e7acc610) renders the original [score](scripts/brightwick.blood) and seeded foley offline. To change them, run `python3 scripts/render-audio.py` with Blood **0.0.29** first on that process’s PATH, Clang 16+, LLD, Git, NumPy, SciPy and FFmpeg with libmp3lame. Keep the game compiler at 0.0.26.
 
@@ -335,9 +335,9 @@ Append `--mobile` to the Chrome check for the touch layouts. This exercises a de
 
 The Vercel project `brightwick-hp` publishes `web/` from `blood-stack/brightwick` on `main`. Run `pnpm refresh-wasm` after changing Blood sources, workspace files or package.json. Commit both files in `deploy/` with the change. The Vercel build verifies the source and module fingerprints before copying the module into the site.
 
-Run `node scripts/prepare.mjs --vercel --dry-run` to verify the release locally and `node tests/preview.mjs` to check for stale releases. After deployment, run `node scripts/verify-live.mjs v4.2.0` for this release. The [release handoff](docs/handoffs/brightwick-2.0.md) covers the acceptance and recovery steps. It compares the bytes served at both public addresses with the tagged files.
+Run `node scripts/prepare.mjs --vercel --dry-run` to verify the release locally and `node tests/preview.mjs` to check for stale releases. After deployment, run `node scripts/verify-live.mjs v4.3.0` for this release. The [release handoff](docs/handoffs/brightwick-2.0.md) covers the acceptance and recovery steps. It compares the bytes served at both public addresses with the tagged files.
 
-To refresh the public images, start the local game, then run `node scripts/social-preview.cjs http://127.0.0.1:3002/` with the printed port. It opens a clean Google Chrome profile, captures the family dancing in the plaza and saves `assets/breakdance.jpg` for the guide and `assets/social-preview.png` for shared links. Check that all four dancers and the version remain clear at 400 px wide. The generator adds a fingerprint of the PNG to both social image URLs in `web/index.html`. If the artwork already exists, run `node scripts/social-preview.cjs --sync` to update only those links. Add `--dry-run` to inspect the change first. The next build copies the card to the site. GitHub’s own social preview is a separate repository setting.
+To refresh the public images, start the local game, then run `node scripts/social-preview.cjs http://127.0.0.1:3002/` with the printed port. It opens a clean Google Chrome profile, captures the family dancing in the living room and saves `assets/breakdance.jpg` for the guide and `assets/social-preview.png` for shared links. Check that all four dancers and the version remain clear at 400 px wide. The generator adds a fingerprint of the PNG to both social image URLs in `web/index.html`. If the artwork already exists, run `node scripts/social-preview.cjs --sync` to update only those links. Add `--dry-run` to inspect the change first. The next build copies the card to the site. GitHub’s own social preview is a separate repository setting.
 
 ## Version history
 

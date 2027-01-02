@@ -2,7 +2,7 @@
 // Coordinates follow rooms.blood and the facade footprints in sim.blood.
 export const parents={3:15,15:0,16:15,17:7,10:2,11:2,12:2,13:12,7:12,14:12}
 const doors=[
-  [2,-4.4,2.8,10,'Dining room'],[2,4.4,2.8,11,'Drawing room'],
+  [2,-4.4,2.8,10,'Dining room'],[2,4.4,2.8,11,'Living room'],
   [2,.88,-3,12,'Upper landing'],[12,0,3.35,2,'Entrance hall'],
   [12,-4.4,1,13,'Reading room'],[12,4.4,1,7,'Family bedroom'],
   [12,0,-3,14,'Observatory'],[14,0,3.35,12,'Upper landing'],

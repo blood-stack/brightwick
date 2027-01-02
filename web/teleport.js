@@ -1,11 +1,11 @@
 import {unlocked} from './lantern-mine.js'
 
 export const rooms=['Village plaza','Greenhouse','Entrance hall','Snowdrop Tailors','Forest','Tent',
-  'Backyard','Family bedroom','Star Lake','Lantern Mine','Dining room','Drawing room',
+  'Backyard','Family bedroom','Star Lake','Lantern Mine','Dining room','Living room',
   'Upper landing','Reading room','Observatory','Town','Beach','Bathroom']
 const aliases=['neighbourhood courtyard home','garden farm flowers','wisteria house kitchen cooking',
   'clothes outfits wardrobe shop','camp woods','sleeping bags camp','swimming pool','bedtime',
-  'canoe pier fishing','ore crystals','feast','living room','stairs','library books','telescope',
+  'canoe pier fishing','ore crystals','feast','drawing drawingroom','stairs','library books','telescope',
   'square shops','ocean shells','bath tub']
 export const destinations=rooms.flatMap((name,room)=>room===9
   ? ['Copper','Silver','Crystal'].map((ore,floor)=>({room,floor,name:name+' · '+ore}))
