@@ -70,9 +70,9 @@ function reach(frame,id,angle,arm=2){
   }
 }
 
-// Move boots past the raised front slat and rest each body on the incline.
-const chairDepth=[-1.08,-1.11,-1.21,-1.03]
-const chairRise=[.108,.08,.095,.112]
+// Move knees and boots past the raised front slat and rest each body on the incline.
+const chairDepth=[-.98,-.95,-1.21,-1.03]
+const chairRise=[.126,.108,.095,.112]
 
 function portrait(ctx){
   const {root,leader,target}=ctx

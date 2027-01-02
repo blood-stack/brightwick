@@ -1,3 +1,4 @@
+import {skin,pose} from './limbs.js'
 import {visibility} from './visibility.js'
 import {solidRanges,blendFront} from './visibility-pass.js'
 import {lakeShader,lakeWater} from './lake-water.js'
@@ -23,10 +24,11 @@ vec3 lightSpace(vec3 p) {
 `
 
 const vertex = attributes + `
-layout(location=8) in uint joint;
+layout(location=8) in ivec4 rig;
+uniform float flex[24];
 uniform mat4 joints[24];
 uniform vec2 snowBounce;
-uniform bool smiling, asleep;
+uniform bool smiling, asleep, swimming;
 out vec3 world, shade, lightUV;
 out vec3 fill, lighting;
 out float moonRim;
@@ -35,6 +37,7 @@ out vec2 cloth, localXZ;
 flat out int tile;
 
 void main() {
+  uint joint=uint(rig.x);
   mat4 transform = model;
   if(joint!=0u) transform=joints[joint-1u];
   vec3 local = position;
@@ -60,7 +63,16 @@ void main() {
   world = (transform*vec4(local,1.)).xyz;
   if(snowBounce.y>0. && float(joint)==snowBounce.x)
     world.y+=snowBounce.y*(.16-world.y*.065);
-  vec3 surface = normalize(mat3(transform)*normal);
+  vec3 bent=normal;
+  if(joint!=0u){
+    float amount=flex[joint-1u];
+    // Keep the solved contact patch intact through floor work.
+    if(!swimming) amount*=smoothstep(.01,.14,world.y);
+    world += mat3(transform)*vec3(0.,vec2(rig.yz)*(.001*amount));
+    float turn=float(rig.w)*amount/127.;
+    bent.yz=normal.yz*sqrt(1.-turn*turn)+vec2(-normal.z,normal.y)*turn;
+  }
+  vec3 surface = normalize(mat3(transform)*bent);
   tile = int(tint.a * 255. + .5);
   shade = tint.rgb;
   localXZ = position.xz;
@@ -112,7 +124,7 @@ flat in int tile;
 
 uniform sampler2D fabric, grainMap, woodMap;
 uniform highp sampler2DArray surfaces;
-uniform bool smiling, asleep;
+uniform bool smiling, asleep, swimming;
 uniform sampler2DShadow depthMap;
 uniform float time;
 uniform int quality;
@@ -476,6 +488,9 @@ export function renderer(gl, data, profile = false, garmentSheet) {
   const trail = gl.getUniformLocation(prints, 'trail')
   const marks = gl.getUniformLocation(prints, 'marks')
   const camera = gl.getUniformLocation(main, 'camera')
+  const swimming = gl.getUniformLocation(main,'swimming')
+  const bend = gl.getUniformLocation(main,'flex[0]')
+  const flex = new Float32Array(24)
   const joints = gl.getUniformLocation(main, 'joints[0]')
   const eye = gl.getUniformLocation(main, 'eyeDir')
   const time = gl.getUniformLocation(main, 'time')
@@ -503,14 +518,10 @@ export function renderer(gl, data, profile = false, garmentSheet) {
   }
   vertexLayout()
   for (let i=4;i<8;i++) gl.enableVertexAttribArray(i)
-  // One byte per vertex selects an instance or actor joint.
-  let actorStart, actorCount, cast, wardrobe, jointIds
+  // One packed attribute selects the joint and its local bend.
+  let actorStart, actorCount, cast, wardrobe, jointData
   function rig(data) {
-    jointIds=new Uint8Array(data.vertices.byteLength/36)
-    for (let group=8;group<32;group++) {
-      const start=data.scene[group*4], end=start+data.scene[group*4+1]
-      for (let i=start;i<end;i++) jointIds[data.indices[i]]=group-7
-    }
+    jointData=skin(data)
     if(wardrobe===data.wardrobe) return
     wardrobe=data.wardrobe
     actorStart=data.scene[32]
@@ -521,9 +532,9 @@ export function renderer(gl, data, profile = false, garmentSheet) {
     })
   }
   rig(data)
-  const jointBuffer = upload(gl.ARRAY_BUFFER,jointIds,gl.STATIC_DRAW)
+  const jointBuffer = upload(gl.ARRAY_BUFFER,jointData,gl.STATIC_DRAW)
   gl.enableVertexAttribArray(8)
-  gl.vertexAttribIPointer(8,1,gl.UNSIGNED_BYTE,0,0)
+  gl.vertexAttribIPointer(8,4,gl.BYTE,0,0)
   const instances = upload(gl.ARRAY_BUFFER, 2048*64, gl.DYNAMIC_DRAW)
   for (let i = 4; i < 8; i++) gl.vertexAttribDivisor(i, 1)
   function offset(first) {
@@ -536,7 +547,7 @@ export function renderer(gl, data, profile = false, garmentSheet) {
   const models=new Map()
   const modelTextures=new Map()
   function drawModels(parts) {
-    gl.vertexAttribI4ui(8,0,0,0,0)
+    gl.vertexAttribI4i(8,0,0,0,0)
     for(const {mesh,matrix} of parts) {
       let entry=models.get(mesh)
       if(!entry) {
@@ -688,7 +699,7 @@ export function renderer(gl, data, profile = false, garmentSheet) {
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,indices)
     gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,data.indices,gl.STATIC_DRAW)
     gl.bindBuffer(gl.ARRAY_BUFFER,jointBuffer)
-    gl.bufferData(gl.ARRAY_BUFFER,jointIds,gl.STATIC_DRAW)
+    gl.bufferData(gl.ARRAY_BUFFER,jointData,gl.STATIC_DRAW)
     scenery.scene.set(data.scene.subarray(0,2))
     // The cutaway and the exterior share a roofless shadow map.
     if(data.library) scenery.scene[1]=data.objects[0]
@@ -776,6 +787,7 @@ export function renderer(gl, data, profile = false, garmentSheet) {
     const rest=new Float32Array(24*16)
     for(let j=0;j<24;j++) for(let i=0;i<4;i++) rest[j*16+i*5]=1
     gl.useProgram(main)
+    gl.uniform1fv(bend,flex.fill(0))
     gl.uniformMatrix4fv(joints,false,rest)
     gl.uniform1i(room,-1)
     gl.uniform2f(day,0,0)
@@ -891,6 +903,9 @@ export function renderer(gl, data, profile = false, garmentSheet) {
       batch(scene,4,faded)
       gl.useProgram(main)
     }
+    gl.uniform1i(swimming,Number(!!data.swimWater))
+    pose(data,flex)
+    gl.uniform1fv(bend,flex)
     gl.uniformMatrix4fv(joints, false, data.instances, jointOffset, 24*16)
     const solo = data.soloPreview || ([1,2,3].includes(data.room) && !data.ensemble)
     const first = solo ? cast[data.player].start : actorStart

@@ -116,7 +116,7 @@ priv fn trousers(mut m: Mesh, id: i32, x: f32, y: f32, s: f32) {
     let helen = id == 1
     let col: u32 = if helen { 0x292632 } else { 0xa62028 }
     oval(mut m, x, y - 24.0, 0.0, 208.0, 194.0, 249.0, col)
-    shape(mut m, 4, x, (y + 180.0) * 0.5, 0.0, 205.0, y - 150.0, 243.0, 3.141593, 0.0, col, 0)
+    shape(mut m, TAPERED_LEG, x, (y + 180.0) * 0.5, 0.0, 205.0, y - 150.0, 243.0, 3.141593, 0.0, col, 0)
     if !helen { oval(mut m, x, 244.0, 0.0, 164.0, 105.0, 195.0, col) }
     sneaker(mut m, x, s, helen)
 }

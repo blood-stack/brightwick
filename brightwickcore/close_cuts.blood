@@ -43,7 +43,7 @@ priv fn close_cut(mut m: Mesh, id: i32, joint: i32, style: i32) {
         if id >= 2 { character(mut m,id,joint) }
         else {
             let width: f32 = if id == 1 && style == 0 { 101.0 } else if id == 0 && style < 2 { 116.0 } else { 148.0 }
-            band(mut m,x,(y+126.0)*0.5,0.0,width,y-96.0,width+6.0,0x232331)
+            shape(mut m,STRAIGHT_LEG,x,(y+126.0)*0.5,0.0,width,y-96.0,width+6.0,0.0,0.0,0x232331,0)
             sneaker(mut m,x,side,id == 1)
         }
     } else if id == 2 {

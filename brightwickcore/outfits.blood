@@ -120,7 +120,7 @@ priv fn street_shoes(mut m: Mesh,id: i32,look: i32,x: f32,y: f32,s: f32,trim: u3
     if id == 3 { band(mut m,x,217.0,0.0,162.0,116.0,161.0,pants) }
     else {
         oval(mut m,x,y-24.0,0.0,208.0,194.0,249.0,pants)
-        shape(mut m,4,x,(y+160.0)*0.5,0.0,201.0,y-124.0,238.0,3.141593,0.0,pants,0)
+        shape(mut m,TAPERED_LEG,x,(y+160.0)*0.5,0.0,201.0,y-124.0,238.0,3.141593,0.0,pants,0)
         if id == 0 && look == 2 {
             for k in [-1.0f32,0.0,1.0] {
                 shape(mut m,0,x+s*91.0,375.0,k*26.0,13.0,321.0,13.0,0.0,-s*0.045,trim,0)
@@ -226,7 +226,7 @@ pub fn underlayer(mut m: Mesh, id: i32, joint: i32, slot: i32) {
     } else if joint >= 4 && id < 2 {
         let color: u32 = if id == 0 && slot == 5 { 0xd7c9bd } else if id == 0 { 0x202230 } else { 0x322a40 }
         let width: f32 = if id == 0 && slot == 5 { 106.0 } else { 148.0 }
-        band(mut m,x,(y+126.0)*0.5,0.0,width,y-96.0,width+6.0,color)
+        shape(mut m,STRAIGHT_LEG,x,(y+126.0)*0.5,0.0,width,y-96.0,width+6.0,0.0,0.0,color,0)
         sneaker(mut m,x,side,id == 1)
     } else if joint >= 4 {
         character(mut m,id,joint)

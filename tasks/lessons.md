@@ -60,3 +60,4 @@
 - Check social artwork in an already-open Blink preview after changing the PNG. A new tab and a CLI byte check can both pass while a tab still displays the old picture at the same URL.
 - Verify a group dance with each leader against actual ground and obstacle triangles. A clear solo floor and four visible faces can still hide a swept limb under the dock.
 - For a new sharing card, inspect the camera composition and measure the PNG before replacing the old image. A detailed foreground tree can hide the dancers and push the file over the preview limit.
+- Check a new knee ring against sloping seats with both the base and bent poses. End rings alone can miss an intersection halfway along a trouser leg.
