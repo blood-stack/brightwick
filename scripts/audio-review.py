@@ -39,7 +39,7 @@ def joins(rate):
         print(path.stem, '%.6f → %.6f' % tuple(row))
     old, new = np.mean(jumps, axis=0)
     print(rate, 'mean seam %.6f → %.6f' % (old, new))
-    assert len(jumps) == 19 and new <= old * .2 and max(v for _, v in jumps) < .002
+    assert len(jumps) == 20 and new <= old * .2 and max(v for _, v in jumps) < .002
 
 
 def transition(left, right):

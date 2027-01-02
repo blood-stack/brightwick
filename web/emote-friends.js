@@ -3,9 +3,36 @@ import {frameActivity} from './scene.js'
 
 const ease=t=>t*t*(3-2*t)
 
-export function respond(frame,index,elapsed,reduced,width,height){
+export function respond(frame,index,elapsed,reduced,width,height,group=false){
+  if(frame.room===11){
+    const {player,instances,scene}=frame
+    const actors=frame.groupActors=frame.actors.slice()
+    // Stagger the front pair on the rug to clear the sofa and the armchair.
+    const slots=group?[[-.95,-.55],[.95,-.55],[-1.75,1.35],[1.75,1.35]]:[[0,.55]]
+    for(let i=0;i<4;i++){
+      const id=(player+i)%4
+      const shadow=(scene[26]+id)*16
+      if(!slots[i]){
+        instances.fill(0,shadow,shadow+16)
+        continue
+      }
+      const [x,z]=slots[i]
+      instances[shadow+12]=x
+      instances[shadow+14]=z
+      actors.set([x,z,0],4*id)
+      dance({...frame,actors,player:id},index,Math.max(1,elapsed),reduced)
+    }
+    frame.ensemble=group
+    frame.soloPreview=!group
+    frame.focusMask=group?15:1<<player
+    frame.photoCenter=[0,1,-.45]
+    frameActivity(frame.camera,width,height,frame.photoCenter,[group?6.2:4.5,4.6],{tilt:.53})
+    return true
+  }
   if(frame.room || reduced) return false
+  dance(frame,index,elapsed)
   gather(frame,elapsed,width,height,index)
+  frame.focusMask=15
   return true
 }
 

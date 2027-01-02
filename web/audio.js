@@ -20,7 +20,7 @@ async function decode(name,ctx,signal){
 }
 
 export function mixer(create=()=>new AudioContext(),load=decode){
-  let ctx,bank,loading,active,request,hidden=false,song,room
+  let ctx,bank,loading,active,request,hidden=false,song,room,breakStart
   let walker,px,pz,distance=0,stride=0,lastStep=-Infinity
   const levels={music:.5,effects:.65}, buses={}
   function gain(output,value){
@@ -46,6 +46,7 @@ export function mixer(create=()=>new AudioContext(),load=decode){
     request?.controller.abort()
     request=null
     if(!levels.music||active?.song===song)return
+    if(song==='break')breakStart??=ctx.currentTime
     const ticket=request={song,controller:new AbortController()}
     load(song+'.mp3',ctx,ticket.controller.signal).then(buffer=>{
       if(ticket!==request)return
@@ -54,7 +55,9 @@ export function mixer(create=()=>new AudioContext(),load=decode){
       voice.buffer=buffer
       voice.loop=true
       voice.connect(node)
-      voice.start()
+      // Decoding may take several beats on a cold mobile connection.
+      if(song==='break')voice.start(0,(ctx.currentTime-breakStart)%buffer.duration)
+      else voice.start()
       fade(node,1)
       if(active){
         fade(active.node,0)
@@ -99,15 +102,21 @@ export function mixer(create=()=>new AudioContext(),load=decode){
       else unlock()
     },
     scene(next,dance=false){
-      const track=dance?'dance':tracks[next]
+      const track=next===11 || dance==='break'?'break':dance?'dance':tracks[next]
       if(next!==room){
         if(room!=null && !(outdoor.has(room)&&outdoor.has(next)))cue('lock_latch',.22,.88)
         room=next
         walker=undefined
       }
-      if(track===song)return
-      song=track
-      refresh()
+      if(track!==song){
+        song=track
+        if(active?.song!=='break')breakStart=undefined
+        refresh()
+      }
+      if(song==='break' && ctx?.state==='running'){
+        breakStart??=ctx.currentTime
+        return (ctx.currentTime-breakStart)*1000
+      }
     },
     walk(id,x,z,now=performance.now()){
       const delta=Math.hypot(x-px,z-pz)

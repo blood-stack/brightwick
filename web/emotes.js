@@ -1,5 +1,8 @@
 import {frameActivity} from './scene.js'
 
+const beatMs=60000/124
+const breakDuration=48*beatMs, balance=34*beatMs
+
 // Silhouettes share a round head. Their limbs echo each move's peak.
 export const emotes=[
   {name:'Shuffle',duration:8640,cue:6820,icon:'M7 13l9-3 8 3M16 10l-3 9-8 6M13 19l7 1 5 6M2 29h9m10 0h8'},
@@ -8,7 +11,7 @@ export const emotes=[
   {name:'Bounce',duration:9120,cue:7320,icon:'M8 18l8-7 8 7M16 11v8M7 25l9-6 9 6M4 9v4m24-4v4M10 29h12'},
   {name:'Star',duration:10800,cue:3870,icon:'M5 5l11 7 11-7M16 12v6M7 28l9-10 9 10'},
   {name:'Wave',duration:10080,cue:1400,icon:'M8 19l8-8 7 2 2-8M16 11v8M11 28l5-9 5 9M29 4v5'},
-  {name:'Break',duration:20000,cue:14350,icon:'M13 29l-1-11 7-6-2-10M19 12l11-3M12 18l-6-7M10 29h6'}
+  {name:'Break',duration:breakDuration,cue:balance,icon:'M13 29l-1-11 7-6-2-10M19 12l11-3M12 18l-6-7M10 29h6'}
 ]
 
 export function open(ctx){
@@ -705,7 +708,9 @@ function lowest(m,k,id,j,mesh){
 export function breakdance(frame,elapsedMs,loop=true){
   const {instances:m,scene,actors,player:id}=frame
   const mesh=frame.vertices && dressedParts(frame,id)
-  const ms=Math.max(0,elapsedMs), t=(loop?ms%20000:Math.min(ms,20000))/1000
+  // Land the original hand balance on the snare, then finish on the downbeat.
+  const ms=Math.max(0,loop?elapsedMs%breakDuration:Math.min(elapsedMs,breakDuration))
+  const t=ms<=balance?14.35*ms/balance:14.35+5.65*(ms-balance)/(breakDuration-balance)
   const p=castPose(id,t,mesh?.skirt), [,x,lift,z,yaw,pitch,roll,head]=p
   const start=scene[34]*16+id*96, base=4*id, facing=actors[base+2]
   const c=Math.cos(facing),s=Math.sin(facing), v=rigs[id][4]
@@ -736,7 +741,7 @@ export function breakdance(frame,elapsedMs,loop=true){
 // Optional ensemble call for a scene that already stages all four dancers.
 // Keep frame.player as the camera lead. The regular dance() call stays isolated.
 export function breakdanceFamily(frame,elapsedMs,reducedMotion=false,loop=true){
-  const ms=Math.max(0,loop?elapsedMs:Math.min(20000,elapsedMs))
+  const ms=Math.max(0,loop?elapsedMs:Math.min(breakDuration,elapsedMs))
   for(let player=0;player<rigs.length;player++){
     const member={...frame,player}
     if(reducedMotion) dance(member,6,ms,true)

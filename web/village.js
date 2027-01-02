@@ -112,10 +112,17 @@ export function village(names, pause, portrait, shutter, network, audio) {
   document.addEventListener('visibilitychange',()=>{if(document.hidden) persist()})
   const floor=$('#dance-view')
   const danceCamera=framing({root:floor,scene:floor,limit:.55})
+  const family=$('#dance-family')
+  family.onclick=()=>{
+    dancing.group=!dancing.group
+    family.setAttribute('aria-pressed',String(dancing.group))
+    danceCamera.reset()
+  }
   $('#stop-dance').onclick=stopDance
   function stopDance() {
     if(!dancing) return
     danceCamera.clear()
+    family.hidden=true
     dancing=undefined
     document.body.removeAttribute('data-dancing')
   }
@@ -313,7 +320,9 @@ export function village(names, pause, portrait, shutter, network, audio) {
       perform(index) {
         close()
         danceCamera.reset()
-        dancing={index,elapsed:0}
+        dancing={index,elapsed:0,group:false}
+        family.hidden=room!==11
+        family.setAttribute('aria-pressed','false')
         document.body.setAttribute('data-dancing','')
       },
       journal:()=>achievements.book(data),
@@ -569,7 +578,8 @@ export function village(names, pause, portrait, shutter, network, audio) {
       input[10]/=sy
     },
     update(frame,now) {
-      audio?.scene(room,Boolean(dancing||session?.dancing||heldScene?.finalePhoto))
+      const musicTime=audio?.scene(room,dancing?.index===6?'break':Boolean(dancing||session?.dancing||heldScene?.finalePhoto))
+      if(dancing?.index===6 && musicTime!=null)dancing.elapsed=musicTime
       if(!session&&!dancing&&!frame.staged)audio?.walk(data.actor,frame.actors[data.actor*4],frame.actors[data.actor*4+1],now)
       const camera=frame.camera
       // Activity close-ups and the dance camera must frame the canvas that
@@ -583,11 +593,10 @@ export function village(names, pause, portrait, shutter, network, audio) {
         camera[13]+=1-sy
       }
       if(dancing || (heldDance && !session?.grouping)) {
-        const {index,elapsed}=dancing??heldDance
+        const {index,elapsed,group}=dancing??heldDance
         const still=reduced.matches
-        emotes.dance(frame,index,elapsed,still)
-        if(respond(frame,index,elapsed,still,viewWidth,viewHeight))frame.focusMask=15
-        else {
+        if(!respond(frame,index,elapsed,still,viewWidth,viewHeight,group)){
+          emotes.dance(frame,index,elapsed,still)
           emotes.focus(frame,viewWidth,viewHeight,elapsed,still,index)
         }
         danceCamera.view(frame,viewWidth,viewHeight)

@@ -1,5 +1,6 @@
 body[data-dancing] :is(#talk,#action,#tools,#labels){display:none}
 body:not([data-dancing]) :is(#dance-view,#stop-dance){display:none}
+#dance-family[hidden]{display:none}
 #dance-view{position:fixed;inset:0;cursor:grab;outline:none}
 #dance-view:active{cursor:grabbing}
 #emote{padding:0}

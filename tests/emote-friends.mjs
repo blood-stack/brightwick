@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {owner} from '../web/runtime.js'
 import {dance,emotes} from '../web/emotes.js'
+import {estateSpace} from '../web/estate.js'
 import {respond} from '../web/emote-friends.js'
 
 const game=await owner(readFileSync(new URL('../web/brightwick.wasm',import.meta.url)))
@@ -84,5 +85,31 @@ for(let lead=0;lead<4;lead++){
     const [x,z]=shadow(f,id)
     assert.ok(x+1.2<3.445,'Break near the pier with lead '+lead)
     assert.ok(Math.abs(f.camera[0]*x+f.camera[8]*z+f.camera[12])<.8)
+  }
+}
+
+for(let lead=0;lead<4;lead++){
+  game.select(lead)
+  game.reset()
+  game.arrange(2,[])
+  game.arrange(11,[],[0,0,0,0])
+  assert.ok(game.resume({room:11,x:-3,z:1,yaw:1}))
+  for(const group of [false,true])for(const index of emotes.keys())for(const reduced of [false,true]){
+    const f=fresh(),original=f.actors.slice()
+    assert.ok(respond(f,index,emotes[index].cue,reduced,390,844,group))
+    assert.equal(f.camera[12],0)
+    assert.ok(f.camera[8]===0)
+    assert.equal(f.focusMask,group?15:1<<lead)
+    assert.deepEqual(f.actors,original)
+    for(let id=0;id<4;id++)if(group||id===lead){
+      const [x,z,yaw]=f.groupActors.slice(4*id,4*id+3)
+      const at=(f.scene[26]+id)*16
+      assert.equal(f.instances[at+12],x)
+      assert.equal(f.instances[at+14],z)
+      assert.ok(estateSpace(11,x,z))
+      assert.equal(yaw,0)
+      assert.ok(Math.abs(x*f.camera[0])<.75 && z> -1)
+      if(!group)assert.equal(x,0)
+    }
   }
 }

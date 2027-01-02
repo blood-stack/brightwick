@@ -177,7 +177,7 @@ A day lasts five minutes. The neighborhood, town, beach, forest, Star Lake and b
 | Bench on the left | Choose **Sit together**. All four lean in together. Tap **Shuffle** to switch seats. Use the camera for a portrait. |
 | Snowy firs | Shake the branches for a shower of snow. Visit the big tree to make a wish. |
 
-Press **B** and hover, drag or use the arrow keys to try a dance on your walker. Choose **7** for **Break**. Kevin kicks into a one-handed split, Helen adds a travelling turn, Harry Pawter rocks back from a paw balance and Filippe spins on his belly. Take the lead outside to see all four together or try a solo in the greenhouse. Each round lasts 20 seconds. Reduced motion turns Break into a gentle wave.
+Press **B** and hover, drag or use the arrow keys to try a dance on your walker. Choose **7** for **Break**. Kevin kicks into a one-handed split, Helen adds a travelling turn, Harry Pawter rocks back from a paw balance and Filippe spins on his belly. Take the lead outside to see all four together or try a solo in the greenhouse. Each round lasts 48 beats (about 23.23 seconds). Reduced motion turns Break into a gentle wave.
 
 Press **V** to freeze the pose for a photo. On a phone, both Dance and Photo live in **Menu**. Hide the controls and save a postcard.
 
@@ -263,6 +263,8 @@ The compass points to a suggested activity. Tap it to see the location for a mom
 
 While dancing, drag or use the arrow keys to pan. Pinch or scroll to zoom. Twist, right-drag or use **Q / E** to turn around your walker. Double-tap or press **Home** to recenter. Tap **×**, press **Escape** or walk with **WASD** to stop.
 
+In the **Drawing room**, an original 124 BPM beat starts when you enter with sound enabled. Choose **Break** to join the current beat. The camera faces the rug with OVO centered behind you. Tap the two-person **Dance with family** button beside Stop to bring everyone in or return to a solo. The track keeps playing either way.
+
 Dances loop until you stop or interact. Outdoors, the rest of the family hurries over, faces your way and joins the same beat. Stop dancing to return everyone to their previous spots. With reduced motion on, the walker holds a gentle pose. Open Menu → Photo or press V during a dance to freeze the pose. Choose **Group Photo** in Camera to call everyone over for a smile. Rotate to choose the background. Tap **Group Photo** again to restore your framing. With reduced motion on, everyone poses immediately. Try Sunset or Moonlight, adjust the sun slider and choose a filter. **Save** starts a PNG download in your browser. **Copy** writes an image to the clipboard on [supported secure pages](https://developer.mozilla.org/en-US/docs/Web/API/Clipboard/write), including localhost and HTTPS. Use Save on an HTTP phone link. Controls, names and framing lines stay out of the image. The game never uploads pictures.
 
 The pond has two fishing spots. Cast toward the landing or try the reeds on the right. Bread attracts a bite faster. The gold lure raises the rare catch chance from 10% to 25%. The catch stays on display until your next cast. Open the fish journal for each species’ best weight.
@@ -291,7 +293,9 @@ The server listens on all interfaces by default. Use the Wi-Fi link on the same 
 
 ### Rebuilding the soundtrack
 
-The game includes all 18 room loops, the dance tune and 40 effect clips. The canoe cycles through three one-second water strokes generated with Sound and trimmed into [paddles.wav](assets/paddles.wav). [Blood Sound](https://github.com/anomalyco/blood-sound/tree/bd2e177fd103bb23a67492e5a9b5c891e7acc610) renders the original [score](scripts/brightwick.blood) and seeded foley offline. To change them, run `python3 scripts/render-audio.py` with Blood **0.0.29** first on that process’s PATH, Clang 16+, LLD, Git, NumPy, SciPy and FFmpeg with libmp3lame. Keep the game compiler at 0.0.26.
+The drawing room and Break share [an original loop](web/audio/break.mp3). Its [MIDI score](assets/break.mid) uses [Blood Sound](https://github.com/anomalyco/blood-sound/tree/0fd04b8a7eaa648d8dee741ccbc3152832f0f19e) with Blood 0.0.30. Render with `scripts/sounds render-midi INPUT.mid OUTPUT.wav --sr 48000` from that checkout. Encode at 192 kbps with FFmpeg using `-af atrim=end_sample=1114839,afade=t=in:d=0.002,afade=t=out:st=23.19:d=0.035`.
+
+The original audio bank includes 18 room loops, the dance tune and 40 effect clips. The canoe cycles through three one-second water strokes generated with Sound and trimmed into [paddles.wav](assets/paddles.wav). [Blood Sound](https://github.com/anomalyco/blood-sound/tree/bd2e177fd103bb23a67492e5a9b5c891e7acc610) renders the original [score](scripts/brightwick.blood) and seeded foley offline. To change them, run `python3 scripts/render-audio.py` with Blood **0.0.29** first on that process’s PATH, Clang 16+, LLD, Git, NumPy, SciPy and FFmpeg with libmp3lame. Keep the game compiler at 0.0.26.
 
 The script clones the pinned studio into temporary storage, folds the instrument tails into each loop and checks the decoded MP3s. Use `--effects-only` to keep all music intact. It packs the effects into one WAV with offsets in `web/audio/effects.js`. Run `node tests/audio.mjs` and `node tests/multiplayer.mjs` to check playback logic and asset serving.
 

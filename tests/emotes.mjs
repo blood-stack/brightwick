@@ -6,8 +6,10 @@ import {open,dance,emotes,focus} from '../web/emotes.js'
 
 assert.equal(emotes.length,7)
 assert.equal(emotes[6].name,'Break')
-assert.equal(emotes[6].duration,20000)
-assert.equal(emotes[6].cue,14350)
+const beat=60000/124
+assert.equal(emotes[6].duration,48*beat)
+assert.equal(emotes[6].cue,34*beat)
+const breakTime=t=>t<=14350?t/14350*34*beat:(34+(t-14350)/5650*14)*beat
 assert.equal(new Set(emotes.map(e=>e.name)).size,7)
 
 class Element {
@@ -222,7 +224,7 @@ for(const [id,names] of looks.entries()){
     const f=frame(),start=f.scene[34]*16+id*96
     const xyz=new Float32Array(f.vertices.buffer,f.vertices.byteOffset,f.vertices.length/4)
     for(const t of [0,1130,5500,6230,8270,9800,11430,11920,12430,13260,13940,14350,14600,15690,16570,17030,18340,19410,19760,20000]){
-      const {measured,contact}=breakdance(f,t)
+      const {measured,contact}=breakdance(f,breakTime(t))
       assert.ok(measured,names[outfit])
       if(t===14350)assert.equal(contact,id===2?0:2,names[outfit])
       const m=f.instances
@@ -252,7 +254,7 @@ assert.ok(dressed.resume({room:1,x:4.3,z:1.7,yaw:0}))
 for(const ms of [12430,14350,16570]){
   const f=frame()
   const xyz=new Float32Array(f.vertices.buffer,f.vertices.byteOffset,f.vertices.length/4)
-  dance(f,6,ms)
+  dance(f,6,breakTime(ms))
   const m=f.instances,k=f.scene[34]*16+96
   let right=-Infinity
   for(let j=0;j<6;j++){

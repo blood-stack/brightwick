@@ -6,12 +6,12 @@ import {tracks,effects,mixer} from '../web/audio.js'
 assert.equal(tracks.length,18)
 assert.equal(new Set(tracks).size,18)
 const recordings=new Set()
-for(const song of [...tracks,'dance']){
+for(const song of [...tracks,'dance','break']){
   const file=readFileSync('web/audio/'+song+'.mp3')
   assert.ok(file.length>100000)
   recordings.add(createHash('sha256').update(file).digest('hex'))
 }
-assert.equal(recordings.size,19)
+assert.equal(recordings.size,20)
 assert.equal(Object.keys(effects).length,40)
 const wav=readFileSync('web/audio/effects.wav')
 assert.equal(wav.toString('ascii',0,4),'RIFF')
@@ -32,7 +32,7 @@ const ctx={
   },
   resume(){this.state='running'},suspend(){this.state='suspended'}
 }
-const sound=mixer(()=>ctx,name=>new Promise(resolve=>loads.set(name,()=>resolve({name}))))
+const sound=mixer(()=>ctx,name=>new Promise(resolve=>loads.set(name,()=>resolve({name,duration:48*60/124}))))
 const flush=()=>new Promise(resolve=>setImmediate(resolve))
 sound.scene(0)
 assert.equal(loads.size,0)
@@ -86,6 +86,16 @@ loads.get('dance.mp3')()
 await flush()
 assert.ok(sources[0].stopped)
 assert.equal(sources.at(-1).buffer.name,'dance.mp3')
+assert.equal(sound.scene(11),0)
+ctx.currentTime+=.25
+loads.get('break.mp3')()
+await flush()
+assert.deepEqual(sources.at(-1).args,[0,.25])
+assert.equal(sound.scene(11,'break'),250)
+ctx.currentTime+=1
+assert.equal(sound.scene(11),1250)
+assert.equal(sources.at(-1).buffer.name,'break.mp3')
+assert.equal(sound.scene(8,true),undefined)
 sound.hidden(true)
 assert.equal(ctx.state,'suspended')
 sound.hidden(false)
