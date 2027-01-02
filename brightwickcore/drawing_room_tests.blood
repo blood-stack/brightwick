@@ -49,3 +49,38 @@ test "drawing room has six wintry panes and separate visibility cuts for the hea
     }
     assert winter >= 12 && flame[0] && flame[1] && flame[2]
 }
+
+test "hearth motion is confined to folded strips, tongues and free sparks" {
+    let m = mesh()
+    parlour_hearth(mut m)
+    let ridges: i32 = 0
+    let roots: i32 = 0
+    let bends: i32 = 0
+    let tips: i32 = 0
+    let sparks: i32 = 0
+    for v in m.vertices {
+        if v.u >= 0.0 { continue }
+        assert v.rgba >> 24 == 6 && v.z < -3.04
+        if v.u == -1.0 {
+            if v.v == -1.0 {
+                ridges += 1
+                continue
+            }
+            assert v.v >= 0.0 && v.v <= 1.0
+            if v.v == 0.0 { roots += 1 }
+            else if v.v == 1.0 { tips += 1 }
+            else {
+                assert (v.v*3.0-1.0).abs() < 0.001 || (v.v*3.0-2.0).abs() < 0.001
+                bends += 1
+            }
+        } else {
+            assert v.u < -2.0 && v.z < -3.19
+            assert (v.x-(v.u+4.0)).abs() < 0.031 && (v.y-v.v).abs() < 0.031
+            assert v.v < 0.60 || v.v > 0.76
+            sparks += 1
+        }
+    }
+    assert ridges == 90*5 && roots == 52*3 && bends == 52*6 && tips == 52
+    assert sparks == 18*15
+    assert m.indices.len() == 4352*3
+}

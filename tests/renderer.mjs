@@ -201,3 +201,35 @@ const backdrop=new Set()
 for(let i=0;i<reading.objects[0];i++)
   backdrop.add(reading.vertices[reading.indices[reading.scene[0]+i]*36+35])
 assert.ok(!backdrop.has(25) && !backdrop.has(31),'library trees and roof keep their original materials')
+
+// Room 11 is decorative. The held pose belongs to one renderer, never game state.
+const {hearthClock,hearthPulse}=await import('../web/renderer.js')
+const media={matches:false}, clock=hearthClock(media)
+const drawing={room:11}
+assert.equal(clock(drawing,5.5),5.5)
+assert.equal(clock({...drawing,photo:{}},7),5.5)
+assert.equal(clock({...drawing,still:true},8),5.5)
+assert.equal(clock(drawing,9),9)
+assert.equal(clock({...drawing,reducedMotion:true},10),0)
+media.matches=true
+assert.equal(clock(drawing,11),0)
+assert.equal(clock({room:4},12),12)
+media.matches=false
+assert.equal(clock({...drawing,photo:{}},13),13)
+assert.equal(clock({...drawing,photo:{}},14),13)
+assert.equal(hearthClock(media)(drawing,42),42)
+const beds=[-1,0,1]
+const phases=beds.map(b=>hearthPulse(0,b))
+assert.equal(new Set(phases).size,3)
+for(const bed of beds) {
+  let low=1,high=-1,prev=hearthPulse(0,bed)
+  for(let i=1;i<=600;i++) {
+    const p=hearthPulse(i/60,bed)
+    assert.ok(Math.abs(p)<=1 && Math.abs(p-prev)<.15)
+    low=Math.min(low,p)
+    high=Math.max(high,p)
+    prev=p
+  }
+  assert.ok(high-low>1.2)
+}
+assert.deepEqual(beds.map(b=>hearthPulse(0,b)),phases)

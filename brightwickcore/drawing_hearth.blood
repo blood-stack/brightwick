@@ -115,8 +115,16 @@ priv fn coal_bed(mut m: Mesh,x: f32) {
         for j in 0..3 {
             let drift = std.f32.sin(x*3.4+2.7*j.to_f32()+s)
             let height = if j == 0 { 0.51f32 } else { 0.612+j.to_f32()*0.232 }
-            part(mut m,6,x+s*(0.27+0.119*drift),height+drift*0.081,-3.218,
-                0.018,0.038+drift*0.021,0.018,0.0,0.0,0.4*drift,0xd85a0a,6)
+            let px = x+s*(0.27+0.119*drift)
+            let py = height+drift*0.081
+            let first = m.vertices.len()
+            part(mut m,6,px,py,-3.218,0.018,0.038+drift*0.021,0.018,0.0,0.0,0.4*drift,0xd85a0a,6)
+            // Keep a common pivot for every vertex, including the cap and seam.
+            // U < -2 identifies only the 18 free sparks. Log seams stay fixed.
+            for k in first..m.vertices.len() {
+                m.vertices[k].u = px-4.0
+                m.vertices[k].v = py
+            }
         }
         for i in 0..4 {
             let u = 0.205*i.to_f32()-0.303
@@ -127,10 +135,18 @@ priv fn coal_bed(mut m: Mesh,x: f32) {
     }
 }
 
+// Tile 6 never samples the atlas. Reserve U = -1 for the folded fire and
+// V for distance up a tongue. The continuous structural ridges have V = -1.
+priv fn flame_vertex(mut m: Mesh,x: f32,y: f32,z: f32,rgb: u32,lift: f32) {
+    let i = m.vertices.len()
+    parlour_vertex(mut m,x,y,z,math.Vec3.Z,rgb,6)
+    m.vertices[i].u = -1.0
+    m.vertices[i].v = lift
+}
+
 // Spark-like curls taper from a folded, golden ridge to a single amber tip.
 priv fn fire_lick(mut m: Mesh,x: f32,y: f32,z: f32,lean: f32,h: f32,r: f32) {
     let b = m.vertices.len().to_u32()
-    let n = math.Vec3.Z
     // Sweep a curl through three creases before it tapers to the summit.
     let widths = [1.0f32,0.68,0.34]
     let bends = [0.0f32,0.84,0.61]
@@ -140,9 +156,9 @@ priv fn fire_lick(mut m: Mesh,x: f32,y: f32,z: f32,lean: f32,h: f32,r: f32) {
         let py = y+k*0.337*h
         let pz = z+0.005*k
         let w = widths[j]*r
-        parlour_vertex(mut m,px-w,py,pz,n,0xaa2000,6)
-        parlour_vertex(mut m,px,py,pz+0.009,n,if j == 0 { 0xffc52a } else { 0xfb6701 },6)
-        parlour_vertex(mut m,px+w,py,pz,n,0xd22c00,6)
+        flame_vertex(mut m,px-w,py,pz,0xaa2000,k/3.0)
+        flame_vertex(mut m,px,py,pz+0.009,if j == 0 { 0xffc52a } else { 0xfb6701 },k/3.0)
+        flame_vertex(mut m,px+w,py,pz,0xd22c00,k/3.0)
         if j == 0 { continue }
         for lane in 0u32..2u32 {
             let i = b+(j.to_u32()-1)*3+lane
@@ -150,7 +166,7 @@ priv fn fire_lick(mut m: Mesh,x: f32,y: f32,z: f32,lean: f32,h: f32,r: f32) {
             triangle(mut m,i+1,i+4,i+3)
         }
     }
-    parlour_vertex(mut m,x+lean*1.18,y+h,z+0.008,n,0x971d00,6)
+    flame_vertex(mut m,x+lean*1.18,y+h,z+0.008,0x971d00,1.0)
     triangle(mut m,b+6,b+7,b+9)
     triangle(mut m,b+7,b+8,b+9)
 }
@@ -158,14 +174,13 @@ priv fn fire_lick(mut m: Mesh,x: f32,y: f32,z: f32,lean: f32,h: f32,r: f32) {
 // A folded, open-backed flame with a hot forward keel, two gold shoulders
 // and two ragged amber edges. Its thickness varies along the burn.
 priv fn fire_ridge(mut m: Mesh,x: f32,y: f32,z: f32,u: f32,v: f32,r: f32,phase: f32) {
-    let n = math.Vec3.Z
     let a = r*(1.09+0.27*std.f32.sin(phase))
     let b = r*(0.97+0.19*std.f32.cos(phase*1.3))
-    parlour_vertex(mut m,x+u*a,y+v*a,z-0.011,n,0xc52a00,6)
-    parlour_vertex(mut m,x+u*r*0.47,y+v*r*0.47,z+0.012,n,0xff7902,6)
-    parlour_vertex(mut m,x,y,z+0.032,n,0xffe377,6)
-    parlour_vertex(mut m,x-u*r*0.43,y-v*r*0.43,z+0.016,n,0xffa00a,6)
-    parlour_vertex(mut m,x-u*b,y-v*b,z-0.007,n,0xc42a00,6)
+    flame_vertex(mut m,x+u*a,y+v*a,z-0.011,0xc52a00,-1.0)
+    flame_vertex(mut m,x+u*r*0.47,y+v*r*0.47,z+0.012,0xff7902,-1.0)
+    flame_vertex(mut m,x,y,z+0.032,0xffe377,-1.0)
+    flame_vertex(mut m,x-u*r*0.43,y-v*r*0.43,z+0.016,0xffa00a,-1.0)
+    flame_vertex(mut m,x-u*b,y-v*b,z-0.007,0xc42a00,-1.0)
 }
 
 priv fn join_fire(mut m: Mesh,a: u32,b: u32) {

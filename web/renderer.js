@@ -22,10 +22,39 @@ vec3 lightSpace(vec3 p) {
 }
 `
 
+// The main loop already holds sceneTime in photo mode. Keep the last pose
+// for direct draw callers too, with a reproducible pose for reduced motion.
+export function hearthClock(reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')) {
+  let last
+  return (data,seconds)=>{
+    if(data.room!==11) {
+      last=undefined
+      return seconds
+    }
+    if(data.reducedMotion || reduced?.matches) last=0
+    else if(!data.photo && !data.still && !data.library?.still) last=seconds
+    return last??=seconds
+  }
+}
+
+// Same carrier as the vertex wave at the fuel surface. Blend slow, smooth
+// value noise into the lighting once per bed instead of per stone fragment.
+const rateStep=.08, phaseStep=2.17
+export function hearthPulse(t,bed) {
+  const cycle=t*(2+rateStep*bed)
+  const u=t*.73+bed*37.4, i=Math.floor(u), f=u-i
+  const a=Math.sin(i*17.13+3.1), b=Math.sin((i+1)*17.13+3.1)
+  const drift=a+(b-a)*f*f*(3-2*f)
+  return .58*Math.sin(2*Math.PI*cycle+phaseStep*bed)+.42*drift
+}
+
 const vertex = attributes + `
 layout(location=8) in uint joint;
 uniform mat4 joints[24];
 uniform vec2 snowBounce;
+uniform mediump int room;
+uniform float time;
+uniform vec4 hearthPulse;
 uniform bool smiling, asleep;
 out vec3 world, shade, lightUV;
 out vec3 fill, lighting;
@@ -33,6 +62,56 @@ out float moonRim;
 uniform vec3 eyeDir;
 out vec2 cloth, localXZ;
 flat out int tile;
+
+// Tile 6 has no atlas lookup. Return a negative kind and normalized heat
+// through cloth, leaving every ordinary lamp, coal and window untagged.
+vec2 hearthVertex(inout vec3 p) {
+  float bed=sign(p.x)*step(.575,abs(p.x));
+  float pulse=bed<0. ? hearthPulse.x : bed>0. ? hearthPulse.z : hearthPulse.y;
+  if(uv.x< -2.) {
+    vec3 pivot=vec3(uv.x+4.,uv.y,-3.218);
+    float side=step(1.15*bed,pivot.x);
+    float lane=step(.65,pivot.y)+step(.95,pivot.y);
+    float age=fract(time/(1.5+.08*bed)+(lane+3.*side)/6.+.217*bed);
+    float fly=1.35*age;
+    float arc=fly*(2.-fly);
+    float size=smoothstep(0.,.12,age)*(1.-smoothstep(.66,1.,age));
+    vec3 offset=(p-pivot)*size;
+    // Reappear above the sight line rather than crossing the open centres.
+    pivot.y=lane<.5 ? .397+.158*arc : .82+(.29+.055*lane)*arc;
+    pivot.x+=.035*arc*sin(5.*age+8.*pivot.x);
+    pivot.z+=.015*sin(6.283185*age+lane);
+    p=pivot+offset;
+    return vec2(-2.,.12+.65*(1.-age)+.04*pulse);
+  }
+  float x=p.x-1.15*bed, h=max(0.,p.y-.40);
+  float height=clamp(h/.80,0.,1.);
+  float tip=max(0.,uv.y);
+  // Upward phase velocity 1.55 m/s. Roots stay attached and the continuous
+  // strips move much less than the free ends of the overlapping tongues.
+  float phase=6.283185*(2.+${rateStep}*bed)*(time-h/1.55)+${phaseStep}*bed;
+  float wave=sin(phase+3.8*x);
+  float curl=sin(17.*x+9.*h-8.3*time+1.7*bed);
+  float sway=.68*wave+.32*curl;
+  float bend=sin(phase*.71+23.*x-6.*tip);
+  p.x+=(.017*height+.034*tip)*sway+.065*tip*(1.-tip)*bend;
+  float crown=smoothstep(.94,1.19,p.y);
+  float stream=bed==0. ? 1. : smoothstep(.18,.30,abs(x));
+  float lift=(.076+.064*curl+.018*pulse)*(.34+.66*stream);
+  p.y+=.012*height*wave+tip*mix(lift,-.016,crown);
+  p.z+=(.007*height+.012*tip)*curl;
+  // Gather the side tongues into the two rising streams at mid-height.
+  // A detached tip here can look like an extra stroke at walking scale.
+  if(uv.y>=0.) {
+    float radius=bed==0. ? .575*(p.y-.40) : .35;
+    float spine=1.15*bed+sign(x)*radius;
+    float spread=smoothstep(.085,.21,abs(p.y-.75));
+    p.x=mix(p.x,clamp(p.x,spine-.024,spine+.024),stream*(1.-spread));
+  }
+  float heat=.31+1.01*tint.g+.14*sway+.060*pulse-.16*height;
+  if(uv.y>=0.) heat+=.32-.57*tip;
+  return vec2(-1.,heat);
+}
 
 void main() {
   mat4 transform = model;
@@ -81,6 +160,7 @@ void main() {
     }
     cloth = (origin + 3. + uv*(size-6.))/vec2(2048.,1024.);
   }
+  if(room==11 && joint==0u && tile==6 && uv.x<0.) cloth=hearthVertex(world);
   lightUV = lightSpace(world + surface*.014)*.5+.5;
   float ao = mix(.76,1.,smoothstep(-.9,.48,surface.y)) *
        mix(.84,1.,smoothstep(.0,.38,world.y)+max(0.,surface.y)*(1.-smoothstep(.0,.38,world.y)));
@@ -116,7 +196,8 @@ uniform bool smiling, asleep;
 uniform sampler2DShadow depthMap;
 uniform float time;
 uniform int quality;
-uniform int room;
+uniform mediump int room;
+uniform vec4 hearthPulse;
 uniform bool library;
 uniform float campFire;
 uniform vec3 eyeDir;
@@ -126,6 +207,15 @@ ${poolShader}
 ${lakeShader}
 float noiseAt(vec2 p) {
   return textureLod(grainMap,(p+.5)/256.,0.).r;
+}
+
+// Artist-graded soot emission in the existing display palette. No HDR pass.
+vec3 hearthColor(float heat) {
+  vec3 ember=vec3(.59,.045,.105), edge=vec3(.99,.18,.09);
+  vec3 body=vec3(1.,.60,.052), core=vec3(1.,.99,.54);
+  // Each band saturates before the next starts, so evaluate all three together.
+  vec3 a=clamp((heat-vec3(0.,.30,.65))/vec3(.30,.35,.35),0.,1.);
+  return ember+(edge-ember)*a.x+(body-edge)*a.y+(core-body)*a.z;
 }
 
 // The painted library backdrop uses the original relief.
@@ -244,12 +334,29 @@ void main() {
     return;
   }
   if(tile==6) {
-    if(room==11 && world.z< -3.04 && abs(world.x)<1.8 && world.y>.4 && world.y<1.32) {
-      // Fine striations follow the mesh. Its unlit gaps are actual holes.
-      vec2 p=world.xy*vec2(94.,13.);
-      p.x+=4.*noiseAt(p*vec2(.088,.3));
-      float wisp=noiseAt(p);
-      color=vec4(shade*vec3(1.26,.7+.67*wisp,.38+.8*wisp)+vec3(.17,.034,0.),1.);
+    if(room==11 && cloth.x<0.) {
+      float heat=cloth.y;
+      if(cloth.x> -1.5) {
+        // Scroll coarse folds up the fire. Fine detail moves more slowly
+        // and is omitted on Medium and Low. Sparks never sample the grain.
+        vec2 p=vec2(world.x/.18,(world.y-1.55*time)/.28);
+        float fold=noiseAt(p)-.5;
+        heat+=.37*fold;
+        if(quality<3) {
+          vec2 fine=vec2(2.*p.x+.38*fold,(world.y-.80*time)/.14);
+          float streak=noiseAt(fine)-.5;
+          heat+=.24*streak;
+          // Only close views with enough horizontal pixels for thin filaments.
+          if(hearthPulse.w>0.) {
+            vec2 silk=vec2(world.x/.026+2.65*fold+1.2*streak,(world.y-.64*time)/.10);
+            float filament=noiseAt(silk);
+            heat+=hearthPulse.w*(.52*smoothstep(.29,.73,filament)-.235);
+          }
+        }
+        // Keep a continuous orange body through the folds as wisps cool.
+        heat=max(heat,.32*(1.-smoothstep(.08,.22,abs(world.y-.75))));
+      }
+      color=vec4(hearthColor(heat),1.);
       return;
     }
     color = vec4(mix(shade*(1.08+daylight.y*.25) + vec3(.14,.065,.025)+vec3(.17,.13,.055)*daylight.y,haze,mist),1.);
@@ -344,28 +451,34 @@ void main() {
       // nearest bed tint the stone lip and the oak in front of it.
       vec3 q=world-vec3(0.,.56,-3.12);
       q.x=abs(q.x);
+      // Crossfade between beds so there is no animated seam on the marble.
+      float side=world.x<0. ? hearthPulse.x : hearthPulse.z;
+      float power=1.+.075*mix(hearthPulse.y,side,smoothstep(.40,.75,q.x));
       q.x=min(q.x,abs(q.x-1.15));
       float glow=1./(1.+dot(q*q,vec3(7.,2.6,2.2)));
       float lamp=pool((world.xz-vec2(-2.6,-2.42))*1.36);
-      rgb+=(.14+albedo)*vec3(1.,.49,.105)*(glow*glow*.77+lamp*.32);
+      rgb+=(.14+albedo)*vec3(1.,.49,.105)*(glow*glow*.77*power+lamp*.32);
       if(world.z< -2.74 && abs(world.x)<2.51 && world.y>.2) {
         // Grazing light along the lintel, the edge of the stone, and the logs.
         float lip=min(abs(world.y-1.334),abs(world.y-.255));
-        rgb+=vec3(.72,.29,.028)*pool(vec2(3.*q.x,lip*19.));
+        rgb+=vec3(.72,.29,.028)*power*pool(vec2(3.*q.x,lip*19.));
         if(world.z< -3.41 && world.y<1.334)
-          rgb+=vec3(.25,.06,.003)*pool(vec2(2.45*q.x,3.3*q.y));
+          rgb+=vec3(.25,.06,.003)*power*pool(vec2(2.45*q.x,3.3*q.y));
       }
       if(world.y<.04) {
-        // Short falloff under the two seats. Use the same local axes as collision.
-        vec2 d=world.xz-vec2(3.55,.55);
-        vec2 sofa=mat2(.28,-.96,.96,.28)*d;
-        sofa.y-=.136*sofa.x*sofa.x;
-        float edge=length(max(abs(sofa)-vec2(1.35,.46),0.));
-        vec2 chair=mat2(.6,.8,-.8,.6)*(world.xz-vec2(-3.43,-1.12));
-        edge=min(edge,length(max(abs(chair)-vec2(.44,.37),0.)));
-        rgb*=.48+.52*smoothstep(.1,.58,edge);
+        // Neither seat's .58 m falloff reaches the central 3 m of the hearth floor.
+        if(abs(world.x)>1.5) {
+          // Use the same local axes as collision.
+          vec2 d=world.xz-vec2(3.55,.55);
+          vec2 sofa=mat2(.28,-.96,.96,.28)*d;
+          sofa.y-=.136*sofa.x*sofa.x;
+          float edge=length(max(abs(sofa)-vec2(1.35,.46),0.));
+          vec2 chair=mat2(.6,.8,-.8,.6)*(world.xz-vec2(-3.43,-1.12));
+          edge=min(edge,length(max(abs(chair)-vec2(.44,.37),0.)));
+          rgb*=.48+.52*smoothstep(.1,.58,edge);
+        }
         if(tile==0 && world.y>.015) rgb*=relief(4.,world.xz*2.,.21);
-        rgb+=vec3(.51,.263,.053)*pool(q.xz*vec2(3.7,1.3));
+        rgb+=vec3(.51,.263,.053)*power*pool(q.xz*vec2(3.7,1.3));
       }
     }
   } else if(room==1 || room==2 || room==3 || room==7 || room>=10) {
@@ -479,6 +592,8 @@ export function renderer(gl, data, profile = false, garmentSheet) {
   const joints = gl.getUniformLocation(main, 'joints[0]')
   const eye = gl.getUniformLocation(main, 'eyeDir')
   const time = gl.getUniformLocation(main, 'time')
+  const fireTime=hearthClock()
+  const pulse=gl.getUniformLocation(main,'hearthPulse')
   const quality = gl.getUniformLocation(main, 'quality')
   const room = gl.getUniformLocation(main, 'room')
   const library = gl.getUniformLocation(main, 'library')
@@ -852,7 +967,13 @@ export function renderer(gl, data, profile = false, garmentSheet) {
     const x = m[4]*m[9]-m[8]*m[5], y = m[8]*m[1]-m[0]*m[9], z = m[0]*m[5]-m[4]*m[1]
     const length = Math.hypot(x,y,z) || 1
     gl.uniform3f(eye, x/length, y/length, z/length)
-    gl.uniform1f(time, seconds)
+    const t=fireTime(data,seconds)
+    gl.uniform1f(time,t)
+    if(data.room===11) {
+      const pixels=.5*gl.drawingBufferWidth*Math.abs(m[0])
+      const detail=Math.min(1,Math.max(0,(pixels-120)/60))
+      gl.uniform4f(pulse,hearthPulse(t,-1),hearthPulse(t,0),hearthPulse(t,1),detail)
+    }
     gl.uniform1i(quality, level)
     gl.uniform1i(room, data.room)
     gl.uniform1i(library,Number(!!data.library))

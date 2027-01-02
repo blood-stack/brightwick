@@ -109,7 +109,7 @@ From the plaza, follow the pale gravel north. Pass between the open iron gates a
 | Entrance hall | Round dining room | Backyard through the glass door or stairs up to the landing | Round living room |
 | Upper landing | Round reading room | Stairs up to the observatory | Round family bedroom |
 
-Turn right from the entrance hall and choose **Living room**. Walk across the blue star rug to see three fires spell OVO under a tiny carved owl. Look for the two mugs by the lamp and the open book beside the tree. The door on the left takes you back to the hall. If new furniture covers your old save spot, you’ll start on the drawing-room mat.
+Turn right from the entrance hall and choose **Living room**. Walk across the blue star rug to see three fires spell OVO under a tiny carved owl. Watch the sparks rise from each log pile. Press **V** to freeze the flames for a photo or **Esc** to return to play. The flames stay still if your device requests reduced motion. Look for the two mugs by the lamp and the open book beside the tree. The door on the left takes you back to the hall. If new furniture covers your old save spot, you’ll start on the drawing-room mat.
 
 ![The family on the star rug in front of the OVO fireplace at Wisteria House](assets/drawing-room.jpg)
 
