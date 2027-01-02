@@ -34,6 +34,8 @@ def joins(rate):
     jumps = []
     for path in sorted(AUDIO.glob('*.mp3')):
         x = music(path.stem, rate)
+        if path.stem == "break":
+            assert abs(len(x) - 424 * 60 / 124 * rate) < 2, "Break must loop on beat 424"
         row = [abs(z[0] - z[-1]).sum() for z in (x, soften(x, rate))]
         jumps.append(row)
         print(path.stem, '%.6f → %.6f' % tuple(row))

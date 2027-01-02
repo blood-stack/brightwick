@@ -18,3 +18,10 @@ Keep the simulation clock when sound is unavailable. Check B then 7 for two roun
 The room test initially rejected indoor grouping. The mixer initially returned no time on entry. Both passed after implementing the room clock and staging. Each dancer needs a separate indoor shadow. A regression assertion caught the original shadow at x = -3 and now checks every slot.
 
 The npm suite and tests/audio.mjs passed. Blood Browser lacked AudioContext. Google Chrome loaded one 23.2258125 s source on room entry and kept it through B then 7, two loops, both family toggle states and Escape. Audio review checked 20 tracks at 44.1 and 48 kHz. The PC, Wi-Fi and tailnet endpoints served matching audio. Verify the Vercel files against the committed build after push.
+
+## Supplied instrumental
+
+Replace the temporary score with the supplied Whisper My Name instrumental. Keep the full conversion local and publish the approved game loop only. Beat analysis found a 124 BPM pulse starting near 27 ms. A 424-beat cut maintains bar phase across repeats. Keep the previous MIDI for rollback.
+
+- [x] Measure the supplied WebM, convert the full track, and prepare a level-matched game file.
+- [x] The 424-beat assertion rejected the old score and passed at 44.1 and 48 kHz after replacement. Chrome decoded 205.161292 seconds and kept the same audio source through group, solo and stop. PC, Wi-Fi and tailnet served identical MP3 bytes. Check the deployed SHA and MP3 after push.
