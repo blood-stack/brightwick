@@ -2,6 +2,12 @@
 
 [Play Brightwick](https://bloodstack.dev/brightwick/) · [Tour Wisteria House](README.md#wisteria-house)
 
+## v4.2.0
+
+- **Breakdance in the plaza.** Press **B** then **7**, or open **Menu → Dance → Break**. Pick any family member to lead the 20-second dance outside or try a solo in the greenhouse.
+- Kevin sweeps into a one-handed split, Helen adds a travelling turn, Harry Pawter balances on a paw and Filippe spins on his belly. Try all 19 outfits for each dancer.
+- Press **V** to freeze a pose for a photo. Walk or press **Escape** to stop. Reduced motion gives the dancer a gentle wave.
+
 ## v4.0.0
 
 - **The new drawing room at Wisteria House.** Turn right in the entrance hall. Three log fires spell OVO beneath a carved owl, with snow outside the curved windows.

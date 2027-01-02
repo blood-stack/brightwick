@@ -1,5 +1,6 @@
 // Newest first. Keep one playable suggestion per changelog entry.
 export const releases=[
+  ['4.2.0','Breakdance in the plaza','Open Menu → Dance → Break or press B then 7. Lead the family in the plaza or try a greenhouse solo. Watch Filippe spin on his belly while Harry Pawter balances on one paw!'],
   ['4.0.0','By the fire at Wisteria House','Take the right door in the entrance hall to the new drawing room. Cross the star rug to see three fires spell OVO. Can you find the little owl above them?'],
   ['3.19.0','Wooden paddles on Star Lake','Find the red canoe west of the pier. Watch Harry and Filippe dip their new wooden paddles into the lake, then raise the rounded blades for a photo.'],
   ['3.18.0','A swing of the pickaxe','Follow the crunch of snow into Lantern Mine and hear gravel underfoot. Strike a rock once to split it, then again to see the ore rise.'],
